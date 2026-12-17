@@ -204,3 +204,11 @@ as "lesson" memories so the agents learn from them.
 - Found and fixed while testing: same-second backups overwrote each other; DPAPI buffers
   could be freed before Windows read them; apostrophes in Windows paths.
 - Not verified on real Windows yet: DPAPI calls and the SQLCipher wheel install.
+
+## Build 39: Cyber Lab, static self-review, Marathon
+- `bravo/cyberlab.py`: 8 lenses + report under a defensive constitution; owner-authorized
+  test systems (empty by default); experiment notebook; defensive curriculum.
+- `bravo/selfcheck.py`: AST static-analysis rules; BRAVO's own code is a test gate. First
+  run flagged the approval-gated shell tool, now a documented exception.
+- Marathon: N hours of free-brain work, owner messages first, report into the morning brief.
+  `bravo marathon --hours 6` and a "BRAVO Marathon 6 hours" desktop script.

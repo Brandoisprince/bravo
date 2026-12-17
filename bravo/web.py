@@ -224,7 +224,7 @@ class JobStopped(Exception):
     """Raised inside a job's brain stream when the owner (or the time limit) stopped it."""
 
 
-JOB_LIMITS_MIN = {"chat": 15, "think": 15, "council": 40, "evolve": 20, "do": 90}
+JOB_LIMITS_MIN = {"chat": 15, "think": 15, "council": 40, "lab": 45, "evolve": 20, "do": 90}
 
 
 def job_limit_seconds(kind: str) -> int:
@@ -263,6 +263,7 @@ class Jobs:
                         self.submit("do", sch["objective"])
                     self.morning_tick(store)
                     self.security_tick(store)
+                    self.marathon_tick(store)
                 except Exception:  # noqa: BLE001 - never let the ticker die
                     traceback.print_exc()
                 time.sleep(every_seconds)
@@ -295,6 +296,76 @@ class Jobs:
                     pc.act("speak", text[:1500])
                 except Exception:  # noqa: BLE001
                     pass
+
+    # ---- marathon: BRAVO works on its own for hours (free brain only) ----
+    def _marathon_path(self) -> Path:
+        return self.settings.home / "marathon.json"
+
+    def marathon(self) -> dict:
+        try:
+            return json.loads(self._marathon_path().read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return {"active": False}
+
+    def _marathon_save(self, m: dict) -> None:
+        self._marathon_path().write_text(json.dumps(m), encoding="utf-8")
+
+    def start_marathon(self, hours: float) -> str:
+        from . import local
+        hours = max(0.25, min(float(hours), 12))
+        if self.llm_factory is None and not local.local_ready():
+            return "Set up the free local brain first (Brain tab): a marathon never spends money, so it only runs on it."
+        self._marathon_save({"active": True, "started": time.time(), "until": time.time() + hours * 3600,
+                             "hours": hours, "step": 0, "done": []})
+        return f"🏃 Marathon on for {hours:g} hours: Cyber Lab studies, security checks, self-review and free thinking. Results land in your morning brief."
+
+    def stop_marathon(self) -> str:
+        m = self.marathon()
+        if not m.get("active"):
+            return "No marathon running."
+        self._marathon_finish(m, "stopped by you")
+        return "Marathon stopped. Its report is in memory and your next brief."
+
+    def _marathon_finish(self, m: dict, why: str) -> None:
+        m["active"] = False
+        self._marathon_save(m)
+        mins = round((time.time() - m["started"]) / 60)
+        body = (f"Marathon {why} after {mins} minutes. Work done:\n" + "\n".join(f"- {d}" for d in m["done"])
+                if m["done"] else f"Marathon {why} after {mins} minutes before finishing any task.")
+        Store(self.settings.db_path).remember("finding", f"Marathon report ({time.strftime('%d %b %H:%M')})", body,
+                                              tags="marathon", source="bravo")
+
+    def marathon_tick(self, store: Store) -> None:
+        from . import cyberlab, selfcheck
+        m = self.marathon()
+        if not m.get("active"):
+            return
+        if time.time() >= m["until"]:
+            return self._marathon_finish(m, "finished")
+        if any(j["status"] in ("queued", "running") for j in self.jobs.values()):
+            return  # one thing at a time; the owner's own messages go first
+        step = m["step"] % 3
+        m["step"] += 1
+        if step == 0:
+            topic = cyberlab.next_topic(self.settings)
+            jid = self.submit("lab", topic)
+            self.jobs[jid]["free"] = True
+            m["done"].append(f"Cyber Lab study: {topic}")
+        elif step == 1:  # no AI needed: BRAVO reviews its own code and the PC's security
+            root = Path(__file__).resolve().parent
+            found = selfcheck.check_tree(root)
+            checks = self.security_tick(store, force=True)
+            from . import security
+            text = selfcheck.report(found) + "\n\n" + security.text(checks)
+            store.remember("finding", f"Self-review {time.strftime('%d %b %H:%M')}", text, tags="selfcheck,security", source="bravo")
+            cyberlab.log_experiment(self.settings, {"at": time.time(), "kind": "static-analysis",
+                                                    "question": "BRAVO self-review", "findings": len(found)})
+            m["done"].append(f"Self-review: {len(found)} code finding(s), {len(security.problems(checks))} security item(s)")
+        else:
+            jid = self.submit("think", "")
+            self.jobs[jid]["free"] = True
+            m["done"].append("Free thinking")
+        self._marathon_save(m)
 
     def submit(self, kind: str, text: str) -> int:
         jid = next(self.ids)
@@ -333,6 +404,10 @@ class Jobs:
             elif job["kind"] == "council":
                 from .council import convene
                 job["result"] = convene(llm, store, job["input"], lambda line, j=job: j["log"].append(line))
+            elif job["kind"] == "lab":
+                from .cyberlab import investigate
+                job["result"] = investigate(llm, store, job["input"], self.settings,
+                                            lambda line, j=job: j["log"].append(line))
             elif job["kind"] == "evolve":
                 from . import persona
                 job["result"] = persona.evolve(llm, self.settings, store)
@@ -423,7 +498,8 @@ class Jobs:
         if True:
             try:
                 store = Store(self.settings.db_path)
-                llm = self._llm(store)
+                # marathon work never spends money: free brain only
+                llm = self._llm(store, force_local=bool(job.get("free")) and self.llm_factory is None)
                 try:
                     self._run(job, llm)
                 except Exception as e:  # noqa: BLE001
@@ -639,6 +715,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 files = sorted(bd.glob("*.bravo"), reverse=True)[:10] if bd.exists() else []
                 return self._json({**vault.status(), "private_channel": self._private_channel(), "backup_dir": str(bd),
                                    "backups": [{"name": f.name, "kb": f.stat().st_size // 1024, "at": f.stat().st_mtime} for f in files]})
+            if path == "/api/lab":
+                from . import cyberlab
+                return self._json({"authorized": cyberlab.authorized(settings), "experiments": cyberlab.experiments(settings, 10),
+                                   "marathon": jobs.marathon(), "topics": len(cyberlab.CURRICULUM)})
             if path == "/api/away":  # reaching BRAVO away from home (Tailscale)
                 from . import tailnet
                 st = tailnet.status()
@@ -777,6 +857,26 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     return self._json({"message": pc.act(action, arg)})
                 except Exception as e:  # noqa: BLE001
                     return self._json({"message": f"Didn't work: {type(e).__name__}: {e}"})
+            if path == "/api/lab":
+                q = str(data.get("text", "")).strip()
+                if not q:
+                    return self._json({"error": "empty question"}, 400)
+                return self._json({"job": jobs.submit("lab", q[:2000])})
+            if path in ("/api/lab/authorize", "/api/lab/revoke"):
+                from . import cyberlab
+                try:
+                    name = str(data.get("name", ""))
+                    items = (cyberlab.authorize(settings, name, str(data.get("scope", ""))) if path.endswith("authorize")
+                             else cyberlab.revoke(settings, name))
+                except ValueError as e:
+                    return self._json({"message": str(e)})
+                store.audit(None, "owner", "lab." + path.rsplit("/", 1)[1], name)
+                return self._json({"message": "✓ Saved.", "authorized": items})
+            if path == "/api/marathon":
+                if data.get("stop"):
+                    return self._json({"message": jobs.stop_marathon()})
+                store.audit(None, "owner", "marathon.start", str(data.get("hours", 6)))
+                return self._json({"message": jobs.start_marathon(float(data.get("hours", 6)))})
             if path == "/api/council":
                 q = str(data.get("text", "")).strip()
                 if not q:
@@ -1175,6 +1275,19 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div class="card"><b>🔭 Frontier scan</b>
 <p class="meta">The team hunts for what others overlook across AI, chips, biotech, energy, space, science and more: 3 findings with evidence, plus one contrarian take. Best with a brain that can search the web.</p>
 <div class="row"><button class="btn" onclick="scanNow()">Scan now</button><button class="btn alt" id="weeklybtn" onclick="weekly()">Weekly: off</button></div></div>
+<div class="card"><b>🏃 Marathon</b> <span class="meta" id="marst"></span>
+<p class="meta">BRAVO works on its own for hours: Cyber Lab studies, security checks, reviewing its own code, free thinking. Free brain only (never costs money). Your messages always go first. The report lands in your morning brief.</p>
+<div class="row"><select id="marhours" style="flex:1;padding:10px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);font-size:15px">
+<option value="1">1 hour</option><option value="3">3 hours</option><option value="6" selected>6 hours</option><option value="12">12 hours</option></select>
+<button class="btn" id="marbtn" onclick="marathon()">🏃 Start</button></div><div id="marmsg" class="meta" style="margin-top:6px"></div></div>
+<div class="card"><b>🧪 Cyber Lab</b>
+<p class="meta">Eight security specialists study a question (architecture, reverse engineering, vulnerabilities, cryptography, malware behavior, red team, blue team), then a critical reviewer separates verified from theoretical. Defensive research only: it explains, detects and hardens; it never attacks anything you haven't listed below. <a href="https://github.com/Brandoisprince/bravo/blob/main/docs/BRAVO_CYBER_LAB.md" target="_blank" rel="noopener">How it works</a></p>
+<div style="display:flex;gap:6px"><input id="labq" placeholder="e.g. How would I spot a cryptominer on my PC?" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="labAsk()" style="padding:10px 14px">Study</button></div>
+<details style="margin-top:10px"><summary class="meta">Authorized test systems (<span id="labn">0</span>)</summary>
+<p class="meta">Only systems you own. Without any, everything stays theoretical or in BRAVO's sealed sandbox.</p>
+<div id="lablist"></div><div style="display:flex;gap:6px;margin-top:6px"><input id="labname" placeholder="name, e.g. my old laptop" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></div>
+<div style="display:flex;gap:6px;margin-top:6px"><input id="labscope" placeholder="scope, e.g. read-only checks" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn alt" onclick="labAuth()" style="padding:10px 14px">Add</button></div></details>
+<div id="labexp" class="meta" style="margin-top:8px;white-space:pre-wrap"></div></div>
 <div class="card"><b>👤 About me</b> <span class="meta" id="ownerlen"></span>
 <p class="meta">Tell BRAVO who you are: your story, values, people, projects, how you like to be talked to. Private: saved only on your PC (never on GitHub). BRAVO reads it whenever it talks or thinks. (If you use Claude or Ollama Cloud, it's sent to them as part of each message.)</p>
 <textarea id="ownertext" placeholder="Paste or write about yourself…" style="width:100%;height:160px;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:15px/1.4 inherit"></textarea>
@@ -1270,7 +1383,7 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"&&!$("ownertext").value)loadOwner();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -1478,6 +1591,15 @@ async function vaultLoad(){try{const v=await api("/api/vault");const B=$("vaultb
   const r=await api("/api/vault/rotate",{});if(r.code){vaultCode=r.code;say_("✓ New keys. Backup made first: "+r.backup_before);vaultLoad();}else say_(r.message);},true);
  if(v.backups.length)B.appendChild(el("div","meta","Backups in "+v.backup_dir+":\n"+v.backups.slice(0,5).map(b=>b.name+" · "+b.kb+" KB").join("\n")));
  }catch(e){}}
+async function labLoad(){try{const r=await api("/api/lab");const m=r.marathon||{};
+ $("marst").textContent=m.active?"running · until "+new Date(m.until*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+" · "+m.done.length+" tasks":"off";
+ $("marbtn").textContent=m.active?"⏹ Stop":"🏃 Start";$("marbtn").className="btn"+(m.active?" alt":"");
+ $("labn").textContent=r.authorized.length;const L=$("lablist");L.textContent="";
+ r.authorized.forEach(a=>{const d=el("div","meta","• "+a.name+": "+a.scope+" ");const x=el("a",null,"remove");x.href="#";x.onclick=async e=>{e.preventDefault();await api("/api/lab/revoke",{name:a.name});labLoad();};d.appendChild(x);L.appendChild(d);});
+ $("labexp").textContent=r.experiments.length?"Lab notebook (newest first):\n"+r.experiments.slice(0,6).map(e=>new Date(e.at*1000).toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})+" · "+e.question.slice(0,80)).join("\n"):"";}catch(e){}}
+async function marathon(){const on=$("marbtn").textContent.includes("Stop");const r=await api("/api/marathon",on?{stop:true}:{hours:+$("marhours").value});$("marmsg").textContent=r.message;labLoad();}
+async function labAsk(){const q=$("labq").value.trim();if(!q)return;if(noBrain){openTab("brain");return;}$("labq").value="";const r=await api("/api/lab",{text:q});pending=r.job;lastJob=null;openTab("chat");refresh();}
+async function labAuth(){const r=await api("/api/lab/authorize",{name:$("labname").value,scope:$("labscope").value});$("marmsg").textContent=r.message;$("labname").value=$("labscope").value="";labLoad();}
 async function fleetAdd(){$("fleetmsg").textContent="Checking that PC…";const r=await api("/api/fleet/add",{code:$("fleetcode").value});$("fleetmsg").textContent=r.message;if(r.message.startsWith("✓"))$("fleetcode").value="";fleetLoad();}
 async function fleetRemove(n){if(!confirm("Remove "+n.name+" from the fleet?"))return;await api("/api/fleet/remove",{url:n.url});fleetLoad();}
 async function fleetAct(n,a,arg,ask){if(ask&&!confirm(ask))return;if(a=="speak"){arg=prompt("What should "+n.name+" say?");if(!arg)return;}

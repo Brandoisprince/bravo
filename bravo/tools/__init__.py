@@ -116,7 +116,7 @@ def run_python(ctx: ToolContext, a: dict) -> str:
 def shell(ctx: ToolContext, a: dict) -> str:
     # Only reached after approval (gated). Runs in the objective workspace.
     try:
-        p = subprocess.run(a["command"], shell=True, cwd=ctx.workspace, capture_output=True,
+        p = subprocess.run(a["command"], shell=True, cwd=ctx.workspace, capture_output=True,  # selfcheck: allow B1 the owner approves each exact command first
                            text=True, errors="replace", timeout=min(int(a.get("timeout", 120)), 600),
                            **NO_WINDOW)
         out = f"[exit={p.returncode}]\n{p.stdout[-12000:]}"

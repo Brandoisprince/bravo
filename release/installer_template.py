@@ -264,7 +264,7 @@ def main():
         pyw = target / ".venv" / "Scripts" / "pythonw.exe"
         # Console launchers (kept for troubleshooting)
         for name, args in (("BRAVO Window", "web"), ("BRAVO Chat", "chat"), ("BRAVO Check", "doctor"),
-                           ("BRAVO Update Now", "update")):
+                           ("BRAVO Update Now", "update"), ("BRAVO Marathon 6 hours", "marathon --hours 6")):
             (target / f"{name}.bat").write_text(
                 f'@echo off\r\ntitle {name}\r\ncd /d "%~dp0"\r\nset PYTHONUTF8=1\r\n"{exe}" {args}\r\npause\r\n',
                 encoding="utf-8")

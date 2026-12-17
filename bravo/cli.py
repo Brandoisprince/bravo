@@ -168,6 +168,23 @@ def _restore(settings: Settings, file: str) -> int:
         return 1
 
 
+def _marathon(settings: Settings, a: argparse.Namespace) -> int:
+    """Ask the BRAVO running on this PC to start (or stop) a marathon."""
+    import urllib.request
+    from .web import get_token
+    body = json.dumps({"stop": True} if a.stop else {"hours": a.hours}).encode()
+    req = urllib.request.Request(f"http://127.0.0.1:{a.port}/api/marathon", data=body,
+                                 headers={"X-Bravo-Key": get_token(settings), "Content-Type": "application/json"})
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=10) as r:
+            print(json.loads(r.read())["message"])
+        return 0
+    except Exception as e:  # noqa: BLE001
+        print(f"BRAVO isn't running on this PC ({type(e).__name__}). Start it with the BRAVO icon first.")
+        return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="bravo", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -198,6 +215,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("stop", help="stop a BRAVO that runs in the background")
     sub.add_parser("update", help="install the newest BRAVO build from GitHub now")
     sub.add_parser("diagnostics", help="status report to paste to Claude (secrets hidden)")
+    mr = sub.add_parser("marathon", help="let BRAVO work on its own for N hours (free brain only)")
+    mr.add_argument("--hours", type=float, default=6)
+    mr.add_argument("--stop", action="store_true")
+    mr.add_argument("--port", type=int, default=8765)
     rs = sub.add_parser("restore", help="disaster recovery: restore an encrypted backup with your recovery code")
     rs.add_argument("file")
     a = p.parse_args(argv)
@@ -252,6 +273,8 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "stop":
         from .web import stop_web
         print(stop_web(settings)); return 0
+    if cmd == "marathon":
+        return _marathon(settings, a)
     if cmd == "web":
         from .web import run_web
         run_web(settings, local=a.local, port=a.port, open_browser=not a.no_browser, wait=a.wait)
