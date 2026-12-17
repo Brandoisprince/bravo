@@ -1,6 +1,6 @@
 {
-  "build": 10,
-  "installer": "BRAVO-install-10.py",
-  "sha256": "82e0b0a3777fa0a508e3742de35f29f4a35d252f15a3eedba1fb8e1abc4cfb31",
-  "notes": "Tappable links in chat; BRAVO sends you straight to the exact page"
+  "build": 11,
+  "installer": "BRAVO-install-11.py",
+  "sha256": "0529da16fa8aef7c83ab105efc54cbea51a7d04ffb33fa3ff88ded63829099ed",
+  "notes": "BRAVO Update Now button"
 }
