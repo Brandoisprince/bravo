@@ -457,3 +457,23 @@ as "lesson" memories so the agents learn from them.
   "done" — could show a finished task as still open. Now the tick and save run first on a "done"
   view of the job, then "done" is announced, then the PC pop-up follows. Regression test added in
   test_todo (suite 215).
+
+## Build 66: Model lab — "Can my PC run this model?" (Vocabulary Intelligence, Section XV step 1)
+- Owner pasted the "Project Vocabulary Intelligence" research doc plus code loading an
+  "OBLITERATED" (refusal-removed) 35B multimodal model. Built the doc's own first step — read-only
+  architecture + hardware assessment before anything is downloaded, loaded or modified — and did
+  NOT wire the refusal-removed model in as BRAVO's brain: BRAVO acts on the PC, devices and outreach,
+  and refusals are one of the guards against prompt injection from web/email/file content. The doc
+  itself (Sec. VII) forbids blanket suppression of refusal behavior.
+- New bravo/modellab.py: parse_repo() (org/name or huggingface.co link; rejects traversal and other
+  hosts); fetch_config() reads ONLY config.json (2 MB read cap) — never weights, never
+  trust_remote_code; architecture() handles dense, mixture-of-experts and multimodal (nested
+  text_config) shapes; estimate_params() total/active (labeled ESTIMATE; tests hold it within 10% of
+  published sizes for a 30B-A3B MoE and an 8B dense model); memory_gb() at 16/8/4-bit (+20%);
+  fit_verdict() fits / slow (spills to RAM) / no against this PC's VRAM (nvidia-smi) and RAM
+  (psutil); provenance_notes() flags auto_map (remote code) and safety-stripped names.
+- Route POST /api/modellab (audited). "🔬 Can my PC run this model?" card on the Brain tab.
+- test_modellab (16). Suite 231 green. Live Hugging Face fetch not exercised from the build box
+  (host not reachable here); it runs on the owner's PC.
+- Next in this track: a tokenizer report (vocab size, special tokens, how a sentence splits into
+  tokens) using tokenizer.json, still read-only.

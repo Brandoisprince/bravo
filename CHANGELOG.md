@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 66 — Model lab: "Can my PC run this model?"
+Paste a Hugging Face model name; BRAVO reads only its small config file (no weights, no code) and
+shows how it's built, its estimated size, the memory it needs at 16/8/4-bit, and whether it fits
+your graphics card. It flags models that need "remote code" or have had safety training removed.
+
 ## 65 — My devices: control your own TV and smart gear
 A phone remote for your Roku / Roku TV (on/off, home, arrows, OK, play, volume, mute) and a
 "Turn it on" button for PCs/devices that support Wake-on-LAN. You add each device yourself

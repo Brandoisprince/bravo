@@ -1015,6 +1015,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"job": jobs.submit(
                     "chat", prompt, notify=bool(pop), save=kind,
                     ready=label + " is ready and saved to your BRAVO Documents folder.")})
+            if path == "/api/modellab":  # can this PC run that model? (reads config.json only)
+                from . import modellab
+                repo = str(data.get("repo", ""))
+                store.audit(None, "owner", "modellab.assess", repo[:120])
+                return self._json(modellab.assess(repo, *modellab.this_pc()))
             if path == "/api/business":  # save the owner's business profile for auto-filled documents
                 store.set_setting("business", str(data.get("business", "")).strip())
                 return self._json({"ok": True})
@@ -1638,6 +1643,10 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <section id="brain">
 <button class="btn alt" onclick="healthCheck()" style="width:100%;padding:14px;margin:6px 0">🩺 Health check</button>
 <div class="card" id="healthbox" style="display:none"></div>
+<div class="card"><b>🔬 Can my PC run this model?</b>
+<p class="meta">Paste a model name from Hugging Face. BRAVO reads only its small settings file — it downloads nothing big and runs none of its code — and tells you its size, how it's built, and whether it fits your graphics card.</p>
+<div style="display:flex;gap:6px"><input id="labrepo" placeholder="e.g. Qwen/Qwen3-8B" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn" onclick="modelLab()" style="padding:10px 14px">Check</button></div>
+<div id="labout" style="margin-top:10px"></div></div>
 <div class="card" id="braincard"><div class="meta">BRAVO is thinking with</div><div id="brainnow" style="font-size:20px;font-weight:700;margin:4px 0">…</div><div class="meta" id="brainwhy"></div></div>
 <div class="card"><b>🖥️ Free local brain</b> <span id="localst" class="meta"></span>
 <p class="meta">Runs on your PC's graphics card. Free, private, no key. BRAVO picks the strongest model your card can run (5–19 GB one-time download). It can search and read the web. Less capable than Claude.</p>
@@ -1960,6 +1969,15 @@ async function loadDevices(){const O=$("devlist");O.textContent="Looking…";
    c.appendChild(add);O.appendChild(c);});
   const n=el("div","meta","This list is look-only. BRAVO controls a device only after you add it to My devices below.");n.style.cssText="margin-top:8px;opacity:.7";O.appendChild(n);
  }catch(e){O.textContent="";O.appendChild(el("div","meta","Couldn't read the network list."));}}
+async function modelLab(){const q=$("labrepo").value.trim();if(!q)return;const O=$("labout");O.textContent="Reading its settings file…";
+ const r=await api("/api/modellab",{repo:q});O.textContent="";
+ if(!r.ok){O.appendChild(el("div","meta",r.message));return;}
+ const v=el("div",null,r.verdict_line);v.style.cssText="font-weight:700;margin-bottom:8px;color:"+(r.verdict=="fits"?"var(--ok)":r.verdict=="slow"?"var(--acc)":"var(--bad)");O.appendChild(v);
+ const a=r.arch;const size=a.experts?("~"+r.params_b+"B parameters, ~"+r.active_b+"B active per word ("+a.experts+" experts, "+a.experts_per_token+" used at a time)"):("~"+r.params_b+"B parameters");
+ [size,"Built as: "+a.class+(a.multimodal?" (text + images)":""),a.layers+" layers · width "+a.hidden+" · "+a.heads+" attention heads ("+a.kv_heads+" shared key/value)","Vocabulary: "+a.vocab.toLocaleString()+" tokens · context "+(a.context?a.context.toLocaleString():"?")+" tokens",
+  "Memory needed: "+r.memory_gb["16"]+" GB (16-bit) · "+r.memory_gb["8"]+" GB (8-bit) · "+r.memory_gb["4"]+" GB (4-bit)","Your PC: "+(r.vram_gb||"?")+" GB graphics memory · "+(r.ram_gb||"?")+" GB system memory"].forEach(t=>{const d=el("div","meta",t);d.style.marginTop="3px";O.appendChild(d);});
+ (r.notes||[]).forEach(t=>{const d=el("div","meta",t);d.style.cssText="margin-top:8px;color:var(--bad)";O.appendChild(d);});
+ const e=el("div","meta","Sizes are estimates from the model's shape.");e.style.cssText="margin-top:8px;opacity:.6";O.appendChild(e);}
 function smartForm(){const w=$("smartproto").value=="wol";$("smarthost").style.display=w?"none":"";$("smartmac").style.display=w?"":"none";}
 async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname").value,protocol:$("smartproto").value,host:$("smarthost").value,mac:$("smartmac").value});
  $("smartmsg").textContent=r.ok?"✓ Added "+r.device.name+".":(r.message||"Couldn't add that.");
