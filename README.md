@@ -15,7 +15,9 @@ report. Everything is logged, budgeted, and gated by your approval where it matt
 3. Paste your Anthropic API key when asked (typing is hidden).
 4. Answer **Y** to "Start BRAVO now?". A page with a **QR code** opens.
 5. Point your phone's camera at it (same Wi-Fi), tap the link, then Share → Add to Home Screen.
-6. Next time: double-click **BRAVO** on your Desktop.
+6. Next time: double-click **BRAVO** on your Desktop. It runs invisibly in the
+   background (no window to keep open); double-click again to reopen the page.
+   **BRAVO Stop** in the bravo folder stops it. Optional: auto-start with Windows.
 
 Run the installer again any time to update: your memory, reports and key are kept.
 
@@ -63,7 +65,8 @@ From the shell:
 | `bravo schedule NAME MINUTES "objective"` | recurring objective |
 | `bravo worker` | run due schedules (put it under systemd/launchd/tmux for unattended operation) |
 | `bravo memory "query"` | search long-term memory |
-| `bravo web` | phone screen on your home network |
+| `bravo web` | phone screen on your home network (+ runs schedules) |
+| `bravo stop` | stop a background BRAVO |
 | `bravo doctor` | check credentials, API reachability, sandbox mode and hardware |
 
 ## The team

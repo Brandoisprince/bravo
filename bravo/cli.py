@@ -8,6 +8,7 @@
     bravo worker               run due schedules in a loop (background operation)
     bravo doctor               check credentials, sandbox and hardware
     bravo web                  phone screen: open the printed link on your phone
+    bravo stop                 stop BRAVO when it runs in the background
 """
 from __future__ import annotations
 
@@ -149,6 +150,7 @@ def main(argv: list[str] | None = None) -> int:
     wb.add_argument("--port", type=int, default=8765)
     wb.add_argument("--no-browser", action="store_true", help="don't open the QR page on this computer")
     sub.add_parser("report").add_argument("id", type=int)
+    sub.add_parser("stop", help="stop a BRAVO that runs in the background")
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):  # never crash on a console that can't show ⚠ or ›
         if hasattr(stream, "reconfigure"):
@@ -176,6 +178,9 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(store.schedules(), indent=2, default=str)); return 0
     if cmd == "doctor":
         return doctor(settings)
+    if cmd == "stop":
+        from .web import stop_web
+        print(stop_web(settings)); return 0
     if cmd == "web":
         from .web import run_web
         run_web(settings, local=a.local, port=a.port, open_browser=not a.no_browser)

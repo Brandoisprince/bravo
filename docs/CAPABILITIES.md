@@ -24,3 +24,6 @@ Each item is covered by the test suite (`make test`) unless marked otherwise.
 | Scan-to-connect: QR code in terminal + /connect page (this PC only) | web.py | test_connect_page_*, test_terminal_qr |
 | Desktop icon, start-now prompt, START HERE guide | install_bravo.py | Linux-tested |
 | API key setup in the browser, live-validated, no restart | web.py /setkey, config.save_api_key | test_api_key_setup_from_computer_page |
+| Background mode (no window), log file, re-launch opens page, `bravo stop` | web.py run_web/stop_web | test_scheduler_runs_due_objectives_and_stop + manual |
+| Scheduled objectives run inside the server (continuous operation) | web.Jobs.start_scheduler | test_scheduler_runs_due_objectives_and_stop |
+| Auto-start with Windows | install_bravo.py | not yet run on Windows |

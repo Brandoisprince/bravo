@@ -117,3 +117,23 @@ def test_api_key_setup_from_computer_page(web, settings, tmp_path, monkeypatch):
     assert "ANTHROPIC_API_KEY=sk-ant-good" in text and "BRAVO_EFFORT=high" in text
     assert web("/api/state")["has_key"] is True
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
+
+def test_scheduler_runs_due_objectives_and_stop(settings, store, team, monkeypatch):
+    from bravo.web import serve, stop_web
+    store.add_schedule("nightly", "Build slugify", 60)
+    httpd = serve(settings, "127.0.0.1", 0,
+                  llm_factory=lambda s, st: ScriptedLLM(settings=s, store=st, handler=team))
+    jobs = httpd.RequestHandlerClass.jobs
+    jobs.start_scheduler(every_seconds=1)
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    for _ in range(100):
+        if any(j["status"] == "done" for j in jobs.jobs.values()):
+            break
+        time.sleep(0.05)
+    assert [j["kind"] for j in jobs.jobs.values()] == ["do"]
+    assert store.due_schedules() == []  # bumped to the next run
+    assert "stopping" in stop_web(settings, httpd.server_address[1])
+    t.join(5)
+    assert not t.is_alive()

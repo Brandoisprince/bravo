@@ -16,6 +16,7 @@ import json
 import queue
 import secrets
 import socket
+import sys
 import threading
 import time
 import traceback
@@ -133,6 +134,20 @@ class Jobs:
         self.q: queue.Queue[int] = queue.Queue()
         threading.Thread(target=self._worker, daemon=True).start()
 
+    def start_scheduler(self, every_seconds: int = 60) -> None:
+        """Run due scheduled objectives while the server is up (continuous operation)."""
+        def tick() -> None:
+            while True:
+                try:
+                    store = Store(self.settings.db_path)
+                    for sch in store.due_schedules():
+                        store.bump_schedule(sch["id"], sch["every_minutes"])
+                        self.submit("do", sch["objective"])
+                except Exception:  # noqa: BLE001 - never let the ticker die
+                    traceback.print_exc()
+                time.sleep(every_seconds)
+        threading.Thread(target=tick, daemon=True).start()
+
     def submit(self, kind: str, text: str) -> int:
         jid = next(self.ids)
         self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "queued",
@@ -161,7 +176,7 @@ class Jobs:
 
 def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""):
     class Handler(BaseHTTPRequestHandler):
-        server_version = "BRAVO/0.2"
+        server_version = "BRAVO/0.5"
 
         def log_message(self, fmt: str, *args: Any) -> None:  # keep the console quiet
             pass
@@ -264,12 +279,19 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if not text:
                     return self._json({"error": "empty message"}, 400)
                 return self._json({"job": jobs.submit("chat" if path == "/api/chat" else "do", text)})
+            if path == "/api/shutdown":
+                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                    return self._json({"error": "only from this computer"}, 403)
+                self._json({"message": "BRAVO is stopping."})
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
+                return None
             if path == "/api/decide":
                 store = Store(settings.db_path)
                 msg = apply_decision(settings, store, int(data["id"]), bool(data.get("approve")))
                 return self._json({"message": msg})
             return self._json({"error": "not found"}, 404)
 
+    Handler.jobs = jobs  # type: ignore[attr-defined]
     return Handler
 
 
@@ -288,33 +310,76 @@ def serve(settings: Settings, host: str = "0.0.0.0", port: int = 8765,
     return httpd
 
 
+def _quiet_console_freeze() -> None:
+    """Windows: clicking a console window ("QuickEdit") pauses the program. Turn that off."""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        k = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        h = k.GetStdHandle(-10)
+        mode = ctypes.c_uint32()
+        if k.GetConsoleMode(h, ctypes.byref(mode)):
+            k.SetConsoleMode(h, (mode.value & ~0x0040) | 0x0080)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _log_to_file(settings: Settings) -> None:
+    """Background mode (pythonw, no window): send all output to data/bravo.log."""
+    if sys.stdout is None or sys.stderr is None:
+        f = open(settings.home / "bravo.log", "a", encoding="utf-8", buffering=1)  # noqa: SIM115
+        sys.stdout = sys.stderr = f
+        print(f"\n--- BRAVO started {time.strftime('%Y-%m-%d %H:%M:%S')} ---")
+
+
+def stop_web(settings: Settings, port: int = 8765) -> str:
+    import urllib.request
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/api/shutdown", data=b"{}", method="POST",
+                                 headers={"X-Bravo-Key": get_token(settings),
+                                          "Content-Type": "application/json"})
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(req, timeout=5) as r:
+            return json.loads(r.read())["message"]
+    except OSError:
+        return "BRAVO isn't running."
+
+
 def run_web(settings: Settings, local: bool = False, port: int = 8765, open_browser: bool = True) -> None:
+    _log_to_file(settings)
+    _quiet_console_freeze()
     host = "127.0.0.1" if local else "0.0.0.0"
     token = get_token(settings)
     where = "127.0.0.1" if local else lan_ip()
     phone_url = f"http://{where}:{port}/#key={token}"
+    connect = f"http://127.0.0.1:{port}/connect"
     try:
         httpd = serve(settings, host, port, phone_url=phone_url)
     except OSError:
-        print(f"\nBRAVO is probably already running (port {port} is busy). "
-              f"Open http://127.0.0.1:{port}/connect on this computer.")
+        # Already running (e.g. the icon was double-clicked again): just show the page.
+        print(f"BRAVO is already running. Opening {connect}")
+        if open_browser:
+            import webbrowser
+            webbrowser.open(connect)
         return
+    httpd.RequestHandlerClass.jobs.start_scheduler()  # type: ignore[attr-defined]
     print("\n  BRAVO is running.\n")
     if not local:
         print("  Scan this with your phone's camera (same Wi-Fi):\n")
         print(qr_ascii(phone_url))
     print(f"  Phone link:  {phone_url}")
     print(f"  This PC:     http://127.0.0.1:{port}/#key={token}")
-    print("\n  Keep this window open while you use BRAVO. Close it (or Ctrl+C) to stop.")
+    print("\n  Stop BRAVO: Ctrl+C here, or `bravo stop`.")
     print("  If Windows asks about network access, allow it on Private networks.\n")
     if open_browser:
-        import threading as _t
         import webbrowser
-        _t.Timer(1.0, lambda: webbrowser.open(f"http://127.0.0.1:{port}/connect")).start()
+        threading.Timer(1.0, lambda: webbrowser.open(connect)).start()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        print("\nstopped.")
+        pass
+    print("stopped.")
 
 
 PAGE = r"""<!doctype html>

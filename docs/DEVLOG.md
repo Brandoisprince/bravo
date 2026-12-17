@@ -48,3 +48,14 @@
   validates it live against the API, writes .env, and applies it without a restart.
   Protected by the page key + loopback-only check. The phone shows a banner until a key exists.
 - Installer hides pip's noisy warnings unless the install fails, and explains the hidden prompt.
+
+## v0.5: always-on background BRAVO
+- Owner report: "every time I click Enter it disappears / closes". Phone did connect.
+  Causes: closing/clicking the console window (QuickEdit pauses Windows consoles;
+  closing the window kills BRAVO). Lesson: no user-facing console windows.
+- BRAVO now runs windowless (pythonw) from real Windows shortcuts; output goes to
+  data/bravo.log. Double-clicking again just reopens the page. `bravo stop` / "BRAVO Stop".
+- Optional auto-start at Windows login (Startup folder shortcut).
+- The web server now also runs due schedules: BRAVO works while you sleep without
+  a separate worker process.
+- Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
