@@ -1,6 +1,6 @@
 {
-  "build": 18,
-  "installer": "BRAVO-install-18.py",
-  "sha256": "c562b0afeccf133d31c999be04138cb0e74cc12cac54804ba1b0f428b47daafb",
-  "notes": "Send takes you to the Brain tab when BRAVO has no brain yet"
+  "build": 19,
+  "installer": "BRAVO-install-19.py",
+  "sha256": "a56edd360338e6eb3b071e2ac2da72fbbd7d8d92c1277ac4f0c5f23368444aa8",
+  "notes": "Progress bar while the free brain downloads"
 }
