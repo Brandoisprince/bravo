@@ -178,7 +178,7 @@ def act(action: str, arg: str = "", run: Runner = subprocess.run) -> str:
             run(["powercfg", "/setactive", "SCHEME_MIN"], capture_output=True, timeout=30, **NO_WINDOW)
             out.append("⚡ Power plan: High performance (switch back with 'Balanced' when on battery).")
         return "🚀 Boost done.\n" + "\n".join(out)
-    if not win and action in ("recycle", "power", "lock", "speak", "startup"):
+    if not win and action in ("recycle", "power", "lock", "speak", "startup", "notify"):
         return "That one works on Windows only."
     if action == "recycle":
         _ps("Clear-RecycleBin -Force -ErrorAction SilentlyContinue", run)
@@ -199,6 +199,15 @@ def act(action: str, arg: str = "", run: Runner = subprocess.run) -> str:
         _ps("Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer)"
             f".Speak('{text}')", run)
         return "🔊 Said it out loud on the PC."
+    if action == "notify":
+        text = " ".join(arg.split())[:300]
+        if not text:
+            return "Type something to show on the PC screen."
+        try:
+            subprocess.Popen(notify_command(text), **NO_WINDOW)  # fire-and-forget: don't block BRAVO
+        except Exception as e:  # noqa: BLE001
+            return f"Couldn't show it: {type(e).__name__}"
+        return "💬 Popped it up on the PC screen."
     if action == "open":
         if not arg.startswith(("http://", "https://")):
             return "Give a web address starting with https://"
@@ -209,6 +218,18 @@ def act(action: str, arg: str = "", run: Runner = subprocess.run) -> str:
     if action == "end":
         return end_process(int(arg or 0))
     return f"Unknown action: {action}"
+
+
+def notify_command(text: str) -> list[str]:
+    """A PowerShell tray-balloon pop-up on the PC. Works on Windows Home and Pro (no extra install)."""
+    safe = text.replace("'", "''")
+    ps = ("Add-Type -AssemblyName System.Windows.Forms;"
+          "Add-Type -AssemblyName System.Drawing;"
+          "$n=New-Object System.Windows.Forms.NotifyIcon;"
+          "$n.Icon=[System.Drawing.SystemIcons]::Information;$n.Visible=$true;"
+          f"$n.ShowBalloonTip(10000,'BRAVO','{safe}',[System.Windows.Forms.ToolTipIcon]::Info);"
+          "Start-Sleep -Seconds 11;$n.Dispose()")
+    return ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps]
 
 
 def end_process(pid: int) -> str:

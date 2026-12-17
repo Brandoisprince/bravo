@@ -65,6 +65,10 @@ CREATE TABLE IF NOT EXISTS schedules (
 CREATE TABLE IF NOT EXISTS chat (
   id INTEGER PRIMARY KEY, role TEXT NOT NULL, content TEXT NOT NULL, created REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS todos (
+  id INTEGER PRIMARY KEY, text TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+  created REAL NOT NULL, done_at REAL
+);
 """
 
 
@@ -271,3 +275,21 @@ class Store:
     def chat_history(self, limit: int = 20) -> list[dict]:
         rows = self._all("SELECT role, content FROM chat ORDER BY id DESC LIMIT ?", limit)
         return list(reversed(rows))
+
+    # ---- to-do list (things to do; the owner can tick them off or hand one to the team) ----
+    def add_todo(self, text: str) -> int:
+        return self._insert("INSERT INTO todos(text, done, created) VALUES (?,0,?)", text.strip()[:500], _now())
+
+    def todos(self, include_done: bool = False, limit: int = 100) -> list[dict]:
+        where = "" if include_done else " WHERE done=0"
+        return self._all(f"SELECT * FROM todos{where} ORDER BY done, id DESC LIMIT ?", limit)
+
+    def todo(self, tid: int) -> dict | None:
+        return self._one("SELECT * FROM todos WHERE id=?", tid)
+
+    def complete_todo(self, tid: int, done: bool = True) -> None:
+        self.db.execute("UPDATE todos SET done=?, done_at=? WHERE id=?",
+                        (1 if done else 0, _now() if done else None, tid))
+
+    def delete_todo(self, tid: int) -> None:
+        self.db.execute("DELETE FROM todos WHERE id=?", (tid,))

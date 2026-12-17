@@ -248,3 +248,12 @@ as "lesson" memories so the agents learn from them.
   of looping "Updating…". Auto-update stops retrying a build that already stalled.
 - This is the fix for the build-28 trap seen in the field: free-thinking kept old BRAVO "busy",
   blocking its own update; now BRAVO tells the owner how to recover.
+
+## Build 45: talk to the PC + a to-do list with a task-completer
+- BRAVO can now pop a message on the PC screen: a PowerShell tray balloon (NotifyIcon,
+  works on Windows Home and Pro, no install). pc.act("notify", text) + pc.notify_command().
+- New "✅ To-do" tab on the phone: add/tick/delete tasks (todos table in the store),
+  "📺 Show on PC" pops the task on screen (optionally speaks it), and "🤖 BRAVO do it"
+  hands the task straight to the team as a `do` job — a one-tap task-completer.
+- Also "💬 Pop a message on the PC screen" from the phone (/api/say), optional 🔊 speak.
+- Off Windows every route answers cleanly ("works on Windows only") so tests stay green.

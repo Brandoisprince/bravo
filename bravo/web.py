@@ -724,6 +724,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/pc":
                 from . import pc
                 return self._json(pc.status())
+            if path == "/api/todos":
+                return self._json({"todos": store.todos()})
             if path == "/api/owner":
                 from . import persona
                 return self._json({"text": persona.owner_context(settings)})
@@ -884,6 +886,42 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 set_env_value(settings.env_path or Path(".env").resolve(), "BRAVO_LOCAL_MODEL",
                               local.cloud_model() if which == "cloud" else "")
                 return self._json({"message": jobs.setup_local()})
+            if path.startswith("/api/todo"):
+                from . import pc
+                if path == "/api/todo/add":
+                    t = str(data.get("text", "")).strip()
+                    if not t:
+                        return self._json({"error": "empty"}, 400)
+                    return self._json({"id": store.add_todo(t)})
+                if path == "/api/todo/done":
+                    store.complete_todo(int(data["id"]), bool(data.get("done", True)))
+                    return self._json({"ok": True})
+                if path == "/api/todo/delete":
+                    store.delete_todo(int(data["id"]))
+                    return self._json({"ok": True})
+                if path == "/api/todo/push":  # show this task on the PC screen (and optionally say it)
+                    td = store.todo(int(data["id"]))
+                    if not td:
+                        return self._json({"message": "That task is gone."})
+                    store.audit(None, "owner", "todo.push", td["text"][:80])
+                    msg = pc.act("notify", "To do: " + td["text"])
+                    if data.get("speak"):
+                        pc.act("speak", td["text"])
+                    return self._json({"message": msg})
+                if path == "/api/todo/do":  # hand the task to BRAVO's team to complete
+                    td = store.todo(int(data["id"]))
+                    if not td:
+                        return self._json({"message": "That task is gone."})
+                    return self._json({"job": jobs.submit("do", td["text"])})
+                return self._json({"error": "unknown"}, 400)
+            if path == "/api/say":  # pop any message on the PC screen from the phone
+                from . import pc
+                text = str(data.get("text", ""))
+                store.audit(None, "owner", "pc.say", text[:80])
+                msg = pc.act("notify", text)
+                if data.get("speak"):
+                    pc.act("speak", text)
+                return self._json({"message": msg})
             if path == "/api/pc/act":  # the owner's tap on the PC tab is the approval
                 from . import pc
                 action, arg = str(data.get("action", "")), str(data.get("arg", ""))[:500]
@@ -1285,7 +1323,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 </style></head><body>
 <header><h1>BRAVO<small id="state">connecting…</small><button id="voicebtn" onclick="voiceToggle()" title="Read replies out loud" style="float:right;background:none;border:0;font-size:22px;cursor:pointer">🔇</button></h1>
 <nav><button data-t="chat" class="on">Chat</button><button data-t="mind">💭 Mind</button><button data-t="pc">💻 PC</button><button data-t="brief">Brief</button>
-<button data-t="brain">🧠 Brain</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
+<button data-t="brain">🧠 Brain</button><button data-t="todo">✅ To-do</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
 <div id="keybox"><p><b>This BRAVO icon doesn't have its key.</b><br>Easy fix: open BRAVO in <b>Safari</b> (where it already works), then tap Share → <b>Add to Home Screen</b> again, and delete this old icon.</p>
 <p class="meta">Or scan the QR code on the PC's BRAVO page, or paste the key here:</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
@@ -1410,6 +1448,14 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <button class="btn alt" onclick="testBrain()" style="width:100%;padding:12px;margin-top:4px">⚡ Test the brain</button><div id="testmsg" class="meta" style="margin-top:6px;white-space:pre-wrap"></div></div>
 </section>
 <section id="approvals"><div id="apps"></div></section>
+<section id="todo">
+<div class="card"><b>💬 Pop a message on the PC screen</b>
+<p class="meta">Type something and it shows up as a pop-up on your computer right now (and can read it aloud). Great for notes-to-self or reminders while you're away from the keyboard.</p>
+<div style="display:flex;gap:6px;margin-top:6px"><input id="saybox" placeholder="Show this on the PC…" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="sayPC(false)" style="padding:10px 14px">💬</button><button class="btn alt" onclick="sayPC(true)" style="padding:10px 14px" title="Show and say it">🔊</button></div>
+<div id="saymsg" class="meta" style="margin-top:6px"></div></div>
+<div class="card"><b>✅ Things to do</b>
+<div style="display:flex;gap:6px;margin-top:6px"><input id="todobox" placeholder="Add a task…" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px" onkeydown="if(event.key=='Enter')addTodo()"><button class="btn" onclick="addTodo()" style="padding:10px 14px">Add</button></div>
+<div id="todolist" style="margin-top:10px"></div></div></section>
 <section id="work"><div id="objs"></div><div class="card" id="reportbox" style="display:none"><pre id="report"></pre></div></section>
 </main>
 <div class="composer" id="composer"><textarea id="box" placeholder="Talk to BRAVO…"></textarea>
@@ -1429,7 +1475,7 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -1650,6 +1696,20 @@ async function runDemo(id){const o=$("labdemoout");o.style.display="block";o.tex
 async function marathon(){const on=$("marbtn").textContent.includes("Stop");const r=await api("/api/marathon",on?{stop:true}:{hours:+$("marhours").value});$("marmsg").textContent=r.message;labLoad();}
 async function labAsk(){const q=$("labq").value.trim();if(!q)return;if(noBrain){openTab("brain");return;}$("labq").value="";const r=await api("/api/lab",{text:q});pending=r.job;lastJob=null;openTab("chat");refresh();}
 async function labAuth(){const r=await api("/api/lab/authorize",{name:$("labname").value,scope:$("labscope").value});$("marmsg").textContent=r.message;$("labname").value=$("labscope").value="";labLoad();}
+async function sayPC(speak){const t=$("saybox").value.trim();if(!t)return;const r=await api("/api/say",{text:t,speak:speak});$("saymsg").textContent=r.message;$("saybox").value="";}
+async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";await api("/api/todo/add",{text:t});loadTodos();}
+async function loadTodos(){try{const r=await api("/api/todos");const L=$("todolist");L.textContent="";
+ if(!r.todos.length){L.appendChild(el("div","empty","Nothing to do yet. Add a task above."));return;}
+ r.todos.forEach(t=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
+  const row=el("div");row.style.cssText="display:flex;align-items:center;gap:8px";
+  const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px";chk.onclick=async()=>{await api("/api/todo/done",{id:t.id,done:!t.done});loadTodos();};
+  const txt=el("div",null,t.text);txt.style.cssText="flex:1"+(t.done?";opacity:.5;text-decoration:line-through":"");
+  row.append(chk,txt);c.appendChild(row);
+  const act=el("div","row");act.style.marginTop="8px";
+  const push=el("button","btn alt","📺 Show on PC");push.onclick=async()=>{const x=await api("/api/todo/push",{id:t.id});$("saymsg").textContent=x.message;openTab("todo");};
+  const dob=el("button","btn alt","🤖 BRAVO do it");dob.onclick=async()=>{if(noBrain){openTab("brain");return;}const x=await api("/api/todo/do",{id:t.id});pending=x.job;openTab("chat");refresh();};
+  const del=el("button","btn alt","🗑️");del.onclick=async()=>{await api("/api/todo/delete",{id:t.id});loadTodos();};
+  act.append(push,dob,del);c.appendChild(act);L.appendChild(c);});}catch(e){}}
 async function fleetAdd(){$("fleetmsg").textContent="Checking that PC…";const r=await api("/api/fleet/add",{code:$("fleetcode").value});$("fleetmsg").textContent=r.message;if(r.message.startsWith("✓"))$("fleetcode").value="";fleetLoad();}
 async function fleetRemove(n){if(!confirm("Remove "+n.name+" from the fleet?"))return;await api("/api/fleet/remove",{url:n.url});fleetLoad();}
 async function fleetAct(n,a,arg,ask){if(ask&&!confirm(ask))return;if(a=="speak"){arg=prompt("What should "+n.name+" say?");if(!arg)return;}

@@ -1,6 +1,6 @@
 {
-  "build": 44,
-  "installer": "BRAVO-install-44.py",
-  "sha256": "374b2c64a23e1ac40bf56f18c33ef27f0a4a8740a5d916daf3a9dbb343da1c04",
-  "notes": "BRAVO now tells you when an update got stuck and how to fix it on the PC"
+  "build": 45,
+  "installer": "BRAVO-install-45.py",
+  "sha256": "9bd75740bcc9fd39d74c4f84abfed741382871d49929fd47ec46747d281344fd",
+  "notes": "Talk to the PC screen + a to-do list with a one-tap task-completer"
 }
