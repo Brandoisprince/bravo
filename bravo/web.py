@@ -413,7 +413,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
         def do_GET(self) -> None:
             path = self.path.split("?", 1)[0]
             if path in ("/", "/index.html"):
-                return self._send(200, PAGE.encode(), "text/html; charset=utf-8")
+                return self._send(200, PAGE.replace("@@BUILD@@", str(BUILD)).encode(), "text/html; charset=utf-8")
             if path == "/connect":  # contains the key: this computer only
                 if self.client_address[0] not in ("127.0.0.1", "::1"):
                     return self._send(403, b"open /connect on the computer running BRAVO", "text/plain")
@@ -616,6 +616,8 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
         return
     httpd.RequestHandlerClass.jobs.start_scheduler()  # type: ignore[attr-defined]
     httpd.RequestHandlerClass.jobs.check_claude_at_start()  # type: ignore[attr-defined]
+    from . import local
+    threading.Thread(target=local.warm_up, daemon=True).start()  # first reply comes faster
     httpd.updates.start_auto()  # type: ignore[attr-defined]
     print("\n  BRAVO is running.\n")
     if not local:
@@ -714,6 +716,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <button id="teambtn" class="btn alt" title="Run as a full objective" onclick="send('do')">Team</button><button id="sendbtn" class="btn" onclick="send('chat')">Send</button></div>
 <script>
 const $=id=>document.getElementById(id);
+const PAGE_BUILD=+"@@BUILD@@";
 let key=new URLSearchParams(location.hash.slice(1)).get("key")||localStorage.getItem("bravoKey")||"";
 if(location.hash.includes("key=")){localStorage.setItem("bravoKey",key);history.replaceState(null,"",location.pathname);}
 let pending=null,lastJob=null;
@@ -743,6 +746,7 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
 }
 async function refresh(){try{const s=await api("/api/state");
  $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});
+ if(PAGE_BUILD&&s.build!=PAGE_BUILD){location.reload();return;}  // BRAVO updated: load the new screen
  const was=+(localStorage.getItem("bravoBuild")||0);localStorage.setItem("bravoBuild",s.build);
  if(was&&s.build>was){const u=$("upd");u.style.display="block";u.style.background="#12391f";u.style.color="#aff5b4";
   u.textContent="✓ BRAVO updated: build "+was+" → build "+s.build;setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},12000);}

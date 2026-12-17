@@ -162,3 +162,9 @@ def test_fix_api_key_from_phone(web, settings, monkeypatch, tmp_path):
     r = web("/api/key", {"key": " sk-ant-good\n"})
     assert r["ok"] and "ANTHROPIC_API_KEY=sk-ant-good" in (tmp_path / ".env").read_text()
     assert web("/api/state")["has_key"] is True
+
+
+def test_page_knows_its_build_and_reloads_after_update(web):
+    from bravo import BUILD
+    page = web("/")
+    assert f'const PAGE_BUILD=+"{BUILD}"' in page and "location.reload()" in page

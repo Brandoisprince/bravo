@@ -33,6 +33,8 @@ def ollama(monkeypatch):
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             seen.append(body)
+            if self.path == "/api/generate":
+                return self._send({"model": body["model"], "done": True})
             if self.path == "/api/pull":
                 self.send_response(200)
                 self.end_headers()
@@ -238,3 +240,12 @@ def test_switch_to_ollama_cloud_and_back(ollama, settings, monkeypatch, tmp_path
     set_env_value(settings.env_path, "BRAVO_LOCAL_MODEL", "")
     assert local.local_model() == "qwen3:8b"
     monkeypatch.delenv("BRAVO_LOCAL_MODEL")
+
+
+def test_warm_up_and_keep_alive(ollama, settings, store):
+    seen, _ = ollama
+    assert local.warm_up() is True
+    assert seen[-1] == {"model": "qwen3:8b", "keep_alive": "30m"}
+    local.OllamaLLM(settings, store).respond(agent="director", oid=None, system="s",
+                                            messages=[{"role": "user", "content": "hi"}])
+    assert seen[-1]["keep_alive"] == "30m"

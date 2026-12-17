@@ -35,6 +35,20 @@ SIZE_GB = {"qwen3:8b": 5, "qwen3:14b": 9, "qwen3:30b": 19}
 DEFAULT_CLOUD_MODEL = "gpt-oss:120b-cloud"
 
 
+KEEP_ALIVE = "30m"  # keep the model loaded on the graphics card between messages (fast replies)
+
+
+def warm_up() -> bool:
+    """Load the model onto the graphics card ahead of the first message (an empty request does that)."""
+    if is_cloud(local_model()) or not local_ready():
+        return False
+    try:
+        with _req("/api/generate", {"model": local_model(), "keep_alive": KEEP_ALIVE}, timeout=300):
+            return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def cloud_model() -> str:
     return os.environ.get("BRAVO_CLOUD_MODEL", "").strip() or DEFAULT_CLOUD_MODEL
 
@@ -205,7 +219,7 @@ class OllamaLLM(LLM):
     def _call(self, *, agent: str, model: str, system: str, messages: list,
               tools: list, schema: dict | None) -> Any:
         body: dict[str, Any] = {"model": model, "messages": to_ollama(system, messages), "stream": False,
-                                "options": {"num_ctx": 16384}}
+                                "options": {"num_ctx": 16384}, "keep_alive": KEEP_ALIVE}
         t = to_ollama_tools(tools)
         if t:
             body["tools"] = t
