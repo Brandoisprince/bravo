@@ -1,6 +1,6 @@
 {
-  "build": 29,
-  "installer": "BRAVO-install-29.py",
-  "sha256": "e334cec7f271a0834c7bb147f3f4053c9a618ebffbf6acfdeddcc09f9c05f596",
-  "notes": "Mind tab: BRAVO thinks freely on its own, and you can watch it think"
+  "build": 30,
+  "installer": "BRAVO-install-30.py",
+  "sha256": "5629cfe5525409fa23c42b4a9c30d73c716f6788759e99e028b4d64b5ee7e3ac",
+  "notes": "PC tab: live stats, Boost, clean-up, power modes, make the PC talk"
 }
