@@ -1,6 +1,6 @@
 {
-  "build": 40,
-  "installer": "BRAVO-install-40.py",
-  "sha256": "c11162535e9465ee75b3edba9e125dac98a017aea70353e21c7d7a1c5fc9e0d6",
-  "notes": "Cyber Lab safe demo: data-exfiltration detector on synthetic traffic (beaconing, DNS tunnelling)"
+  "build": 41,
+  "installer": "BRAVO-install-41.py",
+  "sha256": "142e661cc6b7baeb41c84a332bcb971a2dbc01e31f743f57a644fdbd47fd8968",
+  "notes": "Cyber Lab safe demo: worm spread and containment simulator (patch + segment)"
 }
