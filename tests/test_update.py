@@ -40,8 +40,14 @@ def feed(monkeypatch):
 
 
 def test_no_feed_means_no_update(monkeypatch):
-    monkeypatch.delenv("BRAVO_UPDATE_URL", raising=False)
+    monkeypatch.setenv("BRAVO_UPDATE_URL", "")  # owner can switch the feed off
     assert updater.check() is None
+
+
+def test_default_feed_is_the_github_repo(monkeypatch):
+    monkeypatch.delenv("BRAVO_UPDATE_URL", raising=False)
+    assert updater.feed_url().startswith("https://raw.githubusercontent.com/")
+    assert updater.feed_url().endswith("/updates/latest.json")
 
 
 def test_check_offers_only_newer_builds(feed):

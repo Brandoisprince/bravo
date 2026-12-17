@@ -18,9 +18,11 @@ def test_release_builds_installer_and_feed(tmp_path):
     assert "bravo/__init__.py" in files and "release/installer_template.py" in files
     assert not any(f == ".env" or f.startswith(("data/", ".venv/", ".git/", "dist/")) for f in files)
 
-    assert mod.main(["--out", str(tmp_path), "--notes", "test"]) == 0
+    assert mod.main(["--out", str(tmp_path), "--feed-dir", str(tmp_path / "feed"), "--notes", "test"]) == 0
     inst = tmp_path / f"BRAVO-install-{BUILD}.py"
     feed = json.loads((tmp_path / "updates" / "latest.json").read_text())
     assert feed["build"] == BUILD and feed["installer"] == inst.name
     assert feed["sha256"] == hashlib.sha256((tmp_path / "updates" / inst.name).read_bytes()).hexdigest()
     assert f"BUILD = {BUILD}" in inst.read_text(encoding="utf-8")
+    assert (tmp_path / "feed" / "latest.json").read_text() == (tmp_path / "updates" / "latest.json").read_text()
+    assert not any(f.startswith("updates/") for f in files)  # never embed old installers

@@ -25,7 +25,7 @@ from . import BUILD
 from .config import Settings
 
 # Baked into each build once a public update feed exists; .env can override.
-DEFAULT_FEED = ""
+DEFAULT_FEED = "https://raw.githubusercontent.com/Brandoisprince/bravo/main/updates/latest.json"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 

@@ -24,7 +24,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP_DIRS = {".git", ".venv", "data", "dist", "__pycache__", ".pytest_cache"}
+SKIP_DIRS = {"updates", ".git", ".venv", "data", "dist", "__pycache__", ".pytest_cache"}
 SKIP_FILES = {".env"}
 
 
@@ -59,6 +59,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--notes", default="")
     ap.add_argument("--out", default=str(ROOT / "dist"))
+    ap.add_argument("--feed-dir", default=str(ROOT / "updates"),
+                    help="committed folder GitHub serves as the update feed ('' to skip)")
     a = ap.parse_args(argv)
     build = current_build()
     dist = Path(a.out)
@@ -78,6 +80,13 @@ def main(argv: list[str] | None = None) -> int:
         "build": build, "installer": name,
         "sha256": hashlib.sha256(data).hexdigest(), "notes": a.notes}, indent=2) + "\n",
         encoding="utf-8")
+    if a.feed_dir:  # the folder pushed to GitHub: every BRAVO checks it every 6 h
+        feed = Path(a.feed_dir)
+        feed.mkdir(parents=True, exist_ok=True)
+        for old in feed.glob("BRAVO-install-*"):
+            old.unlink()
+        for f in (dist / "updates").iterdir():
+            (feed / f.name).write_bytes(f.read_bytes())
     print(f"release build {build}: {dist / name} ({len(data) // 1024} KB) + updates/latest.json")
     return 0
 
