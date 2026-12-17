@@ -221,10 +221,28 @@ class Jobs:
                         store.bump_schedule(sch["id"], sch["every_minutes"])
                         self.submit("do", sch["objective"])
                     self.morning_tick(store)
+                    self.security_tick(store)
                 except Exception:  # noqa: BLE001 - never let the ticker die
                     traceback.print_exc()
                 time.sleep(every_seconds)
         threading.Thread(target=tick, daemon=True).start()
+
+    security_port = 0
+    security_last: list = []
+    security_at = 0.0
+
+    def security_tick(self, store: Store, every: float = 1800, force: bool = False) -> list:
+        """Read-only security watch every 30 minutes; anything new and wrong becomes an alert."""
+        from . import security
+        if not force and time.time() - self.security_at < every:
+            return self.security_last
+        self.security_at = time.time()
+        checks = security.run_checks(self.settings.home, self.security_port)
+        self.security_last = checks
+        for c in security.problems(checks):
+            store.remember("alert", f"{c['name']}: {c['detail'][:90]}", c["detail"] + ("\nFix: " + c["fix"] if c["fix"] else ""),
+                           tags="security", source="bravo")
+        return checks
 
     def morning_tick(self, store: Store) -> None:
         """Make the day's morning brief at the chosen time (and say it out loud on the PC if asked)."""
@@ -514,6 +532,22 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/owner":
                 from . import persona
                 return self._json({"text": persona.owner_context(settings)})
+            if path == "/api/security":
+                from . import security
+                checks = jobs.security_tick(store, force=True)
+                return self._json({"checks": checks, "text": security.text(checks)})
+            if path == "/api/inventory":
+                from . import security
+                return self._json(security.inventory())
+            if path == "/api/inventory/all":  # this PC + every fleet PC, as one document
+                from . import fleet, security
+                items = [security.inventory()]
+                for n in fleet.nodes(settings):
+                    try:
+                        items.append(fleet.call(n["url"], n["key"], "/api/inventory", timeout=30))
+                    except Exception:  # noqa: BLE001
+                        items.append({"name": n["name"], "offline": True})
+                return self._json({"text": security.inventory_text(items)})
             if path == "/api/fleet/hello":
                 from . import fleet
                 return self._json({"name": fleet.machine_name(), "build": BUILD})
@@ -702,6 +736,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"ok": True})
             if path == "/api/mind/think":
                 return self._json({"job": jobs.submit("think", str(data.get("about", ""))[:500])})
+            if path == "/api/security/accept":  # owner says: the current admin list is fine
+                from . import security
+                security.accept_baseline(settings.home)
+                store.audit(None, "owner", "security.baseline_accepted", "")
+                return self._json({"message": "✓ Current setup remembered as normal."})
             if path == "/api/morning":  # make a fresh brief right now
                 from . import morning
                 return self._json({"text": morning.make(store)})
@@ -822,6 +861,7 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
             import webbrowser
             webbrowser.open(connect)
         return
+    httpd.RequestHandlerClass.jobs.security_port = httpd.server_address[1]  # type: ignore[attr-defined]
     httpd.RequestHandlerClass.jobs.start_scheduler()  # type: ignore[attr-defined]
     httpd.RequestHandlerClass.jobs.check_claude_at_start()  # type: ignore[attr-defined]
     httpd.RequestHandlerClass.jobs.start_mind()  # type: ignore[attr-defined]
@@ -978,6 +1018,13 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div style="display:flex;gap:6px;margin-top:8px"><input id="pcurl" placeholder="Open a website on the PC: https://…" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="pcAct('open',$('pcurl').value)" style="padding:10px 14px">🌐</button></div>
 <div class="row"><button class="btn alt" onclick="pcAct('lock','','Lock the PC now?')">🔒 Lock PC</button></div></div>
 <div class="card" id="pcmsg" style="display:none;white-space:pre-wrap"></div>
+<div class="card"><b>🛡️ Security watch</b>
+<p class="meta">BRAVO checks every 30 minutes, read-only (it never changes a setting): what's using the graphics card and who started it, risky doors open to your network, firewall, antivirus, disk encryption, new admin accounts. Problems show up in your morning brief.</p>
+<button class="btn" onclick="secCheck()" style="width:100%;padding:14px;margin-top:6px">🛡️ Check security now</button>
+<div id="secbox" style="display:none;margin-top:8px"></div>
+<button class="btn alt" onclick="invAll()" style="width:100%;padding:12px;margin-top:8px">📋 Hardware inventory (all PCs) for Claude</button>
+<div id="invbox" style="display:none;margin-top:8px"><textarea id="invtext" readonly style="width:100%;height:200px;box-sizing:border-box;font:12px ui-monospace,monospace;border-radius:10px;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--line)"></textarea>
+<button class="btn" onclick="copyBox('invtext','invmsg')" style="width:100%;padding:12px;margin-top:6px">📋 Copy</button><div id="invmsg" class="meta"></div></div></div>
 <div class="card"><b>🛰️ Fleet: all your PCs</b>
 <p class="meta">Control your other PCs from here too. On each other PC: open BRAVO → 💻 PC → Show this PC's code → Copy, then paste it below. Same Wi-Fi needed. A code is a full key to that PC: only share it between your own machines.</p>
 <div style="display:flex;gap:6px"><input id="fleetcode" placeholder="Paste a PC's code: BRAVO-…" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="fleetAdd()" style="padding:10px 14px">Add</button></div>
@@ -1198,6 +1245,14 @@ async function fleetLoad(){try{const r=await api("/api/fleet");fleetMe=r.me;cons
   const row=el("div","row");[["🚀","boost","","Boost "+n.name+"?"],["🧹","clean_temp"],["🔒","lock","","Lock "+n.name+"?"],["🔊","speak"],["✕","remove"]].forEach(([t,a,arg,ask])=>{
    const b=el("button","btn alt",t);b.onclick=()=>a=="remove"?fleetRemove(n):fleetAct(n,a,arg,ask);row.appendChild(b);});
   c.appendChild(row);L.appendChild(c);});}catch(e){}}
+async function secCheck(){const b=$("secbox");b.style.display="block";b.textContent="Checking (takes a few seconds)…";
+ const r=await api("/api/security");b.textContent="";const col={ok:"#3fb950",warn:"#d29922",bad:"#f85149",info:"var(--dim)"},ic={ok:"✅",warn:"⚠️",bad:"❌",info:"ℹ️"};
+ r.checks.forEach(c=>{const d=el("div");d.style.cssText="margin:8px 0";const h=el("div",null,ic[c.level]+" "+c.name);h.style.color=col[c.level];h.style.fontWeight="600";
+  d.appendChild(h);d.appendChild(el("div","meta",c.detail));if(c.fix)d.appendChild(el("div",null,"Fix: "+c.fix));b.appendChild(d);});
+ if(r.checks.some(c=>c.name=="Admin accounts"&&c.level=="bad")){const a=el("button","btn alt","Accept current setup (I added that admin)");a.style.cssText="width:100%;padding:12px";
+  a.onclick=async()=>{if(!confirm("Only if YOU added the new admin account. Accept it as normal?"))return;const x=await api("/api/security/accept",{});alert(x.message);secCheck();};b.appendChild(a);}}
+async function invAll(){$("invbox").style.display="block";$("invtext").value="Collecting from every PC…";const r=await api("/api/inventory/all");$("invtext").value=r.text;}
+async function copyBox(id,msg){const t=$(id);try{await navigator.clipboard.writeText(t.value);}catch(e){t.focus();t.select();document.execCommand("copy");}$(msg).textContent="✓ Copied. Paste it to Claude.";}
 async function fleetAdd(){$("fleetmsg").textContent="Checking that PC…";const r=await api("/api/fleet/add",{code:$("fleetcode").value});$("fleetmsg").textContent=r.message;if(r.message.startsWith("✓"))$("fleetcode").value="";fleetLoad();}
 async function fleetRemove(n){if(!confirm("Remove "+n.name+" from the fleet?"))return;await api("/api/fleet/remove",{url:n.url});fleetLoad();}
 async function fleetAct(n,a,arg,ask){if(ask&&!confirm(ask))return;if(a=="speak"){arg=prompt("What should "+n.name+" say?");if(!arg)return;}

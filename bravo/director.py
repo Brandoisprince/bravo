@@ -41,6 +41,11 @@ def owner_profile(store: Store) -> list[str]:
     return [r["body"] for r in reversed(rows)]
 
 
+def _security_text(orch: Orchestrator) -> str:
+    from . import security
+    return security.text(security.run_checks(orch.settings.home))
+
+
 def director_turn(orch: Orchestrator, line: str) -> str:
     """Send one owner message to the Director; it may launch objectives. Raises on API errors."""
     store = orch.store
@@ -97,6 +102,13 @@ def director_turn(orch: Orchestrator, line: str) -> str:
                            "last 24h briefing.",
             "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
         }, lambda _a: status_text(store) + "\n\n" + briefing(store)),
+        "security_check": ({
+            "name": "security_check",
+            "description": "Read-only security check of this PC: what uses the GPU and who started it, "
+                           "risky open network ports, firewall, antivirus, disk encryption, new admin "
+                           "accounts. Use when the owner asks if the PC/GPU/network is safe. Changes nothing.",
+            "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+        }, lambda _a: _security_text(orch)),
     }
     profile = owner_profile(store)
     prompt = (("What you already know about the owner:\n" + "\n".join(f"- {f}" for f in profile)

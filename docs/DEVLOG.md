@@ -176,3 +176,10 @@ as "lesson" memories so the agents learn from them.
   thoughts, findings, finished and waiting work, PC health, one question. Ready daily at
   `BRAVO_MORNING_AT` (default 07:30); `BRAVO_MORNING_SPEAK=on` also says it on the PC.
 - Not yet verified on real hardware: two real Windows PCs on one Wi-Fi.
+
+## Build 36: security watch + hardware inventory
+- `bravo/security.py`: read-only checks (GPU processes with owner and memory, miner detection,
+  risky listening ports incl. an exposed Ollama, firewall, Defender, BitLocker, admin-account
+  baseline) every 30 minutes; new problems become alerts in the morning brief.
+- One-tap hardware inventory of every fleet PC, as text to paste to Claude.
+- Director tool `security_check`. Architecture doc: docs/BRAVO_SECURITY_ARCHITECTURE.md.

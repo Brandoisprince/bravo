@@ -64,11 +64,14 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
     running = store._all("SELECT text FROM objectives WHERE status IN ('open','running') LIMIT 3")
     if running:
         parts.append("Still working on: " + "; ".join(r["text"][:80] for r in running) + ".")
+    alerts = store._all("SELECT title FROM memory WHERE kind='alert' AND created>=? ORDER BY id DESC LIMIT 3", since)
+    if alerts:
+        parts.append("Security: " + "; ".join(a["title"] for a in alerts) + ". Details in PC, Security watch.")
     waiting = store.approvals()
     if waiting:
         n = len(waiting)
         parts.append(f"{n} thing{'s' * (n > 1)} waiting for your OK in Approvals.")
-    if not (thoughts or found or done or running or waiting):
+    if not (thoughts or found or done or running or waiting or alerts):
         parts.append("Quiet night: nothing new. Turn on free thinking in the Mind tab and I'll have something for you tomorrow.")
     if pc_line:
         parts.append(pc_line)
