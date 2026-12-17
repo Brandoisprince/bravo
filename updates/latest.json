@@ -1,6 +1,6 @@
 {
-  "build": 60,
-  "installer": "BRAVO-install-60.py",
-  "sha256": "9cd3b0700094f828e26d04c6275e41350854a34d09990522eff7512674119e86",
-  "notes": "Daily morning nudge: BRAVO reminds you on the PC which leads to follow up and tasks to do"
+  "build": 61,
+  "installer": "BRAVO-install-61.py",
+  "sha256": "6da1918c35404ec48abe28a2274d2f9df084818e2100b7af4236dd029ba25510",
+  "notes": "Money documents now save as clean printable pages (open and Save as PDF)"
 }

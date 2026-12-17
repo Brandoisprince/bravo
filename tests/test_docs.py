@@ -6,10 +6,22 @@ from tests.test_web import web, wait  # noqa: F401  (reuse the live-server fixtu
 def test_save_and_list_documents(settings):
     assert docs.list_documents(settings) == []            # nothing yet, folder may not exist
     p = docs.save_document(settings, "invoice", "Amount due: $500", "Invoice for Dave")
-    assert p.exists() and p.read_text().startswith("Amount due")
+    body = p.read_text()
+    assert p.exists() and p.suffix == ".html"             # printable page, not a plain .txt
+    assert "Amount due: $500" in body and "<title>Invoice for Dave</title>" in body
     assert p.parent == settings.documents
     listed = docs.list_documents(settings)
     assert len(listed) == 1 and listed[0]["name"] == p.name and listed[0]["size"] > 0
+
+
+def test_saved_document_escapes_html():
+    # a quote containing < or & must not break the page
+    import tempfile
+    from pathlib import Path
+    from bravo.config import Settings
+    s = Settings(home=Path(tempfile.mkdtemp()))
+    p = docs.save_document(s, "ad", "Fence & gate work <best in town>", "Ad")
+    assert "Fence &amp; gate work &lt;best in town&gt;" in p.read_text()
 
 
 def test_slug_is_filesystem_safe():

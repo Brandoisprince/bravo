@@ -382,3 +382,9 @@ as "lesson" memories so the agents learn from them.
 - Docs: added CHANGELOG.md; README already current.
 - Backlog (next highest-value): (1) one-tap "mark sent" that advances a lead to contacted when a
   pitch is written+copied; (2) PDF export of saved money docs; (3) a weekly pipeline recap.
+
+## Build 61: money documents are now professional printable pages
+- Saved estimates/invoices/ads were plain .txt (looks amateur). docs.save_document now writes a
+  clean, print-ready .html page (HTML-escaped) — open it and Print > Save as PDF for a real
+  document to send a client. list_documents lists .html. The phone chat still shows copyable text.
+- test_docs covers the .html output, the printable title, and HTML escaping.
