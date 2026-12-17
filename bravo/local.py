@@ -212,6 +212,7 @@ class OllamaLLM(LLM):
     """Runs the agents on a local model. Costs $0 (recorded as such)."""
 
     server_tools = False  # no Claude web search: agents get search_web / fetch_page instead
+    on_text: Callable[[str], None] | None = None  # set by the phone server to stream replies
 
     def model_name(self, agent: str) -> str:
         return local_model()
@@ -225,8 +226,32 @@ class OllamaLLM(LLM):
             body["tools"] = t
         if schema is not None:
             body["format"] = schema
+        if self.on_text is None:
+            with _req("/api/chat", body) as r:
+                return from_ollama(json.loads(r.read()))
+        # Stream: show the reply on the phone word by word while the model writes it
+        body["stream"] = True
+        text, thinking, calls, last = "", "", [], {}
         with _req("/api/chat", body) as r:
-            return from_ollama(json.loads(r.read()))
+            for line in r:
+                try:
+                    ev = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if ev.get("error"):
+                    raise RuntimeError(f"Ollama: {ev['error']}")
+                msg = ev.get("message") or {}
+                if msg.get("thinking"):
+                    thinking += msg["thinking"]
+                    if not text:
+                        self.on_text("💭 thinking… " + thinking[-160:].replace("\n", " "))
+                if msg.get("content"):
+                    text += msg["content"]
+                    self.on_text(text)
+                calls += msg.get("tool_calls") or []
+                if ev.get("done"):
+                    last = ev
+        return from_ollama({**last, "message": {"role": "assistant", "content": text, "tool_calls": calls}})
 
 
 # -------------------------------------------------------------------- setup ----

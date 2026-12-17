@@ -47,6 +47,14 @@ def ollama(monkeypatch):
                                    "message": {"role": "assistant", "content": "",
                                                "tool_calls": [{"function": {"name": "memory_search",
                                                                             "arguments": {"query": "owner"}}}]}})
+            if body.get("stream"):
+                self.send_response(200)
+                self.end_headers()
+                for piece in ({"thinking": "hmm"}, {"content": "Hi Brando, "}, {"content": "local brain online."}):
+                    self.wfile.write((json.dumps({"message": {"role": "assistant", **piece}, "done": False}) + "\n").encode())
+                self.wfile.write((json.dumps({"message": {"role": "assistant", "content": ""}, "done": True,
+                                              "done_reason": "stop", "prompt_eval_count": 80, "eval_count": 9}) + "\n").encode())
+                return
             self._send({"model": "qwen3:8b", "done_reason": "stop", "prompt_eval_count": 80, "eval_count": 9,
                         "message": {"role": "assistant", "content": "Hi Brando, local brain online."}})
 
@@ -249,3 +257,14 @@ def test_warm_up_and_keep_alive(ollama, settings, store):
     local.OllamaLLM(settings, store).respond(agent="director", oid=None, system="s",
                                             messages=[{"role": "user", "content": "hi"}])
     assert seen[-1]["keep_alive"] == "30m"
+
+
+def test_streaming_reply_shows_words_as_they_come(ollama, settings, store):
+    seen, _ = ollama
+    llm = local.OllamaLLM(settings, store)
+    shown: list[str] = []
+    llm.on_text = shown.append
+    run = run_agent(llm, ToolContext(settings, store, None, "director", lambda *a: True), "director", "hello")
+    assert run.text == "Hi Brando, local brain online." and run.tool_calls == ["memory_search"]
+    assert shown[0].startswith("💭") and shown[-1] == "Hi Brando, local brain online."
+    assert "Hi Brando, " in shown

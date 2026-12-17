@@ -241,6 +241,8 @@ class Jobs:
         orch = Orchestrator(self.settings, store, llm, approver_factory=queue_approver,
                             log=lambda line, j=job: j["log"].append(line.strip()))
         self.brain = "claude" if isinstance(llm, AnthropicLLM) else "local"
+        if hasattr(llm, "on_text"):
+            llm.on_text = lambda t, j=job: j.__setitem__("partial", t[-4000:])
         try:
             if job["kind"] == "chat":
                 job["result"] = director_turn(orch, job["input"])
@@ -780,6 +782,7 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
  chat.forEach(c=>m.appendChild(linked("msg "+c.role,c.content)));
  if(job){m.appendChild(el("div","msg user",job.input));
   const p=el("div","progress",(job.status=="queued"?"queued…":"working…")+(job.log.length?"\n"+job.log.slice(-12).join("\n"):""));m.appendChild(p);
+  if(job.partial&&(job.status=="running"||job.status=="queued")){const w=linked("msg assistant",job.partial);w.style.opacity=".85";m.appendChild(w);m.scrollTop=m.scrollHeight;}
   if(job.status=="done"&&job.kind=="do")m.appendChild(linked("msg assistant",job.result));
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
@@ -859,5 +862,5 @@ async function send(kind){const t=$("box").value.trim();if(!t)return;
  if(noBrain){openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}$("box").value="";
  const r=await api(kind=="do"?"/api/do":"/api/chat",{text:t});pending=r.job;lastJob=null;refresh();}
 $("box").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send("chat");}});
-if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,2000);setInterval(checkUpdate,5000);checkUpdate();
+if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,1200);setInterval(checkUpdate,5000);checkUpdate();
 </script></body></html>"""
