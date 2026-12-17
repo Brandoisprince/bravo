@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 67 — OMNILINK: Home Assistant bridge
+Connect BRAVO to Home Assistant once and control your lights, plugs, speakers, locks and more
+from your phone. Every device starts view-only; you tick which ones BRAVO may control. Locks and
+garage doors ask "are you sure?" every time, and BRAVO checks the device really changed before
+saying it's done. The access token is kept only in the encrypted vault.
+
 ## 66 — Model lab: "Can my PC run this model?"
 Paste a Hugging Face model name; BRAVO reads only its small config file (no weights, no code) and
 shows how it's built, its estimated size, the memory it needs at 16/8/4-bit, and whether it fits

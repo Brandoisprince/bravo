@@ -802,6 +802,18 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 from . import smarthome
                 return self._json({"devices": smarthome.list_devices(store),
                                    "protocols": smarthome.PROTOCOLS})
+            if path == "/api/ha":  # OMNILINK: Home Assistant status + device inventory
+                from . import homeassistant as ha_, vault
+                c = ha_.client(store)
+                out = {"connected": bool(c), "vault": vault.active() is not None,
+                       "url": store.get_setting(ha_.URL_SETTING, "")}
+                if c:
+                    try:
+                        out.update(ha_.inventory(c.states(), ha_.perms(store)))
+                    except Exception as e:  # noqa: BLE001
+                        out["message"] = (f"Couldn't reach Home Assistant ({type(e).__name__}). "
+                                          "Is it running?")
+                return self._json(out)
             if path == "/api/recap":  # weekly pipeline recap: where the money stands
                 from . import recap
                 return self._json(recap.weekly_pipeline(store))
@@ -1023,6 +1035,68 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/business":  # save the owner's business profile for auto-filled documents
                 store.set_setting("business", str(data.get("business", "")).strip())
                 return self._json({"ok": True})
+            if path.startswith("/api/ha/"):  # OMNILINK Home Assistant bridge — owner tap, audited
+                from . import homeassistant as ha_, vault
+                if path == "/api/ha/connect":
+                    try:
+                        url = ha_.check_url(str(data.get("url", "")))
+                    except ValueError as e:
+                        return self._json({"ok": False, "message": str(e)})
+                    token = str(data.get("token", "")).strip()
+                    if not token:
+                        return self._json({"ok": False, "message": "Paste the long-lived access token."})
+                    if vault.active() is None:
+                        return self._json({"ok": False, "message":
+                                           "Turn on 🔐 the vault (PC tab) first — BRAVO only keeps "
+                                           "device tokens encrypted, never in a plain file."})
+                    try:
+                        ping = ha_.HA(url, token).ping()
+                    except Exception as e:  # noqa: BLE001
+                        ping = {"ok": False, "message": f"Couldn't reach it ({type(e).__name__})."}
+                    if not ping["ok"]:
+                        return self._json(ping)
+                    vault.set_secret(ha_.TOKEN_NAME, token)
+                    store.set_setting(ha_.URL_SETTING, url)
+                    store.audit(None, "owner", "ha.connect", url)
+                    return self._json({"ok": True, "message": "✓ Connected to Home Assistant."})
+                if path == "/api/ha/disconnect":  # revokes everything: token, address, permissions
+                    vault.set_secret(ha_.TOKEN_NAME, "")
+                    store.set_setting(ha_.URL_SETTING, "")
+                    store.set_setting(ha_.PERM_SETTING, "{}")
+                    store.audit(None, "owner", "ha.disconnect", "")
+                    return self._json({"ok": True})
+                eid = str(data.get("entity_id", ""))
+                if path == "/api/ha/perm":
+                    level = str(data.get("level", ""))
+                    try:
+                        ha_.set_perm(store, eid, level)
+                    except ValueError as e:
+                        return self._json({"ok": False, "message": str(e)})
+                    store.audit(None, "owner", "ha.perm", f"{eid}={level}")
+                    return self._json({"ok": True})
+                if path == "/api/ha/do":
+                    service = str(data.get("service", ""))
+                    why = ha_.authorize(store, eid, service, bool(data.get("confirm")))
+                    if why:  # refused attempts are logged too — every attempt is attributable
+                        store.audit(None, "owner", "ha.do",
+                                    f"{eid} {service} -> {'awaiting confirm' if why == 'confirm' else 'refused'}")
+                    if why == "confirm":
+                        return self._json({"ok": False, "confirm": True, "message":
+                                           f"This is a lock or door. Really {service.replace('_', ' ')}?"})
+                    if why:
+                        return self._json({"ok": False, "message": why})
+                    c = ha_.client(store)
+                    if not c:
+                        return self._json({"ok": False, "message": "Home Assistant isn't connected."})
+                    try:
+                        r = c.run(eid, service)
+                    except Exception as e:  # noqa: BLE001
+                        r = {"ok": False, "verified": False,
+                             "message": f"Couldn't reach Home Assistant ({type(e).__name__})."}
+                    store.audit(None, "owner", "ha.do",
+                                f"{eid} {service} -> {'verified' if r.get('verified') else r.get('ok')}")
+                    return self._json(r)
+                return self._json({"error": "not found"}, 404)
             if path.startswith("/api/smart/"):  # control the owner's OWN devices — owner tap, audited
                 from . import smarthome
                 if path == "/api/smart/add":
@@ -1639,6 +1713,15 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <button class="btn" onclick="smartAdd()" style="width:100%;padding:12px">Add device</button>
 <div id="smartmsg" class="meta" style="margin-top:6px"></div>
 <div id="smartlist" style="margin-top:10px"></div></div>
+<div class="card" id="hacard"><b>🏠 Home Assistant</b> <span id="hast" class="meta"></span>
+<p class="meta">One connection for your lights, plugs, speakers and more. Every device starts view-only — you choose which ones BRAVO may control. Locks and garage doors always ask “are you sure?”.</p>
+<div id="haform">
+<input id="haurl" placeholder="http://homeassistant.local:8123" autocapitalize="off" spellcheck="false" style="width:100%;margin-bottom:6px">
+<input id="hatoken" type="password" placeholder="Long-lived access token" autocapitalize="off" spellcheck="false" style="width:100%;margin-bottom:6px">
+<p class="meta">Get the token in Home Assistant: tap your name (bottom-left) → Security → Long-lived access tokens → Create token. It's stored encrypted in BRAVO's vault.</p>
+<button class="btn" onclick="haConnect()" style="width:100%;padding:12px">Connect</button></div>
+<div id="hamsg" class="meta" style="margin-top:6px"></div>
+<div id="halist" style="margin-top:10px"></div></div>
 </section>
 <section id="brain">
 <button class="btn alt" onclick="healthCheck()" style="width:100%;padding:14px;margin:6px 0">🩺 Health check</button>
@@ -1728,7 +1811,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadLeads();loadRecap();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();haLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadLeads();loadRecap();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -1978,6 +2061,33 @@ async function modelLab(){const q=$("labrepo").value.trim();if(!q)return;const O
   "Memory needed: "+r.memory_gb["16"]+" GB (16-bit) · "+r.memory_gb["8"]+" GB (8-bit) · "+r.memory_gb["4"]+" GB (4-bit)","Your PC: "+(r.vram_gb||"?")+" GB graphics memory · "+(r.ram_gb||"?")+" GB system memory"].forEach(t=>{const d=el("div","meta",t);d.style.marginTop="3px";O.appendChild(d);});
  (r.notes||[]).forEach(t=>{const d=el("div","meta",t);d.style.cssText="margin-top:8px;color:var(--bad)";O.appendChild(d);});
  const e=el("div","meta","Sizes are estimates from the model's shape.");e.style.cssText="margin-top:8px;opacity:.6";O.appendChild(e);}
+const HA_LABEL={turn_on:"On",turn_off:"Off",toggle:"Toggle",media_play_pause:"⏯",volume_up:"🔊",volume_down:"🔉",lock:"🔒 Lock",unlock:"🔓 Unlock",open_cover:"Open",close_cover:"Close",stop_cover:"Stop"};
+const HA_ICON={light:"💡",switch:"🔌",fan:"🌀",media_player:"🔈",lock:"🔒",cover:"🚪",scene:"🎬",script:"📜",input_boolean:"⚙️"};
+async function haConnect(){$("hamsg").textContent="Connecting…";const r=await api("/api/ha/connect",{url:$("haurl").value,token:$("hatoken").value});
+ $("hamsg").textContent=r.message||"";$("hatoken").value="";if(r.ok)haLoad();}
+async function haDo(eid,svc,msg,confirmed){msg.textContent="Sending…";const r=await api("/api/ha/do",{entity_id:eid,service:svc,confirm:!!confirmed});
+ if(r.confirm){if(confirm(r.message))return haDo(eid,svc,msg,true);msg.textContent="Cancelled.";return;}msg.textContent=r.message||"";}
+async function haLoad(){try{const r=await api("/api/ha");const L=$("halist");L.textContent="";
+ $("haform").style.display=r.connected?"none":"";$("hast").textContent=r.connected?"· connected":"";
+ if(!r.connected){if(!r.vault)$("hamsg").textContent="Tip: turn on 🔐 the vault first — the token is only ever stored encrypted.";return;}
+ if(r.message){L.appendChild(el("div","meta",r.message));}
+ const ds=r.devices||[];if(!ds.length&&!r.message)L.appendChild(el("div","empty","No controllable devices found in Home Assistant yet."));
+ ds.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
+  const head=el("div");head.style.cssText="display:flex;align-items:center;gap:8px";
+  const nm=el("div",null,(HA_ICON[d.domain]||"•")+" "+d.name);nm.style.cssText="flex:1;font-weight:600";
+  const st=el("span",null,d.state);st.style.cssText="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:"+(d.state=="on"||d.state=="unlocked"||d.state=="open"||d.state=="playing"?"var(--acc)":"rgba(255,255,255,.08)");
+  head.append(nm,st);c.appendChild(head);
+  const lab=el("label","meta");lab.style.cssText="display:flex;align-items:center;gap:8px;margin-top:8px";const cb=document.createElement("input");cb.type="checkbox";cb.checked=d.permission=="control";
+  cb.onchange=async()=>{await api("/api/ha/perm",{entity_id:d.entity_id,level:cb.checked?"control":"read"});haLoad();};
+  lab.append(cb,document.createTextNode("BRAVO may control"+(d.critical?" (asks every time)":"")));c.appendChild(lab);
+  const msg=el("div","meta");msg.style.marginTop="6px";
+  if(d.permission=="control"){const pad=el("div");pad.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";
+   d.services.forEach(s=>{const b=el("button","btn alt",HA_LABEL[s]||s);b.style.cssText="flex:1 0 28%;padding:10px 4px";b.onclick=()=>haDo(d.entity_id,s,msg);pad.appendChild(b);});c.appendChild(pad);}
+  c.appendChild(msg);L.appendChild(c);});
+ if(r.other_count)L.appendChild(el("div","meta",r.other_count+" sensors and other read-only items aren't shown."));
+ const dc=el("button","btn alt","Disconnect Home Assistant");dc.style.cssText="width:100%;padding:10px;margin-top:10px";
+ dc.onclick=async()=>{if(!confirm("Disconnect Home Assistant? BRAVO forgets the token and every permission."))return;await api("/api/ha/disconnect",{go:1});$("hamsg").textContent="Disconnected.";haLoad();};L.appendChild(dc);
+}catch(e){}}
 function smartForm(){const w=$("smartproto").value=="wol";$("smarthost").style.display=w?"none":"";$("smartmac").style.display=w?"":"none";}
 async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname").value,protocol:$("smartproto").value,host:$("smarthost").value,mac:$("smartmac").value});
  $("smartmsg").textContent=r.ok?"✓ Added "+r.device.name+".":(r.message||"Couldn't add that.");

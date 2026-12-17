@@ -477,3 +477,29 @@ as "lesson" memories so the agents learn from them.
   (host not reachable here); it runs on the owner's PC.
 - Next in this track: a tokenizer report (vocab size, special tokens, how a sentence splits into
   tokens) using tokenizer.json, still read-only.
+
+## Build 67: OMNILINK — Home Assistant bridge (read + permission-gated, verified control)
+- Owner pasted the OMNILINK device-ecosystem plan (Windows 11 hub, iPhone command screen, Home
+  Assistant as the interoperability layer). Existing pieces already covered its discovery (63)
+  and first-device (65) steps; this build adds the Home Assistant adapter with the plan's
+  permission/security model. Architecture + status written to docs/OMNILINK.md.
+- New bravo/homeassistant.py: check_url (home network only; no creds/paths/queries in URL;
+  default :8123); HA client over the official REST API (ping /api/, /api/states, per-entity
+  state, POST /api/services/<domain>/<service>); run() VERIFIES by reading state back (polls up
+  to 4×) and reports "sent, but it still reads X" instead of claiming success; toggle verified
+  as "changed"; media volume/play marked "can't be double-checked". Permissions JSON (default
+  read; "control" granted per entity; revocable); authorize() checks service support →
+  grant → CRITICAL confirm (lock, cover — every time) → rate limit (10 per 10 s).
+- Token: BRAVO_HA_TOKEN added to vault SECRET_NAMES; /api/ha/connect pings with the token FIRST,
+  then stores it only via vault.set_secret; refuses if the vault is off (no plaintext fallback).
+  /api/ha/disconnect clears token, address and every grant.
+- Routes: GET /api/ha; POST /api/ha/{connect,disconnect,perm,do}. All audited, including
+  refused and awaiting-confirm attempts (found by the new test: refusals weren't logged).
+- UI: "🏠 Home Assistant" card on the PC tab — connect form (token field is a password field),
+  device list with state pill, "BRAVO may control" tick, and buttons only for granted devices;
+  confirm dialog for locks/doors; disconnect.
+- test_homeassistant (20) against an in-memory simulated Home Assistant: URL guard both ways,
+  bad token, inventory grouping, verified on/off, offline device not claimed, toggle,
+  unverifiable commands, grant/revoke, lock confirm every time, unsupported service, rate limit,
+  corrupt permissions, full route flow (token not in settings table, audit events, revoke on
+  disconnect), and refusal without the vault. Suite 251 green. Not verified on real hardware.

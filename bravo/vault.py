@@ -45,7 +45,7 @@ BACKUP_MAGIC = b"BRVBAK1\n"
 CHUNK = 1 << 20
 ALPHABET = "ABCDEFGHJKMNPQRSTVWXYZ23456789"  # no 0/O, 1/I/L, U: easy to write and read back
 CODE_LEN = 24  # 24 × log2(30) ≈ 118 bits
-SECRET_NAMES = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "BRAVO_OLLAMA_KEY")
+SECRET_NAMES = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "BRAVO_OLLAMA_KEY", "BRAVO_HA_TOKEN")
 PRIVATE_FILES = ("owner_context.md", "fleet.json")  # migrated into .enc on setup
 SKIP_IN_BACKUP = {"backups", "__pycache__"}
 
