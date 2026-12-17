@@ -1,6 +1,6 @@
 {
-  "build": 35,
-  "installer": "BRAVO-install-35.py",
-  "sha256": "c9c538c706ce1bcfea81413c7b4b49bfdc3d2d831b8be42ce44292fc75f788c5",
-  "notes": "Fleet (all your PCs on one phone), shared brain, voice, morning brief"
+  "build": 36,
+  "installer": "BRAVO-install-36.py",
+  "sha256": "2557856b657388f7865f52761a62e99eb844416b6dde5e9871543f66446b5b0d",
+  "notes": "Security watch: GPU, open doors, firewall, antivirus, encryption, admins + hardware inventory"
 }
