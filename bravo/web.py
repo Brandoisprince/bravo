@@ -192,6 +192,7 @@ class Jobs:
 
     def __init__(self, settings: Settings, llm_factory: Callable[[Settings, Store], LLM]):
         self.settings, self.llm_factory = settings, llm_factory
+        self.key_bad = False  # set when Anthropic rejects the key; cleared when a new one is saved
         self.jobs: dict[int, dict[str, Any]] = {}
         self.ids = itertools.count(1)
         self.q: queue.Queue[int] = queue.Queue()
@@ -233,7 +234,13 @@ class Jobs:
                     job["result"] = orch.run(job["input"])["report"]
                 job["status"] = "done"
             except Exception as e:  # reported to the page
-                job["status"], job["error"] = "error", f"{type(e).__name__}: {e}"
+                if type(e).__name__ == "AuthenticationError":
+                    self.key_bad = True
+                    msg = ("BRAVO's API key was rejected by Anthropic (wrong, mistyped or deleted key). "
+                           "Paste a fresh key in the orange bar at the top.")
+                else:
+                    msg = f"{type(e).__name__}: {e}"
+                job["status"], job["error"] = "error", msg
                 traceback.print_exc()
 
 
@@ -293,7 +300,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                                    for o in store.objectives(30)],
                     "chat": store.chat_history(40),
                     "busy": [j for j in jobs.jobs.values() if j["status"] in ("queued", "running")],
-                    "has_key": has_credentials(),
+                    "has_key": has_credentials() and not jobs.key_bad,
                     "build": BUILD,
                 })
             if path == "/api/update":
@@ -350,6 +357,16 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if not text:
                     return self._json({"error": "empty message"}, 400)
                 return self._json({"job": jobs.submit("chat" if path == "/api/chat" else "do", text)})
+            if path == "/api/key":  # paste a key from the phone (needs the phone's BRAVO link)
+                key = "".join(str(data.get("key", "")).split())
+                if not key.startswith("sk-ant-"):
+                    return self._json({"ok": False, "message": "That doesn't look like an Anthropic key (they start with sk-ant-)."})
+                problem = check_key(key, settings.model)
+                if problem:
+                    return self._json({"ok": False, "message": problem})
+                save_api_key(settings.env_path or Path(".env").resolve(), key)
+                jobs.key_bad = False
+                return self._json({"ok": True, "message": "✓ Key saved and working. BRAVO can think now."})
             if path == "/api/update":
                 return self._json({"message": updates.apply() if updates else "Updates unavailable."})
             if path == "/api/shutdown":
@@ -500,7 +517,9 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div id="keybox"><p>Paste the key from the link <code>bravo web</code> printed on your computer.</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
 <div id="upd" style="display:none;background:#12324d;color:#cfe6ff;padding:10px 14px;font-size:14px"></div>
-<div id="nokey" style="display:none;background:#3d2a12;color:#f0c58a;padding:10px 14px;font-size:14px">BRAVO has no API key yet, so it can't think. On the computer, open the BRAVO page that popped up and paste your key in the box at the top.</div>
+<div id="nokey" style="display:none;background:#3d2a12;color:#f0c58a;padding:10px 14px;font-size:14px"><b>BRAVO needs a working API key to think.</b> Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:#ffd79a">console.anthropic.com/settings/keys</a> (Create Key → Copy), then paste it here:
+<div style="display:flex;gap:6px;margin-top:8px"><input id="apikey" placeholder="sk-ant-..." autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #6b4a1f;background:#1a1208;color:#fff;font-size:16px">
+<button class="btn" onclick="saveKey()" style="padding:10px 14px">Save</button></div><div id="keymsg" style="margin-top:6px"></div></div>
 <main>
 <section id="chat" class="on"><div id="msgs"></div></section>
 <section id="brief"><button class="btn" id="diagbtn" style="width:100%;padding:14px;margin:6px 0" onclick="diag()">📋 Copy BRAVO's status for Claude</button>
@@ -574,6 +593,8 @@ async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Da
    const x=el("button","btn",'Update now');x.style.cssText="padding:6px 12px;margin-left:6px";
    x.onclick=async()=>{x.disabled=true;const r=await api("/api/update",{});b.textContent=r.message;};b.appendChild(x);}
   else b.style.display="none";}catch(e){}}
+async function saveKey(){const m=$("keymsg");m.textContent="Testing key with Anthropic…";
+ const r=await api("/api/key",{key:$("apikey").value});m.textContent=r.message;if(r.ok){$("apikey").value="";setTimeout(refresh,1500);}}
 async function checkNow(){const m=$("updmsg");m.textContent="Checking GitHub…";
  try{const u=await api("/api/update?force=1");updChecked=0;await checkUpdate();
   m.textContent=u.error?("Couldn't check: "+u.error):u.available?("Build "+u.available.build+" is ready. Tap Update now at the top."):

@@ -150,3 +150,15 @@ def test_check_for_updates_button(web, monkeypatch):
     web("/api/update")  # cached: no second network check
     r = web("/api/update?force=1")  # the button forces a fresh check
     assert len(calls) == 2 and r["available"]["build"] == BUILD + 1
+
+
+def test_fix_api_key_from_phone(web, settings, monkeypatch, tmp_path):
+    import bravo.web as w
+    monkeypatch.setattr(settings, "env_path", tmp_path / ".env")
+    assert web("/api/key", {"key": "hello"})["ok"] is False
+    monkeypatch.setattr(w, "check_key", lambda k, m: "Anthropic says this key isn't valid.")
+    assert "isn't valid" in web("/api/key", {"key": "sk-ant-bad"})["message"]
+    monkeypatch.setattr(w, "check_key", lambda k, m: "")
+    r = web("/api/key", {"key": " sk-ant-good\n"})
+    assert r["ok"] and "ANTHROPIC_API_KEY=sk-ant-good" in (tmp_path / ".env").read_text()
+    assert web("/api/state")["has_key"] is True
