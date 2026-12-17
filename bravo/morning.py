@@ -1,0 +1,115 @@
+"""Morning brief: what happened while you slept, in under a minute of reading (or listening).
+
+Built straight from memory, with no AI call, so it costs nothing, never fails because a
+brain is down, and never invents anything. BRAVO_MORNING_AT=07:30 makes it ready at that
+time each day; BRAVO_MORNING_SPEAK=on also reads it aloud on the PC.
+"""
+from __future__ import annotations
+
+import os
+import random
+import time
+
+from .store import Store
+
+QUESTIONS = [
+    "What's the one thing that would make today a win?",
+    "What are you avoiding that would take 20 minutes?",
+    "Who would be glad to hear from you today?",
+    "What did you learn yesterday that you could use today?",
+    "If you could only finish one thing today, which one?",
+    "What would you build if you knew nobody would copy it for a year?",
+    "What's something you believe that most people around you don't?",
+]
+
+
+def at() -> str:
+    """The time of day the brief is due, as HH:MM, or "" when it's off."""
+    v = os.environ.get("BRAVO_MORNING_AT", "07:30").strip()
+    if v.lower() in ("", "off", "no", "0"):
+        return ""
+    try:
+        h, m = (int(x) for x in v.split(":"))
+        return f"{h:02d}:{m:02d}" if 0 <= h < 24 and 0 <= m < 60 else "07:30"
+    except ValueError:
+        return "07:30"
+
+
+def speak_on_pc() -> bool:
+    return os.environ.get("BRAVO_MORNING_SPEAK", "off").strip().lower() in ("on", "1", "yes", "true")
+
+
+def _greeting(hour: int) -> str:
+    return "Good morning" if hour < 12 else "Good afternoon" if hour < 18 else "Good evening"
+
+
+def compose(store: Store, pc_line: str = "", now: float | None = None, hours: float = 16) -> str:
+    """The brief, as plain sentences that also sound right read aloud."""
+    now = now or time.time()
+    since = now - hours * 3600
+    lt = time.localtime(now)
+    parts = [f"{_greeting(lt.tm_hour)}. It's {time.strftime('%A %d %B', lt)}."]
+
+    thoughts = store._all("SELECT title FROM memory WHERE kind='thought' AND created>=? ORDER BY id DESC LIMIT 3", since)
+    if thoughts:
+        parts.append(f"Overnight I had {len(thoughts)} thought{'s' * (len(thoughts) > 1)}. The latest: "
+                     + "; ".join(t["title"] for t in thoughts) + ".")
+    found = store._all("SELECT title FROM memory WHERE kind IN ('finding','decision') AND created>=? "
+                       "ORDER BY id DESC LIMIT 3", since)
+    if found:
+        parts.append("New findings: " + "; ".join(f["title"] for f in found) + ".")
+    done = store._all("SELECT text FROM objectives WHERE status='done' AND updated>=? ORDER BY id DESC LIMIT 3", since)
+    if done:
+        parts.append("Finished: " + "; ".join(d["text"][:80] for d in done) + ".")
+    running = store._all("SELECT text FROM objectives WHERE status IN ('open','running') LIMIT 3")
+    if running:
+        parts.append("Still working on: " + "; ".join(r["text"][:80] for r in running) + ".")
+    waiting = store.approvals()
+    if waiting:
+        n = len(waiting)
+        parts.append(f"{n} thing{'s' * (n > 1)} waiting for your OK in Approvals.")
+    if not (thoughts or found or done or running or waiting):
+        parts.append("Quiet night: nothing new. Turn on free thinking in the Mind tab and I'll have something for you tomorrow.")
+    if pc_line:
+        parts.append(pc_line)
+    parts.append("Question for you: " + random.Random(int(now // 86400)).choice(QUESTIONS))
+    return "\n\n".join(parts)
+
+
+def pc_line() -> str:
+    """One spoken-friendly sentence about the PC, or "" when that can't be read."""
+    try:
+        from . import pc
+        s = pc.status(top=0)
+        bits = []
+        if s.get("disk_free_gb") is not None:
+            bits.append(f"{s['disk_free_gb']:.0f} gigabytes free on the disk")
+        if s.get("ram_pct") is not None:
+            bits.append(f"memory {s['ram_pct']:.0f} percent used")
+        return ("Your PC: " + ", ".join(bits) + ".") if bits else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def latest(store: Store) -> dict | None:
+    return store._one("SELECT id, title, body, created FROM memory WHERE kind='brief' ORDER BY id DESC LIMIT 1")
+
+
+def due(store: Store, now: float | None = None) -> bool:
+    """True once a day, at or after the chosen time, if today's brief isn't made yet."""
+    when = at()
+    if not when:
+        return False
+    now = now or time.time()
+    lt = time.localtime(now)
+    if time.strftime("%H:%M", lt) < when:
+        return False
+    last = latest(store)
+    return not last or not last["title"].endswith(time.strftime("%Y-%m-%d", lt))
+
+
+def make(store: Store, now: float | None = None) -> str:
+    text = compose(store, pc_line(), now=now)
+    store.remember("brief", "Morning brief " + time.strftime("%Y-%m-%d", time.localtime(now or time.time())),
+                   text, tags="morning", source="bravo")
+    return text

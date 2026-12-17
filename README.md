@@ -39,6 +39,10 @@ No API key needed: on the phone, **🧠 Brain → Set up free local brain** inst
 | 💭 **Mind** | Free thinking: when idle, it reflects on what it knows, on the free brain only. Watch it think live. |
 | 🔭 **Frontier scan** | Weekly research across 15 frontier fields for what others overlook, with sources ([engine](docs/BRAVO_STRATEGIC_RESEARCH.md)). |
 | 💻 **PC** | Live CPU / RAM / disk / GPU / battery; Boost, clean-up, power modes, close programs, make the PC talk. |
+| 🛰️ **Fleet** | Pair all your PCs with a code; see and control them from one phone. |
+| 🔗 **Shared brain** | A weak laptop thinks with your strong PC's GPU, through BRAVO's key check (Ollama is never exposed). |
+| 🔊 **Voice** | Replies read aloud on the phone; 🎤 to talk. |
+| ☀️ **Morning brief** | Every morning: overnight thoughts, findings, finished work, PC health, one question. Free, no AI call. |
 | 🧠 **Brain** | Free local model (GPU-sized), Ollama Cloud, or Claude; switch any time; automatic fallback. |
 | 🩺 **Health** | One tap checks everything and says how to fix what's wrong. |
 | 🔄 **Self-update** | New builds land in `updates/`; every install picks them up (checks at start + every 6 h). |

@@ -57,6 +57,15 @@ def is_cloud(model: str) -> bool:
     return model.endswith("-cloud") or model.endswith(":cloud")
 
 
+def engine_url() -> str:
+    """This PC's own Ollama (what the shared-brain door forwards to)."""
+    return os.environ.get("BRAVO_OLLAMA_LOCAL", "http://127.0.0.1:11434").rstrip("/")
+
+
+def remote_brain() -> bool:
+    return "/ollama" in os.environ.get("BRAVO_OLLAMA_URL", "")
+
+
 def ollama_url() -> str:
     return os.environ.get("BRAVO_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 
@@ -84,9 +93,32 @@ def model_for_gpu(mem_mb: int) -> str:
     return next(m for need, m in SIZES if mem_mb >= need)
 
 
+_REMOTE_PICK: list = [0.0, ""]
+
+
+def _remote_best() -> str:
+    """With another PC's brain: use the biggest model that PC has downloaded."""
+    if time.time() - _REMOTE_PICK[0] < 60:
+        return _REMOTE_PICK[1]
+    best = ""
+    try:
+        with _req("/api/tags", timeout=4) as r:
+            models = json.loads(r.read()).get("models", [])
+        if models:
+            best = max(models, key=lambda m: int(m.get("size") or 0)).get("name", "")
+    except Exception:  # noqa: BLE001
+        pass
+    _REMOTE_PICK[:] = [time.time(), best]
+    return best
+
+
 def local_model() -> str:
     chosen = os.environ.get("BRAVO_LOCAL_MODEL", "").strip()
-    return chosen or model_for_gpu(gpu()[1])
+    if chosen:
+        return chosen
+    if remote_brain():
+        return _remote_best() or DEFAULT_LOCAL_MODEL
+    return model_for_gpu(gpu()[1])
 
 
 def brain_choice() -> str:
@@ -97,8 +129,10 @@ def brain_choice() -> str:
 
 def _req(path: str, body: dict | None = None, timeout: float = 600) -> Any:
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(ollama_url() + path, data=data,
-                                 headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if os.environ.get("BRAVO_OLLAMA_KEY"):  # thinking with another PC's brain, through its BRAVO
+        headers["X-Bravo-Key"] = os.environ["BRAVO_OLLAMA_KEY"]
+    req = urllib.request.Request(ollama_url() + path, data=data, headers=headers)
     # Ollama is on this computer: never send it through a web proxy
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     return opener.open(req, timeout=timeout)

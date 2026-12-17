@@ -163,3 +163,16 @@ as "lesson" memories so the agents learn from them.
   plan, list startup programs (read-only), make the PC speak, open a website, lock.
 - Agents get a read-only `pc_status` tool (director). Every PC action is written to the audit log.
 - New dependency: psutil.
+
+## Build 35: fleet, shared brain, voice, morning brief
+- **Fleet**: every BRAVO shows a fleet code (address + key). Paste one PC's code into another
+  and the hub shows that PC's live stats and can boost / clean / lock / speak on it.
+- **Shared brain**: a weak PC can think with a strong PC's graphics card. It goes through the
+  strong PC's BRAVO at `/ollama/...` with the key check, so Ollama itself (no password) is never
+  opened to the network. The borrowing PC uses the biggest model the strong PC has.
+- **Voice**: 🔇/🔊 in the header reads replies aloud on the phone; 🎤 listens where the browser
+  allows it (falls back to the keyboard's dictation mic on iPhone over plain http).
+- **Morning brief**: built from memory with no AI call (free, can't make things up): overnight
+  thoughts, findings, finished and waiting work, PC health, one question. Ready daily at
+  `BRAVO_MORNING_AT` (default 07:30); `BRAVO_MORNING_SPEAK=on` also says it on the PC.
+- Not yet verified on real hardware: two real Windows PCs on one Wi-Fi.

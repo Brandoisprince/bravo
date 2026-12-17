@@ -14,12 +14,15 @@ import itertools
 import os
 import json
 import queue
+import re
 import secrets
 import socket
 import sys
 import threading
 import time
 import traceback
+import urllib.error
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
@@ -217,10 +220,22 @@ class Jobs:
                     for sch in store.due_schedules():
                         store.bump_schedule(sch["id"], sch["every_minutes"])
                         self.submit("do", sch["objective"])
+                    self.morning_tick(store)
                 except Exception:  # noqa: BLE001 - never let the ticker die
                     traceback.print_exc()
                 time.sleep(every_seconds)
         threading.Thread(target=tick, daemon=True).start()
+
+    def morning_tick(self, store: Store) -> None:
+        """Make the day's morning brief at the chosen time (and say it out loud on the PC if asked)."""
+        from . import morning, pc
+        if morning.due(store):
+            text = morning.make(store)
+            if morning.speak_on_pc():
+                try:
+                    pc.act("speak", text[:1500])
+                except Exception:  # noqa: BLE001
+                    pass
 
     def submit(self, kind: str, text: str) -> int:
         jid = next(self.ids)
@@ -381,6 +396,13 @@ class Jobs:
         return "Setting up the free local brain…"
 
 
+def _morning_state(store: Store) -> dict:
+    from . import morning
+    last = morning.latest(store)
+    return {"at": morning.at(), "speak": morning.speak_on_pc(),
+            "text": last["body"] if last else "", "made": float(last["created"]) if last else 0}
+
+
 def _mind_state(store: Store, jobs: Jobs) -> dict:
     from . import mind, persona, strategic
     extra = {"persona_notes": persona.evolving(jobs.settings),
@@ -413,7 +435,8 @@ def _brain_state(jobs: Jobs) -> dict:
             "ollama": ready or local.ollama_up(), "local_model": local.local_model(),
             "cloud": local.is_cloud(local.local_model()), "cloud_model": local.cloud_model(),
             "gpu": "{} ({} GB)".format(*local.gpu()[:1], local.gpu()[1] // 1024) if local.gpu()[0] else "",
-            "setup_running": jobs.setup_running, "setup_log": jobs.setup_log[-8:]}
+            "setup_running": jobs.setup_running, "setup_log": jobs.setup_log[-8:],
+            "remote": local.remote_brain()}
 
 
 def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = "",
@@ -456,6 +479,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             path = self.path.split("?", 1)[0]
             if path in ("/", "/index.html"):
                 return self._send(200, PAGE.replace("@@BUILD@@", str(BUILD)).encode(), "text/html; charset=utf-8")
+            if path.startswith("/ollama/"):
+                return self._ollama_door()
             if path == "/icon.png":  # home-screen icon (no key needed: it's just a picture)
                 return self._send(200, icon_png(), "image/png")
             if path == "/connect":  # contains the key: this computer only
@@ -477,6 +502,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     "has_key": has_credentials() and not jobs.key_bad,
                     "brain": _brain_state(jobs),
                     "mind": _mind_state(store, jobs),
+                    "morning": _morning_state(store),
                     "build": BUILD,
                 })
             if path == "/api/update":
@@ -488,6 +514,15 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/owner":
                 from . import persona
                 return self._json({"text": persona.owner_context(settings)})
+            if path == "/api/fleet/hello":
+                from . import fleet
+                return self._json({"name": fleet.machine_name(), "build": BUILD})
+            if path == "/api/fleet":
+                from . import fleet, local
+                return self._json({"me": {"name": fleet.machine_name(), "code": fleet.make_code(self._my_url(), token)},
+                                   "nodes": fleet.overview(settings),
+                                   "remote_brain": local.remote_brain(),
+                                   "remote_brain_url": os.environ.get("BRAVO_OLLAMA_URL", "") if local.remote_brain() else ""})
             if path == "/api/diagnostics":
                 from . import health
                 from .diagnostics import report
@@ -530,7 +565,38 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             msg = '<p style="color:#3fb950;font-size:20px">&#10003; Key saved and working. BRAVO can think now.</p>'
             return self._send(200, self._connect(msg).encode(), "text/html; charset=utf-8")
 
+        def _ollama_door(self) -> None:
+            """Shared brain: paired BRAVOs think with this PC's Ollama, through BRAVO's key check."""
+            from . import local
+            if not self._authed():
+                return
+            n = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(min(n, 50 * 1024 * 1024)) if n else None
+            req = urllib.request.Request(local.engine_url() + self.path[len("/ollama"):], data=body,
+                                         headers={"Content-Type": "application/json"},
+                                         method=self.command)
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            try:
+                r = opener.open(req, timeout=3600)
+            except urllib.error.HTTPError as e:
+                return self._send(e.code, e.read(), "application/json")
+            except Exception as e:  # noqa: BLE001
+                return self._send(502, json.dumps({"error": f"this PC's brain isn't running ({e})"}).encode(),
+                                  "application/json")
+            with r:
+                self.send_response(r.status)
+                self.send_header("Content-Type", r.headers.get("Content-Type", "application/json"))
+                self.end_headers()
+                for line in r:  # stream through, line by line (pull progress, streamed replies)
+                    self.wfile.write(line)
+                    self.wfile.flush()
+
+        def _my_url(self) -> str:
+            return f"http://{lan_ip()}:{self.server.server_address[1]}"
+
         def do_POST(self) -> None:
+            if self.path.startswith("/ollama/"):
+                return self._ollama_door()
             if self.path.split("?", 1)[0] == "/setkey":
                 return self._setkey()
             if not self._authed():
@@ -579,6 +645,44 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if not q:
                     return self._json({"error": "empty question"}, 400)
                 return self._json({"job": jobs.submit("council", q[:2000])})
+            if path.startswith("/api/fleet/"):
+                from . import fleet
+                try:
+                    if path == "/api/fleet/add":
+                        n = fleet.add(settings, str(data.get("code", "")))
+                        return self._json({"message": f"✓ Added {n['name']} to your fleet."})
+                    if path == "/api/fleet/remove":
+                        fleet.remove(settings, str(data.get("url", "")))
+                        return self._json({"message": "Removed."})
+                    if path == "/api/fleet/act":
+                        n = fleet.find(settings, str(data.get("url", "")))
+                        store.audit(None, "owner", f"fleet.{data.get('action')}", n["name"])
+                        r = fleet.call(n["url"], n["key"], "/api/pc/act",
+                                       {"action": data.get("action", ""), "arg": data.get("arg", "")}, timeout=60)
+                        return self._json({"message": f"{n['name']}: {r.get('message', '')}"})
+                except ValueError as e:
+                    return self._json({"message": str(e)})
+                except Exception as e:  # noqa: BLE001
+                    return self._json({"message": f"Couldn't reach that PC ({type(e).__name__})."})
+            if path == "/api/brain/remote":  # think with another PC's brain (or stop)
+                from . import fleet, local
+                env = settings.env_path or Path(".env").resolve()
+                if data.get("off"):
+                    set_env_value(env, "BRAVO_OLLAMA_URL", "")
+                    set_env_value(env, "BRAVO_OLLAMA_KEY", "")
+                    return self._json({"message": "Using this PC's own brain again."})
+                try:
+                    url, key = fleet.read_code(str(data.get("code", "")))
+                    name = fleet.call(url, key, "/api/fleet/hello", timeout=6).get("name", url)
+                    fleet.call(url, key, "/ollama/api/tags", timeout=6)
+                except ValueError as e:
+                    return self._json({"message": str(e)})
+                except Exception:  # noqa: BLE001
+                    return self._json({"message": "That PC answered, but its brain isn't set up or running. "
+                                                  "Set up the free brain on that PC first."})
+                set_env_value(env, "BRAVO_OLLAMA_URL", url.rstrip("/") + "/ollama")
+                set_env_value(env, "BRAVO_OLLAMA_KEY", key)
+                return self._json({"message": f"✓ This PC now thinks with {name}'s brain."})
             if path == "/api/owner":
                 from . import persona
                 persona.save_owner_context(settings, str(data.get("text", "")))
@@ -598,6 +702,19 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"ok": True})
             if path == "/api/mind/think":
                 return self._json({"job": jobs.submit("think", str(data.get("about", ""))[:500])})
+            if path == "/api/morning":  # make a fresh brief right now
+                from . import morning
+                return self._json({"text": morning.make(store)})
+            if path == "/api/morning/set":
+                env = settings.env_path or Path(".env").resolve()
+                if "at" in data:
+                    v = str(data["at"]).strip()
+                    if v != "off" and not re.fullmatch(r"\d{1,2}:\d{2}", v):
+                        return self._json({"error": "time must look like 07:30, or off"}, 400)
+                    set_env_value(env, "BRAVO_MORNING_AT", v)
+                if "speak" in data:
+                    set_env_value(env, "BRAVO_MORNING_SPEAK", "on" if data["speak"] else "off")
+                return self._json({"ok": True})
             if path == "/api/mind/set":
                 env = settings.env_path or Path(".env").resolve()
                 if "enabled" in data:
@@ -801,7 +918,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 .empty{color:var(--dim);text-align:center;margin-top:40px}
 #keybox{display:none;padding:30px 20px;text-align:center}#keybox input{width:100%;padding:12px;margin:12px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 </style></head><body>
-<header><h1>BRAVO<small id="state">connecting…</small></h1>
+<header><h1>BRAVO<small id="state">connecting…</small><button id="voicebtn" onclick="voiceToggle()" title="Read replies out loud" style="float:right;background:none;border:0;font-size:22px;cursor:pointer">🔇</button></h1>
 <nav><button data-t="chat" class="on">Chat</button><button data-t="mind">💭 Mind</button><button data-t="pc">💻 PC</button><button data-t="brief">Brief</button>
 <button data-t="brain">🧠 Brain</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
 <div id="keybox"><p><b>This BRAVO icon doesn't have its key.</b><br>Easy fix: open BRAVO in <b>Safari</b> (where it already works), then tap Share → <b>Add to Home Screen</b> again, and delete this old icon.</p>
@@ -811,7 +928,14 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div id="nokey" onclick="openTab('brain')" style="display:none;background:#4a1d1d;color:#ffb4b4;padding:12px 14px;font-size:15px;cursor:pointer"><b>⚠ BRAVO can't think yet.</b> Tap here to give it a brain →</div>
 <main>
 <section id="chat" class="on"><div id="msgs"></div></section>
-<section id="brief"><button class="btn" id="diagbtn" style="width:100%;padding:14px;margin:6px 0" onclick="diag()">📋 Copy BRAVO's status for Claude</button>
+<section id="brief">
+<div class="card"><b>☀️ Morning brief</b> <span class="meta" id="mornwhen"></span>
+<div id="morntext" style="white-space:pre-wrap;margin-top:8px"></div>
+<div class="row"><button class="btn" onclick="say($('morntext').textContent)">🔊 Read to me</button><button class="btn alt" onclick="morningNow()">↻ Make one now</button></div>
+<div class="row"><select id="mornat" onchange="morningSet({at:this.value})" style="flex:1;padding:10px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);font-size:15px">
+<option value="06:00">ready at 6:00</option><option value="06:30">ready at 6:30</option><option value="07:00">ready at 7:00</option><option value="07:30">ready at 7:30</option><option value="08:00">ready at 8:00</option><option value="09:00">ready at 9:00</option><option value="off">off</option></select>
+<button class="btn alt" id="mornspeak" onclick="morningSet({speak:!mornSpeak})">PC says it: off</button></div></div>
+<button class="btn" id="diagbtn" style="width:100%;padding:14px;margin:6px 0" onclick="diag()">📋 Copy BRAVO's status for Claude</button>
 <button class="btn alt" id="updbtn" style="width:100%;padding:14px;margin:6px 0" onclick="checkNow()">🔄 Check for updates</button>
 <div id="updmsg" class="meta" style="margin:4px 2px 10px"></div>
 <div id="diagbox" style="display:none" class="card"><div class="meta" id="diagmsg"></div><textarea id="diagtext" readonly style="width:100%;height:220px;margin-top:8px;font:12px ui-monospace,monospace"></textarea></div>
@@ -854,6 +978,13 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div style="display:flex;gap:6px;margin-top:8px"><input id="pcurl" placeholder="Open a website on the PC: https://…" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="pcAct('open',$('pcurl').value)" style="padding:10px 14px">🌐</button></div>
 <div class="row"><button class="btn alt" onclick="pcAct('lock','','Lock the PC now?')">🔒 Lock PC</button></div></div>
 <div class="card" id="pcmsg" style="display:none;white-space:pre-wrap"></div>
+<div class="card"><b>🛰️ Fleet: all your PCs</b>
+<p class="meta">Control your other PCs from here too. On each other PC: open BRAVO → 💻 PC → Show this PC's code → Copy, then paste it below. Same Wi-Fi needed. A code is a full key to that PC: only share it between your own machines.</p>
+<div style="display:flex;gap:6px"><input id="fleetcode" placeholder="Paste a PC's code: BRAVO-…" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="fleetAdd()" style="padding:10px 14px">Add</button></div>
+<div id="fleetmsg" class="meta" style="margin-top:6px"></div><div id="fleetlist"></div>
+<button class="btn alt" onclick="showCode()" style="width:100%;padding:12px;margin-top:8px">🔑 Show this PC's code</button>
+<div id="mycodebox" style="display:none;margin-top:8px"><textarea id="mycode" readonly style="width:100%;height:70px;box-sizing:border-box;font:12px ui-monospace,monospace;border-radius:10px;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--line)"></textarea>
+<button class="btn" onclick="copyCode()" style="width:100%;padding:12px;margin-top:6px">📋 Copy code</button></div></div>
 <div class="card"><b>Biggest programs right now</b><div id="pcprocs" class="meta" style="margin-top:6px"></div></div>
 </section>
 <section id="brain">
@@ -870,6 +1001,11 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <p class="meta">Much bigger, smarter models that run on Ollama's computers, using the free Ollama account signed in on your PC. Free plan has usage limits; your messages go to Ollama (not just your PC); needs internet.</p>
 <button class="btn alt" id="cloudbtn" onclick="pickModel('cloud')" style="width:100%;padding:14px">Use Ollama Cloud brain</button>
 <button class="btn alt" id="pcbtn" onclick="pickModel('pc')" style="width:100%;padding:12px;margin-top:8px;display:none">Back to the on-PC brain (private, offline)</button></div>
+<div class="card"><b>🔗 Borrow another PC's brain</b> <span id="remotest" class="meta"></span>
+<p class="meta">Weak laptop? Think with your strong PC's graphics card instead. On the strong PC: 💻 PC → Show this PC's code → Copy, then paste it here. Same Wi-Fi needed.</p>
+<div style="display:flex;gap:6px"><input id="remotecode" placeholder="BRAVO-…" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="remoteBrain()" style="padding:10px 14px">Use</button></div>
+<button class="btn alt" id="remoteoff" onclick="remoteBrain(true)" style="width:100%;padding:12px;margin-top:8px;display:none">Use this PC's own brain again</button>
+<div id="remotemsg" class="meta" style="margin-top:6px"></div></div>
 <div class="card"><b>✨ Claude</b> <span id="claudest" class="meta"></span>
 <p class="meta">The smartest brain, with web search. Needs an API key with credit (pay as you go).
 <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get a key</a> · <a href="https://console.anthropic.com/settings/billing" target="_blank" rel="noopener">Add credit</a></p>
@@ -884,7 +1020,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <section id="work"><div id="objs"></div><div class="card" id="reportbox" style="display:none"><pre id="report"></pre></div></section>
 </main>
 <div class="composer" id="composer"><textarea id="box" placeholder="Talk to BRAVO…"></textarea>
-<button id="councilbtn" class="btn alt" title="Convene the Intellectual Council" onclick="send('council')" style="padding:0 12px">🏛️</button><button id="teambtn" class="btn alt" title="Run as a full objective" onclick="send('do')">Team</button><button id="sendbtn" class="btn" onclick="send('chat')">Send</button></div>
+<button id="micbtn" class="btn alt" title="Talk" onclick="mic()" style="padding:0 12px">🎤</button><button id="councilbtn" class="btn alt" title="Convene the Intellectual Council" onclick="send('council')" style="padding:0 12px">🏛️</button><button id="teambtn" class="btn alt" title="Run as a full objective" onclick="send('do')">Team</button><button id="sendbtn" class="btn" onclick="send('chat')">Send</button></div>
 <script>
 const $=id=>document.getElementById(id);
 const PAGE_BUILD=+"@@BUILD@@";
@@ -900,7 +1036,7 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc")pcRefresh();if(b.dataset.t=="mind"&&!$("ownertext").value)loadOwner();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();}if(b.dataset.t=="mind"&&!$("ownertext").value)loadOwner();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -920,7 +1056,7 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
 async function refresh(){try{const s=await api("/api/state");
- $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});renderMind(s.mind);
+ $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});renderMind(s.mind);renderMorning(s.morning);
  if(PAGE_BUILD&&s.build!=PAGE_BUILD){location.reload();return;}  // BRAVO updated: load the new screen
  const was=+(localStorage.getItem("bravoBuild")||0);localStorage.setItem("bravoBuild",s.build);
  if(was&&s.build>was){const u=$("upd");u.style.display="block";u.style.background="#12391f";u.style.color="#aff5b4";
@@ -940,7 +1076,7 @@ async function refresh(){try{const s=await api("/api/state");
  if(pending){const job=await api("/api/job/"+pending);
   if(job.status=="done"||job.status=="error"){pending=null;lastJob=(job.kind=="chat"&&job.status=="done")?null:job;}
   else lastJob=job;}
- renderChat(s.chat,lastJob);
+ renderChat(s.chat,lastJob);speakNew(s.chat);
 }catch(e){$("state").textContent=e.message=="key"?"needs key":"offline — is bravo web running?";}}
 async function diag(){const r=await api("/api/diagnostics");const t=$("diagtext");$("diagbox").style.display="block";
  t.value=r.text;t.focus();t.select();t.setSelectionRange(0,t.value.length);let ok=false;
@@ -1007,6 +1143,7 @@ function renderBrain(b){if(!b.using)return;const none=b.using=="none";noBrain=no
  if(b.setup_log&&b.setup_log.length){$("brainlog").textContent=b.setup_log.join("\n");
   const m=[...b.setup_log].reverse().join(" ").match(/(\d+)%/);const pct=b.local_ready?100:m?+m[1]:0;
   $("brainbar").style.display=(b.setup_running||b.local_ready)&&(pct||b.local_ready)?"block":"none";$("brainfill").style.width=pct+"%";}
+ $("remotest").textContent=b.remote?"✓ in use":"";$("remoteoff").style.display=b.remote?"block":"none";
  $("cloudst").textContent=b.cloud?(b.local_ready?"✓ in use":"connecting…"):"";$("cloudbtn").style.display=b.cloud?"none":"block";$("pcbtn").style.display=b.cloud?"block":"none";
  $("cloudbtn").textContent="Use Ollama Cloud brain ("+b.cloud_model+")";
  document.querySelectorAll("#choice button").forEach(x=>x.className="btn"+(x.dataset.c==b.choice?"":" alt"));}
@@ -1029,6 +1166,48 @@ async function checkNow(){const m=$("updmsg");m.textContent="Checking GitHub…"
    ("You're up to date: build "+u.current+" ✓");if(u.available)scrollTo(0,0);}catch(e){m.textContent="Couldn't reach BRAVO.";}}
 async function showReport(id){const r=await api("/api/report/"+id);$("reportbox").style.display="block";$("report").textContent=r.report;$("reportbox").scrollIntoView();}
 async function decide(id,ok){const r=await api("/api/decide",{id:id,approve:ok});alert(r.message.slice(0,600));refresh();}
+// ---- voice: BRAVO reads replies aloud (🔇/🔊 in the header) and listens (🎤) ----
+let voiceOn=localStorage.getItem("bravoVoice")=="1",spoken=null,mornSpeak=false;
+function clean(t){return t.replace(/https?:\/\/\S+/g,"link").replace(/[*_#`>|]/g,"").replace(/\n{2,}/g,". ").slice(0,3000);}
+function say(t){if(!window.speechSynthesis||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean(t));u.rate=1.02;speechSynthesis.speak(u);}
+function voiceToggle(){voiceOn=!voiceOn;localStorage.setItem("bravoVoice",voiceOn?"1":"0");$("voicebtn").textContent=voiceOn?"🔊":"🔇";
+ if(voiceOn)say("Voice on. I'll read my replies out loud.");else if(window.speechSynthesis)speechSynthesis.cancel();}
+$("voicebtn").textContent=voiceOn?"🔊":"🔇";
+function speakNew(chat){const last=[...chat].reverse().find(c=>c.role=="assistant");const id=last?chat.length+":"+last.content.length:"";
+ if(spoken===null){spoken=id;return;}if(id!=spoken){spoken=id;if(voiceOn&&last)say(last.content);}}
+let rec=null;
+function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R||!window.isSecureContext){$("box").focus();$("box").placeholder="Tap the 🎤 on your keyboard and talk…";return;}
+ if(rec){rec.stop();return;}rec=new R();rec.lang=navigator.language||"en-US";rec.interimResults=true;
+ const before=$("box").value;$("micbtn").textContent="⏺";
+ rec.onresult=e=>{$("box").value=(before?before+" ":"")+[...e.results].map(r=>r[0].transcript).join("");};
+ rec.onend=()=>{rec=null;$("micbtn").textContent="🎤";if($("box").value.trim())send("chat");};
+ rec.onerror=()=>{rec=null;$("micbtn").textContent="🎤";$("box").focus();};rec.start();}
+// ---- morning brief ----
+function renderMorning(m){if(!m)return;mornSpeak=m.speak;$("mornspeak").textContent="PC says it: "+(m.speak?"on":"off");
+ $("mornat").value=m.at||"off";$("mornwhen").textContent=m.made?"made "+new Date(m.made*1000).toLocaleString([], {weekday:"short",hour:"2-digit",minute:"2-digit"}):"";
+ $("morntext").textContent=m.text||"Your first brief comes tomorrow"+(m.at?" at "+m.at:"")+". Or tap Make one now.";}
+async function morningNow(){$("morntext").textContent="Putting it together…";const r=await api("/api/morning",{});$("morntext").textContent=r.text;if(voiceOn)say(r.text);refresh();}
+async function morningSet(o){await api("/api/morning/set",o);refresh();}
+// ---- fleet + borrowed brain ----
+let fleetMe=null;
+async function fleetLoad(){try{const r=await api("/api/fleet");fleetMe=r.me;const L=$("fleetlist");L.textContent="";
+ r.nodes.forEach(n=>{const c=el("div");c.style.cssText="border-top:1px solid var(--line);margin-top:10px;padding-top:8px";
+  const p=n.pc||{};c.appendChild(el("div",null,(n.online?"🟢 ":"⚫ ")+n.name));
+  c.appendChild(el("div","meta",n.online?"CPU "+Math.round(p.cpu)+"% · RAM "+Math.round(p.ram_pct)+"% · "+Math.round(p.disk_free_gb)+" GB free"+(p.gpu&&p.gpu.util!=null?" · GPU "+p.gpu.util+"%":""):"offline (BRAVO not running, or not on this Wi-Fi)"));
+  const row=el("div","row");[["🚀","boost","","Boost "+n.name+"?"],["🧹","clean_temp"],["🔒","lock","","Lock "+n.name+"?"],["🔊","speak"],["✕","remove"]].forEach(([t,a,arg,ask])=>{
+   const b=el("button","btn alt",t);b.onclick=()=>a=="remove"?fleetRemove(n):fleetAct(n,a,arg,ask);row.appendChild(b);});
+  c.appendChild(row);L.appendChild(c);});}catch(e){}}
+async function fleetAdd(){$("fleetmsg").textContent="Checking that PC…";const r=await api("/api/fleet/add",{code:$("fleetcode").value});$("fleetmsg").textContent=r.message;if(r.message.startsWith("✓"))$("fleetcode").value="";fleetLoad();}
+async function fleetRemove(n){if(!confirm("Remove "+n.name+" from the fleet?"))return;await api("/api/fleet/remove",{url:n.url});fleetLoad();}
+async function fleetAct(n,a,arg,ask){if(ask&&!confirm(ask))return;if(a=="speak"){arg=prompt("What should "+n.name+" say?");if(!arg)return;}
+ $("fleetmsg").textContent="Working…";const r=await api("/api/fleet/act",{url:n.url,action:a,arg:arg||""});$("fleetmsg").textContent=r.message;fleetLoad();}
+async function showCode(){if(!fleetMe)await fleetLoad();if(!confirm("This code is a full key to this PC's BRAVO. Only paste it into your own PCs. Show it?"))return;
+ $("mycodebox").style.display="block";$("mycode").value=fleetMe.code;}
+async function copyCode(){const t=$("mycode");try{await navigator.clipboard.writeText(t.value);}catch(e){t.focus();t.select();document.execCommand("copy");}
+ $("fleetmsg").textContent="✓ Copied. Paste it on your other PC.";}
+async function remoteBrain(off){$("remotemsg").textContent=off?"Switching back…":"Connecting to that PC's brain…";
+ const r=await api("/api/brain/remote",off?{off:true}:{code:$("remotecode").value});$("remotemsg").textContent=r.message;if(r.message.startsWith("✓"))$("remotecode").value="";refresh();}
 async function send(kind){const t=$("box").value.trim();if(!t)return;
  if(noBrain){openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}$("box").value="";
  const r=await api(kind=="do"?"/api/do":kind=="council"?"/api/council":"/api/chat",{text:t});pending=r.job;lastJob=null;refresh();}
