@@ -1,6 +1,6 @@
 {
-  "build": 20,
-  "installer": "BRAVO-install-20.py",
-  "sha256": "39e8c0c095064c4cea2a39d84193d7b5586bdf4cb2dc771b321a3e693db7c6dc",
-  "notes": "Sees new builds instantly"
+  "build": 21,
+  "installer": "BRAVO-install-21.py",
+  "sha256": "ed0cb515cfe68534b241fb1d73700d5a8b5655a29d352c700e59f9ee79efd88f",
+  "notes": "Free brain picks the strongest model your graphics card can run, and can search the web"
 }
