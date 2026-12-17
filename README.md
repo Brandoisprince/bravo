@@ -33,6 +33,10 @@ No API key needed: on the phone, **🧠 Brain → Set up free local brain** inst
 | | |
 |---|---|
 | 💬 **Chat** | Talk to BRAVO; replies stream in word by word. **Team** hands a big objective to the agent team; **🏛️** convenes the Intellectual Council. |
+| ✅ **To-do** | A task list you tick off, or tap **🤖 BRAVO do it** / **do all** to have BRAVO complete them — the answer pops on the PC screen and the task checks itself off. |
+| 💰 **Money** | From a few details, BRAVO writes a finished estimate, invoice, listing/ad, proposal, client pitch, or pricing breakdown — auto-filled from your saved business info and saved as a file on the PC to open and print. Plus honest, authorized-only bug-bounty report write-ups. |
+| 📇 **Leads & pipeline** | Add a business that needs a website (or your trade); BRAVO writes the pitch and tracks each lead through new → contacted → replied → won, flagging who to follow up with. |
+| 💬 **Talk to the PC** | Pop a message on the computer screen from your phone, and BRAVO pops finished-task results and reminders there too. |
 | 🧑‍🤝‍🧑 **Agent team** | Architect plans, researcher (web), engineer (writes + tests code in a sandbox), experimental, critic reviews, operator, memory curator. Reports for every objective. |
 | 🧬 **Personality** | An original contrarian, first-principles strategist ([constitution](docs/BRAVO_PERSONALITY_CONSTITUTION.md)) that evolves its own style notes, with backups. |
 | 🏛️ **Intellectual Council** | Founder, Technologist, Economist, Historian, Philosopher, Futurist and Skeptic debate; BRAVO gives the verdict ([framework](docs/BRAVO_INTELLECTUAL_FRAMEWORK.md)). |
@@ -49,7 +53,7 @@ No API key needed: on the phone, **🧠 Brain → Set up free local brain** inst
 | ☀️ **Morning brief** | Every morning: overnight thoughts, findings, finished work, PC health, one question. Free, no AI call. |
 | 🧠 **Brain** | Free local model (GPU-sized), Ollama Cloud, or Claude; switch any time; automatic fallback. |
 | 🩺 **Health** | One tap checks everything and says how to fix what's wrong. |
-| 🔄 **Self-update** | New builds land in `updates/`; every install picks them up (checks at start + every 6 h). |
+| 🔄 **Self-update** | New builds land in `updates/`; every install picks them up (checks at start + every 6 h). On Windows, [`BRAVO-Update.bat`](updates/BRAVO-Update.bat) is a one-click updater (double-click — a `.bat` always runs, never opens in an editor). |
 | 🧠 **Memory** | SQLite full-text memory shared by all agents, with a [policy](docs/BRAVO_MEMORY_POLICY.md); it learns lessons from its own errors. |
 
 ## Safety, by design

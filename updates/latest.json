@@ -1,6 +1,6 @@
 {
-  "build": 58,
-  "installer": "BRAVO-install-58.py",
-  "sha256": "3972338d113f90eccfa3948124bf7dd0f7b67fbea04040e5f7125ad291f8e59e",
-  "notes": "Leads pipeline summary: see new/waiting/replied/won at a glance and follow up on hot leads"
+  "build": 59,
+  "installer": "BRAVO-install-59.py",
+  "sha256": "13fd6673b76b6a8d9e8ff8dd58ea726481db858df2324e718126d37e52e2cec8",
+  "notes": "Docs refreshed for the new Money, Leads, To-do and talk-to-PC features"
 }

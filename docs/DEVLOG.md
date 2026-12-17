@@ -364,3 +364,9 @@ as "lesson" memories so the agents learn from them.
 - Covered by test_leads (lead_counts totals + counts in the route).
 - Note: deferred this hour's scheduled security tasks (TPM key slot, engineer static-analysis)
   in favor of the owner's stated live priority (money tools). They remain available to pick up.
+
+## Build 59: wrap-up (hour 6) — docs refreshed for the money/task era
+- README "What it does" now documents the To-do task-completer, the Money tab (estimates,
+  invoices, ads, proposals, client pitches, authorized bug-bounty reports, saved as files),
+  the Leads & pipeline tracker, and talk-to-the-PC; plus the one-click BRAVO-Update.bat.
+- Full suite green (164), privacy guard clean, public-safe guard clean.
