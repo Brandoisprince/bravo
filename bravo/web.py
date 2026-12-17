@@ -402,13 +402,24 @@ class Jobs:
         self._marathon_save(m)
 
     def submit(self, kind: str, text: str, notify: bool = False, todo: int | None = None,
-               ready: str | None = None) -> int:
+               ready: str | None = None, save: str | None = None) -> int:
         jid = next(self.ids)
         self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "queued",
                           "log": [], "result": None, "error": None, "created": time.time(),
-                          "notify": notify, "todo": todo, "ready": ready}
+                          "notify": notify, "todo": todo, "ready": ready, "save": save}
         self.q.put(jid)
         return jid
+
+    def _save_document(self, job: dict) -> None:
+        """If this job should be kept (e.g. an estimate), write it to the owner's Documents folder."""
+        if not job.get("save") or job.get("status") != "done" or not job.get("result"):
+            return
+        try:
+            from . import docs
+            path = docs.save_document(self.settings, str(job["save"]), str(job["result"]))
+            job["doc"] = path.name
+        except Exception:  # noqa: BLE001  — saving a copy must never break the job
+            pass
 
     def _finish_todo(self, job: dict) -> None:
         """If this job came from a to-do item and it succeeded, tick that item off."""
@@ -581,6 +592,7 @@ class Jobs:
                 if not job.get("cancel"):
                     job["status"] = "done"
                     self._finish_todo(job)
+                    self._save_document(job)
                     self._maybe_notify(job)
             except Exception as e:  # reported to the page
                 if job.get("cancel"):
@@ -767,6 +779,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"kinds": earn.kinds()})
             if path == "/api/business":
                 return self._json({"business": store.get_setting("business")})
+            if path == "/api/documents":
+                from . import docs
+                return self._json({"documents": docs.list_documents(settings)})
             if path == "/api/owner":
                 from . import persona
                 return self._json({"text": persona.owner_context(settings)})
@@ -974,11 +989,16 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                                            store.get_setting("business"))
                 pop = data.get("pop", True)
                 label = dict((k["kind"], k["label"]) for k in earn.kinds()).get(kind, "Your document")
-                return self._json({"job": jobs.submit("chat", prompt, notify=bool(pop),
-                                                      ready=label + " is ready — open BRAVO to copy it.")})
+                return self._json({"job": jobs.submit(
+                    "chat", prompt, notify=bool(pop), save=kind,
+                    ready=label + " is ready and saved to your BRAVO Documents folder.")})
             if path == "/api/business":  # save the owner's business profile for auto-filled documents
                 store.set_setting("business", str(data.get("business", "")).strip())
                 return self._json({"ok": True})
+            if path == "/api/documents/open":  # open the Documents folder on the PC (owner's tap)
+                from . import pc
+                store.audit(None, "owner", "documents.open", "")
+                return self._json({"message": pc.act("folder", str(settings.documents))})
             if path == "/api/say":  # pop any message on the PC screen from the phone
                 from . import pc
                 text = str(data.get("text", ""))
@@ -1533,6 +1553,10 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <textarea id="bizbox" placeholder="e.g. Acme Builders · Your Name · (555) 123-4567 · license #ABC123 · rate $55/hr · service area: East Valley" style="width:100%;min-height:70px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></textarea>
 <button class="btn" onclick="saveBiz()" style="width:100%;padding:12px;margin-top:8px">Save my business info</button>
 <div id="bizmsg" class="meta" style="margin-top:6px"></div></div>
+<div class="card"><b>📂 Saved documents</b>
+<p class="meta">Every estimate, invoice and ad is saved as a file on the PC so you can open, print and keep it.</p>
+<button class="btn alt" onclick="openDocs()" style="width:100%;padding:12px">Open my documents folder on the PC</button>
+<div id="doclist" style="margin-top:10px"></div></div>
 </section>
 <section id="work"><div id="objs"></div><div class="card" id="reportbox" style="display:none"><pre id="report"></pre></div></section>
 </main>
@@ -1553,7 +1577,7 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn")loadEarn();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -1781,6 +1805,10 @@ async function loadEarn(){if(earnLoaded)return;earnLoaded=true;try{const r=await
  r.kinds.forEach(k=>{const b=el("button","btn alt",k.label);b.style.cssText="margin:4px 4px 0 0";b.onclick=()=>earnDo(k.kind,b);box.appendChild(b);});
  const biz=await api("/api/business");$("bizbox").value=biz.business||"";}catch(e){earnLoaded=false;}}
 async function saveBiz(){await api("/api/business",{business:$("bizbox").value});$("bizmsg").textContent="✓ Saved. Your documents will fill in automatically now.";}
+async function openDocs(){const r=await api("/api/documents/open",{});$("bizmsg").textContent=r.message;}
+async function loadDocs(){try{const r=await api("/api/documents");const L=$("doclist");L.textContent="";
+ if(!r.documents.length){L.appendChild(el("div","empty","No saved documents yet. Make an estimate or invoice above."));return;}
+ r.documents.forEach(d=>{const row=el("div","meta",d.name);row.style.cssText="padding:6px 0;border-top:1px solid var(--line)";L.appendChild(row);});}catch(e){}}
 async function earnDo(kind,btn){if(noBrain){openTab("brain");return;}const d=$("earndetails").value.trim();
  $("earnmsg").textContent="BRAVO is writing it… the answer will pop on the PC and show in Chat.";
  const r=await api("/api/earn",{kind:kind,details:d});pending=r.job;openTab("chat");refresh();}

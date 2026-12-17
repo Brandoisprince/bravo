@@ -316,3 +316,13 @@ as "lesson" memories so the agents learn from them.
 - Clean pop: Jobs.submit(ready=...) lets a long deliverable pop "Your invoice is ready — open
   BRAVO" instead of a chopped-off dump. /api/earn sets it.
 - Covered by test_earn (profile save+inject, KV upsert, ready note) and existing todo tests.
+
+## Build 54: a paper trail — Money documents saved as files on the PC
+- Weak spot: finished estimates/invoices lived only in the phone chat and got lost.
+- New bravo/docs.py (save_document/list_documents) writes each deliverable to a "Documents"
+  folder in the BRAVO home dir (Settings.documents). Jobs.submit(save=<kind>) + Jobs._save_document
+  writes it when the job lands; /api/earn sets save and the "saved to your Documents folder" note.
+- pc.open_folder + the "folder" action (Windows only, path chosen by BRAVO not the phone).
+- Routes: GET /api/documents (list), POST /api/documents/open (open the folder on the PC).
+- Money tab: "📂 Saved documents" card lists them and opens the folder on the PC.
+- Covered by test_docs (save/list, slug safety, the earn-saves-a-file flow, open route, guard).

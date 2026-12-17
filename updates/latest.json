@@ -1,6 +1,6 @@
 {
-  "build": 53,
-  "installer": "BRAVO-install-53.py",
-  "sha256": "aef7d402e41a513f93853c6b790f3eb79fbf44c084af4a32edae4daff8cf51b3",
-  "notes": "Money tab now auto-fills from your saved business info; long documents pop a clean ready note on the PC"
+  "build": 54,
+  "installer": "BRAVO-install-54.py",
+  "sha256": "addc0a68bc57cfe7388c2a1bda20d557ae35ce17ad23f9e8d145e5def5d4b47a",
+  "notes": "Money documents are now saved as files on the PC you can open and print"
 }

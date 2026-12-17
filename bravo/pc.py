@@ -178,7 +178,7 @@ def act(action: str, arg: str = "", run: Runner = subprocess.run) -> str:
             run(["powercfg", "/setactive", "SCHEME_MIN"], capture_output=True, timeout=30, **NO_WINDOW)
             out.append("⚡ Power plan: High performance (switch back with 'Balanced' when on battery).")
         return "🚀 Boost done.\n" + "\n".join(out)
-    if not win and action in ("recycle", "power", "lock", "speak", "startup", "notify"):
+    if not win and action in ("recycle", "power", "lock", "speak", "startup", "notify", "folder"):
         return "That one works on Windows only."
     if action == "recycle":
         _ps("Clear-RecycleBin -Force -ErrorAction SilentlyContinue", run)
@@ -213,11 +213,24 @@ def act(action: str, arg: str = "", run: Runner = subprocess.run) -> str:
             return "Give a web address starting with https://"
         webbrowser.open(arg)
         return f"🌐 Opened {arg} on the PC."
+    if action == "folder":  # open a local folder in the file manager (path comes from BRAVO, not the phone)
+        return open_folder(arg)
     if action == "startup":
         return startup_programs()
     if action == "end":
         return end_process(int(arg or 0))
     return f"Unknown action: {action}"
+
+
+def open_folder(path: str) -> str:
+    """Open a local folder in File Explorer. Windows only (guarded in act())."""
+    import os
+    try:
+        os.makedirs(path, exist_ok=True)
+        os.startfile(path)  # noqa: S606 - a folder path BRAVO chose, never phone input
+    except Exception as e:  # noqa: BLE001
+        return f"Couldn't open the folder: {type(e).__name__}"
+    return f"📂 Opened {path} on the PC."
 
 
 def notify_command(text: str) -> list[str]:

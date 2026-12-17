@@ -52,6 +52,10 @@ class Settings:
     def reports(self) -> Path:
         return self.home / "reports"
 
+    @property
+    def documents(self) -> Path:
+        return self.home / "Documents"  # money docs the owner can open/print: estimates, invoices…
+
     def model_for(self, role: str) -> str:
         return self.role_models.get(role, self.model)
 
