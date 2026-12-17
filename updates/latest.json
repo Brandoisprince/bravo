@@ -1,6 +1,6 @@
 {
-  "build": 17,
-  "installer": "BRAVO-install-17.py",
-  "sha256": "4897130a396fcbe16b043cdc664a9f7d3200ee1318c2aaa92795c0f529140b49",
-  "notes": "Shows when an update finished; says plainly when the PC has no internet"
+  "build": 18,
+  "installer": "BRAVO-install-18.py",
+  "sha256": "c562b0afeccf133d31c999be04138cb0e74cc12cac54804ba1b0f428b47daafb",
+  "notes": "Send takes you to the Brain tab when BRAVO has no brain yet"
 }
