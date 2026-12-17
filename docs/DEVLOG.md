@@ -128,3 +128,10 @@
   Ollama (winget) and downloads the model with progress.
 - Limits: smaller model = weaker plans; no web search (that's a Claude server tool).
 - Untested on real Windows/Ollama (no access from the build box); tested against a fake Ollama.
+
+## Builds 16-21
+- 16: Brain tab (status, free local brain setup, Claude key, brain choice, test). 17-18: update
+  banner, no-brain guard. 19: download progress bar. 20: update checks skip GitHub's cache.
+- 21: local brain picks the strongest model the NVIDIA card fits (nvidia-smi: 8b / 14b / 30b) and
+  gets BRAVO's own read-only web tools (search_web via DuckDuckGo HTML, fetch_page). Both refuse
+  loopback / home-network addresses, including after redirects.

@@ -110,7 +110,9 @@ def run_agent(llm: LLM, ctx: toolbox.ToolContext, role_name: str, prompt: str | 
     extra = extra or {}
     tool_specs: list[dict[str, Any]] = toolbox.specs(role.tools) + [s for s, _ in extra.values()]
     if role.web and ctx.settings.web:
-        tool_specs += server_tools()
+        # Claude searches the web on its side; a local brain uses BRAVO's own web tools
+        tool_specs += server_tools() if getattr(llm, "server_tools", True) else \
+            toolbox.specs(["search_web", "fetch_page"])
     inbox = ctx.store.inbox(role_name, ctx.oid)
     if inbox and isinstance(prompt, str):
         prompt += "\n\nMessages for you from other agents:\n" + "\n".join(

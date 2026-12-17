@@ -360,6 +360,7 @@ def _brain_state(jobs: Jobs) -> dict:
         using, why = "none", "No working Claude key and no local brain yet. Set one up below."
     return {"using": using, "why": why, "choice": choice, "claude": claude, "local_ready": ready,
             "ollama": ready or local.ollama_up(), "local_model": local.local_model(),
+            "gpu": "{} ({} GB)".format(*local.gpu()[:1], local.gpu()[1] // 1024) if local.gpu()[0] else "",
             "setup_running": jobs.setup_running, "setup_log": jobs.setup_log[-8:]}
 
 
@@ -661,7 +662,8 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <section id="brain">
 <div class="card" id="braincard"><div class="meta">BRAVO is thinking with</div><div id="brainnow" style="font-size:20px;font-weight:700;margin:4px 0">…</div><div class="meta" id="brainwhy"></div></div>
 <div class="card"><b>🖥️ Free local brain</b> <span id="localst" class="meta"></span>
-<p class="meta">Runs on your PC's graphics card. Free, private, no key. One-time ~5 GB download. Smaller than Claude and no web search.</p>
+<p class="meta">Runs on your PC's graphics card. Free, private, no key. BRAVO picks the strongest model your card can run (5–19 GB one-time download). It can search and read the web. Less capable than Claude.</p>
+<p class="meta" id="gpuline"></p>
 <button class="btn" id="brainbtn" onclick="setupBrain()" style="width:100%;padding:14px">Set up free local brain</button>
 <div id="brainbar" style="display:none;height:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-top:10px;overflow:hidden"><div id="brainfill" style="height:100%;width:0;background:#3fb950;transition:width .5s"></div></div>
 <pre id="brainlog" style="margin-top:8px"></pre></div>
@@ -751,7 +753,7 @@ function renderBrain(b){if(!b.using)return;const none=b.using=="none";noBrain=no
  const onBrain=$("brain").classList.contains("on");$("nokey").style.display=none&&!onBrain?"block":"none";
  $("state").textContent+=" · "+(none?"no brain":b.using=="local"?"local brain":"Claude");
  $("brainnow").textContent=BRAINS[b.using]+(b.using=="local"?" ("+b.local_model+")":"");$("brainnow").style.color=none?"#ff7b72":"#3fb950";
- $("brainwhy").textContent=b.why||"";
+ $("brainwhy").textContent=b.why||"";$("gpuline").textContent=b.gpu?"Your card: "+b.gpu+" → model: "+b.local_model:"Model: "+b.local_model;
  $("localst").textContent=b.local_ready?"✓ ready":b.setup_running?"setting up…":b.ollama?"engine on, model not downloaded":"not set up";
  $("claudest").textContent={working:"✓ working",rejected:"✗ key rejected",nocredit:"✗ no credit",none:"no key",unknown:"key saved (untested)"}[b.claude]||"";
  $("brainbtn").textContent=b.local_ready?"✓ Ready (tap to re-check)":b.setup_running?"Setting up…":"Set up free local brain";$("brainbtn").disabled=!!b.setup_running;

@@ -39,6 +39,9 @@ class ToolContext:
         return p
 
 
+from . import web as _web  # noqa: E402
+
+
 @dataclass
 class Tool:
     name: str
@@ -185,6 +188,11 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          _obj({"name": {"type": "string"}, "description": {"type": "string"},
                "code": {"type": "string"}, "test_code": {"type": "string"}},
               ["name", "description", "code", "test_code"]), propose_tool),
+    Tool("search_web", "Search the web (DuckDuckGo). Returns titles, links and snippets. "
+         "Then use fetch_page on the best links. Cite the links you used.",
+         _obj({"query": {"type": "string"}, "limit": {"type": "integer"}}, ["query"]), _web.search_web),
+    Tool("fetch_page", "Read a public web page as plain text (first ~12,000 characters).",
+         _obj({"url": {"type": "string"}}, ["url"]), _web.fetch_page),
     Tool("use_tool", "List owner-approved toolsmith utilities (empty name), or copy one into the "
          "workspace so run_python can import it.",
          _obj({"name": {"type": "string"}}, []), use_tool),

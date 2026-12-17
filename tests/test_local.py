@@ -159,3 +159,35 @@ def test_brain_tab_controls(ollama, settings, monkeypatch, tmp_path):
     assert call("/api/state")["brain"]["using"] == "none"  # Claude chosen but no key: say so
     call("/api/brain/choice", {"choice": "auto"})
     httpd.shutdown()
+
+
+def test_strongest_model_that_fits_the_card(monkeypatch):
+    assert local.model_for_gpu(6144) == "qwen3:8b"
+    assert local.model_for_gpu(8188) == "qwen3:8b"
+    assert local.model_for_gpu(12282) == "qwen3:14b"
+    assert local.model_for_gpu(24564) == "qwen3:30b"
+    monkeypatch.setenv("BRAVO_LOCAL_MODEL", "llama3.1:8b")
+    assert local.local_model() == "llama3.1:8b"  # owner override wins
+
+
+def test_local_brain_gets_its_own_web_tools(ollama, settings, store):
+    seen, _ = ollama
+    run_agent(local.OllamaLLM(settings, store), ToolContext(settings, store, None, "researcher", lambda *a: True),
+              "researcher", "look something up")
+    names = [t["function"]["name"] for t in seen[0]["tools"]]
+    assert "search_web" in names and "fetch_page" in names and "web_search" not in names
+
+
+def test_web_tools_parse_and_stay_off_the_home_network():
+    from bravo.tools import web
+    html = ('<a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Follama.com%2F&rut=x">'
+            '<b>Ollama</b> home</a><a class="result__snippet" href="#">Run <b>models</b> locally.</a>'
+            '<a rel="nofollow" class="result__a" href="https://example.org/">Second</a>')
+    hits = web.parse_ddg(html)
+    assert hits[0] == {"title": "Ollama home", "url": "https://ollama.com/", "snippet": "Run models locally."}
+    assert hits[1]["url"] == "https://example.org/"
+    text = web.page_text("<html><head><title>T</title><script>x()</script></head><body><p>Hello</p><p>World</p></body></html>")
+    assert text.startswith("# T") and "Hello" in text and "x()" not in text
+    for bad in ("http://127.0.0.1:8765/api/state", "http://192.168.0.1/", "file:///C:/Windows/win.ini"):
+        with pytest.raises((PermissionError, ValueError)):
+            web.fetch_page(None, {"url": bad})

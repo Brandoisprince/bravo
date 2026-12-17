@@ -11,6 +11,7 @@ Web search is a Claude server tool, so the local brain works without it.
 """
 from __future__ import annotations
 
+import functools
 import itertools
 import json
 import os
@@ -28,14 +29,39 @@ from .store import Store
 
 OLLAMA_SETUP_URL = "https://ollama.com/download/OllamaSetup.exe"
 DEFAULT_LOCAL_MODEL = "qwen3:8b"  # ~5 GB; good at tools; fits an 8 GB RTX card
+SIZE_GB = {"qwen3:8b": 5, "qwen3:14b": 9, "qwen3:30b": 19}
 
 
 def ollama_url() -> str:
     return os.environ.get("BRAVO_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 
 
+# (min graphics memory in MB, model): the strongest model that fits the card
+SIZES = [(20000, "qwen3:30b"), (11000, "qwen3:14b"), (0, DEFAULT_LOCAL_MODEL)]
+
+
+@functools.lru_cache(maxsize=1)
+def gpu() -> tuple[str, int]:
+    """(name, memory MB) of the NVIDIA card, or ("", 0) if none/unknown."""
+    exe = shutil.which("nvidia-smi")
+    if not exe:
+        return "", 0
+    try:
+        out = subprocess.run([exe, "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=10).stdout.strip().splitlines()
+        name, mem = out[0].rsplit(",", 1)
+        return name.strip(), int(float(mem))
+    except Exception:  # noqa: BLE001
+        return "", 0
+
+
+def model_for_gpu(mem_mb: int) -> str:
+    return next(m for need, m in SIZES if mem_mb >= need)
+
+
 def local_model() -> str:
-    return os.environ.get("BRAVO_LOCAL_MODEL", DEFAULT_LOCAL_MODEL).strip() or DEFAULT_LOCAL_MODEL
+    chosen = os.environ.get("BRAVO_LOCAL_MODEL", "").strip()
+    return chosen or model_for_gpu(gpu()[1])
 
 
 def brain_choice() -> str:
@@ -160,6 +186,8 @@ def from_ollama(data: dict) -> SimpleNamespace:
 class OllamaLLM(LLM):
     """Runs the agents on a local model. Costs $0 (recorded as such)."""
 
+    server_tools = False  # no Claude web search: agents get search_web / fetch_page instead
+
     def model_name(self, agent: str) -> str:
         return local_model()
 
@@ -243,7 +271,10 @@ def setup(log: Callable[[str], None], run: Callable[..., Any] = subprocess.run) 
     if local_ready():
         log(f"✓ Free local brain ready: {local_model()}")
         return True
-    log(f"Downloading the brain ({local_model()}, about 5 GB). This takes a while on slow Wi-Fi…")
+    g = gpu()
+    if g[0]:
+        log(f"Graphics card: {g[0]} ({g[1] // 1024} GB) → best model for it: {local_model()}")
+    log(f"Downloading the brain ({local_model()}, {SIZE_GB.get(local_model(), 'several')} GB). This takes a while on slow Wi-Fi…")
     last = -10
     with _req("/api/pull", {"model": local_model(), "stream": True}, timeout=3600) as r:
         for line in r:

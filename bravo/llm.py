@@ -47,6 +47,8 @@ def text_of(response: Any) -> str:
 class LLM:
     """Base class: spend accounting + budget enforcement around `_call`."""
 
+    server_tools = True  # Claude runs web search/fetch on its side
+
     def __init__(self, settings: Settings, store: Store):
         self.settings = settings
         self.store = store
