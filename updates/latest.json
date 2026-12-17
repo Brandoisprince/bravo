@@ -1,6 +1,6 @@
 {
-  "build": 68,
-  "installer": "BRAVO-install-68.py",
-  "sha256": "12787755c973ea6008d0fddddaa65dd33784ff90698a1180f82ba98042bd16df",
-  "notes": "Build 68: \ud83d\udcfa Find my Roku \u2014 tap 'Find my Roku automatically' on the PC tab, then \uff0b Add, and your phone is a TV remote. No addresses to look up."
+  "build": 69,
+  "installer": "BRAVO-install-69.py",
+  "sha256": "2c165e31936a9744ecced375491c520587fc2517ef300a32059ddb232512acdb",
+  "notes": "Build 69: fixes the PC talking out of nowhere \u2014 the morning brief is now only read aloud within 3 hours of your chosen time (never at night), always with a pop-up first, and it never asks you a question out loud. Today's question is in the Brief tab with an optional answer box."
 }
