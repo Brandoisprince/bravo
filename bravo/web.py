@@ -297,7 +297,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     "build": BUILD,
                 })
             if path == "/api/update":
-                return self._json(updates.state() if updates else {"feed": False})
+                force = "force=1" in (self.path.split("?", 1) + [""])[1]
+                return self._json(updates.state(force=force) if updates else {"feed": False})
             if path == "/api/diagnostics":
                 from .diagnostics import report
                 return self._json({"text": report(settings, store)})
@@ -503,6 +504,8 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <main>
 <section id="chat" class="on"><div id="msgs"></div></section>
 <section id="brief"><button class="btn" id="diagbtn" style="width:100%;padding:14px;margin:6px 0" onclick="diag()">📋 Copy BRAVO's status for Claude</button>
+<button class="btn alt" id="updbtn" style="width:100%;padding:14px;margin:6px 0" onclick="checkNow()">🔄 Check for updates</button>
+<div id="updmsg" class="meta" style="margin:4px 2px 10px"></div>
 <div id="diagbox" style="display:none" class="card"><div class="meta" id="diagmsg"></div><textarea id="diagtext" readonly style="width:100%;height:220px;margin-top:8px;font:12px ui-monospace,monospace"></textarea></div>
 <div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div></section>
 <section id="approvals"><div id="apps"></div></section>
@@ -571,6 +574,10 @@ async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Da
    const x=el("button","btn",'Update now');x.style.cssText="padding:6px 12px;margin-left:6px";
    x.onclick=async()=>{x.disabled=true;const r=await api("/api/update",{});b.textContent=r.message;};b.appendChild(x);}
   else b.style.display="none";}catch(e){}}
+async function checkNow(){const m=$("updmsg");m.textContent="Checking GitHub…";
+ try{const u=await api("/api/update?force=1");updChecked=0;await checkUpdate();
+  m.textContent=u.error?("Couldn't check: "+u.error):u.available?("Build "+u.available.build+" is ready. Tap Update now at the top."):
+   ("You're up to date: build "+u.current+" ✓");if(u.available)scrollTo(0,0);}catch(e){m.textContent="Couldn't reach BRAVO.";}}
 async function showReport(id){const r=await api("/api/report/"+id);$("reportbox").style.display="block";$("report").textContent=r.report;$("reportbox").scrollIntoView();}
 async function decide(id,ok){const r=await api("/api/decide",{id:id,approve:ok});alert(r.message.slice(0,600));refresh();}
 async function send(kind){const t=$("box").value.trim();if(!t)return;$("box").value="";

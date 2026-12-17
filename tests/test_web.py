@@ -139,3 +139,14 @@ def test_scheduler_runs_due_objectives_and_stop(settings, store, team, monkeypat
     assert "stopping" in stop_web(settings, httpd.server_address[1])
     t.join(5)
     assert not t.is_alive()
+
+
+def test_check_for_updates_button(web, monkeypatch):
+    from bravo import BUILD, updater
+    calls = []
+    monkeypatch.setattr(updater, "check", lambda: calls.append(1) or {"build": BUILD + 1, "url": "u", "sha256": "s", "notes": ""})
+    assert "Check for updates" in web("/")
+    web("/api/update")
+    web("/api/update")  # cached: no second network check
+    r = web("/api/update?force=1")  # the button forces a fresh check
+    assert len(calls) == 2 and r["available"]["build"] == BUILD + 1
