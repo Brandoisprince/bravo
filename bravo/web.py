@@ -332,9 +332,13 @@ class Jobs:
                     pc.act("notify", "☀️ Good morning. " + nudge)
                 except Exception:  # noqa: BLE001
                     pass
-            if morning.speak_on_pc():
+            # Speak only at a sensible hour, always with something on screen, and never ask a
+            # question out loud (the question lives in the Brief tab with an answer box).
+            if morning.may_speak():
                 try:
-                    pc.act("speak", text[:1500])
+                    pc.act("notify", "🔊 BRAVO is reading your morning brief. "
+                                     "It's in the Brief tab on your phone.")
+                    pc.act("speak", morning.spoken(text))
                 except Exception:  # noqa: BLE001
                     pass
 
@@ -670,7 +674,8 @@ def _morning_state(store: Store) -> dict:
     from . import morning
     last = morning.latest(store)
     return {"at": morning.at(), "speak": morning.speak_on_pc(),
-            "text": last["body"] if last else "", "made": float(last["created"]) if last else 0}
+            "text": last["body"] if last else "", "made": float(last["created"]) if last else 0,
+            "question": morning.question_of(last["body"]) if last else ""}
 
 
 def _mind_state(store: Store, jobs: Jobs) -> dict:
@@ -1342,6 +1347,22 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 security.accept_baseline(settings.home)
                 store.audit(None, "owner", "security.baseline_accepted", "")
                 return self._json({"message": "✓ Current setup remembered as normal."})
+            if path == "/api/morning/answer":  # the owner answers the day's question -> About me
+                from . import morning, persona
+                ans = " ".join(str(data.get("answer", "")).split())[:600]
+                last = morning.latest(store)
+                q = morning.question_of(last["body"]) if last else ""
+                if not ans or not q:
+                    return self._json({"ok": False, "message": "Type an answer first."})
+                ctx = persona.owner_context(settings)
+                head = "## My answers to BRAVO's questions"
+                add = ("" if head in ctx else "\n\n" + head) + \
+                    f"\n- Q ({time.strftime('%Y-%m-%d')}): {q}\n  A: {ans}"
+                if len(ctx) + len(add) > persona.MAX_OWNER:
+                    return self._json({"ok": False, "message": "Your About me page is full — trim it in the Mind tab."})
+                persona.save_owner_context(settings, ctx.rstrip() + add)
+                store.audit(None, "owner", "morning.answer", q[:80])
+                return self._json({"ok": True, "message": "✓ Saved to your About me — BRAVO will remember it."})
             if path == "/api/morning":  # make a fresh brief right now
                 from . import morning
                 return self._json({"text": morning.make(store)})
@@ -1621,7 +1642,14 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div class="row"><button class="btn" onclick="say($('morntext').textContent)">🔊 Read to me</button><button class="btn alt" onclick="morningNow()">↻ Make one now</button></div>
 <div class="row"><select id="mornat" onchange="morningSet({at:this.value})" style="flex:1;padding:10px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);font-size:15px">
 <option value="06:00">ready at 6:00</option><option value="06:30">ready at 6:30</option><option value="07:00">ready at 7:00</option><option value="07:30">ready at 7:30</option><option value="08:00">ready at 8:00</option><option value="09:00">ready at 9:00</option><option value="off">off</option></select>
-<button class="btn alt" id="mornspeak" onclick="morningSet({speak:!mornSpeak})">PC says it: off</button></div></div>
+<button class="btn alt" id="mornspeak" onclick="morningSet({speak:!mornSpeak})">PC says it: off</button></div>
+<p class="meta" style="margin-top:6px">“PC says it” reads the news part out loud on the PC — only within 3 hours of the time above, never at night, and with a pop-up so you know it's BRAVO.</p></div>
+<div class="card" id="qcard" style="display:none"><b>💬 Today's question</b>
+<p id="qtext" style="margin:6px 0;font-weight:600"></p>
+<p class="meta">Just something to think about — no need to answer. If you do, BRAVO saves it to your About me so it understands you better.</p>
+<textarea id="qans" placeholder="Your answer (optional)" style="width:100%;min-height:60px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></textarea>
+<button class="btn" onclick="answerQ()" style="width:100%;padding:12px;margin-top:6px">Save my answer</button>
+<div id="qmsg" class="meta" style="margin-top:6px"></div></div>
 <button class="btn" id="diagbtn" style="width:100%;padding:14px;margin:6px 0" onclick="diag()">📋 Copy BRAVO's status for Claude</button>
 <button class="btn alt" id="updbtn" style="width:100%;padding:14px;margin:6px 0" onclick="checkNow()">🔄 Check for updates</button>
 <div id="updmsg" class="meta" style="margin:4px 2px 10px"></div>
@@ -1975,7 +2003,8 @@ function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;
  rec.onend=()=>{rec=null;$("micbtn").textContent="🎤";if($("box").value.trim())send("chat");};
  rec.onerror=()=>{rec=null;$("micbtn").textContent="🎤";$("box").focus();};rec.start();}
 // ---- morning brief ----
-function renderMorning(m){if(!m)return;mornSpeak=m.speak;$("mornspeak").textContent="PC says it: "+(m.speak?"on":"off");
+async function answerQ(){const a=$("qans").value.trim();if(!a)return;const r=await api("/api/morning/answer",{answer:a});$("qmsg").textContent=r.message;if(r.ok)$("qans").value="";}
+function renderMorning(m){if(!m)return;$("qcard").style.display=m.question?"":"none";if(m.question&&$("qtext").textContent!=m.question){$("qtext").textContent=m.question;$("qmsg").textContent="";}mornSpeak=m.speak;$("mornspeak").textContent="PC says it: "+(m.speak?"on":"off");
  $("mornat").value=m.at||"off";$("mornwhen").textContent=m.made?"made "+new Date(m.made*1000).toLocaleString([], {weekday:"short",hour:"2-digit",minute:"2-digit"}):"";
  $("morntext").textContent=m.text||"Your first brief comes tomorrow"+(m.at?" at "+m.at:"")+". Or tap Make one now.";}
 async function morningNow(){$("morntext").textContent="Putting it together…";const r=await api("/api/morning",{});$("morntext").textContent=r.text;if(voiceOn)say(r.text);refresh();}

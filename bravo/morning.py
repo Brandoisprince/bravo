@@ -138,3 +138,41 @@ def make(store: Store, now: float | None = None) -> str:
     store.remember("brief", "Morning brief " + time.strftime("%Y-%m-%d", time.localtime(now or time.time())),
                    text, tags="morning", source="bravo")
     return text
+
+
+# ---------- speaking the brief out loud: short, at a sensible hour, never a quiz ----------
+SPEAK_WINDOW_H = 3  # only read it aloud within 3 hours of the chosen time — never late at night
+QUESTION_PREFIX = "Question for you: "
+
+
+def question_of(text: str) -> str:
+    """The day's question from a brief ('' if none) — shown on the phone with an answer box."""
+    for line in (text or "").splitlines():
+        if line.startswith(QUESTION_PREFIX):
+            return line[len(QUESTION_PREFIX):].strip()
+    return ""
+
+
+def may_speak(now: float | None = None) -> bool:
+    """True only shortly after the chosen time. A PC switched on at 11 pm stays silent."""
+    when = at()
+    if not when or not speak_on_pc():
+        return False
+    lt = time.localtime(now or time.time())
+    h, m = (int(x) for x in when.split(":"))
+    minutes_since = (lt.tm_hour * 60 + lt.tm_min) - (h * 60 + m)
+    return 0 <= minutes_since <= SPEAK_WINDOW_H * 60
+
+
+def spoken(text: str, limit: int = 380) -> str:
+    """What the PC says out loud: the news only, no question (it sounds like the PC wants an
+    answer and there's nowhere to give one), ending with where to read the rest."""
+    keep = [p.strip() for p in (text or "").split("\n\n")
+            if p.strip() and not p.strip().startswith(QUESTION_PREFIX)]
+    tail = " That's it — the full brief is in the Brief tab on your phone."
+    out = ""
+    for p in keep:
+        if len(out) + len(p) + 1 + len(tail) > limit:
+            break
+        out = (out + " " + p).strip()
+    return (out + tail).strip()

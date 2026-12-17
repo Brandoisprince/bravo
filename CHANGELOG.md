@@ -3,6 +3,13 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 69 — The PC stops talking at you out of nowhere
+Fixed: the morning brief could play late at night (the first time the PC was on after the set
+time) with nothing on screen, and the spoken version ended with a question you couldn't answer.
+Now it's only read aloud within 3 hours of your chosen time, always with a pop-up first, and it
+never asks a question out loud. The day's question sits in the Brief tab with an optional answer
+box — answers are saved to your private About me so BRAVO understands you better.
+
 ## 68 — Find my Roku (one-tap TV setup)
 Tap "🔎 Find my Roku automatically" and BRAVO lists the Roku TVs on your Wi-Fi by name; tap ＋ Add
 and the remote is ready — no digging through TV menus for an address.

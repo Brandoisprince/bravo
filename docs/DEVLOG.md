@@ -522,3 +522,24 @@ as "lesson" memories so the agents learn from them.
   path was also run once on the build box (no Rokus there): {'ok': True, 'rokus': []}.
   Not verified against a real Roku. Possible snag on the owner's PC: Windows Firewall may drop the
   replies — the "add by hand" path covers that.
+
+## Build 69: fix — the PC spoke questions late at night with nothing on screen
+- Owner report (photo 23:33): "my computer is talking to me and asking me things… I don't see
+  anything popping up." Root cause, three bugs together:
+  1. morning.due() fires at the first tick AT OR AFTER the chosen time with no upper bound, so a PC
+     switched on at 11 pm made — and, with "PC says it" on, spoke — the "morning" brief then.
+  2. The spoken path had no on-screen pop-up: a voice from nowhere.
+  3. The brief ends "Question for you: What's something you believe that most people around you
+     don't?" — read aloud it sounds like the PC wants an answer, and there was nowhere to give one.
+- Fixes: morning.may_speak() — speak only within SPEAK_WINDOW_H=3 h after the chosen time (the
+  brief is still made and readable any time); morning_tick pops "🔊 BRAVO is reading your morning
+  brief…" BEFORE speaking; morning.spoken() reads only the news parts, never the question, capped
+  at 380 chars, ending "the full brief is in the Brief tab on your phone".
+- New: the day's question shows on the Brief tab ("just something to think about — no need to
+  answer") with an optional answer box. POST /api/morning/answer appends Q/A under "## My answers
+  to BRAVO's questions" in the owner's private About me (persona.save_owner_context: encrypted
+  with the vault on, previous version backed up, never in git), size-capped, audited.
+- test_morning_voice (7): question extraction, spoken version has no question and fits, speak
+  window incl. the 23:33 case, late tick silent but brief still made, pop-up before speech, answer
+  saved once-headed into About me. Suite 261 green. Speech itself (PowerShell System.Speech) is
+  Windows-only and not exercised on the build box.
