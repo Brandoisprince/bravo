@@ -1,6 +1,6 @@
 {
-  "build": 65,
-  "installer": "BRAVO-install-65.py",
-  "sha256": "83f6bdbf9c06e1178af9c1ca929271f04fa64d231d1b54a01ac39b8d9966d994",
-  "notes": "Build 65: \ud83d\udcfa My devices \u2014 a phone remote for your Roku TV and a 'Turn it on' button for Wake-on-LAN devices (you add each one; home network only; every press is your tap). Also fixes a finished to-do sometimes still showing as open."
+  "build": 66,
+  "installer": "BRAVO-install-66.py",
+  "sha256": "f3342cdb445a646a11c43d0d9cf43d07812669179533d06a8a4183903b5dcb07",
+  "notes": "Build 66: \ud83d\udd2c Model lab \u2014 paste a Hugging Face model name and BRAVO tells you how it's built, its size, and whether your PC can run it (reads only its config file \u2014 no download, no code)."
 }
