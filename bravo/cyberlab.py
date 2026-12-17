@@ -73,6 +73,15 @@ CURRICULUM = [
     "Phishing-resistant authentication: passkeys, FIDO2, and why SMS codes fail",
     "Securing a local LLM server: exposure risks (e.g. an open Ollama port) and safe sharing",
     "Reading Windows event logs for intrusions: which event IDs matter and why",
+    "Operating system security boundaries: processes, users, permissions, and how privilege escalation happens",
+    "TCP/IP, DNS, DHCP and TLS: how each works and where it is attacked and defended",
+    "Reverse engineering basics: PE/ELF formats, static vs dynamic analysis, what Ghidra shows you",
+    "Web app flaws (SQL injection, XSS, CSRF, SSRF): the mechanism and the fix, with OWASP references",
+    "Wireless security: WPA2 vs WPA3, the 4-way handshake, evil-twin and deauth theory, how to detect rogue APs",
+    "Digital forensics on Windows: disk, memory, registry and timeline artifacts after an incident",
+    "Botnets and command-and-control: architectures, beaconing, and how blue teams spot them",
+    "Cloud and container security: misconfiguration, secrets management, and least privilege",
+    "AI security: prompt injection, tool-use boundaries, and red/blue evaluation of an agent like BRAVO",
 ]
 
 

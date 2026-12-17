@@ -716,9 +716,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({**vault.status(), "private_channel": self._private_channel(), "backup_dir": str(bd),
                                    "backups": [{"name": f.name, "kb": f.stat().st_size // 1024, "at": f.stat().st_mtime} for f in files]})
             if path == "/api/lab":
-                from . import cyberlab
+                from . import cyberlab, labkit
                 return self._json({"authorized": cyberlab.authorized(settings), "experiments": cyberlab.experiments(settings, 10),
-                                   "marathon": jobs.marathon(), "topics": len(cyberlab.CURRICULUM)})
+                                   "marathon": jobs.marathon(), "topics": len(cyberlab.CURRICULUM),
+                                   "demos": [{"id": k, "name": v[0], "about": v[1]} for k, v in labkit.DEMOS.items()]})
             if path == "/api/away":  # reaching BRAVO away from home (Tailscale)
                 from . import tailnet
                 st = tailnet.status()
@@ -862,6 +863,13 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if not q:
                     return self._json({"error": "empty question"}, 400)
                 return self._json({"job": jobs.submit("lab", q[:2000])})
+            if path == "/api/lab/demo":
+                from . import cyberlab, labkit
+                name = str(data.get("name", "exfil"))
+                text = labkit.run_demo(name, int(data.get("seed", 7)))
+                cyberlab.log_experiment(settings, {"at": __import__("time").time(), "kind": "safe-demo",
+                                                   "question": f"Demo: {name}", "synthetic": True})
+                return self._json({"text": text})
             if path in ("/api/lab/authorize", "/api/lab/revoke"):
                 from . import cyberlab
                 try:
@@ -1282,7 +1290,9 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <button class="btn" id="marbtn" onclick="marathon()">🏃 Start</button></div><div id="marmsg" class="meta" style="margin-top:6px"></div></div>
 <div class="card"><b>🧪 Cyber Lab</b>
 <p class="meta">Eight security specialists study a question (architecture, reverse engineering, vulnerabilities, cryptography, malware behavior, red team, blue team), then a critical reviewer separates verified from theoretical. Defensive research only: it explains, detects and hardens; it never attacks anything you haven't listed below. <a href="https://github.com/Brandoisprince/bravo/blob/main/docs/BRAVO_CYBER_LAB.md" target="_blank" rel="noopener">How it works</a></p>
-<div style="display:flex;gap:6px"><input id="labq" placeholder="e.g. How would I spot a cryptominer on my PC?" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="labAsk()" style="padding:10px 14px">Study</button></div>
+<div id="labdemos" class="row" style="flex-wrap:wrap"></div>
+<div id="labdemoout" class="meta" style="margin-top:8px;white-space:pre-wrap;display:none"></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="labq" placeholder="e.g. How would I spot a cryptominer on my PC?" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="labAsk()" style="padding:10px 14px">Study</button></div>
 <details style="margin-top:10px"><summary class="meta">Authorized test systems (<span id="labn">0</span>)</summary>
 <p class="meta">Only systems you own. Without any, everything stays theoretical or in BRAVO's sealed sandbox.</p>
 <div id="lablist"></div><div style="display:flex;gap:6px;margin-top:6px"><input id="labname" placeholder="name, e.g. my old laptop" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></div>
@@ -1594,9 +1604,11 @@ async function vaultLoad(){try{const v=await api("/api/vault");const B=$("vaultb
 async function labLoad(){try{const r=await api("/api/lab");const m=r.marathon||{};
  $("marst").textContent=m.active?"running · until "+new Date(m.until*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+" · "+m.done.length+" tasks":"off";
  $("marbtn").textContent=m.active?"⏹ Stop":"🏃 Start";$("marbtn").className="btn"+(m.active?" alt":"");
+ const D=$("labdemos");if(D&&!D.childElementCount&&r.demos)r.demos.forEach(d=>{const b=el("button","btn alt","🧪 "+d.name);b.title=d.about;b.style.cssText="flex:1;padding:10px";b.onclick=()=>runDemo(d.id);D.appendChild(b);});
  $("labn").textContent=r.authorized.length;const L=$("lablist");L.textContent="";
  r.authorized.forEach(a=>{const d=el("div","meta","• "+a.name+": "+a.scope+" ");const x=el("a",null,"remove");x.href="#";x.onclick=async e=>{e.preventDefault();await api("/api/lab/revoke",{name:a.name});labLoad();};d.appendChild(x);L.appendChild(d);});
  $("labexp").textContent=r.experiments.length?"Lab notebook (newest first):\n"+r.experiments.slice(0,6).map(e=>new Date(e.at*1000).toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})+" · "+e.question.slice(0,80)).join("\n"):"";}catch(e){}}
+async function runDemo(id){const o=$("labdemoout");o.style.display="block";o.textContent="Running the safe demo…";const r=await api("/api/lab/demo",{name:id});o.textContent=r.text;if(voiceOn)say(r.text.slice(0,600));}
 async function marathon(){const on=$("marbtn").textContent.includes("Stop");const r=await api("/api/marathon",on?{stop:true}:{hours:+$("marhours").value});$("marmsg").textContent=r.message;labLoad();}
 async function labAsk(){const q=$("labq").value.trim();if(!q)return;if(noBrain){openTab("brain");return;}$("labq").value="";const r=await api("/api/lab",{text:q});pending=r.job;lastJob=null;openTab("chat");refresh();}
 async function labAuth(){const r=await api("/api/lab/authorize",{name:$("labname").value,scope:$("labscope").value});$("marmsg").textContent=r.message;$("labname").value=$("labscope").value="";labLoad();}

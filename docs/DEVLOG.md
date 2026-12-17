@@ -212,3 +212,12 @@ as "lesson" memories so the agents learn from them.
   run flagged the approval-gated shell tool, now a documented exception.
 - Marathon: N hours of free-brain work, owner messages first, report into the morning brief.
   `bravo marathon --hours 6` and a "BRAVO Marathon 6 hours" desktop script.
+
+
+## Build 40: first safe defensive demo + full domain curriculum
+- `bravo/labkit.py`: data-exfiltration detector on SYNTHETIC flows — catches planted beaconing
+  and DNS-tunnel patterns, explains each, honest about limits. Runnable from the Lab card.
+- Cyber Lab curriculum expanded to the full domain list (OS, network, reverse engineering,
+  web, wireless, forensics, cloud, AI security) so Marathon studies cover them.
+- Responds to the cyber-research and distributed-compute specs: defensive, inert, synthetic,
+  authorized-only — deployable malware/RAT/credential/propagation parts intentionally not built.

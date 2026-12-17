@@ -26,6 +26,19 @@ research and defense system, not an intrusion platform. The goal is not to imita
   reports and indicators.
 - **Scanning or testing other people's systems:** never, whatever the instruction.
 
+## Safe demos (working code, not essays)
+
+`bravo/labkit.py` runs real detectors on data it generates itself — no real network, no real
+files, no private data. Mind → Cyber Lab → tap a demo.
+
+| Demo | Shows | Covers (from the docs) |
+|---|---|---|
+| Data-exfiltration detector | Flags beaconing (steady C2 heartbeat), DNS tunnelling (long high-entropy subdomains) and rare high-volume destinations in synthetic traffic, each with the defensive reasoning | Module 5 / Domain 8 |
+
+More demos (synthetic malware behaviour graph, Wi-Fi config auditor, packet-anomaly view) are
+planned the same way: inert, synthetic, defensive. Live VMs and real captures wait for a
+dedicated lab machine (security architecture phase 5).
+
 ## Use it
 
 - Mind tab → 🧪 Cyber Lab → type a question → Study. Progress shows in Chat.
