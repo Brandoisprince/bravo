@@ -1,6 +1,6 @@
 {
-  "build": 37,
-  "installer": "BRAVO-install-37.py",
-  "sha256": "6740c68b09a13fb40933b3f46eaa76dee68b729972e4baf16467701fcfceba45",
-  "notes": "Stop button + time limits so a stuck job can't block updates; brain-only keys; Tailscale"
+  "build": 38,
+  "installer": "BRAVO-install-38.py",
+  "sha256": "98a75cdaf10448ad29586201ee086e6a1850366ff30edfb815acddd3a163930c",
+  "notes": "Encryption vault: private files, memory and keys encrypted; post-quantum backups; recovery drill"
 }
