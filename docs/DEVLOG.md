@@ -154,3 +154,12 @@ as "lesson" memories so the agents learn from them.
   BRAVO reflects on its memory (owner, past thoughts, lessons, random knowledge) and saves a
   "thought" memory. Mind tab: on/off, interval, Think now (+ topic), live raw thinking, thought feed,
   "Talk about this". The prompt tells it plainly it's a model, not a conscious being.
+
+## Build 30: PC tab (BRAVO as the PC's control center)
+- `bravo/pc.py` + 💻 PC tab: live CPU / memory / disk / GPU (nvidia-smi) / battery / uptime, biggest
+  programs (close button; Windows, BRAVO and Ollama protected), temp-file size.
+- Owner-tapped actions (the tap is the approval; destructive ones confirm): Boost (clean old temp +
+  High performance), clean temp (only files >24 h old, in-use files skipped), empty Recycle Bin, power
+  plan, list startup programs (read-only), make the PC speak, open a website, lock.
+- Agents get a read-only `pc_status` tool (director). Every PC action is written to the audit log.
+- New dependency: psutil.

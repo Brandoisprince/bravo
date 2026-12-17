@@ -77,7 +77,7 @@ ROLES: dict[str, Role] = {r.name: r for r in [
          "about what they want BRAVO to work on. When you send the owner somewhere, give the "
          "full, direct https link to the exact page (not 'go to Settings, then...'), so it "
          "takes one tap.",
-         ["memory_search", "memory_write"]),
+         ["memory_search", "memory_write", "pc_status"]),
 ]}
 
 

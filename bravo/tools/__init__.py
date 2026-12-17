@@ -194,6 +194,9 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
          _obj({"query": {"type": "string"}, "limit": {"type": "integer"}}, ["query"]), _web.search_web),
     Tool("fetch_page", "Read a public web page as plain text (first ~12,000 characters).",
          _obj({"url": {"type": "string"}}, ["url"]), _web.fetch_page),
+    Tool("pc_status", "Read the owner's PC health: CPU, memory, disk, graphics card, battery, biggest "
+         "programs. Read-only. To change anything on the PC, ask the owner (they have a PC tab).",
+         _obj({}, []), lambda ctx, a: __import__("bravo.pc", fromlist=["summary"]).summary()),
     Tool("use_tool", "List owner-approved toolsmith utilities (empty name), or copy one into the "
          "workspace so run_python can import it.",
          _obj({"name": {"type": "string"}}, []), use_tool),

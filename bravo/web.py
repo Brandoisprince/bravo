@@ -199,6 +199,7 @@ class Jobs:
         self.settings, self.llm_factory = settings, llm_factory
         self.key_bad = False  # set when Anthropic rejects the key; cleared when a new one is saved
         self.claude = "unknown"  # working / rejected / nocredit / unknown
+        self.mind_stop = False
         self.brain = ""  # which brain answered last: "claude" or "local"
         self.setup_log: list[str] = []
         self.setup_running = False
@@ -342,7 +343,7 @@ class Jobs:
         """Free thinking: when switched on and idle, think on the free brain every N minutes."""
         def loop() -> None:
             from . import local, mind
-            while True:
+            while not self.mind_stop:
                 time.sleep(every_seconds)
                 try:
                     if not mind.enabled() or any(j["status"] in ("queued", "running") for j in self.jobs.values()):
@@ -473,6 +474,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/update":
                 force = "force=1" in (self.path.split("?", 1) + [""])[1]
                 return self._json(updates.state(force=force) if updates else {"feed": False})
+            if path == "/api/pc":
+                from . import pc
+                return self._json(pc.status())
             if path == "/api/diagnostics":
                 from . import health
                 from .diagnostics import report
@@ -550,6 +554,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 set_env_value(settings.env_path or Path(".env").resolve(), "BRAVO_LOCAL_MODEL",
                               local.cloud_model() if which == "cloud" else "")
                 return self._json({"message": jobs.setup_local()})
+            if path == "/api/pc/act":  # the owner's tap on the PC tab is the approval
+                from . import pc
+                action, arg = str(data.get("action", "")), str(data.get("arg", ""))[:500]
+                store.audit(None, "owner", f"pc.{action}", arg)
+                try:
+                    return self._json({"message": pc.act(action, arg)})
+                except Exception as e:  # noqa: BLE001
+                    return self._json({"message": f"Didn't work: {type(e).__name__}: {e}"})
             if path == "/api/mind/think":
                 return self._json({"job": jobs.submit("think", str(data.get("about", ""))[:500])})
             if path == "/api/mind/set":
@@ -755,7 +767,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 #keybox{display:none;padding:30px 20px;text-align:center}#keybox input{width:100%;padding:12px;margin:12px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 </style></head><body>
 <header><h1>BRAVO<small id="state">connecting…</small></h1>
-<nav><button data-t="chat" class="on">Chat</button><button data-t="mind">💭 Mind</button><button data-t="brief">Brief</button>
+<nav><button data-t="chat" class="on">Chat</button><button data-t="mind">💭 Mind</button><button data-t="pc">💻 PC</button><button data-t="brief">Brief</button>
 <button data-t="brain">🧠 Brain</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
 <div id="keybox"><p><b>This BRAVO icon doesn't have its key.</b><br>Easy fix: open BRAVO in <b>Safari</b> (where it already works), then tap Share → <b>Add to Home Screen</b> again, and delete this old icon.</p>
 <p class="meta">Or scan the QR code on the PC's BRAVO page, or paste the key here:</p>
@@ -781,6 +793,21 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div id="mindraw" style="font-style:italic;color:var(--dim);white-space:pre-wrap;max-height:260px;overflow:auto;margin-top:6px;font-size:14px"></div>
 <div id="mindout" style="white-space:pre-wrap;margin-top:8px"></div></div>
 <div id="thoughts"></div>
+</section>
+<section id="pc">
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b id="pcname">💻 Your PC</b><span class="meta" id="pcup"></span></div>
+<div id="pcbars" style="margin-top:8px"></div></div>
+<div class="card"><b>⚡ Optimize</b>
+<button class="btn" onclick="pcAct('boost','','Boost: clean old temp files and switch to High performance?')" style="width:100%;padding:14px;margin-top:10px">🚀 Boost my PC</button>
+<div class="row"><button class="btn alt" onclick="pcAct('clean_temp')">🧹 Clean temp</button><button class="btn alt" onclick="pcAct('recycle','','Empty the Recycle Bin? Files in it are gone for good.')">🗑️ Empty bin</button></div>
+<div class="row"><button class="btn alt" onclick="pcAct('power','high')">⚡ Max power</button><button class="btn alt" onclick="pcAct('power','balanced')">⚖️ Balanced</button><button class="btn alt" onclick="pcAct('power','saver')">🔋 Saver</button></div>
+<div class="row"><button class="btn alt" onclick="pcAct('startup')">🚦 What starts with Windows</button></div></div>
+<div class="card"><b>🎛️ Remote control</b>
+<div style="display:flex;gap:6px;margin-top:10px"><input id="pcsay" placeholder="Make the PC say…" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="pcAct('speak',$('pcsay').value)" style="padding:10px 14px">🔊</button></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="pcurl" placeholder="Open a website on the PC: https://…" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="pcAct('open',$('pcurl').value)" style="padding:10px 14px">🌐</button></div>
+<div class="row"><button class="btn alt" onclick="pcAct('lock','','Lock the PC now?')">🔒 Lock PC</button></div></div>
+<div class="card" id="pcmsg" style="display:none;white-space:pre-wrap"></div>
+<div class="card"><b>Biggest programs right now</b><div id="pcprocs" class="meta" style="margin-top:6px"></div></div>
 </section>
 <section id="brain">
 <button class="btn alt" onclick="healthCheck()" style="width:100%;padding:14px;margin:6px 0">🩺 Health check</button>
@@ -826,7 +853,7 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc")pcRefresh();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -896,6 +923,22 @@ function renderMind(m){if(!m)return;mindOn=m.enabled;$("mindtoggle").textContent
   const b=linked("",x.body);b.style.cssText="white-space:pre-wrap;margin-top:8px";c.appendChild(b);
   const d=el("button","btn alt","💬 Talk about this");d.style.cssText="margin-top:10px;padding:8px 12px";
   d.onclick=()=>{$("box").value="About your thought \""+x.title+"\": ";openTab("chat");$("box").focus();};c.appendChild(d);t.appendChild(c);});}
+function bar(label,pct,txt){const w=el("div");w.style.cssText="margin:8px 0";
+ const t=el("div","meta",label+" · "+txt);w.appendChild(t);const b=el("div");b.style.cssText="height:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:4px";
+ const f=el("div");f.style.cssText="height:100%;width:"+Math.min(100,pct)+"%;background:"+(pct>85?"#f85149":pct>60?"#d29922":"#3fb950");b.appendChild(f);w.appendChild(b);return w;}
+async function pcRefresh(){if(!$("pc").classList.contains("on"))return;try{const s=await api("/api/pc");const B=$("pcbars");B.textContent="";
+ $("pcup").textContent="on for "+s.uptime_h+" h";if(s.gpu&&s.gpu.name)$("pcname").textContent="💻 "+s.gpu.name;
+ B.appendChild(bar("CPU",s.cpu,s.cpu+"% of "+s.cores+" cores"));B.appendChild(bar("Memory",s.ram_pct,s.ram_used_gb+" / "+s.ram_total_gb+" GB"));
+ B.appendChild(bar("Disk",s.disk_pct,s.disk_free_gb+" GB free of "+s.disk_total_gb));
+ if(s.gpu&&s.gpu.name)B.appendChild(bar("Graphics card",s.gpu.util,s.gpu.util+"% busy · "+s.gpu.temp+"°C · "+s.gpu.mem_used_gb+"/"+s.gpu.mem_total_gb+" GB"));
+ if(s.battery)B.appendChild(bar("Battery",s.battery.pct,s.battery.pct+"% · "+(s.battery.plugged?"plugged in":"on battery")));
+ B.appendChild(el("div","meta","Temp files: "+s.temp_mb+" MB"));
+ const P=$("pcprocs");P.textContent="";s.top.forEach(x=>{const r=el("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;margin:6px 0";
+  r.appendChild(el("span",null,x.name+" · "+x.mem_mb+" MB"));if(!x.protected){const k=el("button","btn alt","Close");k.style.cssText="padding:4px 10px";
+  k.onclick=()=>pcAct("end",String(x.pid),"Close "+x.name+"? Unsaved work in it will be lost.");r.appendChild(k);}else r.appendChild(el("span","meta","🛡️"));P.appendChild(r);});}catch(e){}}
+async function pcAct(a,arg,ask){if(ask&&!confirm(ask))return;const m=$("pcmsg");m.style.display="block";m.textContent="Working…";
+ const r=await api("/api/pc/act",{action:a,arg:arg||""});m.textContent=r.message;pcRefresh();}
+setInterval(pcRefresh,3000);
 async function mindSet(o){await api("/api/mind/set",o);refresh();}
 async function thinkNow(){await api("/api/mind/think",{about:$("mindabout").value});$("mindabout").value="";refresh();}
 let noBrain=false;

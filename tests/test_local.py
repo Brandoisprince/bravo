@@ -313,6 +313,7 @@ def test_free_thinking_mind(ollama, settings, monkeypatch, tmp_path):
             break
         time.sleep(0.05)
     assert any(j["kind"] == "think" and j["input"] == "" for j in jobs.jobs.values())
+    jobs.mind_stop = True  # don't leave a thinking loop running into other tests
     call("/api/mind/set", {"enabled": False})
     httpd.shutdown()
 
