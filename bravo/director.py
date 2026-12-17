@@ -47,8 +47,16 @@ def director_turn(orch: Orchestrator, line: str) -> str:
 
     def remember_owner(a: dict) -> str:
         fact = " ".join(str(a["fact"]).split())[:500]
-        mid = store.remember("owner", fact[:80], fact, "owner,profile", source="director")
-        return f"Saved to the owner profile (#{mid})."
+        cat = str(a.get("category") or "fact")
+        if cat == "temporary":  # memory policy: short-lived, auto-deleted after 14 days
+            mid = store.remember("temporary", fact[:80], fact, "owner,temporary", source="director")
+            return f"Noted for now (#{mid}); it fades in 14 days."
+        mid = store.remember("owner", fact[:80], f"[{cat}] {fact}", f"owner,profile,{cat}", source="director")
+        return f"Saved to the owner profile as {cat} (#{mid})."
+
+    def convene_council(a: dict) -> str:
+        from .council import convene
+        return convene(orch.llm, store, str(a["question"]), orch.log)
 
     def start_objective(a: dict) -> str:
         res = orch.run(a["objective"])
@@ -68,9 +76,21 @@ def director_turn(orch: Orchestrator, line: str) -> str:
             "description": "Save one lasting fact about the owner (who they are, goals, projects, "
                            "preferences, equipment, schedule) to their permanent profile. One short "
                            "sentence per call. Don't save secrets like passwords or keys.",
-            "input_schema": {"type": "object", "properties": {"fact": {"type": "string"}},
-                             "required": ["fact"], "additionalProperties": False},
+            "input_schema": {"type": "object", "properties": {
+                "fact": {"type": "string"},
+                "category": {"type": "string", "enum": ["preference", "ambition", "project",
+                                                         "fact", "temporary"],
+                             "description": "temporary = only matters for a few days"}},
+                "required": ["fact"], "additionalProperties": False},
         }, remember_owner),
+        "convene_council": ({
+            "name": "convene_council",
+            "description": "Convene the Intellectual Council (Founder, Technologist, Economist, "
+                           "Historian, Philosopher, Futurist, Skeptic) to debate a big question and "
+                           "return their debate plus a synthesis. Slow: use for important questions.",
+            "input_schema": {"type": "object", "properties": {"question": {"type": "string"}},
+                             "required": ["question"], "additionalProperties": False},
+        }, convene_council),
         "system_status": ({
             "name": "system_status",
             "description": "Recent objectives, pending approvals, memory size, spend, and the "

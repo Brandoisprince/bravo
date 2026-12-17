@@ -44,3 +44,8 @@ def test_pc_tab_and_agents_tool(web):
     assert "cpu" in web("/api/pc")
     from bravo.tools import TOOLS
     assert "pc_status" in TOOLS and not TOOLS["pc_status"].gated
+
+
+def test_pc_action_endpoint(web):
+    # regression: the endpoint used to crash before running anything
+    assert "Unknown action" in web("/api/pc/act", {"action": "nope"})["message"]

@@ -67,3 +67,19 @@ only matters when we add local models, large-scale ingestion, or many parallel a
    Enables large local models, heavy parallel agent fleets, and continuous ingestion.
 
 **Recommendation:** buy nothing until phase 2's eval shows a workload that needs it.
+
+## Expansion ideas (Dec 2026)
+**Spread & share**
+- **Fleet / hub mode**: one BRAVO becomes the hub; other PCs in the house run BRAVO "nodes" that show
+  up in the hub's PC tab (stats + actions per machine), all from one phone.
+- **Shared brain**: weak laptops borrow the Dell's GPU: Ollama on the Dell listens on the network
+  (`OLLAMA_HOST=0.0.0.0`) and other BRAVOs set `BRAVO_OLLAMA_URL=http://<dell>:11434`. (Works today
+  by hand; next: a one-tap "use this PC's brain" button with discovery.)
+- **Away from home**: reach BRAVO outside the Wi-Fi via Tailscale (private network, no open ports).
+- **Demo mode**: a no-brain, scripted showcase for showing BRAVO off on any machine in 30 seconds.
+- **Docker image / mini-PC appliance**: BRAVO as an always-on box.
+**Smarter**
+- Voice: talk to BRAVO and hear it reply (phone mic + PC speech).
+- Morning brief pushed to the phone (notifications) with overnight thoughts + frontier findings.
+- Persona self-evaluation: track which answers the owner liked and feed that into evolution.
+- Council with real web research per seat for factual questions.

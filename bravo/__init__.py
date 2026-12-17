@@ -1,3 +1,3 @@
 """BRAVO: private multi-agent AI lab."""
-__version__ = "0.9.0"
-BUILD = 30  # bumps with every installer sent to the owner; the download is named BRAVO-install-<BUILD>.py
+__version__ = "1.0.0"
+BUILD = 31  # bumps with every installer sent to the owner; the download is named BRAVO-install-<BUILD>.py

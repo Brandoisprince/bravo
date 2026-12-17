@@ -82,7 +82,9 @@ def think_once(llm: LLM, store: Store, about: str = "") -> str:
     prompt = context(store) + "\n\n" + (
         f"The owner suggested something to think about: {about}" if about.strip()
         else "Think about whatever pulls at you most right now.")
-    r = llm.respond(agent="director", oid=None, system=MIND_SYSTEM,
+    from . import persona
+    system = persona.for_role("director", getattr(llm, "settings", None)) + "\n\n" + MIND_SYSTEM
+    r = llm.respond(agent="director", oid=None, system=system,
                     messages=[{"role": "user", "content": prompt}])
     text = text_of(r).strip() or "(a quiet moment: no words came)"
     first, _, rest = text.partition("\n")

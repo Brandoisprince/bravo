@@ -166,7 +166,8 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
     Tool("memory_write", "Store a durable finding, decision or fact in long-term memory. "
          "Write self-contained entries; record sources for claims.",
          _obj({"title": {"type": "string"}, "body": {"type": "string"},
-               "kind": {"type": "string", "enum": ["finding", "decision", "fact", "note", "lesson"]},
+               "kind": {"type": "string", "enum": ["finding", "decision", "fact", "note", "lesson",
+                                                "discovery", "project", "temporary"]},
                "tags": {"type": "string"}}, ["title", "body"]), memory_write),
     Tool("send_message", "Leave a message for another agent on the shared bus.",
          _obj({"to": {"type": "string", "enum": list(ROLES)}, "body": {"type": "string"}},

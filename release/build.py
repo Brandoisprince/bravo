@@ -87,6 +87,8 @@ def main(argv: list[str] | None = None) -> int:
             old.unlink()
         for f in (dist / "updates").iterdir():
             (feed / f.name).write_bytes(f.read_bytes())
+        # stable name for the one-line installers (install.ps1 / install.sh) and for sharing
+        (feed / "BRAVO-install-latest.py").write_bytes(data)
     print(f"release build {build}: {dist / name} ({len(data) // 1024} KB) + updates/latest.json")
     return 0
 

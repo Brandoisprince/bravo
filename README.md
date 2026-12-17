@@ -1,73 +1,67 @@
-# BRAVO
+<p align="center"><img src="docs/img/icon.png" width="96" alt="BRAVO"></p>
 
-A private multi-agent AI lab. One intelligence, multiple minds, persistent memory.
+<h1 align="center">BRAVO</h1>
+<p align="center"><b>A private AI lab that lives on your PC and answers to your phone.</b><br>
+A team of AI agents with memory, a free-thinking mind, a strategist's personality, and control of
+your computer: running on your own graphics card for free, or on Claude when you want the best.</p>
 
-This is **v0.1**, the working foundation: a small team of agents that takes a
-high-level objective, plans it, does the work with real tools (code it runs in
-a sandbox, web research, shared memory), reviews the results critically, and hands back a
-report. Everything is logged, budgeted, and gated by your approval where it matters.
+<p align="center">
+<img src="docs/img/brain.png" width="230" alt="Brain tab">
+<img src="docs/img/pc.png" width="230" alt="PC tab">
+<img src="docs/img/health.png" width="230" alt="Health check">
+</p>
 
-## Quick start: Windows (no Linux needed)
+## Install on any computer (one line)
 
-1. Install Python 3.12+ from python.org and tick **"Add python.exe to PATH"**.
-2. Put the newest `BRAVO-install-<number>.py` anywhere (e.g. Downloads), open the folder, click the
-   address bar, type `cmd`, press Enter, then run: `py BRAVO-install-<number>.py`
-3. Paste your Anthropic API key when asked (typing is hidden).
-4. Answer **Y** to "Start BRAVO now?". A page with a **QR code** opens.
-5. Point your phone's camera at it (same Wi-Fi), tap the link, then Share → Add to Home Screen.
-6. Next time: double-click **BRAVO** on your Desktop. It runs invisibly in the
-   background (no window to keep open); double-click again to reopen the page.
-   **BRAVO Stop** in the bravo folder stops it. Optional: auto-start with Windows.
-
-Highest number = newest. Run a newer installer any time to update: your memory, reports and key are kept.
-
-## Quick start: Mac/Linux
-
+**Windows**: open PowerShell and paste:
+```powershell
+irm https://raw.githubusercontent.com/Brandoisprince/bravo/main/install.ps1 | iex
+```
+**Mac / Linux**:
 ```bash
-bash bravo-bootstrap.sh bravo
-cd bravo
-cp .env.example .env     # add your ANTHROPIC_API_KEY (or leave blank and run `ant auth login`)
-make up && make venv && make test && make run
+curl -fsSL https://raw.githubusercontent.com/Brandoisprince/bravo/main/install.sh | bash
 ```
+It installs Python if needed (Windows), sets everything up, runs its own test suite, and opens a
+page with a **QR code**. Scan it with your phone (same Wi-Fi), then Share → **Add to Home Screen**.
+That's it. After that, BRAVO **updates itself** from this repo.
 
-- `make up` builds the isolated Docker sandbox image. If Docker isn't running,
-  it falls back to a weaker subprocess sandbox and tells you so.
-- `make test` runs the whole pipeline offline with a scripted model: no key, no cost.
-- `make run` opens a chat with the **Director**.
+No API key needed: on the phone, **🧠 Brain → Set up free local brain** installs
+[Ollama](https://ollama.com) and the strongest open model your graphics card can run.
 
-## The phone screen
+## What it does
 
-`bravo web` (or **BRAVO Phone.bat**) serves a mobile app from your computer:
-**Chat** with the Director, **Team** to run a full objective with live progress,
-**Approvals** with Approve/Deny buttons, **Brief**, and **Work** (all reports).
-Only devices with the link's secret key get in. `bravo web --local` = this PC only.
-
-## Talking to it
-
-```
-you › Investigate whether we can build a better file organization system.
-you › Have the engineering agent prototype a duplicate-file finder.
-you › What did everyone do overnight?
-```
-
-The Director chats with you and hands real work to the team (`start_objective`).
-Slash commands: `/do <objective>`, `/status`, `/brief`, `/approvals`,
-`/approve N`, `/deny N`, `/memory <query>`.
-
-From the shell:
-
-| Command | What it does |
+| | |
 |---|---|
-| `bravo do "objective"` | run one objective through the full pipeline |
-| `bravo do --background "…"` | same, but approvals are queued instead of asked |
-| `bravo brief [--hours 24]` | morning briefing: completed work, new knowledge, proposals, approvals |
-| `bravo approvals` / `approve N` / `deny N` | decide on queued actions (approved ones run then) |
-| `bravo schedule NAME MINUTES "objective"` | recurring objective |
-| `bravo worker` | run due schedules (put it under systemd/launchd/tmux for unattended operation) |
-| `bravo memory "query"` | search long-term memory |
-| `bravo web` | phone screen on your home network (+ runs schedules) |
-| `bravo stop` | stop a background BRAVO |
-| `bravo doctor` | check credentials, API reachability, sandbox mode and hardware |
+| 💬 **Chat** | Talk to BRAVO; replies stream in word by word. **Team** hands a big objective to the agent team; **🏛️** convenes the Intellectual Council. |
+| 🧑‍🤝‍🧑 **Agent team** | Architect plans, researcher (web), engineer (writes + tests code in a sandbox), experimental, critic reviews, operator, memory curator. Reports for every objective. |
+| 🧬 **Personality** | An original contrarian, first-principles strategist ([constitution](docs/BRAVO_PERSONALITY_CONSTITUTION.md)) that evolves its own style notes, with backups. |
+| 🏛️ **Intellectual Council** | Founder, Technologist, Economist, Historian, Philosopher, Futurist and Skeptic debate; BRAVO gives the verdict ([framework](docs/BRAVO_INTELLECTUAL_FRAMEWORK.md)). |
+| 💭 **Mind** | Free thinking: when idle, it reflects on what it knows, on the free brain only. Watch it think live. |
+| 🔭 **Frontier scan** | Weekly research across 15 frontier fields for what others overlook, with sources ([engine](docs/BRAVO_STRATEGIC_RESEARCH.md)). |
+| 💻 **PC** | Live CPU / RAM / disk / GPU / battery; Boost, clean-up, power modes, close programs, make the PC talk. |
+| 🧠 **Brain** | Free local model (GPU-sized), Ollama Cloud, or Claude; switch any time; automatic fallback. |
+| 🩺 **Health** | One tap checks everything and says how to fix what's wrong. |
+| 🔄 **Self-update** | New builds land in `updates/`; every install picks them up (checks at start + every 6 h). |
+| 🧠 **Memory** | SQLite full-text memory shared by all agents, with a [policy](docs/BRAVO_MEMORY_POLICY.md); it learns lessons from its own errors. |
+
+## Safety, by design
+- Everything stays on your PC; the phone talks to it over your Wi-Fi with a private key.
+- Agents run code in a sandbox; **commands on your PC, spending money, contacting people, or adding
+  new tools need your approval** (one tap in Approvals). PC-tab actions run only when you tap them.
+- Every action is in the audit log. Secrets are scrubbed from status reports. This repo contains
+  code only; never your key, memory or chats.
+- A spending cap per objective when using paid models.
+
+## For developers
+```bash
+git clone https://github.com/Brandoisprince/bravo && cd bravo
+make venv && make test      # 67 tests, no API key needed (scripted models + fake servers)
+make web                    # the phone app on http://<this-pc>:8765
+make release NOTES="..."    # numbered one-file installer + update feed
+make publish NOTES="..."    # release and push: every BRAVO updates itself
+```
+Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · roadmap: [docs/ROADMAP.md](docs/ROADMAP.md) ·
+build log: [docs/DEVLOG.md](docs/DEVLOG.md)
 
 ## The team
 

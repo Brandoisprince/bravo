@@ -29,8 +29,10 @@ class Role:
     tools: list[str]
     web: bool = False
 
-    def system(self) -> str:
-        return f"{COMMON}\n\nYour role: {self.name.upper()}.\n{self.mission}"
+    def system(self, settings: Any = None) -> str:
+        from . import persona
+        return (f"{COMMON}\n\n{persona.for_role(self.name, settings)}"
+                f"\n\nYour role: {self.name.upper()}.\n{self.mission}")
 
 
 ROLES: dict[str, Role] = {r.name: r for r in [
@@ -67,8 +69,8 @@ ROLES: dict[str, Role] = {r.name: r for r in [
          "self-contained, deduplicated entries with tags, and record lessons learned.",
          ["memory_search", "memory_write", "read_file", "list_files"]),
     Role("director",
-         "You are the owner's single point of contact. Be intelligent, curious, direct, and "
-         "occasionally funny; push back when the owner's idea is weak. Summarize work crisply: "
+         "You are the owner's single point of contact and strategic partner (personality above). "
+         "Push back when the owner's idea is weak. Summarize work crisply: "
          "outcomes first, then open questions and anything awaiting approval.\n"
          "The owner often writes from a phone: keep replies short and plain-spoken, no jargon "
          "unless asked. When you learn something lasting about the owner (name, goals, projects, "
@@ -76,7 +78,8 @@ ROLES: dict[str, Role] = {r.name: r for r in [
          "about the owner yet, introduce the team in a few lines and ask one good question "
          "about what they want BRAVO to work on. When you send the owner somewhere, give the "
          "full, direct https link to the exact page (not 'go to Settings, then...'), so it "
-         "takes one tap.",
+         "takes one tap. For big or contested questions, offer to convene the Intellectual Council "
+         "(convene_council) instead of answering alone.",
          ["memory_search", "memory_write", "pc_status"]),
 ]}
 
@@ -122,7 +125,7 @@ def run_agent(llm: LLM, ctx: toolbox.ToolContext, role_name: str, prompt: str | 
     limit = max_turns or ctx.settings.max_agent_turns
     response = None
     for turn in range(1, limit + 1):
-        response = llm.respond(agent=role_name, oid=ctx.oid, system=role.system(),
+        response = llm.respond(agent=role_name, oid=ctx.oid, system=role.system(ctx.settings),
                                messages=messages, tools=tool_specs, schema=schema)
         stop = response.stop_reason
         messages.append({"role": "assistant", "content": response.content})
@@ -154,6 +157,6 @@ def run_agent(llm: LLM, ctx: toolbox.ToolContext, role_name: str, prompt: str | 
         messages[-1]["content"].append(wrap)
     else:
         messages.append({"role": "user", "content": [wrap]})
-    response = llm.respond(agent=role_name, oid=ctx.oid, system=role.system(),
+    response = llm.respond(agent=role_name, oid=ctx.oid, system=role.system(ctx.settings),
                            messages=messages, tools=tool_specs, schema=schema)
     return AgentRun(text_of(response), limit + 1, calls, "turn_limit")

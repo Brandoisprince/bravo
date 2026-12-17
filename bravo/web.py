@@ -248,6 +248,12 @@ class Jobs:
         try:
             if job["kind"] == "chat":
                 job["result"] = director_turn(orch, job["input"])
+            elif job["kind"] == "council":
+                from .council import convene
+                job["result"] = convene(llm, store, job["input"], lambda line, j=job: j["log"].append(line))
+            elif job["kind"] == "evolve":
+                from . import persona
+                job["result"] = persona.evolve(llm, self.settings, store)
             elif job["kind"] == "think":
                 from . import mind
                 job["result"] = mind.think_once(llm, store, job["input"])
@@ -376,10 +382,12 @@ class Jobs:
 
 
 def _mind_state(store: Store, jobs: Jobs) -> dict:
-    from . import mind
+    from . import mind, persona, strategic
+    extra = {"persona_notes": persona.evolving(jobs.settings),
+             "weekly_scan": any(x["name"] == strategic.SCHEDULE_NAME for x in store.schedules())}
     live = next((j for j in reversed(list(jobs.jobs.values()))
                  if j["kind"] == "think" and j["status"] in ("queued", "running")), None)
-    return {"enabled": mind.enabled(), "every": mind.every_minutes(), "thoughts": mind.thoughts(store, 15),
+    return {**extra, "enabled": mind.enabled(), "every": mind.every_minutes(), "thoughts": mind.thoughts(store, 15),
             "live": {k: live.get(k) for k in ("id", "status", "input", "thinking", "partial")} if live else None}
 
 
@@ -529,6 +537,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             except (ValueError, json.JSONDecodeError) as e:
                 return self._json({"error": str(e)}, 400)
             path = self.path.split("?", 1)[0]
+            store = Store(settings.db_path)
             if path in ("/api/chat", "/api/do"):
                 text = str(data.get("text", "")).strip()
                 if not text:
@@ -562,6 +571,23 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     return self._json({"message": pc.act(action, arg)})
                 except Exception as e:  # noqa: BLE001
                     return self._json({"message": f"Didn't work: {type(e).__name__}: {e}"})
+            if path == "/api/council":
+                q = str(data.get("text", "")).strip()
+                if not q:
+                    return self._json({"error": "empty question"}, 400)
+                return self._json({"job": jobs.submit("council", q[:2000])})
+            if path == "/api/persona/evolve":
+                return self._json({"job": jobs.submit("evolve", "")})
+            if path == "/api/research/scan":
+                from . import strategic
+                return self._json({"job": jobs.submit("do", strategic.scan_objective(str(data.get("area", ""))))})
+            if path == "/api/research/weekly":
+                from . import strategic
+                if data.get("on"):
+                    store.add_schedule(strategic.SCHEDULE_NAME, strategic.scan_objective(), strategic.WEEK_MINUTES)
+                else:
+                    store.db.execute("DELETE FROM schedules WHERE name=?", (strategic.SCHEDULE_NAME,))
+                return self._json({"ok": True})
             if path == "/api/mind/think":
                 return self._json({"job": jobs.submit("think", str(data.get("about", ""))[:500])})
             if path == "/api/mind/set":
@@ -674,6 +700,7 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
     httpd.RequestHandlerClass.jobs.start_scheduler()  # type: ignore[attr-defined]
     httpd.RequestHandlerClass.jobs.check_claude_at_start()  # type: ignore[attr-defined]
     httpd.RequestHandlerClass.jobs.start_mind()  # type: ignore[attr-defined]
+    Store(settings.db_path).prune_temporary()  # memory policy: temporary notes expire
     from . import local
     threading.Thread(target=local.warm_up, daemon=True).start()  # first reply comes faster
     httpd.updates.start_auto()  # type: ignore[attr-defined]
@@ -792,6 +819,13 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div class="card" id="mindlive" style="display:none"><div class="meta">💭 thinking right now…</div>
 <div id="mindraw" style="font-style:italic;color:var(--dim);white-space:pre-wrap;max-height:260px;overflow:auto;margin-top:6px;font-size:14px"></div>
 <div id="mindout" style="white-space:pre-wrap;margin-top:8px"></div></div>
+<div class="card"><b>🔭 Frontier scan</b>
+<p class="meta">The team hunts for what others overlook across AI, chips, biotech, energy, space, science and more: 3 findings with evidence, plus one contrarian take. Best with a brain that can search the web.</p>
+<div class="row"><button class="btn" onclick="scanNow()">Scan now</button><button class="btn alt" id="weeklybtn" onclick="weekly()">Weekly: off</button></div></div>
+<div class="card"><b>🧬 Personality</b>
+<p class="meta">BRAVO's core character is fixed (a contrarian, first-principles strategist of its own). On top, it keeps notes on its own style and interests, and rewrites them from experience. Every old version is backed up.</p>
+<pre id="personanotes" class="meta" style="margin-top:6px"></pre>
+<button class="btn alt" onclick="evolveNow()" style="width:100%;padding:12px;margin-top:8px">🧬 Let BRAVO review and evolve its personality</button></div>
 <div id="thoughts"></div>
 </section>
 <section id="pc">
@@ -837,7 +871,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <section id="work"><div id="objs"></div><div class="card" id="reportbox" style="display:none"><pre id="report"></pre></div></section>
 </main>
 <div class="composer" id="composer"><textarea id="box" placeholder="Talk to BRAVO…"></textarea>
-<button id="teambtn" class="btn alt" title="Run as a full objective" onclick="send('do')">Team</button><button id="sendbtn" class="btn" onclick="send('chat')">Send</button></div>
+<button id="councilbtn" class="btn alt" title="Convene the Intellectual Council" onclick="send('council')" style="padding:0 12px">🏛️</button><button id="teambtn" class="btn alt" title="Run as a full objective" onclick="send('do')">Team</button><button id="sendbtn" class="btn" onclick="send('chat')">Send</button></div>
 <script>
 const $=id=>document.getElementById(id);
 const PAGE_BUILD=+"@@BUILD@@";
@@ -869,7 +903,7 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
  if(job){m.appendChild(el("div","msg user",job.input));
   const p=el("div","progress",(job.status=="queued"?"queued…":"working…")+(job.log.length?"\n"+job.log.slice(-12).join("\n"):""));m.appendChild(p);
   if(job.partial&&(job.status=="running"||job.status=="queued")){const w=linked("msg assistant",job.partial);w.style.opacity=".85";m.appendChild(w);m.scrollTop=m.scrollHeight;}
-  if(job.status=="done"&&job.kind=="do")m.appendChild(linked("msg assistant",job.result));
+  if(job.status=="done"&&job.kind!="chat")m.appendChild(linked("msg assistant",job.result));
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
 async function refresh(){try{const s=await api("/api/state");
@@ -911,7 +945,8 @@ async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Da
   else b.style.display="none";}catch(e){}}
 const BRAINS={claude:"✨ Claude",local:"🖥️ Free local brain",none:"Nothing yet"};
 let mindOn=false,seenThought=0;
-function renderMind(m){if(!m)return;mindOn=m.enabled;$("mindtoggle").textContent=m.enabled?"Turn off":"Turn on";
+function renderMind(m){if(!m)return;weeklyOn=m.weekly_scan;$("weeklybtn").textContent="Weekly: "+(m.weekly_scan?"on":"off");
+ $("weeklybtn").className="btn"+(m.weekly_scan?"":" alt");if(m.persona_notes!==undefined&&!$("personanotes").textContent.startsWith("Reviewing")||m.persona_notes)$("personanotes").textContent=m.persona_notes||"(no notes yet: it will write them after a few conversations)";mindOn=m.enabled;$("mindtoggle").textContent=m.enabled?"Turn off":"Turn on";
  $("mindtoggle").className="btn"+(m.enabled?" alt":"");$("mindst").textContent=m.enabled?"on · every "+m.every+" min":"off";
  $("mindevery").value=String(m.every);const L=m.live;$("mindlive").style.display=L?"block":"none";
  if(L){$("mindraw").textContent=L.thinking?L.thinking.slice(-1500):(L.status=="queued"?"waiting for the brain…":"…");
@@ -939,6 +974,10 @@ async function pcRefresh(){if(!$("pc").classList.contains("on"))return;try{const
 async function pcAct(a,arg,ask){if(ask&&!confirm(ask))return;const m=$("pcmsg");m.style.display="block";m.textContent="Working…";
  const r=await api("/api/pc/act",{action:a,arg:arg||""});m.textContent=r.message;pcRefresh();}
 setInterval(pcRefresh,3000);
+let weeklyOn=false;
+async function scanNow(){const r=await api("/api/research/scan",{});pending=r.job;openTab("chat");refresh();}
+async function weekly(){await api("/api/research/weekly",{on:!weeklyOn});refresh();}
+async function evolveNow(){$("personanotes").textContent="Reviewing its recent conversations and thoughts…";await api("/api/persona/evolve",{});}
 async function mindSet(o){await api("/api/mind/set",o);refresh();}
 async function thinkNow(){await api("/api/mind/think",{about:$("mindabout").value});$("mindabout").value="";refresh();}
 let noBrain=false;
@@ -977,7 +1016,7 @@ async function showReport(id){const r=await api("/api/report/"+id);$("reportbox"
 async function decide(id,ok){const r=await api("/api/decide",{id:id,approve:ok});alert(r.message.slice(0,600));refresh();}
 async function send(kind){const t=$("box").value.trim();if(!t)return;
  if(noBrain){openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}$("box").value="";
- const r=await api(kind=="do"?"/api/do":"/api/chat",{text:t});pending=r.job;lastJob=null;refresh();}
+ const r=await api(kind=="do"?"/api/do":kind=="council"?"/api/council":"/api/chat",{text:t});pending=r.job;lastJob=null;refresh();}
 $("box").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send("chat");}});
 if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,1200);setInterval(checkUpdate,5000);checkUpdate();
 </script></body></html>"""

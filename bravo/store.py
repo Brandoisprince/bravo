@@ -178,6 +178,14 @@ class Store:
         args.append(limit)
         return self._all(sql, *args)
 
+    def prune_temporary(self, days: float = 14) -> int:
+        """Memory policy: 'temporary' notes expire."""
+        old = self._all("SELECT id FROM memory WHERE kind='temporary' AND created < ?", _now() - days * 86400)
+        for r in old:
+            self.db.execute("DELETE FROM memory WHERE id=?", (r["id"],))
+        self.db.commit()
+        return len(old)
+
     def memory_count(self) -> int:
         return self._one("SELECT COUNT(*) AS n FROM memory")["n"]
 
