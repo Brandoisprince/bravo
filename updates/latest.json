@@ -1,6 +1,6 @@
 {
-  "build": 14,
-  "installer": "BRAVO-install-14.py",
-  "sha256": "a8ddc1d622dcd7181385f04f1dac4f965c6cc034e5ad801bd8d8f86b11e6599b",
-  "notes": "Paste your API key from the phone; clear message when a key is rejected"
+  "build": 15,
+  "installer": "BRAVO-install-15.py",
+  "sha256": "b19248538ea31ca79d503f497c3f4429c2ce02df6a0d688dc5679a6d7858b18e",
+  "notes": "Free local brain on your graphics card (no key, no money needed)"
 }
