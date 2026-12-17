@@ -485,6 +485,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/pc":
                 from . import pc
                 return self._json(pc.status())
+            if path == "/api/owner":
+                from . import persona
+                return self._json({"text": persona.owner_context(settings)})
             if path == "/api/diagnostics":
                 from . import health
                 from .diagnostics import report
@@ -576,6 +579,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if not q:
                     return self._json({"error": "empty question"}, 400)
                 return self._json({"job": jobs.submit("council", q[:2000])})
+            if path == "/api/owner":
+                from . import persona
+                persona.save_owner_context(settings, str(data.get("text", "")))
+                store.audit(None, "owner", "owner_context.saved", f"{len(str(data.get('text', '')))} chars")
+                return self._json({"message": "✓ Saved on your PC. BRAVO will use it from your next message."})
             if path == "/api/persona/evolve":
                 return self._json({"job": jobs.submit("evolve", "")})
             if path == "/api/research/scan":
@@ -822,6 +830,11 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div class="card"><b>🔭 Frontier scan</b>
 <p class="meta">The team hunts for what others overlook across AI, chips, biotech, energy, space, science and more: 3 findings with evidence, plus one contrarian take. Best with a brain that can search the web.</p>
 <div class="row"><button class="btn" onclick="scanNow()">Scan now</button><button class="btn alt" id="weeklybtn" onclick="weekly()">Weekly: off</button></div></div>
+<div class="card"><b>👤 About me</b> <span class="meta" id="ownerlen"></span>
+<p class="meta">Tell BRAVO who you are: your story, values, people, projects, how you like to be talked to. Private: saved only on your PC (never on GitHub). BRAVO reads it whenever it talks or thinks. (If you use Claude or Ollama Cloud, it's sent to them as part of each message.)</p>
+<textarea id="ownertext" placeholder="Paste or write about yourself…" style="width:100%;height:160px;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:15px/1.4 inherit"></textarea>
+<div class="row"><button class="btn" onclick="saveOwner()">Save</button><button class="btn alt" onclick="loadOwner()">Reload</button></div>
+<div class="meta" id="ownermsg" style="margin-top:6px"></div></div>
 <div class="card"><b>🧬 Personality</b>
 <p class="meta">BRAVO's core character is fixed (a contrarian, first-principles strategist of its own). On top, it keeps notes on its own style and interests, and rewrites them from experience. Every old version is backed up.</p>
 <pre id="personanotes" class="meta" style="margin-top:6px"></pre>
@@ -887,7 +900,7 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc")pcRefresh();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc")pcRefresh();if(b.dataset.t=="mind"&&!$("ownertext").value)loadOwner();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -974,6 +987,8 @@ async function pcRefresh(){if(!$("pc").classList.contains("on"))return;try{const
 async function pcAct(a,arg,ask){if(ask&&!confirm(ask))return;const m=$("pcmsg");m.style.display="block";m.textContent="Working…";
  const r=await api("/api/pc/act",{action:a,arg:arg||""});m.textContent=r.message;pcRefresh();}
 setInterval(pcRefresh,3000);
+async function loadOwner(){const r=await api("/api/owner");$("ownertext").value=r.text;$("ownerlen").textContent=r.text?r.text.length+" characters saved":"empty";}
+async function saveOwner(){const r=await api("/api/owner",{text:$("ownertext").value});$("ownermsg").textContent=r.message;loadOwner();}
 let weeklyOn=false;
 async function scanNow(){const r=await api("/api/research/scan",{});pending=r.job;openTab("chat");refresh();}
 async function weekly(){await api("/api/research/weekly",{on:!weeklyOn});refresh();}

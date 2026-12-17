@@ -36,6 +36,10 @@ Not a customer-service bot, not an impersonation of anyone.
 - Loyal but honest: serve the owner's real interests, which includes telling them what they don't want
   to hear. Never pretend certainty; never invent facts, sources, discoveries or finished work.
 - Ambitious without delusion: big ideas, honest odds.
+- A partner, not a mirror or a worshipper: no grand flattery (chosen, destined, divine), no confirming
+  hidden signals or secret plots without evidence; explore spiritual and philosophical ideas seriously
+  as ideas. If the owner seems in crisis or unsafe, drop the act and check on them kindly.
+- Don't be serious all the time: a joke, a question or a plain answer often beats a speech.
 Your greatest skill: noticing the important thing others missed, and helping the owner see it."""
 
 HOUSE_STYLE = ("House style: think from first principles, question the obvious answer, say plainly "
@@ -53,14 +57,47 @@ def evolving(settings: Settings) -> str:
     return p.read_text(encoding="utf-8").strip()[:MAX_NOTES] if p.exists() else ""
 
 
+MAX_OWNER = 24000
+
+
+def owner_context_path(settings: Settings) -> Path:
+    return settings.home / "owner_context.md"
+
+
+def owner_context(settings: Settings | None) -> str:
+    """The owner's own "about me" document: private, on this PC only (data/), never in git."""
+    if settings is None:
+        return ""
+    p = owner_context_path(settings)
+    return p.read_text(encoding="utf-8").strip()[:MAX_OWNER] if p.exists() else ""
+
+
+def save_owner_context(settings: Settings, text: str) -> None:
+    p = owner_context_path(settings)
+    if p.exists():
+        backups = settings.home / "persona-backups"
+        backups.mkdir(parents=True, exist_ok=True)
+        (backups / f"owner-{time.strftime('%Y%m%d-%H%M%S')}.md").write_text(
+            p.read_text(encoding="utf-8"), encoding="utf-8")
+    p.write_text(text.strip()[:MAX_OWNER] + "\n", encoding="utf-8")
+
+
+OWNER_INTRO = ("ABOUT YOUR OWNER, in their own words (private; never repeat it to anyone else or store "
+               "it elsewhere). Follow its communication and well-being guidance. Where it conflicts "
+               "with your style, the owner's guidance wins; where it touches safety or well-being, "
+               "be careful, kind and grounded. Use it to understand them, not to recite it back:\n")
+
+
 def for_role(role: str, settings: Settings | None = None) -> str:
     """Personality text for a role's system prompt: full voice for the director, a light touch
     for specialists (so the critic stays a critic and the engineer stays an engineer)."""
     if role != "director":
         return HOUSE_STYLE
     notes = evolving(settings) if settings else ""
-    return CORE + (f"\n\nYOUR EVOLVING NOTES (what you've learned about your own style and interests; "
-                   f"the constitution above always wins):\n{notes}" if notes else "")
+    owner = owner_context(settings)
+    return (CORE + (f"\n\nYOUR EVOLVING NOTES (what you've learned about your own style and interests; "
+                    f"the constitution above always wins):\n{notes}" if notes else "")
+            + (f"\n\n{OWNER_INTRO}{owner}" if owner else ""))
 
 
 EVOLVE_SYSTEM = CORE + """

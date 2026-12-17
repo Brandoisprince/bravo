@@ -67,3 +67,15 @@ def test_phone_endpoints(web):
     assert web("/api/state")["mind"]["weekly_scan"] is True
     web("/api/research/weekly", {"on": False})
     assert web("/api/state")["mind"]["weekly_scan"] is False
+
+
+def test_about_me_is_private_and_used(web, settings):
+    text = "I'm the owner. Don't be serious all the time. Family comes first."
+    assert "Saved" in web("/api/owner", {"text": text})["message"]
+    assert web("/api/owner")["text"] == text
+    d = ROLES["director"].system(settings)
+    assert "Family comes first" in d and "never repeat it to anyone else" in d
+    assert "Family comes first" not in ROLES["engineer"].system(settings)  # only where needed
+    assert persona.owner_context_path(settings).parent == settings.home  # data/: never in git
+    web("/api/owner", {"text": "v2"})
+    assert list((settings.home / "persona-backups").glob("owner-*.md"))  # old version backed up
