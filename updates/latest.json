@@ -1,6 +1,6 @@
 {
-  "build": 69,
-  "installer": "BRAVO-install-69.py",
-  "sha256": "2c165e31936a9744ecced375491c520587fc2517ef300a32059ddb232512acdb",
-  "notes": "Build 69: fixes the PC talking out of nowhere \u2014 the morning brief is now only read aloud within 3 hours of your chosen time (never at night), always with a pop-up first, and it never asks you a question out loud. Today's question is in the Brief tab with an optional answer box."
+  "build": 70,
+  "installer": "BRAVO-install-70.py",
+  "sha256": "feafb77b5f2b365f73be54af7fa4b0e5f0ae26156187e2338e85833085a975c6",
+  "notes": "Build 70: BRAVO may talk any time (your call \u2014 a 'mornings only' switch is in the Brief tab). A pop-up shows first, and when it asks you today's question it tells you where to answer."
 }
