@@ -13,8 +13,9 @@ report. Everything is logged, budgeted, and gated by your approval where it matt
 2. Put `install_bravo.py` anywhere (e.g. Downloads), open the folder, click the
    address bar, type `cmd`, press Enter, then run: `py install_bravo.py`
 3. Paste your Anthropic API key when asked (typing is hidden).
-4. Open `C:\Users\<you>\bravo` and double-click **BRAVO Phone.bat**.
-5. On your phone (same Wi-Fi), open the link it shows. Add it to your home screen.
+4. Answer **Y** to "Start BRAVO now?". A page with a **QR code** opens.
+5. Point your phone's camera at it (same Wi-Fi), tap the link, then Share → Add to Home Screen.
+6. Next time: double-click **BRAVO** on your Desktop.
 
 Run the installer again any time to update: your memory, reports and key are kept.
 

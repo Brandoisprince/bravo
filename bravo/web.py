@@ -10,6 +10,7 @@ queued and decided with buttons on the page.
 from __future__ import annotations
 
 import hmac
+import os
 import itertools
 import json
 import queue
@@ -50,6 +51,50 @@ def lan_ip() -> str:
         s.close()
 
 
+def qr_ascii(text: str) -> str:
+    try:
+        import io
+
+        import qrcode
+        q = qrcode.QRCode(border=1)
+        q.add_data(text)
+        q.make(fit=True)
+        buf = io.StringIO()
+        q.print_ascii(out=buf, invert=True)
+        return buf.getvalue()
+    except Exception:  # noqa: BLE001 - QR is a convenience, never a blocker
+        return ""
+
+
+def qr_svg(text: str) -> str:
+    try:
+        import qrcode
+        import qrcode.image.svg
+        img = qrcode.make(text, image_factory=qrcode.image.svg.SvgPathImage, box_size=12)
+        return img.to_string(encoding="unicode")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def connect_page(phone_url: str) -> str:
+    """Shown on the computer only: a big QR code for the phone's camera."""
+    import html
+    u = html.escape(phone_url)
+    return f"""<!doctype html><html><head><meta charset="utf-8"><title>Connect your phone to BRAVO</title>
+<style>body{{background:#0d1117;color:#e6edf3;font:18px/1.5 -apple-system,"Segoe UI",sans-serif;text-align:center;padding:30px}}
+.qr{{background:#fff;display:inline-block;padding:18px;border-radius:16px;margin:20px}}.qr svg{{width:320px;height:320px}}
+code{{background:#161b22;padding:6px 10px;border-radius:8px;word-break:break-all;display:inline-block;max-width:90%}}
+ol{{text-align:left;display:inline-block}}a{{color:#58a6ff}}</style></head><body>
+<h1>BRAVO is running</h1>
+<ol><li>Make sure your phone is on the <b>same Wi-Fi</b> as this computer.</li>
+<li>Open your phone's <b>Camera</b> and point it at this code. Tap the link that pops up.</li>
+<li>On iPhone: tap <b>Share</b> &rarr; <b>Add to Home Screen</b>. BRAVO is now an app icon.</li></ol>
+<div class="qr">{qr_svg(phone_url)}</div>
+<p>Or type this on your phone:<br><code>{u}</code></p>
+<p>Use BRAVO on this computer instead: <a href="{u.replace(u.split('/#')[0], '')}">open here</a></p>
+<p style="color:#8b949e">Keep the black BRAVO window open while you use it.</p></body></html>"""
+
+
 class Jobs:
     """One worker thread; each job gets its own DB connection and orchestrator."""
 
@@ -86,7 +131,7 @@ class Jobs:
                 traceback.print_exc()
 
 
-def make_handler(settings: Settings, token: str, jobs: Jobs):
+def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""):
     class Handler(BaseHTTPRequestHandler):
         server_version = "BRAVO/0.2"
 
@@ -125,6 +170,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs):
             path = self.path.split("?", 1)[0]
             if path in ("/", "/index.html"):
                 return self._send(200, PAGE.encode(), "text/html; charset=utf-8")
+            if path == "/connect":  # contains the key: this computer only
+                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                    return self._send(403, b"open /connect on the computer running BRAVO", "text/plain")
+                return self._send(200, connect_page(phone_url or f"http://127.0.0.1:{self.server.server_port}/#key={token}").encode(),
+                                  "text/html; charset=utf-8")
             if not path.startswith("/api/") or not self._authed():
                 return None if path.startswith("/api/") else self._send(404, b"not found", "text/plain")
             store = Store(settings.db_path)
@@ -168,25 +218,44 @@ def make_handler(settings: Settings, token: str, jobs: Jobs):
     return Handler
 
 
+class _Server(ThreadingHTTPServer):
+    # On Windows SO_REUSEADDR lets a second server silently share a busy port.
+    allow_reuse_address = os.name != "nt"
+
+
 def serve(settings: Settings, host: str = "0.0.0.0", port: int = 8765,
-          llm_factory: Callable[[Settings, Store], LLM] = AnthropicLLM) -> ThreadingHTTPServer:
+          llm_factory: Callable[[Settings, Store], LLM] = AnthropicLLM,
+          phone_url: str = "") -> ThreadingHTTPServer:
     token = get_token(settings)
     jobs = Jobs(settings, llm_factory)
-    httpd = ThreadingHTTPServer((host, port), make_handler(settings, token, jobs))
+    httpd = _Server((host, port), make_handler(settings, token, jobs, phone_url))
     httpd.daemon_threads = True
     return httpd
 
 
-def run_web(settings: Settings, local: bool = False, port: int = 8765) -> None:
+def run_web(settings: Settings, local: bool = False, port: int = 8765, open_browser: bool = True) -> None:
     host = "127.0.0.1" if local else "0.0.0.0"
-    httpd = serve(settings, host, port)
     token = get_token(settings)
     where = "127.0.0.1" if local else lan_ip()
-    print("\nBRAVO phone screen is running.\n")
-    print(f"  Open this on your phone (same Wi-Fi):\n\n    http://{where}:{port}/#key={token}\n")
-    print(f"  On this computer:  http://127.0.0.1:{port}/#key={token}")
-    print("\n  Keep this window open. Ctrl+C to stop.")
-    print("  Windows may ask to allow network access: choose Private networks.\n")
+    phone_url = f"http://{where}:{port}/#key={token}"
+    try:
+        httpd = serve(settings, host, port, phone_url=phone_url)
+    except OSError:
+        print(f"\nBRAVO is probably already running (port {port} is busy). "
+              f"Open http://127.0.0.1:{port}/connect on this computer.")
+        return
+    print("\n  BRAVO is running.\n")
+    if not local:
+        print("  Scan this with your phone's camera (same Wi-Fi):\n")
+        print(qr_ascii(phone_url))
+    print(f"  Phone link:  {phone_url}")
+    print(f"  This PC:     http://127.0.0.1:{port}/#key={token}")
+    print("\n  Keep this window open while you use BRAVO. Close it (or Ctrl+C) to stop.")
+    print("  If Windows asks about network access, allow it on Private networks.\n")
+    if open_browser:
+        import threading as _t
+        import webbrowser
+        _t.Timer(1.0, lambda: webbrowser.open(f"http://127.0.0.1:{port}/connect")).start()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

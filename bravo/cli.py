@@ -147,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     wb = sub.add_parser("web", help="phone screen: serve the BRAVO web app")
     wb.add_argument("--local", action="store_true", help="only this computer, not the home network")
     wb.add_argument("--port", type=int, default=8765)
+    wb.add_argument("--no-browser", action="store_true", help="don't open the QR page on this computer")
     sub.add_parser("report").add_argument("id", type=int)
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):  # never crash on a console that can't show ⚠ or ›
@@ -177,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
         return doctor(settings)
     if cmd == "web":
         from .web import run_web
-        run_web(settings, local=a.local, port=a.port)
+        run_web(settings, local=a.local, port=a.port, open_browser=not a.no_browser)
         return 0
 
     interactive = cmd == "chat" or (cmd == "do" and not a.background)

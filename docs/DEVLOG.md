@@ -23,3 +23,14 @@
   venv, asks for the key, self-tests, builds Docker sandbox if available, makes launchers;
   re-running updates code and keeps data/.env.
 - Not yet run on real Windows: first Dell install is the test.
+
+## v0.3: zero-confusion setup
+- Owner directive: every message must also advance BRAVO.
+- Owner opened the install and saw "a bunch of files", so setup had to hide the plumbing.
+- Phone pairing by QR code: `bravo web` prints one in the terminal and opens
+  /connect (a big scannable QR, served to 127.0.0.1 only because it contains the key).
+- Installer now makes a Desktop "BRAVO" icon, writes START HERE.txt, and offers to
+  start BRAVO immediately.
+- Windows: the server refuses to silently share a busy port (SO_REUSEADDR semantics);
+  a second launch tells you BRAVO is already running.
+- New dependency: qrcode (BSD-3-Clause, pure Python, no deps).

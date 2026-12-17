@@ -74,3 +74,13 @@ def test_approve_from_phone(web, settings, store):
     msg = web("/api/decide", {"id": a["id"], "approve": True})["message"]
     assert "approved-on-phone" in msg
     assert web("/api/state")["approvals"] == []
+
+
+def test_connect_page_has_qr_for_this_computer(web):
+    page = web("/connect")
+    assert "<svg" in page and "#key=" in page and "Add to Home Screen" in page
+
+
+def test_terminal_qr():
+    from bravo.web import qr_ascii
+    assert "█" in qr_ascii("http://192.168.1.5:8765/#key=abc")

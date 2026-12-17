@@ -21,3 +21,5 @@ Each item is covered by the test suite (`make test`) unless marked otherwise.
 | Docker sandbox mode | sandbox.py | manual (needs Docker daemon) |
 | Phone web app (chat, team runs with live progress, approvals, reports) | web.py | test_web.py (3 tests) + phone screenshots |
 | Native Windows install (no WSL), one-file installer, launchers | install_bravo.py | Linux-tested; Windows paths reviewed, not yet run on Windows |
+| Scan-to-connect: QR code in terminal + /connect page (this PC only) | web.py | test_connect_page_*, test_terminal_qr |
+| Desktop icon, start-now prompt, START HERE guide | install_bravo.py | Linux-tested |
