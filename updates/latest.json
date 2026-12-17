@@ -1,6 +1,6 @@
 {
-  "build": 39,
-  "installer": "BRAVO-install-39.py",
-  "sha256": "e7ea9c8175c1fd7d0f1cd6ae24ddd67960d644cb067b7bf5324ae0dbeb7c5d9e",
-  "notes": "Cyber Lab, BRAVO reviews its own code, Marathon: work on its own for 6 hours"
+  "build": 40,
+  "installer": "BRAVO-install-40.py",
+  "sha256": "c11162535e9465ee75b3edba9e125dac98a017aea70353e21c7d7a1c5fc9e0d6",
+  "notes": "Cyber Lab safe demo: data-exfiltration detector on synthetic traffic (beaconing, DNS tunnelling)"
 }
