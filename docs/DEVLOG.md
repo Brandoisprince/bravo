@@ -262,3 +262,10 @@ as "lesson" memories so the agents learn from them.
 - When an install/update finishes on Windows, the installer pops a tray balloon:
   "BRAVO is now build N. Open it on your phone." So a double-click gives visible proof it landed,
   instead of a silent black window. No-op on Mac/Linux. Covered by test_release.
+
+## Build 47: one-click Windows updater (BRAVO-Update.bat)
+- Saving the raw installer from a browser often opens it in Notepad instead of running it.
+  A .bat can't open in an editor on double-click — it just runs. windows/BRAVO-Update.bat
+  curls the latest installer to %TEMP% and runs it (py, falling back to python), keeping key/memory.
+- release/build.py publishes it to updates/BRAVO-Update.bat for a permanent raw-GitHub link.
+  Covered by test_release.

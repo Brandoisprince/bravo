@@ -29,4 +29,7 @@ def test_release_builds_installer_and_feed(tmp_path):
     assert "def pop(" in body and "ShowBalloonTip" in body
     assert f"BRAVO is now build {{BUILD}}" in body
     assert (tmp_path / "feed" / "latest.json").read_text() == (tmp_path / "updates" / "latest.json").read_text()
+    # one-click Windows updater lands in the feed with the raw-download URL baked in
+    bat = (tmp_path / "feed" / "BRAVO-Update.bat").read_text()
+    assert "BRAVO-install-latest.py" in bat and "curl" in bat
     assert not any(f.startswith("updates/") for f in files)  # never embed old installers

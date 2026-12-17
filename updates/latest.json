@@ -1,6 +1,6 @@
 {
-  "build": 46,
-  "installer": "BRAVO-install-46.py",
-  "sha256": "b7d4bbe90de767f6ecea4569997b5a88dfe277c8326b40e63d337e8497836444",
-  "notes": "The installer pops a confirmation on the PC screen when it finishes"
+  "build": 47,
+  "installer": "BRAVO-install-47.py",
+  "sha256": "abd5096243af652e7b9e17b7f4f4ae7cf863ea67c8b49a1848fdf97f9e9ab6d9",
+  "notes": "One-click Windows updater: double-click BRAVO-Update.bat, it fetches and runs the newest installer"
 }

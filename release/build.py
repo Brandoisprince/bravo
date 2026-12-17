@@ -89,6 +89,10 @@ def main(argv: list[str] | None = None) -> int:
             (feed / f.name).write_bytes(f.read_bytes())
         # stable name for the one-line installers (install.ps1 / install.sh) and for sharing
         (feed / "BRAVO-install-latest.py").write_bytes(data)
+        # one-click Windows updater: double-click can't open a .bat in an editor, it just runs
+        bat = ROOT / "windows" / "BRAVO-Update.bat"
+        if bat.exists():
+            (feed / "BRAVO-Update.bat").write_bytes(bat.read_bytes())
     print(f"release build {build}: {dist / name} ({len(data) // 1024} KB) + updates/latest.json")
     return 0
 
