@@ -745,8 +745,9 @@ async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Da
    x.onclick=async()=>{x.disabled=true;const r=await api("/api/update",{});b.textContent=r.message;};b.appendChild(x);}
   else b.style.display="none";}catch(e){}}
 const BRAINS={claude:"✨ Claude",local:"🖥️ Free local brain",none:"Nothing yet"};
-function renderBrain(b){if(!b.using)return;const none=b.using=="none";
- $("nokey").style.display=none?"block":"none";
+let noBrain=false;
+function renderBrain(b){if(!b.using)return;const none=b.using=="none";noBrain=none;
+ const onBrain=$("brain").classList.contains("on");$("nokey").style.display=none&&!onBrain?"block":"none";
  $("state").textContent+=" · "+(none?"no brain":b.using=="local"?"local brain":"Claude");
  $("brainnow").textContent=BRAINS[b.using]+(b.using=="local"?" ("+b.local_model+")":"");$("brainnow").style.color=none?"#ff7b72":"#3fb950";
  $("brainwhy").textContent=b.why||"";
@@ -766,7 +767,8 @@ async function checkNow(){const m=$("updmsg");m.textContent="Checking GitHub…"
    ("You're up to date: build "+u.current+" ✓");if(u.available)scrollTo(0,0);}catch(e){m.textContent="Couldn't reach BRAVO.";}}
 async function showReport(id){const r=await api("/api/report/"+id);$("reportbox").style.display="block";$("report").textContent=r.report;$("reportbox").scrollIntoView();}
 async function decide(id,ok){const r=await api("/api/decide",{id:id,approve:ok});alert(r.message.slice(0,600));refresh();}
-async function send(kind){const t=$("box").value.trim();if(!t)return;$("box").value="";
+async function send(kind){const t=$("box").value.trim();if(!t)return;
+ if(noBrain){openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}$("box").value="";
  const r=await api(kind=="do"?"/api/do":"/api/chat",{text:t});pending=r.job;lastJob=null;refresh();}
 $("box").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send("chat");}});
 if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,2000);setInterval(checkUpdate,5000);checkUpdate();
