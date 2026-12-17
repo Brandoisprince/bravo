@@ -416,3 +416,16 @@ as "lesson" memories so the agents learn from them.
   known/unknown, discover() with an injected runner, command failure, and the route. Suite 180 green.
 - Not verified on real hardware from the build environment (parsing covered by captured-output tests;
   the live `ip neigh` / `arp -a` call runs on the owner's own PC).
+
+## Build 64: weekly pipeline recap — "where does my money stand?"
+- New bravo/recap.py: summarize(leads, now) is a PURE function (tests pin `now`, feed raw rows) that
+  reads the leads pipeline and reports, in plain words: new leads added in the last 7 days, leads
+  that advanced this week (moved past 'new' and touched in the window), replies to follow up now
+  (named, capped at 3 with a "+N more" marker), leads still awaiting a first pitch, wins this week
+  and all-time, and a single prioritized "focus" (replies > first pitches > nudging quiet leads >
+  go find work). weekly_pipeline(store) is the defensive entry point — never raises.
+- Route GET /api/recap. "📅 This week's pipeline" card at the top of the Money tab; loads on tab open
+  and on tap, with a highlighted "👉 focus" line so Brando sees the next best action without reading.
+- Builds straight on the leads pipeline + morning money nudge: the nudge is today, the recap is the
+  week. test_recap covers the counts, the follow-up naming cap, focus prioritization, an empty
+  pipeline, the never-raises guarantee, and the route. Suite 187 green.

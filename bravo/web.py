@@ -793,6 +793,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 from .store import LEAD_STATUSES
                 return self._json({"leads": store.leads(), "statuses": list(LEAD_STATUSES),
                                    "counts": store.lead_counts()})
+            if path == "/api/recap":  # weekly pipeline recap: where the money stands
+                from . import recap
+                return self._json(recap.weekly_pipeline(store))
             if path == "/api/owner":
                 from . import persona
                 return self._json({"text": persona.owner_context(settings)})
@@ -1617,6 +1620,10 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <button class="btn alt" id="doallbtn" onclick="doAllTodos()" style="width:100%;padding:12px;margin-top:8px;display:none">🤖 BRAVO, do all of these</button>
 <div id="todolist" style="margin-top:10px"></div></div></section>
 <section id="earn">
+<div class="card"><b>📅 This week's pipeline</b>
+<p class="meta">A quick read on where your money stands — what moved this week and the one thing to do next.</p>
+<button class="btn alt" onclick="loadRecap()" style="width:100%;padding:12px">Show my weekly recap</button>
+<div id="recapout" style="margin-top:10px"></div></div>
 <div class="card"><b>💰 Make money faster</b>
 <p class="meta">Type a few details, pick what you need, and BRAVO writes it — ready to copy and send. The answer also pops on the PC screen.</p>
 <textarea id="earndetails" placeholder="Details: e.g. 'Replace 200 sq ft of drywall in a kitchen, my rate $55/hr, ~16 hours, materials ~$400, customer is Dave on Oak St.'  (Or leave blank and BRAVO will ask what it needs.)" style="width:100%;min-height:90px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></textarea>
@@ -1657,7 +1664,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadLeads();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadLeads();loadRecap();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -1904,6 +1911,12 @@ async function loadEarn(){if(earnLoaded)return;earnLoaded=true;try{const r=await
 async function saveBiz(){await api("/api/business",{business:$("bizbox").value});$("bizmsg").textContent="✓ Saved. Your documents will fill in automatically now.";}
 async function openDocs(){const r=await api("/api/documents/open",{go:1});$("bizmsg").textContent=r.message;}
 const LEAD_NEXT={new:"contacted",contacted:"replied",replied:"won"};
+async function loadRecap(){const O=$("recapout");O.textContent="Adding it up…";
+ try{const r=await api("/api/recap");O.textContent="";
+  if(r.headline){const h=el("div",null,r.headline);h.style.cssText="font-weight:700;margin-bottom:8px";O.appendChild(h);}
+  (r.lines||[]).forEach(t=>{const d=el("div","meta",t);d.style.marginTop="4px";O.appendChild(d);});
+  if(r.focus){const f=el("div",null,"👉 "+r.focus);f.style.cssText="margin-top:10px;padding:10px;border-radius:10px;background:rgba(79,140,255,.12);border:1px solid var(--acc);font-weight:600";O.appendChild(f);}
+ }catch(e){O.textContent="";O.appendChild(el("div","meta","Couldn't build the recap right now."));}}
 async function addLead(){const n=$("leadname").value.trim();if(!n)return;await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";loadLeads();}
 async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadlist");L.textContent="";
  if(!r.leads.length){L.appendChild(el("div","empty","No leads yet. Add a business above."));return;}

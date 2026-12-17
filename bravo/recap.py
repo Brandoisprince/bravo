@@ -1,0 +1,84 @@
+"""Weekly pipeline recap — a plain-language summary of where your money stands.
+
+Reads the leads pipeline and says, in everyday words, what moved this week and what to chase next.
+Pure and defensive: the summary core takes plain data so it's easy to test, and the public entry
+point never raises (a recap must never crash the Money tab).
+"""
+from __future__ import annotations
+
+import time
+from typing import Any
+
+WEEK = 7 * 24 * 3600
+
+_OPEN = ("new", "contacted", "replied")
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def summarize(leads: list[dict], now: float) -> dict:
+    """Build the recap from raw lead rows. Pure — no store, no clock, so tests pin `now`."""
+    since = now - WEEK
+
+    def recent(d: dict, field: str) -> bool:
+        try:
+            return float(d.get(field) or 0) >= since
+        except (TypeError, ValueError):
+            return False
+
+    open_leads = [d for d in leads if d.get("status") in _OPEN]
+    to_pitch = [d for d in leads if d.get("status") == "new"]
+    replied = [d for d in leads if d.get("status") == "replied"]
+    new_this_week = [d for d in leads if recent(d, "created")]
+    # advanced = moved past 'new' and touched this week (a pitch sent, a reply logged, a win closed)
+    advanced_this_week = [d for d in leads
+                          if d.get("status") != "new" and recent(d, "updated")]
+    won_total = [d for d in leads if d.get("status") == "won"]
+    won_this_week = [d for d in won_total if recent(d, "updated")]
+
+    lines: list[str] = []
+    if won_this_week:
+        lines.append(f"🏆 You closed {_plural(len(won_this_week), 'deal')} this week. Nice.")
+    lines.append(f"📥 {_plural(len(new_this_week), 'new lead')} added in the last 7 days.")
+    lines.append(f"🚀 {_plural(len(advanced_this_week), 'lead')} moved forward this week.")
+    if replied:
+        names = ", ".join(d.get("name", "?") for d in replied[:3])
+        extra = "" if len(replied) <= 3 else f" (+{len(replied) - 3} more)"
+        lines.append(f"🔥 {_plural(len(replied), 'lead')} replied — follow up now: {names}{extra}")
+    if to_pitch:
+        lines.append(f"✍️ {_plural(len(to_pitch), 'lead')} still waiting for a first pitch.")
+
+    # The one thing to do next — replies beat fresh pitches beat finding new work.
+    if replied:
+        focus = "Follow up with the leads that replied — that's the closest money."
+    elif to_pitch:
+        focus = "Send a pitch to the leads waiting on one."
+    elif open_leads:
+        focus = "Your pitched leads are waiting — give the quiet ones a nudge."
+    else:
+        focus = "Pipeline's empty. Add a few businesses that need a website to pitch."
+
+    headline = (f"{_plural(len(open_leads), 'open lead')}"
+                f" · {_plural(len(won_total), 'win')} all-time")
+    return {
+        "ok": True,
+        "headline": headline,
+        "lines": lines,
+        "focus": focus,
+        "open": len(open_leads),
+        "won_total": len(won_total),
+    }
+
+
+def weekly_pipeline(store: Any, now: float | None = None) -> dict:
+    """On-demand weekly recap for the Money tab. Never raises."""
+    now = now if now is not None else time.time()
+    try:
+        leads = store.leads(limit=1000)
+    except Exception:  # noqa: BLE001
+        return {"ok": False, "headline": "", "lines": [],
+                "focus": "Couldn't read your pipeline right now — try again in a moment.",
+                "open": 0, "won_total": 0}
+    return summarize(list(leads), now)

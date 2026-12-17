@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 64 — weekly pipeline recap
+A one-tap "This week's pipeline" on the Money tab: what moved this week (new leads, leads that
+advanced, wins), who replied and needs a follow-up, and the single most valuable thing to do next.
+
 ## 63 — "What's on my Wi-Fi?"
 A read-only list of the devices your PC has already seen on the network (phones, TVs, smart plugs),
 with best-effort maker names. BRAVO only *looks* — it never controls these devices.
