@@ -229,3 +229,9 @@ as "lesson" memories so the agents learn from them.
   both), ASCII curve, defensive lesson. Models containment; builds nothing that spreads.
 - Directly answers the distributed-compute doc's "model worm propagation and containment".
   Distributed research across the fleet (option A) continues in the scheduled sessions.
+
+## Build 42: stay reachable (keep the PC awake)
+- `pc.keep_awake()`: SetThreadExecutionState(ES_CONTINUOUS|ES_SYSTEM_REQUIRED) on Windows so the
+  PC doesn't sleep and drop off the network while BRAVO runs — the top cause of "I lost access".
+  Screen may still sleep; released on exit. Health check explains the laptop-lid caveat.
+- Honest: nothing can wake a PC that is off, or reach a home PC from outside without Tailscale.

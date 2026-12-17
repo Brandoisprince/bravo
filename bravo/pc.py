@@ -29,6 +29,28 @@ PROTECTED = {"system", "system idle process", "registry", "smss.exe", "csrss.exe
 Runner = Callable[..., Any]
 
 
+def keep_awake(on: bool = True, _exec: Callable[[int], int] | None = None) -> bool:
+    """Keep the PC awake while BRAVO runs, so the phone can still reach it.
+
+    A common reason the phone 'loses' BRAVO is the PC going to sleep after a while: once it
+    sleeps, its network drops and nothing can wake it remotely. This tells Windows to keep the
+    system awake (the screen may still turn off; only the system stays up). Returns True if set.
+    No effect off Windows. Note: if it's a laptop and the LID is CLOSED, Windows may sleep anyway
+    unless you set 'closing the lid does nothing' in Windows power settings.
+    """
+    if os.name != "nt" and _exec is None:
+        return False
+    ES_CONTINUOUS = 0x80000000
+    ES_SYSTEM_REQUIRED = 0x00000001
+    flags = (ES_CONTINUOUS | ES_SYSTEM_REQUIRED) if on else ES_CONTINUOUS
+    try:
+        import ctypes
+        fn = _exec or ctypes.windll.kernel32.SetThreadExecutionState  # type: ignore[attr-defined]
+        return bool(fn(flags))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _gb(n: float) -> float:
     return round(n / 1e9, 1)
 

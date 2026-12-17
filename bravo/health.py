@@ -74,6 +74,10 @@ def run(claude_status: str = "unknown", update_info: dict | None = None) -> list
     if os.name == "nt":
         out.append(_check("Starts with Windows", _autostart(), "yes" if _autostart() else "no",
                           "Run the newest installer and answer Y to 'Start BRAVO automatically'."))
+        out.append(_check("Stays reachable", None,
+                          "BRAVO keeps this PC awake while it runs. If it's a laptop, set Windows so closing "
+                          "the lid does nothing (or leave the lid open) and keep it plugged in, so your phone "
+                          "can always reach it.", ""))
     return out
 
 

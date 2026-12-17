@@ -1155,9 +1155,11 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
     httpd.RequestHandlerClass.jobs.check_claude_at_start()  # type: ignore[attr-defined]
     httpd.RequestHandlerClass.jobs.start_mind()  # type: ignore[attr-defined]
     Store(settings.db_path).prune_temporary()  # memory policy: temporary notes expire
-    from . import local
+    from . import local, pc
     threading.Thread(target=local.warm_up, daemon=True).start()  # first reply comes faster
     httpd.updates.start_auto()  # type: ignore[attr-defined]
+    if pc.keep_awake(True):  # don't let the PC sleep and drop off the network while BRAVO runs
+        print("  Keeping this PC awake so your phone can always reach BRAVO.")
     print("\n  BRAVO is running.\n")
     if not local:
         print("  Scan this with your phone's camera (same Wi-Fi):\n")
