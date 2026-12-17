@@ -1,6 +1,6 @@
 {
-  "build": 23,
-  "installer": "BRAVO-install-23.py",
-  "sha256": "d71d01117e4696568ae02cb3120bfe2ad846a4bca98ba4c7725852fcdf5303f6",
-  "notes": "Health check; fixes: no flashing windows, no update during brain download, disk space check; BRAVO learns from errors"
+  "build": 24,
+  "installer": "BRAVO-install-24.py",
+  "sha256": "a0f846c5026d7b84adc2a64d7d745d16b9acc14d0194b342ba41daf92acd5ffe",
+  "notes": "Ollama Cloud brain: much bigger models through your free Ollama account"
 }
