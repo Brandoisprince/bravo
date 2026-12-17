@@ -282,3 +282,9 @@ as "lesson" memories so the agents learn from them.
   Jobs._finish_todo marks it complete. /api/todo/do passes the id.
 - Full loop now: tap "BRAVO do it" -> BRAVO works -> answer pops on the PC -> task auto-ticked.
 - A failed task stays on the list (nothing lost). Covered by test_todo.
+
+## Build 50: "BRAVO, do all of these" — the whole list in one tap
+- New /api/todo/do-all submits every open to-do as a do-job (notify + auto-tick), run one at a
+  time by the single worker. Phone gets a "🤖 BRAVO, do all of these" button (hidden when empty).
+- Each answer pops on the PC and ticks its task off, so you can hand over the whole list and
+  walk away. Covered by test_todo (runs all, empties the list, then count 0).

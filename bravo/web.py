@@ -945,6 +945,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     pop = data.get("pop", True)
                     return self._json({"job": jobs.submit("do", td["text"],
                                                           notify=bool(pop), todo=int(td["id"]))})
+                if path == "/api/todo/do-all":  # work through every open task, one at a time
+                    pop = data.get("pop", True)
+                    jids = [jobs.submit("do", t["text"], notify=bool(pop), todo=int(t["id"]))
+                            for t in store.todos()]
+                    return self._json({"count": len(jids), "jobs": jids})
                 return self._json({"error": "unknown"}, 400)
             if path == "/api/say":  # pop any message on the PC screen from the phone
                 from . import pc
@@ -1487,6 +1492,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div id="saymsg" class="meta" style="margin-top:6px"></div></div>
 <div class="card"><b>✅ Things to do</b>
 <div style="display:flex;gap:6px;margin-top:6px"><input id="todobox" placeholder="Add a task…" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px" onkeydown="if(event.key=='Enter')addTodo()"><button class="btn" onclick="addTodo()" style="padding:10px 14px">Add</button></div>
+<button class="btn alt" id="doallbtn" onclick="doAllTodos()" style="width:100%;padding:12px;margin-top:8px;display:none">🤖 BRAVO, do all of these</button>
 <div id="todolist" style="margin-top:10px"></div></div></section>
 <section id="work"><div id="objs"></div><div class="card" id="reportbox" style="display:none"><pre id="report"></pre></div></section>
 </main>
@@ -1730,7 +1736,9 @@ async function labAsk(){const q=$("labq").value.trim();if(!q)return;if(noBrain){
 async function labAuth(){const r=await api("/api/lab/authorize",{name:$("labname").value,scope:$("labscope").value});$("marmsg").textContent=r.message;$("labname").value=$("labscope").value="";labLoad();}
 async function sayPC(speak){const t=$("saybox").value.trim();if(!t)return;const r=await api("/api/say",{text:t,speak:speak});$("saymsg").textContent=r.message;$("saybox").value="";}
 async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";await api("/api/todo/add",{text:t});loadTodos();}
+async function doAllTodos(){if(noBrain){openTab("brain");return;}const r=await api("/api/todo/do-all",{});$("saymsg").textContent=r.count?("On it — working through "+r.count+" task"+(r.count>1?"s":"")+". Answers will pop on the PC."):"Nothing to do.";if(r.count)openTab("chat"),refresh();}
 async function loadTodos(){try{const r=await api("/api/todos");const L=$("todolist");L.textContent="";
+ $("doallbtn").style.display=r.todos.length?"block":"none";
  if(!r.todos.length){L.appendChild(el("div","empty","Nothing to do yet. Add a task above."));return;}
  r.todos.forEach(t=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
   const row=el("div");row.style.cssText="display:flex;align-items:center;gap:8px";

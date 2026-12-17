@@ -81,6 +81,17 @@ def test_bravo_do_it_hands_the_task_to_the_team(web):
     assert web("/api/todo/do", {"id": 99999})["message"] == "That task is gone."
 
 
+def test_do_all_runs_every_open_task(web, store):
+    for t in ("one", "two", "three"):
+        web("/api/todo/add", {"text": t})
+    r = web("/api/todo/do-all", {"pop": False})
+    assert r["count"] == 3 and len(r["jobs"]) == 3
+    for jid in r["jobs"]:
+        wait(web, jid)
+    assert web("/api/todos")["todos"] == []            # all worked and ticked off
+    assert web("/api/todo/do-all", {"pop": False})["count"] == 0   # nothing left to do
+
+
 def test_do_it_ticks_the_task_off_when_it_succeeds(web, store):
     tid = web("/api/todo/add", {"text": "Make a slugify helper"})["id"]
     assert store.todo(tid)["done"] == 0
