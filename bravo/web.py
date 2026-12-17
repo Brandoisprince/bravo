@@ -142,7 +142,9 @@ class Updates:
             try:
                 self.info, self.error = updater.check(), ""
             except Exception as e:  # noqa: BLE001 - offline is normal
-                self.error = f"couldn't check for updates ({type(e).__name__})"
+                self.error = ("the PC has no internet right now (check its Wi-Fi)"
+                              if type(e).__name__ in ("URLError", "TimeoutError", "socket.timeout", "gaierror")
+                              else f"couldn't check for updates ({type(e).__name__})")
         return {"current": BUILD, "available": self.info, "error": self.error,
                 "status": self.status, "feed": bool(updater.feed_url())}
 
@@ -708,6 +710,9 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
 }
 async function refresh(){try{const s=await api("/api/state");
  $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});
+ const was=+(localStorage.getItem("bravoBuild")||0);localStorage.setItem("bravoBuild",s.build);
+ if(was&&s.build>was){const u=$("upd");u.style.display="block";u.style.background="#12391f";u.style.color="#aff5b4";
+  u.textContent="✓ BRAVO updated: build "+was+" → build "+s.build;setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},12000);}
  $("briefx").textContent=s.brief;$("statusx").textContent=s.status;
  $("nb").innerHTML=s.approvals.length?'<span class="badge">'+s.approvals.length+"</span>":"";
  const a=$("apps");a.textContent="";if(!s.approvals.length)a.appendChild(el("div","empty","Nothing waiting for you."));
