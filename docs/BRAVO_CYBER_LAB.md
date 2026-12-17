@@ -33,6 +33,7 @@ files, no private data. Mind → Cyber Lab → tap a demo.
 
 | Demo | Shows | Covers (from the docs) |
 |---|---|---|
+| Worm spread & containment | Models how malware spreads through a network (SIR epidemic maths) and how patching + segmentation collapse it from 100% to ~11% infected | Domain 3 / worm propagation |
 | Data-exfiltration detector | Flags beaconing (steady C2 heartbeat), DNS tunnelling (long high-entropy subdomains) and rare high-volume destinations in synthetic traffic, each with the defensive reasoning | Module 5 / Domain 8 |
 
 More demos (synthetic malware behaviour graph, Wi-Fi config auditor, packet-anomaly view) are

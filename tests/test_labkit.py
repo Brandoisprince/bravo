@@ -31,3 +31,32 @@ def test_stable_across_seeds():
     for seed in (1, 42, 99):
         rules = {f.rule for f in labkit.exfil_demo(seed)["findings"]}
         assert {"beaconing", "dns-tunnel"} <= rules
+
+
+def test_worm_model_shows_containment_works():
+    bad = labkit.sir_outbreak(beta=0.55, gamma=0.03)
+    both = labkit.sir_outbreak(beta=0.55, gamma=0.30, cap=1500)
+    assert bad["ever_pct"] > 0.9          # no defenses: almost everything infected
+    assert both["ever_pct"] < 0.3         # patching + segmentation: contained
+    assert both["peak"] < bad["peak"]     # the peak collapses
+    assert both["contained"]
+
+
+def test_segmentation_caps_reach():
+    seg = labkit.sir_outbreak(n=10_000, beta=0.55, gamma=0.03, cap=1500)
+    assert seg["ever_infected"] <= 1500   # can never exceed the reachable segment
+
+
+def test_worm_report_is_defensive_and_honest():
+    r = labkit.worm_report()
+    assert "nothing real" in r and "Limits:" in r
+    assert "patch" in r.lower() and "segment" in r.lower()
+    assert "worm" in labkit.DEMOS and labkit.run_demo("worm").startswith("🧪")
+    # the demo registry stays runnable for every entry
+    for name in labkit.DEMOS:
+        assert labkit.run_demo(name).startswith("🧪")
+
+
+def test_sparkline_is_bounded():
+    assert labkit._spark([0, 5, 10, 3]) and len(labkit._spark(list(range(500)))) <= 36
+    assert labkit._spark([]) == ""

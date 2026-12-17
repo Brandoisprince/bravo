@@ -221,3 +221,11 @@ as "lesson" memories so the agents learn from them.
   web, wireless, forensics, cloud, AI security) so Marathon studies cover them.
 - Responds to the cyber-research and distributed-compute specs: defensive, inert, synthetic,
   authorized-only — deployable malware/RAT/credential/propagation parts intentionally not built.
+
+
+## Build 41: worm/botnet propagation simulator (safe demo)
+- `labkit.sir_outbreak` + worm demo: the SIR epidemic model (dI/dt = βI(1−N) − γI) on a
+  fictional 10k-machine network, four scenarios (no defenses / fast patching / segmentation /
+  both), ASCII curve, defensive lesson. Models containment; builds nothing that spreads.
+- Directly answers the distributed-compute doc's "model worm propagation and containment".
+  Distributed research across the fleet (option A) continues in the scheduled sessions.

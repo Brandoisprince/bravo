@@ -132,12 +132,80 @@ def exfil_report(seed: int = 7) -> str:
     return "\n".join(lines)
 
 
+# ------------------------------------------------------------------ worm / botnet spread ----
+# A defensive simulation: how fast malware spreads through a network, and how patching and
+# segmentation contain it. Pure maths on a fictional network (SIR epidemic model, the same one
+# the brief uses: dI/dt = βI(1−I/N) − γI). It models containment; it is NOT a worm and builds
+# nothing that spreads. The lesson is on the defender's side: raise γ (patch), lower β (segment).
+
+
+def sir_outbreak(n: int = 10_000, beta: float = 0.55, gamma: float = 0.08,
+                 start: int = 3, steps: int = 120, cap: int | None = None) -> dict:
+    """One fictional network over time. cap = reachable machines (segmentation limits spread)."""
+    reach = n if cap is None else min(cap, n)
+    s, i, r = float(reach - start), float(start), 0.0
+    curve, peak, peak_t = [], 0.0, 0
+    for t in range(steps):
+        new_i = beta * i * (s / reach) if reach else 0.0   # susceptibles that get infected
+        new_r = gamma * i                                   # infected that get cleaned / patched
+        s, i, r = max(0.0, s - new_i), max(0.0, i + new_i - new_r), r + new_r
+        curve.append(i)
+        if i > peak:
+            peak, peak_t = i, t
+        if i < 0.5 and t > peak_t:
+            break
+    ever = r + i + (reach - start - s if False else 0)
+    return {"curve": curve, "peak": round(peak), "peak_pct": peak / n, "peak_t": peak_t,
+            "ever_infected": round(r + i), "ever_pct": (r + i) / n, "reach": reach, "n": n,
+            "contained": i < 1}
+
+
+SCENARIOS = [
+    ("No defenses", dict(beta=0.55, gamma=0.03), "fast spread, slow cleanup — almost every machine hit"),
+    ("Fast patching", dict(beta=0.55, gamma=0.30), "same spread, but machines are cleaned quickly (high γ)"),
+    ("Network segmentation", dict(beta=0.55, gamma=0.03, cap=1500), "spread can only reach one segment"),
+    ("Both together", dict(beta=0.55, gamma=0.30, cap=1500), "patching + segmentation"),
+]
+
+
+def _spark(curve: list[float], width: int = 36) -> str:
+    if not curve:
+        return ""
+    blocks = "▁▂▃▄▅▆▇█"
+    step = max(1, len(curve) // width)
+    sampled = curve[::step][:width]
+    hi = max(sampled) or 1
+    return "".join(blocks[min(7, int(v / hi * 7))] for v in sampled)
+
+
+def worm_report(seed: int = 7) -> str:
+    lines = ["🧪 SAFE DEMO — worm / botnet spread and containment (a maths model, nothing real)",
+             "A fictional network of 10,000 machines. The curve is how many are infected over time.",
+             "Defensive lesson: patch faster (clean machines) and segment the network (limit reach).", ""]
+    base = None
+    for name, params, _about in SCENARIOS:
+        o = sir_outbreak(**params)
+        if base is None:
+            base = o["ever_infected"]
+        saved = f" — {100 * (1 - o['ever_infected'] / base):.0f}% fewer machines hit than with no defenses" if base and name != "No defenses" else ""
+        lines += [f"{name}:", f"   {_spark(o['curve'])}",
+                  f"   peak {o['peak']:,} infected ({o['peak_pct']:.0%}) at step {o['peak_t']}; "
+                  f"{o['ever_infected']:,} ever infected ({o['ever_pct']:.0%}){saved}", ""]
+    lines += ["Why it matters: spreading malware behaves like an epidemic. You don't need to stop every",
+              "infection — raising the cleanup rate and cutting the reachable population collapses the peak.",
+              "At home: keep Windows and apps updated (that's the cleanup rate), and use guest Wi-Fi /",
+              "Tailscale segments so one infected device can't reach everything.",
+              "Limits: a smooth average model; real spread depends on topology, patch timing and luck."]
+    return "\n".join(lines)
+
+
 DEMOS: dict[str, tuple[str, str]] = {
     "exfil": ("Data-exfiltration detector", "Find beaconing, DNS tunnelling and rare destinations in synthetic traffic"),
+    "worm": ("Worm spread & containment", "Model how malware spreads and how patching + segmentation stop it"),
 }
 
 
 def run_demo(name: str, seed: int = 7) -> str:
     if name not in DEMOS:
         return f"Unknown demo '{name}'. Available: {', '.join(DEMOS)}"
-    return {"exfil": exfil_report}[name](seed)
+    return {"exfil": exfil_report, "worm": worm_report}[name](seed)
