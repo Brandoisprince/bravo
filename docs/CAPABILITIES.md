@@ -19,3 +19,5 @@ Each item is covered by the test suite (`make test`) unless marked otherwise.
 | Real Claude API request (thinking, effort, fallbacks, web tools) | llm.AnthropicLLM | test_real_sdk_request_shape (fake server) |
 | Scheduled objectives + worker | store.schedules, cli worker | manual |
 | Docker sandbox mode | sandbox.py | manual (needs Docker daemon) |
+| Phone web app (chat, team runs with live progress, approvals, reports) | web.py | test_web.py (3 tests) + phone screenshots |
+| Native Windows install (no WSL), one-file installer, launchers | install_bravo.py | Linux-tested; Windows paths reviewed, not yet run on Windows |

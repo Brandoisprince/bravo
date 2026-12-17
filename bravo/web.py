@@ -1,0 +1,286 @@
+"""BRAVO's phone screen: a small web app served from your computer.
+
+    bravo web            -> prints a link (with a secret key) to open on your phone
+
+Only devices that have the link's key can use it. By default it listens on your
+home network; use --local to allow this computer only. Work runs one job at a
+time in a background thread; the page polls for live progress. Approvals are
+queued and decided with buttons on the page.
+"""
+from __future__ import annotations
+
+import hmac
+import itertools
+import json
+import queue
+import secrets
+import socket
+import threading
+import time
+import traceback
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Callable
+
+from .approvals import apply_decision
+from .briefing import briefing
+from .config import Settings
+from .director import director_turn, status_text
+from .llm import LLM, AnthropicLLM
+from .orchestrator import Orchestrator, queue_approver
+from .store import Store
+
+MAX_BODY = 64_000
+
+
+def get_token(settings: Settings) -> str:
+    f = settings.home / "web_token"
+    if not f.exists():
+        f.write_text(secrets.token_urlsafe(18), encoding="utf-8")
+    return f.read_text(encoding="utf-8").strip()
+
+
+def lan_ip() -> str:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1))  # no packet is sent; picks the outbound interface
+        return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        s.close()
+
+
+class Jobs:
+    """One worker thread; each job gets its own DB connection and orchestrator."""
+
+    def __init__(self, settings: Settings, llm_factory: Callable[[Settings, Store], LLM]):
+        self.settings, self.llm_factory = settings, llm_factory
+        self.jobs: dict[int, dict[str, Any]] = {}
+        self.ids = itertools.count(1)
+        self.q: queue.Queue[int] = queue.Queue()
+        threading.Thread(target=self._worker, daemon=True).start()
+
+    def submit(self, kind: str, text: str) -> int:
+        jid = next(self.ids)
+        self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "queued",
+                          "log": [], "result": None, "error": None, "created": time.time()}
+        self.q.put(jid)
+        return jid
+
+    def _worker(self) -> None:
+        while True:
+            job = self.jobs[self.q.get()]
+            job["status"] = "running"
+            try:
+                store = Store(self.settings.db_path)
+                orch = Orchestrator(self.settings, store, self.llm_factory(self.settings, store),
+                                    approver_factory=queue_approver,
+                                    log=lambda line, j=job: j["log"].append(line.strip()))
+                if job["kind"] == "chat":
+                    job["result"] = director_turn(orch, job["input"])
+                else:
+                    job["result"] = orch.run(job["input"])["report"]
+                job["status"] = "done"
+            except Exception as e:  # reported to the page
+                job["status"], job["error"] = "error", f"{type(e).__name__}: {e}"
+                traceback.print_exc()
+
+
+def make_handler(settings: Settings, token: str, jobs: Jobs):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "BRAVO/0.2"
+
+        def log_message(self, fmt: str, *args: Any) -> None:  # keep the console quiet
+            pass
+
+        # -- helpers --------------------------------------------------------
+        def _send(self, code: int, body: bytes, ctype: str) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _json(self, obj: Any, code: int = 200) -> None:
+            self._send(code, json.dumps(obj, default=str).encode(), "application/json")
+
+        def _authed(self) -> bool:
+            given = self.headers.get("X-Bravo-Key", "")
+            if hmac.compare_digest(given.encode(), token.encode()):
+                return True
+            self._json({"error": "wrong or missing key: open the link `bravo web` printed"}, 401)
+            return False
+
+        def _body(self) -> dict:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > MAX_BODY:
+                raise ValueError("request too large")
+            return json.loads(self.rfile.read(n) or b"{}")
+
+        # -- routes -----------------------------------------------------------
+        def do_GET(self) -> None:
+            path = self.path.split("?", 1)[0]
+            if path in ("/", "/index.html"):
+                return self._send(200, PAGE.encode(), "text/html; charset=utf-8")
+            if not path.startswith("/api/") or not self._authed():
+                return None if path.startswith("/api/") else self._send(404, b"not found", "text/plain")
+            store = Store(settings.db_path)
+            if path == "/api/state":
+                return self._json({
+                    "status": status_text(store),
+                    "brief": briefing(store),
+                    "approvals": store.approvals(),
+                    "objectives": [{k: o[k] for k in ("id", "text", "status", "cost_usd", "updated")}
+                                   for o in store.objectives(30)],
+                    "chat": store.chat_history(40),
+                    "busy": [j for j in jobs.jobs.values() if j["status"] in ("queued", "running")],
+                })
+            if path.startswith("/api/job/"):
+                job = jobs.jobs.get(int(path.rsplit("/", 1)[1] or 0))
+                return self._json(job or {"error": "no such job"}, 200 if job else 404)
+            if path.startswith("/api/report/"):
+                o = store.objective(int(path.rsplit("/", 1)[1] or 0))
+                return self._json({"report": (o or {}).get("result") or "No report yet."})
+            return self._json({"error": "not found"}, 404)
+
+        def do_POST(self) -> None:
+            if not self._authed():
+                return
+            try:
+                data = self._body()
+            except (ValueError, json.JSONDecodeError) as e:
+                return self._json({"error": str(e)}, 400)
+            path = self.path.split("?", 1)[0]
+            if path in ("/api/chat", "/api/do"):
+                text = str(data.get("text", "")).strip()
+                if not text:
+                    return self._json({"error": "empty message"}, 400)
+                return self._json({"job": jobs.submit("chat" if path == "/api/chat" else "do", text)})
+            if path == "/api/decide":
+                store = Store(settings.db_path)
+                msg = apply_decision(settings, store, int(data["id"]), bool(data.get("approve")))
+                return self._json({"message": msg})
+            return self._json({"error": "not found"}, 404)
+
+    return Handler
+
+
+def serve(settings: Settings, host: str = "0.0.0.0", port: int = 8765,
+          llm_factory: Callable[[Settings, Store], LLM] = AnthropicLLM) -> ThreadingHTTPServer:
+    token = get_token(settings)
+    jobs = Jobs(settings, llm_factory)
+    httpd = ThreadingHTTPServer((host, port), make_handler(settings, token, jobs))
+    httpd.daemon_threads = True
+    return httpd
+
+
+def run_web(settings: Settings, local: bool = False, port: int = 8765) -> None:
+    host = "127.0.0.1" if local else "0.0.0.0"
+    httpd = serve(settings, host, port)
+    token = get_token(settings)
+    where = "127.0.0.1" if local else lan_ip()
+    print("\nBRAVO phone screen is running.\n")
+    print(f"  Open this on your phone (same Wi-Fi):\n\n    http://{where}:{port}/#key={token}\n")
+    print(f"  On this computer:  http://127.0.0.1:{port}/#key={token}")
+    print("\n  Keep this window open. Ctrl+C to stop.")
+    print("  Windows may ask to allow network access: choose Private networks.\n")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nstopped.")
+
+
+PAGE = r"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>BRAVO</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--dim:#8b949e;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 14px 0;z-index:2}
+h1{margin:0 0 10px;font-size:20px;letter-spacing:.12em}h1 small{font-size:12px;color:var(--dim);letter-spacing:0;margin-left:8px}
+nav{display:flex;gap:4px}nav button{flex:1;background:none;border:0;color:var(--dim);padding:10px 4px;font-size:15px;border-bottom:2px solid transparent}
+nav button.on{color:var(--text);border-color:var(--acc)}
+.badge{background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:12px;margin-left:4px}
+main{padding:12px 14px 110px}section{display:none}section.on{display:block}
+.msg{max-width:88%;padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap;word-wrap:break-word}
+.user{margin-left:auto;background:#1f6feb;color:#fff;border-bottom-right-radius:4px}
+.assistant{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.progress{color:var(--dim);font-size:13px;white-space:pre-wrap;border-left:2px solid var(--acc);padding-left:8px;margin:8px 0}
+.composer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px}
+textarea{flex:1;resize:none;height:46px;max-height:140px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+.btn{background:var(--acc);color:#04101f;border:0;border-radius:12px;padding:0 16px;font-weight:600;font-size:15px}
+.btn.alt{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.card .meta{color:var(--dim);font-size:13px}.row{display:flex;gap:8px;margin-top:10px}.row .btn{flex:1;padding:12px}
+.ok{background:var(--ok)}.no{background:var(--bad);color:#fff}
+pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.empty{color:var(--dim);text-align:center;margin-top:40px}
+#keybox{display:none;padding:30px 20px;text-align:center}#keybox input{width:100%;padding:12px;margin:12px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+</style></head><body>
+<header><h1>BRAVO<small id="state">connecting…</small></h1>
+<nav><button data-t="chat" class="on">Chat</button><button data-t="brief">Brief</button>
+<button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
+<div id="keybox"><p>Paste the key from the link <code>bravo web</code> printed on your computer.</p>
+<input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
+<main>
+<section id="chat" class="on"><div id="msgs"></div></section>
+<section id="brief"><div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div></section>
+<section id="approvals"><div id="apps"></div></section>
+<section id="work"><div id="objs"></div><div class="card" id="reportbox" style="display:none"><pre id="report"></pre></div></section>
+</main>
+<div class="composer" id="composer"><textarea id="box" placeholder="Talk to BRAVO…"></textarea>
+<button id="teambtn" class="btn alt" title="Run as a full objective" onclick="send('do')">Team</button><button id="sendbtn" class="btn" onclick="send('chat')">Send</button></div>
+<script>
+const $=id=>document.getElementById(id);
+let key=new URLSearchParams(location.hash.slice(1)).get("key")||localStorage.getItem("bravoKey")||"";
+if(location.hash.includes("key=")){localStorage.setItem("bravoKey",key);history.replaceState(null,"",location.pathname);}
+let pending=null,lastJob=null;
+function saveKey(){key=$("keyin").value.trim();localStorage.setItem("bravoKey",key);$("keybox").style.display="none";refresh();}
+async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Bravo-Key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+ if(r.status==401){$("keybox").style.display="block";throw new Error("key");}return r.json();}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
+ b.classList.add("on");$(b.dataset.t).classList.add("on");$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+function renderChat(chat,job){const m=$("msgs");m.textContent="";
+ if(!chat.length&&!job)m.appendChild(el("div","empty","Say hi. Try: “Research the best free duplicate-file finders, then build me one.”\n\nSend = talk to the Director · Team = run it as a full objective"));
+ chat.forEach(c=>m.appendChild(el("div","msg "+c.role,c.content)));
+ if(job){m.appendChild(el("div","msg user",job.input));
+  const p=el("div","progress",(job.status=="queued"?"queued…":"working…")+(job.log.length?"\n"+job.log.slice(-12).join("\n"):""));m.appendChild(p);
+  if(job.status=="done"&&job.kind=="do")m.appendChild(el("div","msg assistant",job.result));
+  if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
+}
+async function refresh(){try{const s=await api("/api/state");
+ $("state").textContent=s.busy.length?"working…":"online";
+ $("briefx").textContent=s.brief;$("statusx").textContent=s.status;
+ $("nb").innerHTML=s.approvals.length?'<span class="badge">'+s.approvals.length+"</span>":"";
+ const a=$("apps");a.textContent="";if(!s.approvals.length)a.appendChild(el("div","empty","Nothing waiting for you."));
+ s.approvals.forEach(x=>{const c=el("div","card");c.appendChild(el("div",null,"#"+x.id+" · "+x.agent+" wants to: "+x.action));
+  if(x.reason)c.appendChild(el("div","meta","Why: "+x.reason));let pl={};try{pl=JSON.parse(x.payload)}catch(e){pl={details:x.payload}}
+  Object.entries(pl).filter(([k])=>k!="reason").forEach(([k,v])=>{const d=el("div","meta",k+":");c.appendChild(d);c.appendChild(el("pre",null,String(v)));});
+  const r=el("div","row");const y=el("button","btn ok","Approve"),n=el("button","btn no","Deny");
+  y.onclick=()=>decide(x.id,true);n.onclick=()=>decide(x.id,false);r.append(y,n);c.appendChild(r);a.appendChild(c);});
+ const o=$("objs");o.textContent="";if(!s.objectives.length)o.appendChild(el("div","empty","No objectives yet. Use the Team button in Chat."));
+ s.objectives.forEach(x=>{const c=el("div","card");c.appendChild(el("div",null,"#"+x.id+" "+x.text));
+  c.appendChild(el("div","meta",x.status+" · $"+Number(x.cost_usd).toFixed(2)));c.onclick=()=>showReport(x.id);o.appendChild(c);});
+ if(!pending&&s.busy.length)pending=s.busy[0].id;
+ if(pending){const job=await api("/api/job/"+pending);
+  if(job.status=="done"||job.status=="error"){pending=null;lastJob=(job.kind=="chat"&&job.status=="done")?null:job;}
+  else lastJob=job;}
+ renderChat(s.chat,lastJob);
+}catch(e){$("state").textContent=e.message=="key"?"needs key":"offline — is bravo web running?";}}
+async function showReport(id){const r=await api("/api/report/"+id);$("reportbox").style.display="block";$("report").textContent=r.report;$("reportbox").scrollIntoView();}
+async function decide(id,ok){const r=await api("/api/decide",{id:id,approve:ok});alert(r.message.slice(0,600));refresh();}
+async function send(kind){const t=$("box").value.trim();if(!t)return;$("box").value="";
+ const r=await api(kind=="do"?"/api/do":"/api/chat",{text:t});pending=r.job;lastJob=null;refresh();}
+$("box").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send("chat");}});
+if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,2000);
+</script></body></html>"""

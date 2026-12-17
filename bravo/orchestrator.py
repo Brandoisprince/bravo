@@ -112,7 +112,7 @@ class Orchestrator:
             self.store.audit(oid, "system", "objective.failed", repr(e))
             raise
         path = self.settings.reports / f"objective-{oid}.md"
-        path.write_text(report)
+        path.write_text(report, encoding="utf-8")
         self.log(f"[objective #{oid}] report: {path}  (spend ${self.store.spend(oid):.2f})")
         return {"id": oid, "report": report, "path": str(path)}
 

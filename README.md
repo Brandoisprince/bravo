@@ -7,7 +7,18 @@ high-level objective, plans it, does the work with real tools (code it runs in
 a sandbox, web research, shared memory), reviews the results critically, and hands back a
 report. Everything is logged, budgeted, and gated by your approval where it matters.
 
-## Quick start
+## Quick start: Windows (no Linux needed)
+
+1. Install Python 3.12+ from python.org and tick **"Add python.exe to PATH"**.
+2. Put `install_bravo.py` anywhere (e.g. Downloads), open the folder, click the
+   address bar, type `cmd`, press Enter, then run: `py install_bravo.py`
+3. Paste your Anthropic API key when asked (typing is hidden).
+4. Open `C:\Users\<you>\bravo` and double-click **BRAVO Phone.bat**.
+5. On your phone (same Wi-Fi), open the link it shows. Add it to your home screen.
+
+Run the installer again any time to update: your memory, reports and key are kept.
+
+## Quick start: Mac/Linux
 
 ```bash
 bash bravo-bootstrap.sh bravo
@@ -20,6 +31,13 @@ make up && make venv && make test && make run
   it falls back to a weaker subprocess sandbox and tells you so.
 - `make test` runs the whole pipeline offline with a scripted model: no key, no cost.
 - `make run` opens a chat with the **Director**.
+
+## The phone screen
+
+`bravo web` (or **BRAVO Phone.bat**) serves a mobile app from your computer:
+**Chat** with the Director, **Team** to run a full objective with live progress,
+**Approvals** with Approve/Deny buttons, **Brief**, and **Work** (all reports).
+Only devices with the link's secret key get in. `bravo web --local` = this PC only.
 
 ## Talking to it
 
@@ -44,6 +62,7 @@ From the shell:
 | `bravo schedule NAME MINUTES "objective"` | recurring objective |
 | `bravo worker` | run due schedules (put it under systemd/launchd/tmux for unattended operation) |
 | `bravo memory "query"` | search long-term memory |
+| `bravo web` | phone screen on your home network |
 | `bravo doctor` | check credentials, API reachability, sandbox mode and hardware |
 
 ## The team

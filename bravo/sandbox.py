@@ -57,7 +57,7 @@ def run_python(code: str, workdir: Path, *, mode: str, image: str,
                timeout: int = 60) -> RunResult:
     workdir.mkdir(parents=True, exist_ok=True)
     script = workdir / f".run_{uuid.uuid4().hex[:8]}.py"
-    script.write_text(code)
+    script.write_text(code, encoding="utf-8")
     try:
         if mode == "docker":
             cmd = [
@@ -70,10 +70,13 @@ def run_python(code: str, workdir: Path, *, mode: str, image: str,
             env = None
         else:
             cmd = [sys.executable, "-E", "-s", script.name]  # keeps workspace importable
-            env = {"PATH": os.environ.get("PATH", ""), "HOME": str(workdir), "PYTHONHASHSEED": "0"}
+            env = {"PATH": os.environ.get("PATH", ""), "HOME": str(workdir), "PYTHONHASHSEED": "0",
+                   "PYTHONUTF8": "1",
+                   # Windows needs these for Python to start at all
+                   **{k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMP", "USERPROFILE") if k in os.environ}}
         try:
             p = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True,
-                               timeout=timeout, env=env,
+                               encoding="utf-8", errors="replace", timeout=timeout, env=env,
                                preexec_fn=_limits if mode == "subprocess" and os.name == "posix" else None)
             return RunResult(p.returncode, p.stdout, p.stderr, mode)
         except subprocess.TimeoutExpired as e:

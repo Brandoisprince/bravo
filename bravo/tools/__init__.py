@@ -81,13 +81,13 @@ def read_file(ctx: ToolContext, a: dict) -> str:
     p = ctx.confine(a["path"])
     if not p.is_file():
         return f"No such file: {a['path']}"
-    return p.read_text(errors="replace")[:60_000]
+    return p.read_text(encoding="utf-8", errors="replace")[:60_000]
 
 
 def write_file(ctx: ToolContext, a: dict) -> str:
     p = ctx.confine(a["path"])
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(a["content"])
+    p.write_text(a["content"], encoding="utf-8")
     ctx.store.audit(ctx.oid, ctx.agent, "file.write", str(p.relative_to(ctx.settings.home)))
     return f"Wrote {len(a['content'])} chars to {a['path']}."
 
@@ -114,7 +114,7 @@ def shell(ctx: ToolContext, a: dict) -> str:
     # Only reached after approval (gated). Runs in the objective workspace.
     try:
         p = subprocess.run(a["command"], shell=True, cwd=ctx.workspace, capture_output=True,
-                           text=True, timeout=min(int(a.get("timeout", 120)), 600))
+                           text=True, errors="replace", timeout=min(int(a.get("timeout", 120)), 600))
         out = f"[exit={p.returncode}]\n{p.stdout[-12000:]}"
         return out + (f"\nstderr:\n{p.stderr[-6000:]}" if p.stderr else "")
     except subprocess.TimeoutExpired:
@@ -127,9 +127,9 @@ def propose_tool(ctx: ToolContext, a: dict) -> str:
     name = "".join(c for c in a["name"] if c.isalnum() or c == "_")[:60] or "tool"
     d = ctx.settings.home / "toolsmith" / "proposed" / name
     d.mkdir(parents=True, exist_ok=True)
-    (d / f"{name}.py").write_text(a["code"])
-    (d / f"test_{name}.py").write_text(a["test_code"])
-    (d / "README.md").write_text(f"# {name}\n\n{a['description']}\n\nProposed by: {ctx.agent}\n")
+    (d / f"{name}.py").write_text(a["code"], encoding="utf-8")
+    (d / f"test_{name}.py").write_text(a["test_code"], encoding="utf-8")
+    (d / "README.md").write_text(f"# {name}\n\n{a['description']}\n\nProposed by: {ctx.agent}\n", encoding="utf-8")
     res = sandbox.run_python(
         f"import runpy, sys; sys.path.insert(0, '.'); runpy.run_path('test_{name}.py', run_name='__main__')",
         d, mode=sandbox.resolve_mode(ctx.settings.sandbox, ctx.settings.sandbox_image),
@@ -150,9 +150,9 @@ def use_tool(ctx: ToolContext, a: dict) -> str:
         if not names:
             return "No approved tools yet."
         return "Approved tools:\n" + "\n".join(
-            f"- {n}: {(active / n / 'README.md').read_text().splitlines()[2:3]}" for n in names)
+            f"- {n}: {(active / n / 'README.md').read_text(encoding="utf-8").splitlines()[2:3]}" for n in names)
     src = active / name / f"{name}.py"
-    (ctx.workspace / src.name).write_text(src.read_text())
+    (ctx.workspace / src.name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
     return f"Copied {src.name} into the workspace; `import {name}` in run_python."
 
 

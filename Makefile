@@ -3,13 +3,14 @@ VENV    := .venv
 BIN     := $(VENV)/bin
 IMAGE   ?= bravo-sandbox:latest
 
-.PHONY: help up down venv test run doctor worker brief status clean
+.PHONY: help up down venv test run web doctor worker brief status clean
 
 help:
 	@echo "make up      build the isolated sandbox image (needs Docker; skipped if unavailable)"
 	@echo "make venv    create .venv and install bravo + dev deps"
 	@echo "make test    run the offline test suite (no API key, no cost)"
 	@echo "make run     chat with the Director"
+	@echo "make web     phone screen (open the printed link on your phone)"
 	@echo "make doctor  check credentials, sandbox, hardware"
 	@echo "make worker  run scheduled objectives in the foreground"
 	@echo "make brief   print the last-24h briefing"
@@ -45,6 +46,9 @@ test: venv
 
 run: venv
 	$(BIN)/bravo chat
+
+web: venv
+	$(BIN)/bravo web
 
 doctor: venv
 	$(BIN)/bravo doctor

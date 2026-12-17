@@ -7,6 +7,7 @@
     bravo schedule NAME MINUTES "<objective>"   recurring objective
     bravo worker               run due schedules in a loop (background operation)
     bravo doctor               check credentials, sandbox and hardware
+    bravo web                  phone screen: open the printed link on your phone
 """
 from __future__ import annotations
 
@@ -19,8 +20,8 @@ import sys
 import time
 
 from . import sandbox
-from .agents import run_agent
 from .approvals import apply_decision, interactive_approver
+from .director import director_turn, status_text
 from .briefing import briefing
 from .config import Settings
 from .llm import LLM, AnthropicLLM, text_of  # noqa: F401
@@ -36,19 +37,6 @@ def build(settings: Settings | None = None, llm: LLM | None = None, interactive:
     return settings, store, Orchestrator(settings, store, llm, approver_factory=factory)
 
 
-def status_text(store: Store) -> str:
-    lines = ["Recent objectives:"]
-    for o in store.objectives(8):
-        lines.append(f"  #{o['id']} [{o['status']}] {o['text'][:90]}  ${o['cost_usd']:.2f}")
-    if len(lines) == 1:
-        lines.append("  (none yet)")
-    pend = store.approvals()
-    lines.append(f"Pending approvals: {len(pend)}" + ("  -> bravo approvals" if pend else ""))
-    lines.append(f"Memory entries: {store.memory_count()} · spend last 24h: "
-                 f"${store.spend(since=time.time() - 86400):.2f}")
-    return "\n".join(lines)
-
-
 # ----------------------------------------------------------------- chat REPL --
 HELP = """Talk normally to the Director. It can launch objectives for the agent team.
 Commands: /do <objective>  /status  /brief  /approvals  /approve N  /deny N
@@ -57,28 +45,6 @@ Commands: /do <objective>  /status  /brief  /approvals  /approve N  /deny N
 
 def chat(settings: Settings, store: Store, orch: Orchestrator, inp=input, out=print) -> None:
     out("BRAVO online. Director speaking. (/help for commands)\n")
-    ctx = orch.ctx(None, "director")
-
-    def start_objective(a: dict) -> str:
-        res = orch.run(a["objective"])
-        return f"Objective #{res['id']} finished. Report at {res['path']}:\n\n{res['report'][:20000]}"
-
-    extra = {
-        "start_objective": ({
-            "name": "start_objective",
-            "description": "Hand a substantial objective to the agent team (architect plans; "
-                           "researcher/engineer/etc. execute; critic reviews). Blocks until the "
-                           "report is ready. Use for real work, not for chit-chat.",
-            "input_schema": {"type": "object", "properties": {"objective": {"type": "string"}},
-                             "required": ["objective"], "additionalProperties": False},
-        }, start_objective),
-        "system_status": ({
-            "name": "system_status",
-            "description": "Recent objectives, pending approvals, memory size, spend, and the "
-                           "last 24h briefing.",
-            "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
-        }, lambda _a: status_text(store) + "\n\n" + briefing(store)),
-    }
     while True:
         try:
             line = inp("you › ").strip()
@@ -108,26 +74,11 @@ def chat(settings: Settings, store: Store, orch: Orchestrator, inp=input, out=pr
             else:
                 out("Unknown command. /help")
             continue
-        history = []
-        for m in store.chat_history(20):
-            if history and history[-1]["role"] == m["role"]:
-                history[-1]["content"] += "\n\n" + m["content"]
-            else:
-                history.append({"role": m["role"], "content": m["content"]})
-        if history and history[0]["role"] != "user":
-            history = history[1:]
-        if history and history[-1]["role"] == "user":
-            history[-1]["content"] += "\n\n(no reply recorded)"
-            history.append({"role": "assistant", "content": "(no reply recorded)"})
         try:
-            run = run_agent(orch.llm, ctx, "director", line, extra=extra, history=history,
-                            max_turns=6)
-            reply = run.text or "(no reply)"
+            reply = director_turn(orch, line)
         except Exception as e:  # keep the REPL alive on API errors
             out(f"[error] {type(e).__name__}: {e}")
             continue
-        store.chat_append("user", line)
-        store.chat_append("assistant", reply)
         out(f"\nbravo › {reply}\n")
 
 
@@ -193,8 +144,14 @@ def main(argv: list[str] | None = None) -> int:
     w = sub.add_parser("worker"); w.add_argument("--once", action="store_true")
     w.add_argument("--interval", type=int, default=60)
     sub.add_parser("doctor")
+    wb = sub.add_parser("web", help="phone screen: serve the BRAVO web app")
+    wb.add_argument("--local", action="store_true", help="only this computer, not the home network")
+    wb.add_argument("--port", type=int, default=8765)
     sub.add_parser("report").add_argument("id", type=int)
     a = p.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):  # never crash on a console that can't show ⚠ or ›
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
 
     settings = Settings.from_env()
     store = Store(settings.db_path)
@@ -218,6 +175,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(store.schedules(), indent=2, default=str)); return 0
     if cmd == "doctor":
         return doctor(settings)
+    if cmd == "web":
+        from .web import run_web
+        run_web(settings, local=a.local, port=a.port)
+        return 0
 
     interactive = cmd == "chat" or (cmd == "do" and not a.background)
     settings, store, orch = build(settings, interactive=interactive and sys.stdin.isatty())
