@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 70 — BRAVO may talk any time (your call)
+You said talking is fine whenever — so "any time" is now the default (a "mornings only" switch is
+in the Brief tab if you ever want it). A pop-up still shows first, and when the PC asks today's
+question out loud it now tells you where to answer it.
+
 ## 69 — The PC stops talking at you out of nowhere
 Fixed: the morning brief could play late at night (the first time the PC was on after the set
 time) with nothing on screen, and the spoken version ended with a question you couldn't answer.

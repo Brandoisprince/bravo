@@ -673,7 +673,7 @@ class Jobs:
 def _morning_state(store: Store) -> dict:
     from . import morning
     last = morning.latest(store)
-    return {"at": morning.at(), "speak": morning.speak_on_pc(),
+    return {"at": morning.at(), "speak": morning.speak_on_pc(), "speak_when": morning.speak_when(),
             "text": last["body"] if last else "", "made": float(last["created"]) if last else 0,
             "question": morning.question_of(last["body"]) if last else ""}
 
@@ -1375,6 +1375,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     set_env_value(env, "BRAVO_MORNING_AT", v)
                 if "speak" in data:
                     set_env_value(env, "BRAVO_MORNING_SPEAK", "on" if data["speak"] else "off")
+                if "speak_when" in data:
+                    set_env_value(env, "BRAVO_SPEAK_WHEN",
+                                  "morning" if data["speak_when"] == "morning" else "anytime")
                 return self._json({"ok": True})
             if path == "/api/mind/set":
                 env = settings.env_path or Path(".env").resolve()
@@ -1643,7 +1646,9 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div class="row"><select id="mornat" onchange="morningSet({at:this.value})" style="flex:1;padding:10px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);font-size:15px">
 <option value="06:00">ready at 6:00</option><option value="06:30">ready at 6:30</option><option value="07:00">ready at 7:00</option><option value="07:30">ready at 7:30</option><option value="08:00">ready at 8:00</option><option value="09:00">ready at 9:00</option><option value="off">off</option></select>
 <button class="btn alt" id="mornspeak" onclick="morningSet({speak:!mornSpeak})">PC says it: off</button></div>
-<p class="meta" style="margin-top:6px">“PC says it” reads the news part out loud on the PC — only within 3 hours of the time above, never at night, and with a pop-up so you know it's BRAVO.</p></div>
+<div class="row"><select id="mornwhen2" onchange="morningSet({speak_when:this.value})" style="flex:1;padding:10px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);font-size:15px">
+<option value="anytime">PC may talk any time</option><option value="morning">PC talks only in the morning</option></select></div>
+<p class="meta" style="margin-top:6px">When the PC reads it out loud, a pop-up shows first so you know it's BRAVO. If it asks you something, answer below in “Today's question” — or just think about it.</p></div>
 <div class="card" id="qcard" style="display:none"><b>💬 Today's question</b>
 <p id="qtext" style="margin:6px 0;font-weight:600"></p>
 <p class="meta">Just something to think about — no need to answer. If you do, BRAVO saves it to your About me so it understands you better.</p>
@@ -2004,7 +2009,7 @@ function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;
  rec.onerror=()=>{rec=null;$("micbtn").textContent="🎤";$("box").focus();};rec.start();}
 // ---- morning brief ----
 async function answerQ(){const a=$("qans").value.trim();if(!a)return;const r=await api("/api/morning/answer",{answer:a});$("qmsg").textContent=r.message;if(r.ok)$("qans").value="";}
-function renderMorning(m){if(!m)return;$("qcard").style.display=m.question?"":"none";if(m.question&&$("qtext").textContent!=m.question){$("qtext").textContent=m.question;$("qmsg").textContent="";}mornSpeak=m.speak;$("mornspeak").textContent="PC says it: "+(m.speak?"on":"off");
+function renderMorning(m){if(!m)return;$("qcard").style.display=m.question?"":"none";if(m.question&&$("qtext").textContent!=m.question){$("qtext").textContent=m.question;$("qmsg").textContent="";}mornSpeak=m.speak;$("mornspeak").textContent="PC says it: "+(m.speak?"on":"off");if(m.speak_when)$("mornwhen2").value=m.speak_when;
  $("mornat").value=m.at||"off";$("mornwhen").textContent=m.made?"made "+new Date(m.made*1000).toLocaleString([], {weekday:"short",hour:"2-digit",minute:"2-digit"}):"";
  $("morntext").textContent=m.text||"Your first brief comes tomorrow"+(m.at?" at "+m.at:"")+". Or tap Make one now.";}
 async function morningNow(){$("morntext").textContent="Putting it together…";const r=await api("/api/morning",{});$("morntext").textContent=r.text;if(voiceOn)say(r.text);refresh();}

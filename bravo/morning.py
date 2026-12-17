@@ -153,11 +153,20 @@ def question_of(text: str) -> str:
     return ""
 
 
+def speak_when() -> str:
+    """'anytime' (default — the owner is happy for BRAVO to talk whenever) or 'morning'
+    (only within SPEAK_WINDOW_H hours of the chosen time)."""
+    v = os.environ.get("BRAVO_SPEAK_WHEN", "anytime").strip().lower()
+    return "morning" if v == "morning" else "anytime"
+
+
 def may_speak(now: float | None = None) -> bool:
-    """True only shortly after the chosen time. A PC switched on at 11 pm stays silent."""
+    """Whether the brief may be read aloud now: any time, or only shortly after the chosen time."""
     when = at()
     if not when or not speak_on_pc():
         return False
+    if speak_when() == "anytime":
+        return True
     lt = time.localtime(now or time.time())
     h, m = (int(x) for x in when.split(":"))
     minutes_since = (lt.tm_hour * 60 + lt.tm_min) - (h * 60 + m)
@@ -165,11 +174,14 @@ def may_speak(now: float | None = None) -> bool:
 
 
 def spoken(text: str, limit: int = 380) -> str:
-    """What the PC says out loud: the news only, no question (it sounds like the PC wants an
-    answer and there's nowhere to give one), ending with where to read the rest."""
+    """What the PC says out loud: the news, then today's question WITH where to answer it (asked
+    with no way to reply, it just sounds like the PC is quizzing you), then where the rest is."""
     keep = [p.strip() for p in (text or "").split("\n\n")
             if p.strip() and not p.strip().startswith(QUESTION_PREFIX)]
-    tail = " That's it — the full brief is in the Brief tab on your phone."
+    q = question_of(text)
+    ask = (f" Today's question: {q} Answer in the Brief tab on your phone if you like — "
+           "or just think about it.") if q and len(q) < 160 else ""
+    tail = ask + " The full brief is in the Brief tab."
     out = ""
     for p in keep:
         if len(out) + len(p) + 1 + len(tail) > limit:

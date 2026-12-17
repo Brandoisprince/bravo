@@ -543,3 +543,16 @@ as "lesson" memories so the agents learn from them.
   window incl. the 23:33 case, late tick silent but brief still made, pop-up before speech, answer
   saved once-headed into About me. Suite 261 green. Speech itself (PowerShell System.Speech) is
   Windows-only and not exercised on the build box.
+
+## Build 70: talking any time is the owner's choice; spoken questions say where to answer
+- Owner: "I don't mind it to talk… anytime." Build 69's 3-hour window was my assumption, not his
+  preference. New BRAVO_SPEAK_WHEN = anytime (default) | morning; may_speak() honors it; the
+  PC-says-it on/off switch still rules. Brief tab: "PC may talk any time / only in the morning".
+- spoken() now includes today's question followed by "Answer in the Brief tab on your phone if
+  you like — or just think about it" (the real bug was asking with no way to reply), ending "The
+  full brief is in the Brief tab." Still capped at 380 chars; pop-up before speech unchanged.
+- Build loop (scheduled task) moved from every 2 h to hourly, and its standing prompt now:
+  fetches/clones the repo itself if missing, pulls --rebase before building and before shipping,
+  recovers from a rejected push / BUILD-number collision, and records the owner's preferences.
+- Tests: test_morning_voice now 8 (any-time default, mornings-only option incl. 23:33, spoken
+  question with where-to-answer, quiet brief has no question line, setting from the phone). Suite 263 green.
