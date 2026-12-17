@@ -107,3 +107,8 @@ def set_env_value(env_path: Path, name: str, value: str) -> None:
 
 def save_api_key(env_path: Path, key: str) -> None:
     set_env_value(env_path, "ANTHROPIC_API_KEY", key)
+
+
+# Windows: child programs started from the windowless BRAVO would each pop up a black
+# console window for a moment. Pass **NO_WINDOW to subprocess calls to prevent that.
+NO_WINDOW: dict = {"creationflags": 0x08000000} if os.name == "nt" else {}

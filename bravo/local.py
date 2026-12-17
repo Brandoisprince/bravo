@@ -23,7 +23,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable
 
-from .config import Settings, has_credentials
+from .config import NO_WINDOW, Settings, has_credentials
 from .llm import LLM, AnthropicLLM
 from .store import Store
 
@@ -48,7 +48,7 @@ def gpu() -> tuple[str, int]:
         return "", 0
     try:
         out = subprocess.run([exe, "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
-                             capture_output=True, text=True, timeout=10).stdout.strip().splitlines()
+                             capture_output=True, text=True, timeout=10, **NO_WINDOW).stdout.strip().splitlines()
         name, mem = out[0].rsplit(",", 1)
         return name.strip(), int(float(mem))
     except Exception:  # noqa: BLE001
@@ -205,6 +205,22 @@ class OllamaLLM(LLM):
 
 
 # -------------------------------------------------------------------- setup ----
+def models_dir() -> Path:
+    """Where Ollama keeps models (it honours OLLAMA_MODELS)."""
+    return Path(os.environ.get("OLLAMA_MODELS") or Path.home() / ".ollama" / "models")
+
+
+def free_gb() -> int:
+    """Free space in GB on the disk that holds the models (0 = unknown)."""
+    p = models_dir()
+    while not p.exists() and p != p.parent:
+        p = p.parent
+    try:
+        return int(shutil.disk_usage(p).free / 1e9)
+    except OSError:
+        return 0
+
+
 def ollama_exe() -> str | None:
     found = shutil.which("ollama")
     if found:
@@ -232,7 +248,7 @@ def _install_windows(log: Callable[[str], None], run: Callable[..., Any]) -> str
         try:
             run(["winget", "install", "-e", "--id", "Ollama.Ollama", "--silent",
                  "--accept-source-agreements", "--accept-package-agreements"],
-                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800, **NO_WINDOW)
         except Exception as e:  # noqa: BLE001
             log(f"winget didn't work ({type(e).__name__}), trying the direct download…")
         if ollama_exe():
@@ -271,6 +287,12 @@ def setup(log: Callable[[str], None], run: Callable[..., Any] = subprocess.run) 
     if local_ready():
         log(f"✓ Free local brain ready: {local_model()}")
         return True
+    need = SIZE_GB.get(local_model(), 10) + 2
+    free = free_gb()
+    if free and free < need:
+        log(f"Not enough disk space: the brain needs about {need} GB free, the PC has {free} GB. "
+            "Free up space (empty the Recycle Bin, delete big downloads) and tap again.")
+        return False
     g = gpu()
     if g[0]:
         log(f"Graphics card: {g[0]} ({g[1] // 1024} GB) → best model for it: {local_model()}")

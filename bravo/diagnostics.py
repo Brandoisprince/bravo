@@ -40,13 +40,13 @@ def _tail(path, n: int = 40) -> str:
         return "(none)"
 
 
-def report(settings: Settings, store: Store) -> str:
+def report(settings: Settings, store: Store, health_text: str = "") -> str:
     from . import sandbox, updater
     lines = [
         f"BRAVO status report · build {BUILD} · {time.strftime('%Y-%m-%d %H:%M')}",
         f"system: {platform.system()} {platform.release()} · python {platform.python_version()}"
         f" · {'frozen ' if getattr(sys, 'frozen', False) else ''}{os.cpu_count()} cores",
-        f"api key: {'set' if has_credentials() else 'MISSING'} · model {settings.model}"
+        f"claude key: {'saved' if has_credentials() else 'none'} · model {settings.model}"
         f" · effort {settings.effort} · budget ${settings.max_usd_per_objective:.2f}",
         f"sandbox: {sandbox.resolve_mode(settings.sandbox, settings.sandbox_image)}"
         f" · update feed: {'on' if updater.feed_url() else 'not set'}"
@@ -54,8 +54,10 @@ def report(settings: Settings, store: Store) -> str:
         f"memory entries: {store.memory_count()} · pending approvals: {len(store.approvals())}"
         f" · spend 24h: ${store.spend(since=time.time() - 86400):.2f}",
         "",
-        "recent objectives:",
     ]
+    if health_text:
+        lines += ["health check:", health_text, ""]
+    lines += ["recent objectives:"]
     objs = store.objectives(8)
     lines += [f"  #{o['id']} [{o['status']}] {o['text'][:80]}"
               + (f"\n      -> {o['result'][:300]}" if o["status"] == "failed" and o["result"] else "")

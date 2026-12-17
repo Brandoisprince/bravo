@@ -16,6 +16,8 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
+from .config import NO_WINDOW
+
 MAX_OUTPUT = 12_000
 
 
@@ -41,7 +43,7 @@ def docker_available(image: str) -> bool:
         return False
     try:
         r = subprocess.run(["docker", "image", "inspect", image],
-                           capture_output=True, timeout=10)
+                           capture_output=True, timeout=10, **NO_WINDOW)
         return r.returncode == 0
     except (subprocess.SubprocessError, OSError):
         return False
@@ -77,7 +79,8 @@ def run_python(code: str, workdir: Path, *, mode: str, image: str,
         try:
             p = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True,
                                encoding="utf-8", errors="replace", timeout=timeout, env=env,
-                               preexec_fn=_limits if mode == "subprocess" and os.name == "posix" else None)
+                               preexec_fn=_limits if mode == "subprocess" and os.name == "posix" else None,
+                               **NO_WINDOW)
             return RunResult(p.returncode, p.stdout, p.stderr, mode)
         except subprocess.TimeoutExpired as e:
             return RunResult(-1, _s(e.stdout), _s(e.stderr), mode, timed_out=True)

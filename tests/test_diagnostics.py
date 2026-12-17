@@ -17,5 +17,5 @@ def test_report_has_status_and_no_secrets(settings, store, monkeypatch):
                                              "link http://x/#key=TOKEN123456\n", encoding="utf-8")
     store.create_objective("Build slugify")
     text = report(settings, store)
-    assert "build" in text and "api key: set" in text and "Build slugify" in text
+    assert "build" in text and "claude key: saved" in text and "Build slugify" in text
     assert "SECRETSECRET" not in text and "TOKEN123456" not in text

@@ -149,7 +149,9 @@ class Updates:
                 "status": self.status, "feed": bool(updater.feed_url())}
 
     def busy(self) -> bool:
-        return any(j["status"] in ("queued", "running") for j in self.jobs.jobs.values())
+        # never restart for an update mid-job or mid-download of the free brain
+        return self.jobs.setup_running or any(j["status"] in ("queued", "running")
+                                               for j in self.jobs.jobs.values())
 
     def apply(self) -> str:
         from . import updater
@@ -322,6 +324,13 @@ class Jobs:
                     msg = f"{type(e).__name__}: {e}"
                 job["status"], job["error"] = "error", msg
                 traceback.print_exc()
+                try:  # learn from it: agents see lessons when they search memory
+                    Store(self.settings.db_path).remember(
+                        "lesson", f"Error: {type(e).__name__}",
+                        f"A {job['kind']} job failed. Asked: {job['input'][:200]}\nWhat happened: {msg[:600]}",
+                        tags="error,auto-lesson", source="bravo")
+                except Exception:  # noqa: BLE001
+                    pass
 
     def setup_local(self) -> str:
         from . import local
@@ -428,8 +437,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 force = "force=1" in (self.path.split("?", 1) + [""])[1]
                 return self._json(updates.state(force=force) if updates else {"feed": False})
             if path == "/api/diagnostics":
+                from . import health
                 from .diagnostics import report
-                return self._json({"text": report(settings, store)})
+                checks = health.run(jobs.claude, updates.state() if updates else None)
+                return self._json({"text": report(settings, store, health.text(checks))})
+            if path == "/api/health":
+                from . import health
+                checks = health.run(jobs.claude, updates.state(force=True) if updates else None)
+                return self._json({"checks": checks})
             if path.startswith("/api/job/"):
                 job = jobs.jobs.get(int(path.rsplit("/", 1)[1] or 0))
                 return self._json(job or {"error": "no such job"}, 200 if job else 404)
@@ -660,6 +675,8 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div id="diagbox" style="display:none" class="card"><div class="meta" id="diagmsg"></div><textarea id="diagtext" readonly style="width:100%;height:220px;margin-top:8px;font:12px ui-monospace,monospace"></textarea></div>
 <div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div></section>
 <section id="brain">
+<button class="btn alt" onclick="healthCheck()" style="width:100%;padding:14px;margin:6px 0">🩺 Health check</button>
+<div class="card" id="healthbox" style="display:none"></div>
 <div class="card" id="braincard"><div class="meta">BRAVO is thinking with</div><div id="brainnow" style="font-size:20px;font-weight:700;margin:4px 0">…</div><div class="meta" id="brainwhy"></div></div>
 <div class="card"><b>🖥️ Free local brain</b> <span id="localst" class="meta"></span>
 <p class="meta">Runs on your PC's graphics card. Free, private, no key. BRAVO picks the strongest model your card can run (5–19 GB one-time download). It can search and read the web. Less capable than Claude.</p>
@@ -763,6 +780,13 @@ function renderBrain(b){if(!b.using)return;const none=b.using=="none";noBrain=no
  document.querySelectorAll("#choice button").forEach(x=>x.className="btn"+(x.dataset.c==b.choice?"":" alt"));}
 async function setupBrain(){$("brainbtn").disabled=true;const r=await api("/api/brain/setup",{});$("brainlog").textContent=r.message;setTimeout(refresh,1000);}
 async function choose(c){const r=await api("/api/brain/choice",{choice:c});$("testmsg").textContent=r.message;refresh();}
+async function healthCheck(){const h=$("healthbox");h.style.display="block";h.textContent="Checking everything…";
+ const r=await api("/api/health");h.textContent="";const icon={true:"✓",false:"✗",null:"–"};
+ const bad=r.checks.filter(c=>c.ok===false).length;
+ h.appendChild(el("div",null,bad?bad+" thing"+(bad>1?"s":"")+" to fix:":"✓ Everything looks good."));
+ r.checks.forEach(c=>{const row=el("div",null);row.style.cssText="margin-top:10px";
+  const t=el("div",null,icon[c.ok]+" "+c.name+": "+c.detail);t.style.color=c.ok===false?"#ff7b72":c.ok?"#3fb950":"var(--dim)";
+  row.appendChild(t);if(c.fix){const f=el("div","meta","→ "+c.fix);row.appendChild(f);}h.appendChild(row);});}
 async function testBrain(){$("testmsg").textContent="Asking the brain to say hi…";const r=await api("/api/brain/test",{});$("testmsg").textContent=r.message;refresh();}
 async function saveApiKey(){const m=$("keymsg");m.textContent="Testing key with Anthropic…";
  const r=await api("/api/key",{key:$("apikey").value});m.textContent=r.message;if(r.ok){$("apikey").value="";setTimeout(refresh,1500);}}

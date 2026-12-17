@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Callable, Protocol
 
 from .. import sandbox
-from ..config import ROLES, Settings
+from ..config import NO_WINDOW, ROLES, Settings
 from ..store import Store
 
 
@@ -117,7 +117,8 @@ def shell(ctx: ToolContext, a: dict) -> str:
     # Only reached after approval (gated). Runs in the objective workspace.
     try:
         p = subprocess.run(a["command"], shell=True, cwd=ctx.workspace, capture_output=True,
-                           text=True, errors="replace", timeout=min(int(a.get("timeout", 120)), 600))
+                           text=True, errors="replace", timeout=min(int(a.get("timeout", 120)), 600),
+                           **NO_WINDOW)
         out = f"[exit={p.returncode}]\n{p.stdout[-12000:]}"
         return out + (f"\nstderr:\n{p.stderr[-6000:]}" if p.stderr else "")
     except subprocess.TimeoutExpired:

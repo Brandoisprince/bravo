@@ -135,3 +135,13 @@
 - 21: local brain picks the strongest model the NVIDIA card fits (nvidia-smi: 8b / 14b / 30b) and
   gets BRAVO's own read-only web tools (search_web via DuckDuckGo HTML, fetch_page). Both refuse
   loopback / home-network addresses, including after redirects.
+
+## Build 23: self-review pass
+Errors found and fixed before they hit the real PC:
+- Every child program (sandbox python, shell, nvidia-smi, winget, docker) would flash a black
+  console window under the windowless BRAVO → `NO_WINDOW` on all subprocess calls.
+- An auto-update could restart BRAVO in the middle of the 5-19 GB brain download → update waits.
+- The brain download didn't check disk space → refuses with a plain message if too little.
+- Health check's "internet" test said offline on any HTTP error → any GitHub reply = online.
+New: 🩺 Health check (Brain tab; also in the status report for Claude). Failed jobs are saved
+as "lesson" memories so the agents learn from them.

@@ -191,3 +191,31 @@ def test_web_tools_parse_and_stay_off_the_home_network():
     for bad in ("http://127.0.0.1:8765/api/state", "http://192.168.0.1/", "file:///C:/Windows/win.ini"):
         with pytest.raises((PermissionError, ValueError)):
             web.fetch_page(None, {"url": bad})
+
+
+def test_setup_refuses_when_disk_is_full(ollama, monkeypatch):
+    _, state = ollama
+    state["models"] = []
+    monkeypatch.setattr(local, "free_gb", lambda: 3)
+    logs: list[str] = []
+    assert local.setup(logs.append) is False and "disk space" in logs[-1]
+
+
+def test_no_update_restart_during_brain_download(settings, store):
+    from bravo.web import Jobs, Updates
+    jobs = Jobs(settings, lambda s, st: None)
+    up = Updates(settings, jobs, [])
+    assert not up.busy()
+    jobs.setup_running = True
+    assert up.busy()
+
+
+def test_health_check(ollama, monkeypatch):
+    from bravo import health
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(health, "internet", lambda: False)
+    checks = {c["name"]: c for c in health.run("unknown", {"available": None})}
+    assert checks["Internet"]["ok"] is False and "Wi-Fi" in checks["Internet"]["fix"]
+    assert checks["Free brain model"]["ok"] and checks["BRAVO can think"]["ok"]
+    assert checks["Claude"]["ok"] is None  # optional
+    assert "✗ Internet" in health.text(list(checks.values()))
