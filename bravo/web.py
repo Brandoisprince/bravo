@@ -190,9 +190,13 @@ class Updates:
 class Jobs:
     """One worker thread; each job gets its own DB connection and orchestrator."""
 
-    def __init__(self, settings: Settings, llm_factory: Callable[[Settings, Store], LLM]):
+    def __init__(self, settings: Settings, llm_factory: Callable[[Settings, Store], LLM] | None = None):
+        # llm_factory None = automatic: Claude when its key works, else the free local brain
         self.settings, self.llm_factory = settings, llm_factory
         self.key_bad = False  # set when Anthropic rejects the key; cleared when a new one is saved
+        self.brain = ""  # which brain answered last: "claude" or "local"
+        self.setup_log: list[str] = []
+        self.setup_running = False
         self.jobs: dict[int, dict[str, Any]] = {}
         self.ids = itertools.count(1)
         self.q: queue.Queue[int] = queue.Queue()
@@ -219,29 +223,82 @@ class Jobs:
         self.q.put(jid)
         return jid
 
+    def _llm(self, store: Store, force_local: bool = False) -> LLM:
+        from . import local
+        if self.llm_factory is not None and not force_local:
+            return self.llm_factory(self.settings, store)
+        if force_local:
+            return local.OllamaLLM(self.settings, store)
+        return local.pick(self.settings, store, claude_ok=not self.key_bad)
+
+    def _run(self, job: dict, llm: LLM) -> None:
+        store = llm.store
+        orch = Orchestrator(self.settings, store, llm, approver_factory=queue_approver,
+                            log=lambda line, j=job: j["log"].append(line.strip()))
+        self.brain = "claude" if isinstance(llm, AnthropicLLM) else "local"
+        if job["kind"] == "chat":
+            job["result"] = director_turn(orch, job["input"])
+        else:
+            job["result"] = orch.run(job["input"])["report"]
+
     def _worker(self) -> None:
+        from . import local
         while True:
             job = self.jobs[self.q.get()]
             job["status"] = "running"
             try:
                 store = Store(self.settings.db_path)
-                orch = Orchestrator(self.settings, store, self.llm_factory(self.settings, store),
-                                    approver_factory=queue_approver,
-                                    log=lambda line, j=job: j["log"].append(line.strip()))
-                if job["kind"] == "chat":
-                    job["result"] = director_turn(orch, job["input"])
-                else:
-                    job["result"] = orch.run(job["input"])["report"]
+                llm = self._llm(store)
+                try:
+                    self._run(job, llm)
+                except Exception as e:  # noqa: BLE001
+                    # Claude key bad or no credit: switch to the free local brain if it's set up
+                    if (isinstance(llm, AnthropicLLM) and local.is_claude_account_problem(e)
+                            and self.llm_factory is None and local.local_ready()):
+                        self.key_bad = True
+                        job["log"].append("Claude isn't available (key or credit), using the free local brain.")
+                        self._run(job, self._llm(store, force_local=True))
+                    else:
+                        raise
                 job["status"] = "done"
             except Exception as e:  # reported to the page
-                if type(e).__name__ == "AuthenticationError":
+                if local.is_claude_account_problem(e):
                     self.key_bad = True
-                    msg = ("BRAVO's API key was rejected by Anthropic (wrong, mistyped or deleted key). "
-                           "Paste a fresh key in the orange bar at the top.")
+                    msg = ("Claude can't answer: the API key was rejected or the account has no credit. "
+                           "Fix it in the orange bar at the top: paste a key, or tap "
+                           "\"Set up free local brain\" to run BRAVO on your PC's graphics card for free.")
+                elif "URLError" in type(e).__name__ or "Connection" in type(e).__name__:
+                    msg = ("Couldn't reach the brain. If you use the free local brain, make sure Ollama is "
+                           f"running on the PC. ({type(e).__name__}: {e})")
                 else:
                     msg = f"{type(e).__name__}: {e}"
                 job["status"], job["error"] = "error", msg
                 traceback.print_exc()
+
+    def setup_local(self) -> str:
+        from . import local
+        if self.setup_running:
+            return "Already setting up…"
+        self.setup_running, self.setup_log = True, []
+
+        def go() -> None:
+            try:
+                local.setup(self.setup_log.append)
+            except Exception as e:  # noqa: BLE001
+                self.setup_log.append(f"Setup failed: {type(e).__name__}: {e}")
+            finally:
+                self.setup_running = False
+        threading.Thread(target=go, daemon=True).start()
+        return "Setting up the free local brain…"
+
+
+def _brain_state(jobs: Jobs) -> dict:
+    from . import local
+    ready = local.local_ready()
+    claude = has_credentials() and not jobs.key_bad and local.brain_choice() != "local"
+    using = jobs.brain or ("claude" if claude else "local" if ready else "none")
+    return {"using": using, "local_ready": ready, "local_model": local.local_model(),
+            "setup_running": jobs.setup_running, "setup_log": jobs.setup_log[-8:]}
 
 
 def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = "",
@@ -301,6 +358,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     "chat": store.chat_history(40),
                     "busy": [j for j in jobs.jobs.values() if j["status"] in ("queued", "running")],
                     "has_key": has_credentials() and not jobs.key_bad,
+                    "brain": _brain_state(jobs),
                     "build": BUILD,
                 })
             if path == "/api/update":
@@ -367,6 +425,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 save_api_key(settings.env_path or Path(".env").resolve(), key)
                 jobs.key_bad = False
                 return self._json({"ok": True, "message": "✓ Key saved and working. BRAVO can think now."})
+            if path == "/api/brain/setup":
+                return self._json({"message": jobs.setup_local()})
             if path == "/api/update":
                 return self._json({"message": updates.apply() if updates else "Updates unavailable."})
             if path == "/api/shutdown":
@@ -391,7 +451,7 @@ class _Server(ThreadingHTTPServer):
 
 
 def serve(settings: Settings, host: str = "0.0.0.0", port: int = 8765,
-          llm_factory: Callable[[Settings, Store], LLM] = AnthropicLLM,
+          llm_factory: Callable[[Settings, Store], LLM] | None = None,
           phone_url: str = "") -> ThreadingHTTPServer:
     token = get_token(settings)
     jobs = Jobs(settings, llm_factory)
@@ -519,7 +579,10 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div id="upd" style="display:none;background:#12324d;color:#cfe6ff;padding:10px 14px;font-size:14px"></div>
 <div id="nokey" style="display:none;background:#3d2a12;color:#f0c58a;padding:10px 14px;font-size:14px"><b>BRAVO needs a working API key to think.</b> Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:#ffd79a">console.anthropic.com/settings/keys</a> (Create Key → Copy), then paste it here:
 <div style="display:flex;gap:6px;margin-top:8px"><input id="apikey" placeholder="sk-ant-..." autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #6b4a1f;background:#1a1208;color:#fff;font-size:16px">
-<button class="btn" onclick="saveKey()" style="padding:10px 14px">Save</button></div><div id="keymsg" style="margin-top:6px"></div></div>
+<button class="btn" onclick="saveKey()" style="padding:10px 14px">Save</button></div><div id="keymsg" style="margin-top:6px"></div>
+<div style="margin-top:12px;padding-top:10px;border-top:1px solid #6b4a1f"><b>No money for Claude?</b> Run BRAVO free on your PC's graphics card instead (one-time ~5 GB download, no key needed).
+<button class="btn" id="brainbtn" onclick="setupBrain()" style="display:block;width:100%;margin-top:8px;padding:12px">🧠 Set up free local brain</button>
+<div id="brainlog" style="white-space:pre-wrap;margin-top:6px"></div></div></div>
 <main>
 <section id="chat" class="on"><div id="msgs"></div></section>
 <section id="brief"><button class="btn" id="diagbtn" style="width:100%;padding:14px;margin:6px 0" onclick="diag()">📋 Copy BRAVO's status for Claude</button>
@@ -561,7 +624,9 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
 async function refresh(){try{const s=await api("/api/state");
- $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");$("nokey").style.display=s.has_key?"none":"block";
+ $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");const br=s.brain||{};$("nokey").style.display=(s.has_key||br.using=="local")?"none":"block";
+ if(br.using=="local")$("state").textContent+=" · free local brain";
+ if(br.setup_running||(br.setup_log&&br.setup_log.length)){$("brainlog").textContent=(br.setup_log||[]).join("\n");$("brainbtn").disabled=!!br.setup_running;}
  $("briefx").textContent=s.brief;$("statusx").textContent=s.status;
  $("nb").innerHTML=s.approvals.length?'<span class="badge">'+s.approvals.length+"</span>":"";
  const a=$("apps");a.textContent="";if(!s.approvals.length)a.appendChild(el("div","empty","Nothing waiting for you."));
@@ -593,6 +658,7 @@ async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Da
    const x=el("button","btn",'Update now');x.style.cssText="padding:6px 12px;margin-left:6px";
    x.onclick=async()=>{x.disabled=true;const r=await api("/api/update",{});b.textContent=r.message;};b.appendChild(x);}
   else b.style.display="none";}catch(e){}}
+async function setupBrain(){$("brainbtn").disabled=true;const r=await api("/api/brain/setup",{});$("brainlog").textContent=r.message;}
 async function saveKey(){const m=$("keymsg");m.textContent="Testing key with Anthropic…";
  const r=await api("/api/key",{key:$("apikey").value});m.textContent=r.message;if(r.ok){$("apikey").value="";setTimeout(refresh,1500);}}
 async function checkNow(){const m=$("updmsg");m.textContent="Checking GitHub…";

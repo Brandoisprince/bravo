@@ -3,8 +3,7 @@ token usage and cost and enforces the per-objective spending limit.
 
 `AnthropicLLM` calls the Claude API. `ScriptedLLM` (tests) replays canned
 responses so the whole pipeline can be exercised offline and for free.
-Other providers (OpenAI, local models via Ollama) plug in by implementing
-`_call` -- see docs/ROADMAP.md, phase 2.
+`local.OllamaLLM` runs the same agents on a free local model (Ollama).
 """
 from __future__ import annotations
 
@@ -34,6 +33,8 @@ def cost_of(model: str, usage: Any) -> tuple[int, int, int, float]:
     out = int(getattr(usage, "output_tokens", 0) or 0)
     cache_read = int(getattr(usage, "cache_read_input_tokens", 0) or 0)
     cache_write = int(getattr(usage, "cache_creation_input_tokens", 0) or 0)
+    if not model.startswith("claude-"):
+        return inp + cache_write, out, cache_read, 0.0  # local model: free
     pi, po, pc = PRICES.get(model, DEFAULT_PRICE)
     cost = ((inp + cache_write * 1.25) * pi + out * po + cache_read * pc) / 1e6
     return inp + cache_write, out, cache_read, cost
@@ -55,12 +56,15 @@ class LLM:
         if oid is not None and self.store.spend(oid) >= self.settings.max_usd_per_objective:
             raise BudgetExceeded(
                 f"objective #{oid} reached its ${self.settings.max_usd_per_objective:.2f} limit")
-        model = self.settings.model_for(agent)
+        model = self.model_name(agent)
         response = self._call(agent=agent, model=model, system=system, messages=messages,
                               tools=tools or [], schema=schema)
         inp, out, cache_read, cost = cost_of(model, getattr(response, "usage", None))
         self.store.record_usage(oid, agent, model, inp, out, cache_read, cost)
         return response
+
+    def model_name(self, agent: str) -> str:
+        return self.settings.model_for(agent)
 
     def _call(self, **kw: Any) -> Any:  # pragma: no cover - abstract
         raise NotImplementedError

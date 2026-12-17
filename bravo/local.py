@@ -1,0 +1,248 @@
+"""The free local brain: an open model running on the owner's own graphics card
+through Ollama (https://ollama.com). No API key, no bill, works offline.
+
+`OllamaLLM` speaks the same shape as the Claude responses the agents already
+understand (text + tool_use blocks), so every agent, tool and approval works
+unchanged. `pick()` decides which brain a job uses; `setup()` installs Ollama
+and downloads the model when the owner taps the button on the phone.
+
+Local models are smaller than Claude: expect simpler plans and more mistakes.
+Web search is a Claude server tool, so the local brain works without it.
+"""
+from __future__ import annotations
+
+import itertools
+import json
+import os
+import shutil
+import subprocess
+import time
+import urllib.request
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, Callable
+
+from .config import Settings, has_credentials
+from .llm import LLM, AnthropicLLM
+from .store import Store
+
+DEFAULT_LOCAL_MODEL = "qwen3:8b"  # ~5 GB; good at tools; fits an 8 GB RTX card
+
+
+def ollama_url() -> str:
+    return os.environ.get("BRAVO_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+
+
+def local_model() -> str:
+    return os.environ.get("BRAVO_LOCAL_MODEL", DEFAULT_LOCAL_MODEL).strip() or DEFAULT_LOCAL_MODEL
+
+
+def brain_choice() -> str:
+    """BRAVO_BRAIN: auto (Claude if its key works, else local), claude, or local."""
+    v = os.environ.get("BRAVO_BRAIN", "auto").strip().lower()
+    return v if v in ("auto", "claude", "local") else "auto"
+
+
+def _req(path: str, body: dict | None = None, timeout: float = 600) -> Any:
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(ollama_url() + path, data=data,
+                                 headers={"Content-Type": "application/json"})
+    # Ollama is on this computer: never send it through a web proxy
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    return opener.open(req, timeout=timeout)
+
+
+def ollama_up() -> bool:
+    try:
+        with _req("/api/tags", timeout=1.5) as r:
+            return r.status == 200
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def local_ready() -> bool:
+    """Ollama is running and the model is downloaded."""
+    try:
+        with _req("/api/tags", timeout=1.5) as r:
+            names = [m.get("name", "") for m in json.loads(r.read()).get("models", [])]
+    except Exception:  # noqa: BLE001
+        return False
+    want = local_model()
+    return any(n == want or n == want + ":latest" or n.split(":")[0] == want for n in names)
+
+
+def is_claude_account_problem(e: Exception) -> bool:
+    """Bad/missing key or no credit: the cases where the local brain should take over."""
+    name, text = type(e).__name__, str(e).lower()
+    return (name in ("AuthenticationError", "PermissionDeniedError")
+            or "credit balance" in text or "billing" in text
+            or "could not resolve authentication" in text)
+
+
+def pick(settings: Settings, store: Store, claude_ok: bool = True) -> LLM:
+    choice = brain_choice()
+    if choice == "local":
+        return OllamaLLM(settings, store)
+    if choice == "auto" and (not claude_ok or not has_credentials()) and local_ready():
+        return OllamaLLM(settings, store)
+    return AnthropicLLM(settings, store)
+
+
+# ------------------------------------------------------------- the adapter ----
+def _get(b: Any, key: str, default: Any = None) -> Any:
+    return b.get(key, default) if isinstance(b, dict) else getattr(b, key, default)
+
+
+def to_ollama(system: str, messages: list) -> list[dict]:
+    """Claude-style messages (text / tool_use / tool_result blocks) -> Ollama chat messages."""
+    out: list[dict] = [{"role": "system", "content": system}]
+    names: dict[str, str] = {}
+    for m in messages:
+        role, content = m["role"], m["content"]
+        if isinstance(content, str):
+            out.append({"role": role, "content": content})
+            continue
+        texts, calls = [], []
+        for b in content:
+            kind = _get(b, "type")
+            if kind == "text":
+                texts.append(_get(b, "text", ""))
+            elif kind == "tool_use":
+                names[_get(b, "id")] = _get(b, "name")
+                calls.append({"function": {"name": _get(b, "name"), "arguments": dict(_get(b, "input") or {})}})
+            elif kind == "tool_result":
+                c = _get(b, "content", "")
+                if not isinstance(c, str):
+                    c = "\n".join(_get(x, "text", "") for x in c)
+                out.append({"role": "tool", "content": ("ERROR: " if _get(b, "is_error") else "") + c,
+                            "tool_name": names.get(_get(b, "tool_use_id"), "")})
+        if texts or calls:
+            msg: dict[str, Any] = {"role": role, "content": "\n".join(texts)}
+            if calls:
+                msg["tool_calls"] = calls
+            out.append(msg)
+    return out
+
+
+def to_ollama_tools(tools: list) -> list[dict]:
+    """Our own tools carry input_schema; Claude's server tools (web search) are skipped."""
+    return [{"type": "function", "function": {"name": t["name"], "description": t.get("description", ""),
+                                              "parameters": t["input_schema"]}}
+            for t in tools if "input_schema" in t]
+
+
+_ids = itertools.count(1)
+
+
+def from_ollama(data: dict) -> SimpleNamespace:
+    msg = data.get("message", {})
+    blocks: list[Any] = []
+    if msg.get("content", "").strip():
+        blocks.append(SimpleNamespace(type="text", text=msg["content"]))
+    for c in msg.get("tool_calls") or []:
+        fn = c.get("function", {})
+        args = fn.get("arguments") or {}
+        if isinstance(args, str):
+            try:
+                args = json.loads(args)
+            except json.JSONDecodeError:
+                args = {"raw": args}
+        blocks.append(SimpleNamespace(type="tool_use", id=f"local_{next(_ids)}",
+                                      name=fn.get("name", ""), input=args))
+    has_tool = any(b.type == "tool_use" for b in blocks)
+    stop = "tool_use" if has_tool else ("max_tokens" if data.get("done_reason") == "length" else "end_turn")
+    return SimpleNamespace(content=blocks, stop_reason=stop, model=data.get("model", local_model()),
+                           usage=SimpleNamespace(input_tokens=int(data.get("prompt_eval_count") or 0),
+                                                 output_tokens=int(data.get("eval_count") or 0)))
+
+
+class OllamaLLM(LLM):
+    """Runs the agents on a local model. Costs $0 (recorded as such)."""
+
+    def model_name(self, agent: str) -> str:
+        return local_model()
+
+    def _call(self, *, agent: str, model: str, system: str, messages: list,
+              tools: list, schema: dict | None) -> Any:
+        body: dict[str, Any] = {"model": model, "messages": to_ollama(system, messages), "stream": False,
+                                "options": {"num_ctx": 16384}}
+        t = to_ollama_tools(tools)
+        if t:
+            body["tools"] = t
+        if schema is not None:
+            body["format"] = schema
+        with _req("/api/chat", body) as r:
+            return from_ollama(json.loads(r.read()))
+
+
+# -------------------------------------------------------------------- setup ----
+def ollama_exe() -> str | None:
+    found = shutil.which("ollama")
+    if found:
+        return found
+    if os.name == "nt":
+        p = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama" / "ollama.exe"
+        if p.exists():
+            return str(p)
+    return None
+
+
+def _start_server(exe: str) -> None:
+    kw: dict[str, Any] = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL}
+    if os.name == "nt":
+        kw["creationflags"] = 0x00000008 | 0x00000200 | 0x08000000  # detached, no window
+    else:
+        kw["start_new_session"] = True
+    subprocess.Popen([exe, "serve"], **kw)  # noqa: S603
+
+
+def setup(log: Callable[[str], None], run: Callable[..., Any] = subprocess.run) -> bool:
+    """Install Ollama if needed, start it, download the model. Returns True when ready."""
+    if not ollama_up():
+        exe = ollama_exe()
+        if not exe:
+            if os.name == "nt" and shutil.which("winget"):
+                log("Installing Ollama (the free engine that runs AI on your graphics card)…")
+                r = run(["winget", "install", "-e", "--id", "Ollama.Ollama", "--silent",
+                         "--accept-source-agreements", "--accept-package-agreements"],
+                        capture_output=True, text=True, encoding="utf-8", errors="replace")
+                exe = ollama_exe()
+                if not exe:
+                    log("Couldn't install Ollama automatically. Install it from https://ollama.com/download "
+                        "then tap the button again." + (f"\n{(r.stdout or '')[-300:]}" if r else ""))
+                    return False
+            else:
+                log("Install Ollama from https://ollama.com/download, then tap the button again.")
+                return False
+        log("Starting Ollama…")
+        _start_server(exe)
+        for _ in range(60):
+            if ollama_up():
+                break
+            time.sleep(1)
+        else:
+            log("Ollama didn't start. Restart the PC and tap the button again.")
+            return False
+    if local_ready():
+        log(f"✓ Free local brain ready: {local_model()}")
+        return True
+    log(f"Downloading the brain ({local_model()}, about 5 GB). This takes a while on slow Wi-Fi…")
+    last = -10
+    with _req("/api/pull", {"model": local_model(), "stream": True}, timeout=3600) as r:
+        for line in r:
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if ev.get("error"):
+                log("Download failed: " + str(ev["error"]))
+                return False
+            total, done = ev.get("total"), ev.get("completed")
+            if total and done:
+                pct = int(done * 100 / total)
+                if pct >= last + 10:
+                    last = pct
+                    log(f"Downloading… {pct}%")
+    ok = local_ready()
+    log(f"✓ Free local brain ready: {local_model()}" if ok else "Download finished but the model isn't listed. Try again.")
+    return ok

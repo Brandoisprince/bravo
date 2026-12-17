@@ -118,3 +118,13 @@
   GitHub tokens); tested.
 - Clipboard API needs HTTPS, so on plain-HTTP LAN the page falls back to a selected
   text box with "press and hold -> Copy".
+
+## Build 15: free local brain
+- Owner has no API credit, so BRAVO now runs on a local open model (Ollama, `qwen3:8b`) on the
+  PC's RTX card. `bravo/local.py` translates Claude-style messages/tools to Ollama and back, so
+  every agent, tool and approval works unchanged. Cost recorded as $0.
+- `BRAVO_BRAIN=auto`: Claude when its key works; on a rejected key or no credit, the job is
+  retried on the local brain automatically. Phone button "Set up free local brain" installs
+  Ollama (winget) and downloads the model with progress.
+- Limits: smaller model = weaker plans; no web search (that's a Claude server tool).
+- Untested on real Windows/Ollama (no access from the build box); tested against a fake Ollama.

@@ -33,7 +33,8 @@ from .store import Store
 def build(settings: Settings | None = None, llm: LLM | None = None, interactive: bool = True):
     settings = settings or Settings.from_env()
     store = Store(settings.db_path)
-    llm = llm or AnthropicLLM(settings, store)
+    from .local import pick
+    llm = llm or pick(settings, store)
     factory = interactive_approver if interactive else queue_approver
     return settings, store, Orchestrator(settings, store, llm, approver_factory=factory)
 

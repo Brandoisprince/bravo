@@ -1,0 +1,134 @@
+"""The free local brain (Ollama), against a fake Ollama server."""
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from bravo import local
+from bravo.agents import run_agent
+from bravo.tools import ToolContext
+
+
+@pytest.fixture
+def ollama(monkeypatch):
+    seen: list[dict] = []
+    state = {"models": [{"name": "qwen3:8b"}]}
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, obj):
+            raw = json.dumps(obj).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self):
+            self._send({"models": state["models"]})
+
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            seen.append(body)
+            if self.path == "/api/pull":
+                self.send_response(200)
+                self.end_headers()
+                for done in (0, 50, 100):
+                    self.wfile.write((json.dumps({"status": "pulling", "total": 100, "completed": done}) + "\n").encode())
+                state["models"] = [{"name": "qwen3:8b"}]
+                return
+            if not any(m["role"] == "tool" for m in body["messages"]):
+                return self._send({"model": "qwen3:8b", "done_reason": "stop", "prompt_eval_count": 50, "eval_count": 5,
+                                   "message": {"role": "assistant", "content": "",
+                                               "tool_calls": [{"function": {"name": "memory_search",
+                                                                            "arguments": {"query": "owner"}}}]}})
+            self._send({"model": "qwen3:8b", "done_reason": "stop", "prompt_eval_count": 80, "eval_count": 9,
+                        "message": {"role": "assistant", "content": "Hi Brando, local brain online."}})
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    monkeypatch.setenv("BRAVO_OLLAMA_URL", f"http://127.0.0.1:{srv.server_address[1]}")
+    yield seen, state
+    srv.shutdown()
+
+
+def test_local_brain_runs_agents_with_tools(ollama, settings, store):
+    seen, _ = ollama
+    assert local.ollama_up() and local.local_ready()
+    llm = local.OllamaLLM(settings, store)
+    run = run_agent(llm, ToolContext(settings, store, None, "director", lambda *a: True), "director", "hello")
+    assert run.text == "Hi Brando, local brain online." and run.tool_calls == ["memory_search"]
+    second = seen[-1]
+    assert second["messages"][0]["role"] == "system"
+    assert any(m["role"] == "tool" and m["tool_name"] == "memory_search" for m in second["messages"])
+    assert all("input_schema" not in t["function"] for t in second["tools"])
+    assert not any(t["function"]["name"] == "web_search" for t in second["tools"])
+    assert store.spend(None) == 0  # free
+
+
+def test_pick_uses_local_when_claude_is_unavailable(ollama, settings, store, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-x")
+    monkeypatch.delenv("BRAVO_BRAIN", raising=False)
+    assert isinstance(local.pick(settings, store, claude_ok=False), local.OllamaLLM)
+    assert not isinstance(local.pick(settings, store, claude_ok=True), local.OllamaLLM)
+    monkeypatch.setenv("BRAVO_BRAIN", "local")
+    assert isinstance(local.pick(settings, store), local.OllamaLLM)
+
+
+def test_setup_downloads_model(ollama):
+    seen, state = ollama
+    state["models"] = []
+    logs: list[str] = []
+    assert local.setup(logs.append) is True
+    assert seen[-1] == {"model": "qwen3:8b", "stream": True}
+    assert any("100%" in x for x in logs) and "ready" in logs[-1]
+
+
+def test_account_problems_detected():
+    class AuthenticationError(Exception):
+        pass
+    assert local.is_claude_account_problem(AuthenticationError("401"))
+    assert local.is_claude_account_problem(RuntimeError("Your credit balance is too low"))
+    assert not local.is_claude_account_problem(RuntimeError("timeout"))
+
+
+def test_phone_chat_falls_back_to_local_brain(ollama, settings, monkeypatch):
+    import time
+    import urllib.request
+    from bravo import web
+    from bravo.llm import LLM
+
+    class AuthenticationError(Exception):
+        pass
+
+    class BadClaude(LLM):  # what a wrong key / no credit looks like
+        def _call(self, **kw):
+            raise AuthenticationError("401 Invalid bearer token")
+
+    monkeypatch.setattr(web, "AnthropicLLM", BadClaude)
+    monkeypatch.setattr(local, "AnthropicLLM", BadClaude)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-wrong")
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+        monkeypatch.delenv(v, raising=False)
+    httpd = web.serve(settings, "127.0.0.1", 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base, key = f"http://127.0.0.1:{httpd.server_address[1]}", web.get_token(settings)
+
+    def call(path, body=None):
+        req = urllib.request.Request(base + path, data=json.dumps(body).encode() if body else None,
+                                     headers={"X-Bravo-Key": key, "Content-Type": "application/json"})
+        return json.loads(urllib.request.urlopen(req, timeout=10).read())
+
+    jid = call("/api/chat", {"text": "hello"})["job"]
+    for _ in range(100):
+        job = call(f"/api/job/{jid}")
+        if job["status"] in ("done", "error"):
+            break
+        time.sleep(0.05)
+    assert job["status"] == "done" and "local brain online" in job["result"]
+    st = call("/api/state")
+    assert st["brain"]["using"] == "local" and st["brain"]["local_ready"]
+    httpd.shutdown()
