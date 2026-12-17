@@ -1,6 +1,6 @@
 {
-  "build": 41,
-  "installer": "BRAVO-install-41.py",
-  "sha256": "142e661cc6b7baeb41c84a332bcb971a2dbc01e31f743f57a644fdbd47fd8968",
-  "notes": "Cyber Lab safe demo: worm spread and containment simulator (patch + segment)"
+  "build": 42,
+  "installer": "BRAVO-install-42.py",
+  "sha256": "86e39b9b7f4774583561c9f2c69a6b5f8ed10d3a1093a0044c24a23ab19a58c9",
+  "notes": "Keep the PC awake while BRAVO runs, so your phone stays connected"
 }
