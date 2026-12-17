@@ -213,15 +213,16 @@ def main():
 
     # 3. settings + API key
     env = target / ".env"
-    if not env.exists():
+    fresh_env = not env.exists()
+    if fresh_env:
         shutil.copy(target / ".env.example", env)
     text = env.read_text(encoding="utf-8")
     if not YES and ("ANTHROPIC_API_KEY=\n" in text or text.rstrip().endswith("ANTHROPIC_API_KEY=")):
-        say("\nPaste your Anthropic API key (from console.anthropic.com > API Keys).")
-        say("It stays on this computer, in the .env file.")
+        say("\nOptional: a Claude API key (console.anthropic.com > API Keys) for the smartest brain.")
+        say("No key? Just press Enter: BRAVO can run free on this PC's graphics card")
+        say("(on the phone: Brain tab > Set up free local brain). A key stays on this computer.")
         say("NOTE: nothing appears while you paste or type - that's normal, it's hidden.")
         say("      Paste with right-click (or Ctrl+V), then press Enter.")
-        say("No key yet? Just press Enter: BRAVO's start page will have a box for it.")
         try:
             key = getpass.getpass("API key: ").strip()
         except (EOFError, KeyboardInterrupt):
@@ -231,9 +232,9 @@ def main():
                            encoding="utf-8")
             say("[ok] key saved")
         else:
-            say("[i] no key yet - you'll paste it into BRAVO's start page instead")
+            say("[i] no Claude key - fine: set up the free brain from the phone's Brain tab")
     else:
-        say("[ok] existing .env kept")
+        say("[ok] settings kept" if fresh_env is False else "[ok] settings ready")
 
     # 4. self-test (offline, free)
     say("... running self-tests")
