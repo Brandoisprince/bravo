@@ -168,3 +168,11 @@ def test_page_knows_its_build_and_reloads_after_update(web):
     from bravo import BUILD
     page = web("/")
     assert f'const PAGE_BUILD=+"{BUILD}"' in page and "location.reload()" in page
+
+
+def test_home_screen_icon(web):
+    import urllib.request
+    with urllib.request.urlopen(BASE[0] + "/icon.png", timeout=5) as r:
+        data = r.read()
+        assert r.headers["Content-Type"] == "image/png" and data.startswith(b"\x89PNG")
+    assert 'rel="apple-touch-icon"' in web("/")

@@ -414,6 +414,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             path = self.path.split("?", 1)[0]
             if path in ("/", "/index.html"):
                 return self._send(200, PAGE.replace("@@BUILD@@", str(BUILD)).encode(), "text/html; charset=utf-8")
+            if path == "/icon.png":  # home-screen icon (no key needed: it's just a picture)
+                return self._send(200, icon_png(), "image/png")
             if path == "/connect":  # contains the key: this computer only
                 if self.client_address[0] not in ("127.0.0.1", "::1"):
                     return self._send(403, b"open /connect on the computer running BRAVO", "text/plain")
@@ -637,18 +639,55 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
     print("stopped.")
 
 
+_ICON: list[bytes] = []
+
+
+def icon_png(size: int = 180) -> bytes:
+    """BRAVO's app icon, drawn in code (no image files): a glowing blue orb on near-black."""
+    if _ICON:
+        return _ICON[0]
+    import math
+    import struct
+    import zlib
+    rows = []
+    c = (size - 1) / 2
+    for y in range(size):
+        row = bytearray([0])
+        for x in range(size):
+            d = math.hypot(x - c, y - c) / (size / 2)
+            ring = max(0.0, 1 - abs(d - 0.62) / 0.07)          # bright ring
+            core = max(0.0, 1 - d / 0.30) ** 1.5                 # white-blue core
+            glow = max(0.0, 1 - d / 0.9) ** 3 * 0.35             # soft glow
+            r = 13 + 40 * glow + 75 * ring + 230 * core
+            g = 17 + 120 * glow + 165 * ring + 235 * core
+            b = 23 + 230 * glow + 255 * ring + 255 * core
+            row += bytes(min(255, int(v)) for v in (r, g, b))
+        rows.append(bytes(row))
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
+    _ICON.append(png)
+    return png
+
+
 PAGE = r"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BRAVO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icon.png"><link rel="icon" href="/icon.png">
 <title>BRAVO</title>
 <style>
 :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--dim:#8b949e;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
 font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 14px 0;z-index:2}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 14px 0;z-index:2}
 h1{margin:0 0 10px;font-size:20px;letter-spacing:.12em}h1 small{font-size:12px;color:var(--dim);letter-spacing:0;margin-left:8px}
 nav{display:flex;gap:4px}nav button{flex:1;background:none;border:0;color:var(--dim);padding:10px 2px;font-size:14px;border-bottom:2px solid transparent}
 nav button.on{color:var(--text);border-color:var(--acc)}
