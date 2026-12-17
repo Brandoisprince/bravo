@@ -1,6 +1,6 @@
 {
-  "build": 36,
-  "installer": "BRAVO-install-36.py",
-  "sha256": "2557856b657388f7865f52761a62e99eb844416b6dde5e9871543f66446b5b0d",
-  "notes": "Security watch: GPU, open doors, firewall, antivirus, encryption, admins + hardware inventory"
+  "build": 37,
+  "installer": "BRAVO-install-37.py",
+  "sha256": "6740c68b09a13fb40933b3f46eaa76dee68b729972e4baf16467701fcfceba45",
+  "notes": "Stop button + time limits so a stuck job can't block updates; brain-only keys; Tailscale"
 }
