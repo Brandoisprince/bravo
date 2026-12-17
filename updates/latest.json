@@ -1,6 +1,6 @@
 {
-  "build": 15,
-  "installer": "BRAVO-install-15.py",
-  "sha256": "b19248538ea31ca79d503f497c3f4429c2ce02df6a0d688dc5679a6d7858b18e",
-  "notes": "Free local brain on your graphics card (no key, no money needed)"
+  "build": 16,
+  "installer": "BRAVO-install-16.py",
+  "sha256": "97c88ca20504e58c0fc92f026447c4ecce065e5117b7d9f8e15c7291bc8d94e0",
+  "notes": "New Brain tab: set up the free local brain, pick a brain, test it"
 }
