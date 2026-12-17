@@ -68,7 +68,7 @@ release: test
 # release + push: every BRAVO picks the new build up from GitHub within 6 hours
 publish: release
 	git add updates bravo/__init__.py
-	git commit -m "Release build $$(sed -n 's/^BUILD = //p' bravo/__init__.py): $(NOTES)" || true
+	git commit -m "Release build $$(sed -n 's/^BUILD = \([0-9]*\).*/\1/p' bravo/__init__.py): $(NOTES)" || true
 	git push origin HEAD:main
 
 clean:
