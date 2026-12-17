@@ -663,6 +663,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div class="card"><b>🖥️ Free local brain</b> <span id="localst" class="meta"></span>
 <p class="meta">Runs on your PC's graphics card. Free, private, no key. One-time ~5 GB download. Smaller than Claude and no web search.</p>
 <button class="btn" id="brainbtn" onclick="setupBrain()" style="width:100%;padding:14px">Set up free local brain</button>
+<div id="brainbar" style="display:none;height:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-top:10px;overflow:hidden"><div id="brainfill" style="height:100%;width:0;background:#3fb950;transition:width .5s"></div></div>
 <pre id="brainlog" style="margin-top:8px"></pre></div>
 <div class="card"><b>✨ Claude</b> <span id="claudest" class="meta"></span>
 <p class="meta">The smartest brain, with web search. Needs an API key with credit (pay as you go).
@@ -754,7 +755,9 @@ function renderBrain(b){if(!b.using)return;const none=b.using=="none";noBrain=no
  $("localst").textContent=b.local_ready?"✓ ready":b.setup_running?"setting up…":b.ollama?"engine on, model not downloaded":"not set up";
  $("claudest").textContent={working:"✓ working",rejected:"✗ key rejected",nocredit:"✗ no credit",none:"no key",unknown:"key saved (untested)"}[b.claude]||"";
  $("brainbtn").textContent=b.local_ready?"✓ Ready (tap to re-check)":b.setup_running?"Setting up…":"Set up free local brain";$("brainbtn").disabled=!!b.setup_running;
- if(b.setup_log&&b.setup_log.length)$("brainlog").textContent=b.setup_log.join("\n");
+ if(b.setup_log&&b.setup_log.length){$("brainlog").textContent=b.setup_log.join("\n");
+  const m=[...b.setup_log].reverse().join(" ").match(/(\d+)%/);const pct=b.local_ready?100:m?+m[1]:0;
+  $("brainbar").style.display=(b.setup_running||b.local_ready)&&(pct||b.local_ready)?"block":"none";$("brainfill").style.width=pct+"%";}
  document.querySelectorAll("#choice button").forEach(x=>x.className="btn"+(x.dataset.c==b.choice?"":" alt"));}
 async function setupBrain(){$("brainbtn").disabled=true;const r=await api("/api/brain/setup",{});$("brainlog").textContent=r.message;setTimeout(refresh,1000);}
 async function choose(c){const r=await api("/api/brain/choice",{choice:c});$("testmsg").textContent=r.message;refresh();}
