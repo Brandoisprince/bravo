@@ -78,3 +78,14 @@
 - Director replies are tuned for phone reading (short, plain).
 - Phone app: tap-to-send starter buttons on an empty chat.
 - Installer also shipped as .txt (Python runs it the same) in case mail blocks .py.
+
+## Build 8: safe updates while BRAVO is running
+- Real failure on the Dell (build 6 over build 5): background BRAVO held
+  `.venv\Scripts\bravo.exe` / `python.exe` open -> WinError 32. The installer misread
+  that as a Python-version problem, installed Python 3.13, and then failed to rebuild
+  the environment ("Unable to copy ... python.exe").
+- Installer now: stops a running BRAVO first (graceful /api/shutdown, then ends any
+  process running from BRAVO's own .venv); checks the environment actually works and
+  rebuilds it if half-deleted; recognises locked-file errors and gives the real fix
+  instead of trying another Python.
+- Lesson recorded: background mode + in-place updates need an explicit stop step.

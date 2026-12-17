@@ -1,6 +1,6 @@
 [project]
 name = "bravo"
-version = "0.7.0"
+version = "0.8.0"
 description = "BRAVO: private multi-agent AI lab (v0.1 foundation)"
 requires-python = ">=3.10"
 dependencies = ["anthropic>=2,<3", "qrcode>=7.4"]
