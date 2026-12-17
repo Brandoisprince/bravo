@@ -1,6 +1,6 @@
 {
-  "build": 19,
-  "installer": "BRAVO-install-19.py",
-  "sha256": "a56edd360338e6eb3b071e2ac2da72fbbd7d8d92c1277ac4f0c5f23368444aa8",
-  "notes": "Progress bar while the free brain downloads"
+  "build": 20,
+  "installer": "BRAVO-install-20.py",
+  "sha256": "39e8c0c095064c4cea2a39d84193d7b5586bdf4cb2dc771b321a3e693db7c6dc",
+  "notes": "Sees new builds instantly"
 }
