@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 68 — Find my Roku (one-tap TV setup)
+Tap "🔎 Find my Roku automatically" and BRAVO lists the Roku TVs on your Wi-Fi by name; tap ＋ Add
+and the remote is ready — no digging through TV menus for an address.
+
 ## 67 — OMNILINK: Home Assistant bridge
 Connect BRAVO to Home Assistant once and control your lights, plugs, speakers, locks and more
 from your phone. Every device starts view-only; you tick which ones BRAVO may control. Locks and

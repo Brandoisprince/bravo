@@ -152,3 +152,91 @@ def test_smart_routes(web, monkeypatch):
 
     web("/api/smart/remove", {"id": did})
     assert web("/api/smart")["devices"] == []
+
+
+# ---- one-tap setup: finding Rokus with Roku's documented SSDP discovery ----
+import socket as _socket  # noqa: E402
+
+ROKU_A = ("HTTP/1.1 200 OK\r\nCache-Control: max-age=3600\r\nST: roku:ecp\r\n"
+          "LOCATION: http://192.168.1.134:8060/\r\nUSN: uuid:roku:ecp:P0A070000007\r\n\r\n")
+ROKU_B = ROKU_A.replace("192.168.1.134", "192.168.1.77")
+NOT_ROKU = ("HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\n"
+            "LOCATION: http://192.168.1.5:49152/desc.xml\r\n\r\n")
+
+
+def test_parse_ssdp_response():
+    assert smarthome.parse_ssdp_response(ROKU_A) == "192.168.1.134"
+    assert smarthome.parse_ssdp_response(NOT_ROKU) == ""                            # not a Roku
+    assert smarthome.parse_ssdp_response(ROKU_A.replace("192.168.1.134", "8.8.8.8")) == ""  # public
+    assert smarthome.parse_ssdp_response(ROKU_A.replace(":8060", ":9999")) == ""   # not ECP port
+    assert smarthome.parse_ssdp_response("") == ""
+
+
+class FakeNet:
+    """Answers the M-SEARCH with canned replies, then times out."""
+
+    def __init__(self, replies):
+        self.replies, self.sent, self.closed = list(replies), [], False
+
+    def setsockopt(self, *a):
+        pass
+
+    def settimeout(self, t):
+        pass
+
+    def sendto(self, data, addr):
+        self.sent.append((data, addr))
+
+    def recvfrom(self, n):
+        if self.replies:
+            return self.replies.pop(0).encode(), ("x", 1900)
+        raise _socket.timeout()
+
+    def close(self):
+        self.closed = True
+
+
+def _clock(step=0.6):
+    t = [0.0]
+
+    def tick():
+        t[0] += step
+        return t[0]
+    return tick
+
+
+def test_find_rokus_dedupes_ignores_others_and_names_them():
+    net = FakeNet([ROKU_A, NOT_ROKU, ROKU_A, ROKU_B])
+    xml = ("<device-info><friendly-device-name>Living Room</friendly-device-name>"
+           "<model-name>TCL 55S</model-name><power-mode>PowerOn</power-mode></device-info>")
+
+    def http(method, url, timeout):
+        if "192.168.1.77" in url:
+            raise OSError("no answer")          # a Roku that won't say who it is
+        return 200, xml
+
+    r = smarthome.find_rokus(_sock=lambda: net, _http=http, wait=10, _clock=_clock())
+    assert r["ok"] and [x["host"] for x in r["rokus"]] == ["192.168.1.134", "192.168.1.77"]
+    assert r["rokus"][0]["name"] == "Living Room" and r["rokus"][0]["power"] == "PowerOn"
+    assert r["rokus"][1]["name"] == "Roku"                                         # still listed
+    assert net.sent[0] == (smarthome.ROKU_SEARCH, ("239.255.255.250", 1900))
+    assert b"ST: roku:ecp" in smarthome.ROKU_SEARCH and net.closed
+
+
+def test_find_rokus_none_found_and_socket_failure():
+    r = smarthome.find_rokus(_sock=lambda: FakeNet([]), wait=2, _clock=_clock())
+    assert r == {"ok": True, "rokus": []}
+
+    def broken():
+        raise OSError("no network")
+    r = smarthome.find_rokus(_sock=broken)
+    assert not r["ok"] and "Couldn't search" in r["message"]
+
+
+def test_find_route_marks_already_added(web, monkeypatch):
+    web("/api/smart/add", {"name": "Living room TV", "protocol": "roku", "host": "192.168.1.134"})
+    monkeypatch.setattr(smarthome, "find_rokus", lambda: {"ok": True, "rokus": [
+        {"host": "192.168.1.134", "name": "Living Room", "model": "", "power": ""},
+        {"host": "192.168.1.77", "name": "Roku", "model": "", "power": ""}]})
+    r = web("/api/smart/find", {"go": 1})
+    assert [x["added"] for x in r["rokus"]] == [True, False]

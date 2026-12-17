@@ -1112,6 +1112,13 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     smarthome.remove_device(store, int(data.get("id", 0)))
                     store.audit(None, "owner", "smart.remove", str(data.get("id")))
                     return self._json({"ok": True})
+                if path == "/api/smart/find":  # one-tap setup: which Rokus are on my Wi-Fi?
+                    store.audit(None, "owner", "smart.find", "roku:ecp")
+                    r = smarthome.find_rokus()
+                    have = {d.get("host") for d in smarthome.list_devices(store)}
+                    for x in r.get("rokus", []):
+                        x["added"] = x["host"] in have
+                    return self._json(r)
                 dev = smarthome.get_device(store, int(data.get("id", 0) or 0))
                 if not dev:
                     return self._json({"ok": False, "message": "That device isn't in your list."})
@@ -1704,6 +1711,9 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div id="devlist" style="margin-top:10px"></div></div>
 <div class="card" id="smartcard"><b>📺 My devices</b>
 <p class="meta">Control your own TV and smart gear from your phone. You add each device; BRAVO only talks to devices on your home network, through their own remote-control feature.</p>
+<button class="btn" onclick="smartFind()" style="width:100%;padding:14px;margin-bottom:6px">🔎 Find my Roku automatically</button>
+<div id="smartfound" style="margin-bottom:10px"></div>
+<p class="meta" style="margin-top:4px">Or add one by hand:</p>
 <input id="smartname" placeholder="Name, e.g. Living room TV" style="width:100%;margin-bottom:6px">
 <select id="smartproto" onchange="smartForm()" style="width:100%;margin-bottom:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px">
 <option value="roku">Roku / Roku TV (TCL, Hisense, onn…)</option>
@@ -2088,6 +2098,16 @@ async function haLoad(){try{const r=await api("/api/ha");const L=$("halist");L.t
  const dc=el("button","btn alt","Disconnect Home Assistant");dc.style.cssText="width:100%;padding:10px;margin-top:10px";
  dc.onclick=async()=>{if(!confirm("Disconnect Home Assistant? BRAVO forgets the token and every permission."))return;await api("/api/ha/disconnect",{go:1});$("hamsg").textContent="Disconnected.";haLoad();};L.appendChild(dc);
 }catch(e){}}
+async function smartFind(){const O=$("smartfound");O.textContent="Looking for Rokus on your Wi-Fi… (a few seconds)";
+ try{const r=await api("/api/smart/find",{go:1});O.textContent="";
+  if(!r.ok){O.appendChild(el("div","meta",r.message||"Couldn't search."));return;}
+  if(!r.rokus.length){O.appendChild(el("div","meta","No Roku answered. Make sure the TV is on and on the same Wi-Fi, and on the TV: Settings → System → Advanced system settings → Control by mobile apps → Network access → Default. Still nothing? Add it by hand: the address is in Settings → Network → About."));return;}
+  r.rokus.forEach(x=>{const c=el("div","card");c.style.cssText="padding:10px 12px;margin:6px 0;display:flex;align-items:center;gap:8px";
+   const t=el("div");t.style.flex="1";const nm=el("div",null,"📺 "+x.name+(x.model?" · "+x.model:""));nm.style.fontWeight="600";t.append(nm,el("div","meta",x.host+(x.power?" · "+(x.power=="PowerOn"?"on":"standby"):"")));c.appendChild(t);
+   if(x.added){c.appendChild(el("span","meta","✓ added"));}
+   else{const b=el("button","btn","＋ Add");b.style.padding="10px 14px";b.onclick=async()=>{const a=await api("/api/smart/add",{name:x.name,protocol:"roku",host:x.host});if(a.ok){b.replaceWith(el("span","meta","✓ added"));smartLoad();}else{$("smartmsg").textContent=a.message;}};c.appendChild(b);}
+   O.appendChild(c);});
+ }catch(e){O.textContent="Couldn't search right now.";}}
 function smartForm(){const w=$("smartproto").value=="wol";$("smarthost").style.display=w?"none":"";$("smartmac").style.display=w?"":"none";}
 async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname").value,protocol:$("smartproto").value,host:$("smarthost").value,mac:$("smartmac").value});
  $("smartmsg").textContent=r.ok?"✓ Added "+r.device.name+".":(r.message||"Couldn't add that.");

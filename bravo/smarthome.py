@@ -185,3 +185,65 @@ def control(dev: dict, action: str, _http: Http | None = None,
     except Exception as e:  # noqa: BLE001 — a dead TV must not crash the phone app
         return {"ok": False, "message": f"Couldn't reach {name} ({type(e).__name__}). "
                                         "Is it on and on the same Wi-Fi?"}
+
+
+# ---------- one-tap setup: find Roku TVs on the home network ----------
+# Roku documents SSDP discovery for ECP: a multicast M-SEARCH with ST "roku:ecp"; only Roku
+# devices answer, each with a LOCATION header (http://<ip>:8060/). This is the same standard
+# announcement the official Roku phone app uses — a question Rokus answer, not a scan or probe.
+SSDP_ADDR = ("239.255.255.250", 1900)
+ROKU_SEARCH = (b"M-SEARCH * HTTP/1.1\r\nHost: 239.255.255.250:1900\r\n"
+               b"Man: \"ssdp:discover\"\r\nST: roku:ecp\r\nMX: 2\r\n\r\n")
+_LOC_RE = re.compile(r"^location:\s*http://([^/:\s]+):8060/?\s*$", re.I | re.M)
+_ST_RE = re.compile(r"^st:\s*roku:ecp\s*$", re.I | re.M)
+
+
+def parse_ssdp_response(text: str) -> str:
+    """The Roku's home-network address from one SSDP reply, or '' if it isn't a Roku reply."""
+    if not _ST_RE.search(text or ""):
+        return ""
+    m = _LOC_RE.search(text)
+    host = m.group(1) if m else ""
+    return host if host and is_home_address(host) else ""
+
+
+def find_rokus(_sock: Callable[[], Any] | None = None, _http: Http | None = None,
+               wait: float = 3.0, _clock: Callable[[], float] | None = None) -> dict:
+    """Ask the network 'any Rokus here?' and describe each one that answers. Never raises."""
+    import time as _t
+    clock = _clock or _t.monotonic
+    hosts: list[str] = []
+    try:
+        s = (_sock or (lambda: socket.socket(socket.AF_INET, socket.SOCK_DGRAM)))()
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "rokus": [], "message": f"Couldn't search the network ({type(e).__name__})."}
+    try:
+        s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
+        s.settimeout(0.5)
+        for _ in range(2):  # UDP can drop a packet; ask twice
+            s.sendto(ROKU_SEARCH, SSDP_ADDR)
+        end = clock() + wait
+        while clock() < end and len(hosts) < 20:
+            try:
+                data, _addr = s.recvfrom(4096)
+            except (socket.timeout, TimeoutError):
+                continue
+            host = parse_ssdp_response(data.decode("utf-8", "replace"))
+            if host and host not in hosts:
+                hosts.append(host)
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "rokus": [], "message": f"Couldn't search the network ({type(e).__name__})."}
+    finally:
+        try:
+            s.close()
+        except Exception:  # noqa: BLE001
+            pass
+    rokus = []
+    for h in hosts:
+        try:
+            info = roku_info(h, _http=_http)
+        except Exception:  # noqa: BLE001 — still list it; the name is just unknown
+            info = {"name": "", "model": "", "power": ""}
+        rokus.append({"host": h, "name": info["name"] or "Roku", "model": info["model"],
+                      "power": info["power"]})
+    return {"ok": True, "rokus": rokus}

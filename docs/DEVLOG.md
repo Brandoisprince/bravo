@@ -503,3 +503,22 @@ as "lesson" memories so the agents learn from them.
   unverifiable commands, grant/revoke, lock confirm every time, unsupported service, rate limit,
   corrupt permissions, full route flow (token not in settings table, audit events, revoke on
   disconnect), and refusal without the vault. Suite 251 green. Not verified on real hardware.
+
+## Build 68: Find my Roku — one-tap TV setup (OMNILINK first real device)
+- Owner's real devices: a Roku and an Alexa (on occasionally); internet is a cable gateway (photo,
+  label unreadable). Decision: the Roku is the first real OMNILINK device, controlled directly
+  (no Home Assistant needed). Alexa: Amazon offers no official local control API for Echo devices;
+  unofficial cookie-based integrations were not built.
+- smarthome.find_rokus(): Roku's documented ECP discovery — SSDP M-SEARCH to 239.255.255.250:1900
+  with ST "roku:ecp" (sent twice for UDP loss), collect replies for `wait` seconds, keep only
+  "ST: roku:ecp" replies whose LOCATION is http://<home address>:8060/, dedupe, then ask each
+  /query/device-info for its name/model/power (a Roku that won't answer is still listed as
+  "Roku"). Never raises. parse_ssdp_response() is the pure parser.
+- Route POST /api/smart/find (audited) marks Rokus already in My devices. UI: "🔎 Find my Roku
+  automatically" with one-tap ＋ Add; a plain checklist when nothing answers (TV on, same Wi-Fi,
+  Control by mobile apps → Default, or add by hand from Settings → Network → About).
+- Tests (+4, simulated network: dedupe, non-Roku ignored, public/odd-port LOCATION refused,
+  unnamed Roku still listed, none found, socket failure, route "added" marking). The real socket
+  path was also run once on the build box (no Rokus there): {'ok': True, 'rokus': []}.
+  Not verified against a real Roku. Possible snag on the owner's PC: Windows Firewall may drop the
+  replies — the "add by hand" path covers that.
