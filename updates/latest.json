@@ -1,6 +1,6 @@
 {
-  "build": 45,
-  "installer": "BRAVO-install-45.py",
-  "sha256": "9bd75740bcc9fd39d74c4f84abfed741382871d49929fd47ec46747d281344fd",
-  "notes": "Talk to the PC screen + a to-do list with a one-tap task-completer"
+  "build": 46,
+  "installer": "BRAVO-install-46.py",
+  "sha256": "b7d4bbe90de767f6ecea4569997b5a88dfe277c8326b40e63d337e8497836444",
+  "notes": "The installer pops a confirmation on the PC screen when it finishes"
 }

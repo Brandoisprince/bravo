@@ -23,6 +23,10 @@ def test_release_builds_installer_and_feed(tmp_path):
     feed = json.loads((tmp_path / "updates" / "latest.json").read_text())
     assert feed["build"] == BUILD and feed["installer"] == inst.name
     assert feed["sha256"] == hashlib.sha256((tmp_path / "updates" / inst.name).read_bytes()).hexdigest()
-    assert f"BUILD = {BUILD}" in inst.read_text(encoding="utf-8")
+    body = inst.read_text(encoding="utf-8")
+    assert f"BUILD = {BUILD}" in body
+    # the installer pops a tray balloon on the PC when the install lands
+    assert "def pop(" in body and "ShowBalloonTip" in body
+    assert f"BRAVO is now build {{BUILD}}" in body
     assert (tmp_path / "feed" / "latest.json").read_text() == (tmp_path / "updates" / "latest.json").read_text()
     assert not any(f.startswith("updates/") for f in files)  # never embed old installers

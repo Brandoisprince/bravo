@@ -257,3 +257,8 @@ as "lesson" memories so the agents learn from them.
   hands the task straight to the team as a `do` job — a one-tap task-completer.
 - Also "💬 Pop a message on the PC screen" from the phone (/api/say), optional 🔊 speak.
 - Off Windows every route answers cleanly ("works on Windows only") so tests stay green.
+
+## Build 46: the installer tells you it worked
+- When an install/update finishes on Windows, the installer pops a tray balloon:
+  "BRAVO is now build N. Open it on your phone." So a double-click gives visible proof it landed,
+  instead of a silent black window. No-op on Mac/Linux. Covered by test_release.

@@ -53,6 +53,24 @@ def fail(msg):
     sys.exit(1)
 
 
+def pop(text):
+    """Pop a tray balloon on the Windows screen (no extra packages). No-op elsewhere."""
+    if not WIN:
+        return
+    safe = text.replace("'", "''")
+    ps = ("Add-Type -AssemblyName System.Windows.Forms;"
+          "Add-Type -AssemblyName System.Drawing;"
+          "$n=New-Object System.Windows.Forms.NotifyIcon;"
+          "$n.Icon=[System.Drawing.SystemIcons]::Information;$n.Visible=$true;"
+          f"$n.ShowBalloonTip(10000,'BRAVO','{safe}',"
+          "[System.Windows.Forms.ToolTipIcon]::Info);Start-Sleep -Seconds 8;$n.Dispose()")
+    try:
+        subprocess.Popen(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
+                         creationflags=0x08000000)  # CREATE_NO_WINDOW
+    except Exception:
+        pass
+
+
 def shortcut(lnk, exe, args, workdir, desc):
     """Create a Windows .lnk via PowerShell (no extra packages). Returns True on success."""
     q = lambda v: str(v).replace("'", "''")  # noqa: E731
@@ -302,6 +320,7 @@ def main():
     say("\n" + "=" * 60)
     say(f"  BRAVO build {BUILD} is installed.")
     say("=" * 60)
+    pop(f"BRAVO is now build {BUILD}. Open it on your phone - look for the new To-do tab.")
     say(f"\n  Folder: {target}   (read 'START HERE.txt' inside)")
     say("  From now on, just double-click the BRAVO icon on your Desktop." if WIN else
         f"  From now on, run: {launcher}")
