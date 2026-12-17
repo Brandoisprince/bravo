@@ -296,6 +296,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 })
             if path == "/api/update":
                 return self._json(updates.state() if updates else {"feed": False})
+            if path == "/api/diagnostics":
+                from .diagnostics import report
+                return self._json({"text": report(settings, store)})
             if path.startswith("/api/job/"):
                 job = jobs.jobs.get(int(path.rsplit("/", 1)[1] or 0))
                 return self._json(job or {"error": "no such job"}, 200 if job else 404)
@@ -496,7 +499,9 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div id="nokey" style="display:none;background:#3d2a12;color:#f0c58a;padding:10px 14px;font-size:14px">BRAVO has no API key yet, so it can't think. On the computer, open the BRAVO page that popped up and paste your key in the box at the top.</div>
 <main>
 <section id="chat" class="on"><div id="msgs"></div></section>
-<section id="brief"><div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div></section>
+<section id="brief"><button class="btn" id="diagbtn" style="width:100%;padding:14px;margin:6px 0" onclick="diag()">📋 Copy BRAVO's status for Claude</button>
+<div id="diagbox" style="display:none" class="card"><div class="meta" id="diagmsg"></div><textarea id="diagtext" readonly style="width:100%;height:220px;margin-top:8px;font:12px ui-monospace,monospace"></textarea></div>
+<div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div></section>
 <section id="approvals"><div id="apps"></div></section>
 <section id="work"><div id="objs"></div><div class="card" id="reportbox" style="display:none"><pre id="report"></pre></div></section>
 </main>
@@ -544,6 +549,12 @@ async function refresh(){try{const s=await api("/api/state");
   else lastJob=job;}
  renderChat(s.chat,lastJob);
 }catch(e){$("state").textContent=e.message=="key"?"needs key":"offline — is bravo web running?";}}
+async function diag(){const r=await api("/api/diagnostics");const t=$("diagtext");$("diagbox").style.display="block";
+ t.value=r.text;t.focus();t.select();t.setSelectionRange(0,t.value.length);let ok=false;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(r.text);ok=true;}}catch(e){}
+ if(!ok){try{ok=document.execCommand("copy");}catch(e){}}
+ $("diagmsg").textContent=ok?"Copied ✓ Now paste it into your chat with Claude. (Keys and passwords are hidden.)":
+  "Press and hold the text below → Select All → Copy, then paste it into your chat with Claude. (Keys and passwords are hidden.)";}
 let updChecked=0;
 async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Date.now();
  try{const u=await api("/api/update");const b=$("upd");b.textContent="";

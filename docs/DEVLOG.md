@@ -108,3 +108,13 @@
   dist/updates/latest.json with SHA-256. Reproducible, tested (test_release.py), and
   usable later by BRAVO's own Engineer agent to propose releases.
 - Waiting on: GitHub connection to host the public update feed.
+
+## Build 9 (cont.): talk without photos
+- Owner has been sending phone photos of the PC screen to report problems.
+- Phone Brief tab: "Copy BRAVO's status for Claude" -> a plain-text report (build,
+  system, key present?, sandbox, update feed, recent objectives/failures, last lines
+  of bravo.log and update.log). `bravo diagnostics` prints the same.
+- Secrets are scrubbed (Anthropic keys, KEY=/token:/password: values, the web key,
+  GitHub tokens); tested.
+- Clipboard API needs HTTPS, so on plain-HTTP LAN the page falls back to a selected
+  text box with "press and hold -> Copy".

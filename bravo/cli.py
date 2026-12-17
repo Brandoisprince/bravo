@@ -156,6 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     wb.add_argument("--no-browser", action="store_true", help="don't open the QR page on this computer")
     sub.add_parser("report").add_argument("id", type=int)
     sub.add_parser("stop", help="stop a BRAVO that runs in the background")
+    sub.add_parser("diagnostics", help="status report to paste to Claude (secrets hidden)")
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):  # never crash on a console that can't show ⚠ or ›
         if hasattr(stream, "reconfigure"):
@@ -185,6 +186,9 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(store.schedules(), indent=2, default=str)); return 0
     if cmd == "doctor":
         return doctor(settings)
+    if cmd == "diagnostics":
+        from .diagnostics import report
+        print(report(settings, store)); return 0
     if cmd == "stop":
         from .web import stop_web
         print(stop_web(settings)); return 0

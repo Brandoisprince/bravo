@@ -30,3 +30,4 @@ Each item is covered by the test suite (`make test`) unless marked otherwise.
 | Owner profile memory, injected into every Director turn | director.py remember_owner | test_director_remembers_the_owner_across_turns |
 | Phone starter buttons | web.py PAGE | phone screenshot |
 | Self-update: feed check, SHA-256 verify, unattended install, auto-restart | updater.py, web.Updates, installer --yes | test_update.py (5) + end-to-end 9->10 here |
+| Copy-status-for-Claude report with secret scrubbing | diagnostics.py, phone Brief tab | test_diagnostics.py |
