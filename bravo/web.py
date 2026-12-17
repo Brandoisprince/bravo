@@ -27,7 +27,7 @@ from typing import Any, Callable
 from . import BUILD
 from .approvals import apply_decision
 from .briefing import briefing
-from .config import Settings, has_credentials, save_api_key
+from .config import Settings, has_credentials, save_api_key, set_env_value
 from .director import director_turn, status_text
 from .llm import LLM, AnthropicLLM
 from .orchestrator import Orchestrator, queue_approver
@@ -194,6 +194,7 @@ class Jobs:
         # llm_factory None = automatic: Claude when its key works, else the free local brain
         self.settings, self.llm_factory = settings, llm_factory
         self.key_bad = False  # set when Anthropic rejects the key; cleared when a new one is saved
+        self.claude = "unknown"  # working / rejected / nocredit / unknown
         self.brain = ""  # which brain answered last: "claude" or "local"
         self.setup_log: list[str] = []
         self.setup_running = False
@@ -236,10 +237,55 @@ class Jobs:
         orch = Orchestrator(self.settings, store, llm, approver_factory=queue_approver,
                             log=lambda line, j=job: j["log"].append(line.strip()))
         self.brain = "claude" if isinstance(llm, AnthropicLLM) else "local"
-        if job["kind"] == "chat":
-            job["result"] = director_turn(orch, job["input"])
-        else:
-            job["result"] = orch.run(job["input"])["report"]
+        try:
+            if job["kind"] == "chat":
+                job["result"] = director_turn(orch, job["input"])
+            else:
+                job["result"] = orch.run(job["input"])["report"]
+        except Exception as e:
+            self._note_claude_problem(e, llm)
+            raise
+        if self.brain == "claude":
+            self.claude = "working"
+
+    def _note_claude_problem(self, e: Exception, llm: LLM) -> None:
+        from . import local
+        if isinstance(llm, AnthropicLLM) and local.is_claude_account_problem(e):
+            self.key_bad = True
+            t = str(e).lower()
+            self.claude = "nocredit" if ("credit" in t or "billing" in t) else "rejected"
+
+    def check_claude_at_start(self) -> None:
+        """Test the saved key in the background so the phone shows the truth right away."""
+        def go() -> None:
+            key = os.environ.get("ANTHROPIC_API_KEY", "")
+            if not key:
+                return
+            problem = check_key(key, self.settings.model)
+            if "isn't valid" in problem:
+                self.key_bad, self.claude = True, "rejected"
+        threading.Thread(target=go, daemon=True).start()
+
+    def test_brain(self) -> str:
+        """One tiny real call, so the owner sees the brain answer."""
+        from .llm import text_of
+        store = Store(self.settings.db_path)
+        llm = self._llm(store)
+        name = "Claude" if isinstance(llm, AnthropicLLM) else "free local brain"
+        try:
+            r = llm.respond(agent="director", oid=None, system="You are BRAVO. Reply in one short sentence.",
+                            messages=[{"role": "user", "content": "Say hi to the owner and confirm you're online."}])
+            if isinstance(llm, AnthropicLLM):
+                self.claude, self.key_bad = "working", False
+            self.brain = "claude" if isinstance(llm, AnthropicLLM) else "local"
+            return f"✓ {name} answered: {text_of(r)[:300]}"
+        except Exception as e:  # noqa: BLE001
+            self._note_claude_problem(e, llm)
+            from . import local
+            if isinstance(llm, AnthropicLLM) and local.is_claude_account_problem(e):
+                return ("✗ Claude said no (" + ("no credit" if self.claude == "nocredit" else "key rejected") +
+                        "). Set up the free local brain above, or fix the key.")
+            return f"✗ {name} didn't answer: {type(e).__name__}: {str(e)[:200]}"
 
     def _worker(self) -> None:
         from . import local
@@ -293,11 +339,25 @@ class Jobs:
 
 
 def _brain_state(jobs: Jobs) -> dict:
+    """Which brain the NEXT message will use, and why (shown on the phone's Brain tab)."""
     from . import local
-    ready = local.local_ready()
-    claude = has_credentials() and not jobs.key_bad and local.brain_choice() != "local"
-    using = jobs.brain or ("claude" if claude else "local" if ready else "none")
-    return {"using": using, "local_ready": ready, "local_model": local.local_model(),
+    ready, choice = local.local_ready(), local.brain_choice()
+    claude_ok = has_credentials() and not jobs.key_bad
+    claude = "none" if not has_credentials() else jobs.claude
+    if choice == "local":
+        using, why = ("local", "You chose the free local brain.") if ready else \
+            ("none", "You chose the free local brain, but it isn't set up yet. Tap Set up below.")
+    elif choice == "claude":
+        using, why = ("claude", "You chose Claude.") if claude_ok else \
+            ("none", "You chose Claude, but its key isn't working. Fix the key or pick Auto.")
+    elif claude_ok:
+        using, why = "claude", "Auto: Claude's key is saved, so Claude goes first."
+    elif ready:
+        using, why = "local", "Auto: Claude isn't available, so the free local brain answers."
+    else:
+        using, why = "none", "No working Claude key and no local brain yet. Set one up below."
+    return {"using": using, "why": why, "choice": choice, "claude": claude, "local_ready": ready,
+            "ollama": ready or local.ollama_up(), "local_model": local.local_model(),
             "setup_running": jobs.setup_running, "setup_log": jobs.setup_log[-8:]}
 
 
@@ -423,10 +483,20 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if problem:
                     return self._json({"ok": False, "message": problem})
                 save_api_key(settings.env_path or Path(".env").resolve(), key)
-                jobs.key_bad = False
+                jobs.key_bad, jobs.claude = False, "working"
                 return self._json({"ok": True, "message": "✓ Key saved and working. BRAVO can think now."})
             if path == "/api/brain/setup":
                 return self._json({"message": jobs.setup_local()})
+            if path == "/api/brain/test":
+                return self._json({"message": jobs.test_brain()})
+            if path == "/api/brain/choice":
+                c = str(data.get("choice", ""))
+                if c not in ("auto", "local", "claude"):
+                    return self._json({"error": "choice must be auto, local or claude"}, 400)
+                set_env_value(settings.env_path or Path(".env").resolve(), "BRAVO_BRAIN", c)
+                return self._json({"message": {"auto": "Auto: Claude when it works, else free local brain.",
+                                               "local": "Using the free local brain.",
+                                               "claude": "Using Claude."}[c]})
             if path == "/api/update":
                 return self._json({"message": updates.apply() if updates else "Updates unavailable."})
             if path == "/api/shutdown":
@@ -518,6 +588,7 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
             webbrowser.open(connect)
         return
     httpd.RequestHandlerClass.jobs.start_scheduler()  # type: ignore[attr-defined]
+    httpd.RequestHandlerClass.jobs.check_claude_at_start()  # type: ignore[attr-defined]
     httpd.updates.start_auto()  # type: ignore[attr-defined]
     print("\n  BRAVO is running.\n")
     if not local:
@@ -550,12 +621,12 @@ PAGE = r"""<!doctype html>
 font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 14px 0;z-index:2}
 h1{margin:0 0 10px;font-size:20px;letter-spacing:.12em}h1 small{font-size:12px;color:var(--dim);letter-spacing:0;margin-left:8px}
-nav{display:flex;gap:4px}nav button{flex:1;background:none;border:0;color:var(--dim);padding:10px 4px;font-size:15px;border-bottom:2px solid transparent}
+nav{display:flex;gap:4px}nav button{flex:1;background:none;border:0;color:var(--dim);padding:10px 2px;font-size:14px;border-bottom:2px solid transparent}
 nav button.on{color:var(--text);border-color:var(--acc)}
 .badge{background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:12px;margin-left:4px}
 main{padding:12px 14px 110px}section{display:none}section.on{display:block}
 .msg{max-width:88%;padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap;word-wrap:break-word}
-.msg a{color:#58a6ff;word-break:break-all}
+.msg a,.card a{color:#58a6ff;word-break:break-all}
 .user{margin-left:auto;background:#1f6feb;color:#fff;border-bottom-right-radius:4px}
 .assistant{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
 .progress{color:var(--dim);font-size:13px;white-space:pre-wrap;border-left:2px solid var(--acc);padding-left:8px;margin:8px 0}
@@ -573,16 +644,11 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 </style></head><body>
 <header><h1>BRAVO<small id="state">connecting…</small></h1>
 <nav><button data-t="chat" class="on">Chat</button><button data-t="brief">Brief</button>
-<button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
+<button data-t="brain">🧠 Brain</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
 <div id="keybox"><p>Paste the key from the link <code>bravo web</code> printed on your computer.</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
 <div id="upd" style="display:none;background:#12324d;color:#cfe6ff;padding:10px 14px;font-size:14px"></div>
-<div id="nokey" style="display:none;background:#3d2a12;color:#f0c58a;padding:10px 14px;font-size:14px"><b>BRAVO needs a working API key to think.</b> Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:#ffd79a">console.anthropic.com/settings/keys</a> (Create Key → Copy), then paste it here:
-<div style="display:flex;gap:6px;margin-top:8px"><input id="apikey" placeholder="sk-ant-..." autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #6b4a1f;background:#1a1208;color:#fff;font-size:16px">
-<button class="btn" onclick="saveKey()" style="padding:10px 14px">Save</button></div><div id="keymsg" style="margin-top:6px"></div>
-<div style="margin-top:12px;padding-top:10px;border-top:1px solid #6b4a1f"><b>No money for Claude?</b> Run BRAVO free on your PC's graphics card instead (one-time ~5 GB download, no key needed).
-<button class="btn" id="brainbtn" onclick="setupBrain()" style="display:block;width:100%;margin-top:8px;padding:12px">🧠 Set up free local brain</button>
-<div id="brainlog" style="white-space:pre-wrap;margin-top:6px"></div></div></div>
+<div id="nokey" onclick="openTab('brain')" style="display:none;background:#4a1d1d;color:#ffb4b4;padding:12px 14px;font-size:15px;cursor:pointer"><b>⚠ BRAVO can't think yet.</b> Tap here to give it a brain →</div>
 <main>
 <section id="chat" class="on"><div id="msgs"></div></section>
 <section id="brief"><button class="btn" id="diagbtn" style="width:100%;padding:14px;margin:6px 0" onclick="diag()">📋 Copy BRAVO's status for Claude</button>
@@ -590,6 +656,22 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div id="updmsg" class="meta" style="margin:4px 2px 10px"></div>
 <div id="diagbox" style="display:none" class="card"><div class="meta" id="diagmsg"></div><textarea id="diagtext" readonly style="width:100%;height:220px;margin-top:8px;font:12px ui-monospace,monospace"></textarea></div>
 <div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div></section>
+<section id="brain">
+<div class="card" id="braincard"><div class="meta">BRAVO is thinking with</div><div id="brainnow" style="font-size:20px;font-weight:700;margin:4px 0">…</div><div class="meta" id="brainwhy"></div></div>
+<div class="card"><b>🖥️ Free local brain</b> <span id="localst" class="meta"></span>
+<p class="meta">Runs on your PC's graphics card. Free, private, no key. One-time ~5 GB download. Smaller than Claude and no web search.</p>
+<button class="btn" id="brainbtn" onclick="setupBrain()" style="width:100%;padding:14px">Set up free local brain</button>
+<pre id="brainlog" style="margin-top:8px"></pre></div>
+<div class="card"><b>✨ Claude</b> <span id="claudest" class="meta"></span>
+<p class="meta">The smartest brain, with web search. Needs an API key with credit (pay as you go).
+<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get a key</a> · <a href="https://console.anthropic.com/settings/billing" target="_blank" rel="noopener">Add credit</a></p>
+<div style="display:flex;gap:6px"><input id="apikey" placeholder="paste key: sk-ant-..." autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px">
+<button class="btn" onclick="saveApiKey()" style="padding:10px 16px">Save</button></div><div id="keymsg" class="meta" style="margin-top:6px"></div></div>
+<div class="card"><b>Which brain to use</b><div class="row" id="choice">
+<button class="btn alt" data-c="auto" onclick="choose('auto')">Auto</button><button class="btn alt" data-c="local" onclick="choose('local')">Free local</button><button class="btn alt" data-c="claude" onclick="choose('claude')">Claude</button></div>
+<p class="meta" style="margin-top:8px">Auto = Claude when it works, otherwise the free local brain.</p>
+<button class="btn alt" onclick="testBrain()" style="width:100%;padding:12px;margin-top:4px">⚡ Test the brain</button><div id="testmsg" class="meta" style="margin-top:6px;white-space:pre-wrap"></div></div>
+</section>
 <section id="approvals"><div id="apps"></div></section>
 <section id="work"><div id="objs"></div><div class="card" id="reportbox" style="display:none"><pre id="report"></pre></div></section>
 </main>
@@ -604,6 +686,7 @@ function saveKey(){key=$("keyin").value.trim();localStorage.setItem("bravoKey",k
 async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Bravo-Key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
  if(r.status==401){$("keybox").style.display="block";throw new Error("key");}return r.json();}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
  b.classList.add("on");$(b.dataset.t).classList.add("on");$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
@@ -624,9 +707,7 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
 async function refresh(){try{const s=await api("/api/state");
- $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");const br=s.brain||{};$("nokey").style.display=(s.has_key||br.using=="local")?"none":"block";
- if(br.using=="local")$("state").textContent+=" · free local brain";
- if(br.setup_running||(br.setup_log&&br.setup_log.length)){$("brainlog").textContent=(br.setup_log||[]).join("\n");$("brainbtn").disabled=!!br.setup_running;}
+ $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});
  $("briefx").textContent=s.brief;$("statusx").textContent=s.status;
  $("nb").innerHTML=s.approvals.length?'<span class="badge">'+s.approvals.length+"</span>":"";
  const a=$("apps");a.textContent="";if(!s.approvals.length)a.appendChild(el("div","empty","Nothing waiting for you."));
@@ -658,8 +739,21 @@ async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Da
    const x=el("button","btn",'Update now');x.style.cssText="padding:6px 12px;margin-left:6px";
    x.onclick=async()=>{x.disabled=true;const r=await api("/api/update",{});b.textContent=r.message;};b.appendChild(x);}
   else b.style.display="none";}catch(e){}}
-async function setupBrain(){$("brainbtn").disabled=true;const r=await api("/api/brain/setup",{});$("brainlog").textContent=r.message;}
-async function saveKey(){const m=$("keymsg");m.textContent="Testing key with Anthropic…";
+const BRAINS={claude:"✨ Claude",local:"🖥️ Free local brain",none:"Nothing yet"};
+function renderBrain(b){if(!b.using)return;const none=b.using=="none";
+ $("nokey").style.display=none?"block":"none";
+ $("state").textContent+=" · "+(none?"no brain":b.using=="local"?"local brain":"Claude");
+ $("brainnow").textContent=BRAINS[b.using]+(b.using=="local"?" ("+b.local_model+")":"");$("brainnow").style.color=none?"#ff7b72":"#3fb950";
+ $("brainwhy").textContent=b.why||"";
+ $("localst").textContent=b.local_ready?"✓ ready":b.setup_running?"setting up…":b.ollama?"engine on, model not downloaded":"not set up";
+ $("claudest").textContent={working:"✓ working",rejected:"✗ key rejected",nocredit:"✗ no credit",none:"no key",unknown:"key saved (untested)"}[b.claude]||"";
+ $("brainbtn").textContent=b.local_ready?"✓ Ready (tap to re-check)":b.setup_running?"Setting up…":"Set up free local brain";$("brainbtn").disabled=!!b.setup_running;
+ if(b.setup_log&&b.setup_log.length)$("brainlog").textContent=b.setup_log.join("\n");
+ document.querySelectorAll("#choice button").forEach(x=>x.className="btn"+(x.dataset.c==b.choice?"":" alt"));}
+async function setupBrain(){$("brainbtn").disabled=true;const r=await api("/api/brain/setup",{});$("brainlog").textContent=r.message;setTimeout(refresh,1000);}
+async function choose(c){const r=await api("/api/brain/choice",{choice:c});$("testmsg").textContent=r.message;refresh();}
+async function testBrain(){$("testmsg").textContent="Asking the brain to say hi…";const r=await api("/api/brain/test",{});$("testmsg").textContent=r.message;refresh();}
+async function saveApiKey(){const m=$("keymsg");m.textContent="Testing key with Anthropic…";
  const r=await api("/api/key",{key:$("apikey").value});m.textContent=r.message;if(r.ok){$("apikey").value="";setTimeout(refresh,1500);}}
 async function checkNow(){const m=$("updmsg");m.textContent="Checking GitHub…";
  try{const u=await api("/api/update?force=1");updChecked=0;await checkUpdate();

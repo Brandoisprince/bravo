@@ -88,18 +88,22 @@ def has_credentials() -> bool:
     return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
 
 
-def save_api_key(env_path: Path, key: str) -> None:
-    """Write ANTHROPIC_API_KEY into .env (creating or replacing the line) and apply it now."""
-    lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
+def set_env_value(env_path: Path, name: str, value: str) -> None:
+    """Write NAME=value into .env (creating or replacing the line) and apply it now."""
+    lines = env_path.read_text(encoding="utf-8-sig").splitlines() if env_path.exists() else []
     out, done = [], False
     for line in lines:
-        if line.strip().startswith("ANTHROPIC_API_KEY="):
+        if line.strip().startswith(f"{name}="):
             if not done:
-                out.append(f"ANTHROPIC_API_KEY={key}")
+                out.append(f"{name}={value}")
                 done = True
         else:
             out.append(line)
     if not done:
-        out.insert(0, f"ANTHROPIC_API_KEY={key}")
+        out.insert(0, f"{name}={value}")
     env_path.write_text("\n".join(out) + "\n", encoding="utf-8")
-    os.environ["ANTHROPIC_API_KEY"] = key
+    os.environ[name] = value
+
+
+def save_api_key(env_path: Path, key: str) -> None:
+    set_env_value(env_path, "ANTHROPIC_API_KEY", key)

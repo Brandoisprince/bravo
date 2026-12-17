@@ -26,6 +26,7 @@ from .config import Settings, has_credentials
 from .llm import LLM, AnthropicLLM
 from .store import Store
 
+OLLAMA_SETUP_URL = "https://ollama.com/download/OllamaSetup.exe"
 DEFAULT_LOCAL_MODEL = "qwen3:8b"  # ~5 GB; good at tools; fits an 8 GB RTX card
 
 
@@ -196,24 +197,40 @@ def _start_server(exe: str) -> None:
     subprocess.Popen([exe, "serve"], **kw)  # noqa: S603
 
 
+def _install_windows(log: Callable[[str], None], run: Callable[..., Any]) -> str | None:
+    """winget first; if that's missing or fails, the official installer, silently."""
+    log("Installing Ollama (the free engine that runs AI on your graphics card)… a few minutes.")
+    if shutil.which("winget"):
+        try:
+            run(["winget", "install", "-e", "--id", "Ollama.Ollama", "--silent",
+                 "--accept-source-agreements", "--accept-package-agreements"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
+        except Exception as e:  # noqa: BLE001
+            log(f"winget didn't work ({type(e).__name__}), trying the direct download…")
+        if ollama_exe():
+            return ollama_exe()
+    try:
+        import tempfile
+        setup_exe = Path(tempfile.gettempdir()) / "OllamaSetup.exe"
+        log("Downloading Ollama's installer…")
+        urllib.request.urlretrieve(OLLAMA_SETUP_URL, setup_exe)  # noqa: S310
+        log("Running Ollama's installer…")
+        run([str(setup_exe), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"], timeout=1800)
+    except Exception as e:  # noqa: BLE001
+        log(f"Direct install failed: {type(e).__name__}: {e}")
+    return ollama_exe()
+
+
 def setup(log: Callable[[str], None], run: Callable[..., Any] = subprocess.run) -> bool:
     """Install Ollama if needed, start it, download the model. Returns True when ready."""
     if not ollama_up():
         exe = ollama_exe()
+        if not exe and os.name == "nt":
+            exe = _install_windows(log, run)
         if not exe:
-            if os.name == "nt" and shutil.which("winget"):
-                log("Installing Ollama (the free engine that runs AI on your graphics card)…")
-                r = run(["winget", "install", "-e", "--id", "Ollama.Ollama", "--silent",
-                         "--accept-source-agreements", "--accept-package-agreements"],
-                        capture_output=True, text=True, encoding="utf-8", errors="replace")
-                exe = ollama_exe()
-                if not exe:
-                    log("Couldn't install Ollama automatically. Install it from https://ollama.com/download "
-                        "then tap the button again." + (f"\n{(r.stdout or '')[-300:]}" if r else ""))
-                    return False
-            else:
-                log("Install Ollama from https://ollama.com/download, then tap the button again.")
-                return False
+            log("Couldn't install Ollama by itself. On the PC open https://ollama.com/download , "
+                "install it, then tap the button again.")
+            return False
         log("Starting Ollama…")
         _start_server(exe)
         for _ in range(60):

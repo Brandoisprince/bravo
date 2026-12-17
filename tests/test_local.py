@@ -132,3 +132,30 @@ def test_phone_chat_falls_back_to_local_brain(ollama, settings, monkeypatch):
     st = call("/api/state")
     assert st["brain"]["using"] == "local" and st["brain"]["local_ready"]
     httpd.shutdown()
+
+
+def test_brain_tab_controls(ollama, settings, monkeypatch, tmp_path):
+    import urllib.request
+    from bravo import web
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ANTHROPIC_API_KEY", "BRAVO_BRAIN"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setattr(settings, "env_path", tmp_path / ".env")
+    httpd = web.serve(settings, "127.0.0.1", 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base, key = f"http://127.0.0.1:{httpd.server_address[1]}", web.get_token(settings)
+
+    def call(path, body=None):
+        req = urllib.request.Request(base + path, data=json.dumps(body).encode() if body else None,
+                                     headers={"X-Bravo-Key": key, "Content-Type": "application/json"})
+        return json.loads(urllib.request.urlopen(req, timeout=10).read())
+
+    page = urllib.request.urlopen(base + "/", timeout=5).read().decode()
+    assert 'data-t="brain"' in page and "Set up free local brain" in page
+    b = call("/api/state")["brain"]
+    assert b["using"] == "local" and b["claude"] == "none" and b["local_ready"]  # no key: auto -> local
+    assert "local brain answered" in call("/api/brain/test", {"x": 1})["message"]
+    call("/api/brain/choice", {"choice": "claude"})
+    assert "BRAVO_BRAIN=claude" in (tmp_path / ".env").read_text()
+    assert call("/api/state")["brain"]["using"] == "none"  # Claude chosen but no key: say so
+    call("/api/brain/choice", {"choice": "auto"})
+    httpd.shutdown()
