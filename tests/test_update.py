@@ -96,11 +96,13 @@ def test_update_now_command(settings, capsys):
     from bravo.cli import update_now
     assert update_now(settings, check=lambda: None) == 0
     assert "up to date" in capsys.readouterr().out
-    launched = []
+    order = []
     info = {"build": BUILD + 1, "url": "x", "sha256": "y", "notes": ""}
     assert update_now(settings, check=lambda: info, download=lambda i, s: Path("inst.py"),
-                      launch=lambda p, s: launched.append(p)) == 0
-    assert launched == [Path("inst.py")] and "installing" in capsys.readouterr().out
+                      launch=lambda p, s: order.append(("launch", p)),
+                      stop=lambda: order.append("stop") or "stopped") == 0
+    # the stuck BRAVO is stopped BEFORE the installer runs, so file locks can't fail the update
+    assert order == ["stop", ("launch", Path("inst.py"))] and "installing" in capsys.readouterr().out
 
     def offline():
         raise OSError("no internet")

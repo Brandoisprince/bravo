@@ -131,11 +131,18 @@ def doctor(settings: Settings) -> int:
     return 0 if ok else 1
 
 
-def update_now(settings, check=None, download=None, launch=None) -> int:
-    """Check the GitHub feed; if newer, verify, hand over to the installer (it stops + restarts BRAVO)."""
+def update_now(settings, check=None, download=None, launch=None, stop=None) -> int:
+    """Check the GitHub feed; if newer, verify, hand over to the installer (it restarts BRAVO).
+
+    This runs standalone, independent of the running BRAVO, so it's the escape hatch when a stuck
+    BRAVO won't update itself: it stops the stuck one first (freeing file locks) then installs.
+    """
     from . import BUILD, updater
     check, download = check or updater.check, download or updater.download
     launch = launch or updater.launch_installer
+    if stop is None:
+        from .web import stop_web
+        stop = lambda: stop_web(settings)  # noqa: E731
     try:
         info = check()
     except Exception as e:  # noqa: BLE001
@@ -144,6 +151,11 @@ def update_now(settings, check=None, download=None, launch=None) -> int:
         print(f"You're up to date: build {BUILD}."); return 0
     print(f"Build {info['build']} is out (you have {BUILD}). Downloading…")
     path = download(info, settings)
+    try:  # stop any stuck BRAVO so it can't lock files during the install
+        print(stop())
+        time.sleep(1.5)
+    except Exception:  # noqa: BLE001
+        pass
     launch(path, settings)
     print(f"Verified and installing in the background. BRAVO restarts by itself in a minute or two.\n"
           f"Progress log: {settings.home / 'update.log'}")

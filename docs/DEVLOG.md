@@ -235,3 +235,8 @@ as "lesson" memories so the agents learn from them.
   PC doesn't sleep and drop off the network while BRAVO runs — the top cause of "I lost access".
   Screen may still sleep; released on exit. Health check explains the laptop-lid caveat.
 - Honest: nothing can wake a PC that is off, or reach a home PC from outside without Tailscale.
+
+## Build 43: reliable escape hatch for a stuck BRAVO
+- `bravo update` (and the "BRAVO Update Now" desktop script) now stops the running BRAVO
+  before installing, so a stuck instance can't lock files and fail the update. This is the
+  manual recovery when a BRAVO too old to self-heal won't pick up new builds.
