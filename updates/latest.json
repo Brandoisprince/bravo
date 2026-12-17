@@ -1,6 +1,6 @@
 {
-  "build": 63,
-  "installer": "BRAVO-install-63.py",
-  "sha256": "7858fdc5bcf4e7e24396741cadecd171cf78545890e96e414fec1ce31b710819",
-  "notes": "Build 63: '\ud83d\udce1 What's on my Wi-Fi?' \u2014 a read-only list of devices your PC has seen on the network (phones, TVs, smart plugs) with best-effort maker names. BRAVO only looks, never controls them."
+  "build": 64,
+  "installer": "BRAVO-install-64.py",
+  "sha256": "9703e460b7d64abad39b6cb52136b5a1d1376d6631b1ed620e8fc55e3532389b",
+  "notes": "Build 64: weekly pipeline recap \u2014 tap 'This week's pipeline' on the Money tab to see what moved this week, who replied, and the one best thing to do next."
 }
