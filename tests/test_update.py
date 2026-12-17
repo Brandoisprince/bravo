@@ -1,6 +1,7 @@
 import hashlib
 import json
 import threading
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
@@ -89,3 +90,18 @@ def test_update_from_phone_endpoint(settings, store, team, feed, monkeypatch):
     assert launched and launched[0].name == f"BRAVO-install-{BUILD + 1}.py"
     t.join(5)
     assert not t.is_alive()  # BRAVO stepped aside for the installer
+
+
+def test_update_now_command(settings, capsys):
+    from bravo.cli import update_now
+    assert update_now(settings, check=lambda: None) == 0
+    assert "up to date" in capsys.readouterr().out
+    launched = []
+    info = {"build": BUILD + 1, "url": "x", "sha256": "y", "notes": ""}
+    assert update_now(settings, check=lambda: info, download=lambda i, s: Path("inst.py"),
+                      launch=lambda p, s: launched.append(p)) == 0
+    assert launched == [Path("inst.py")] and "installing" in capsys.readouterr().out
+
+    def offline():
+        raise OSError("no internet")
+    assert update_now(settings, check=offline) == 1

@@ -262,7 +262,8 @@ def main():
         exe = r".venv\Scripts\bravo.exe"
         pyw = target / ".venv" / "Scripts" / "pythonw.exe"
         # Console launchers (kept for troubleshooting)
-        for name, args in (("BRAVO Window", "web"), ("BRAVO Chat", "chat"), ("BRAVO Check", "doctor")):
+        for name, args in (("BRAVO Window", "web"), ("BRAVO Chat", "chat"), ("BRAVO Check", "doctor"),
+                           ("BRAVO Update Now", "update")):
             (target / f"{name}.bat").write_text(
                 f'@echo off\r\ntitle {name}\r\ncd /d "%~dp0"\r\nset PYTHONUTF8=1\r\n"{exe}" {args}\r\npause\r\n',
                 encoding="utf-8")
@@ -355,7 +356,9 @@ IF SOMETHING IS WRONG
   page that opens on this computer shows a box to paste it into (it tests it too).
 
 TO UPDATE BRAVO
-  Run the newest BRAVO-install-<number>.py (highest number = newest).
+  Nothing to do: BRAVO checks GitHub every 6 hours and updates itself.
+  Want it right now? Double-click "BRAVO Update Now" in this folder.
+  (Or run the newest BRAVO-install-<number> file; highest number = newest.)
   Your memory, reports and key are kept. Older downloads can be deleted.
 
 WHAT THE FOLDERS ARE

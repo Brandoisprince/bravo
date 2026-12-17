@@ -129,6 +129,25 @@ def doctor(settings: Settings) -> int:
     return 0 if ok else 1
 
 
+def update_now(settings, check=None, download=None, launch=None) -> int:
+    """Check the GitHub feed; if newer, verify, hand over to the installer (it stops + restarts BRAVO)."""
+    from . import BUILD, updater
+    check, download = check or updater.check, download or updater.download
+    launch = launch or updater.launch_installer
+    try:
+        info = check()
+    except Exception as e:  # noqa: BLE001
+        print(f"Couldn't reach the update server: {e}\nCheck the internet and try again."); return 1
+    if not info:
+        print(f"You're up to date: build {BUILD}."); return 0
+    print(f"Build {info['build']} is out (you have {BUILD}). Downloading…")
+    path = download(info, settings)
+    launch(path, settings)
+    print(f"Verified and installing in the background. BRAVO restarts by itself in a minute or two.\n"
+          f"Progress log: {settings.home / 'update.log'}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="bravo", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -156,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     wb.add_argument("--no-browser", action="store_true", help="don't open the QR page on this computer")
     sub.add_parser("report").add_argument("id", type=int)
     sub.add_parser("stop", help="stop a BRAVO that runs in the background")
+    sub.add_parser("update", help="install the newest BRAVO build from GitHub now")
     sub.add_parser("diagnostics", help="status report to paste to Claude (secrets hidden)")
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):  # never crash on a console that can't show ⚠ or ›
@@ -189,6 +209,8 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "diagnostics":
         from .diagnostics import report
         print(report(settings, store)); return 0
+    if cmd == "update":
+        return update_now(settings)
     if cmd == "stop":
         from .web import stop_web
         print(stop_web(settings)); return 0
