@@ -1,0 +1,8 @@
+# `make up` builds the sandbox image through this file. Long-running services
+# (vector DB, message broker, Postgres) get added here as the roadmap reaches them.
+services:
+  sandbox:
+    build: .
+    image: bravo-sandbox:latest
+    network_mode: none
+    profiles: ["build-only"]

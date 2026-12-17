@@ -1,0 +1,253 @@
+"""Persistent state: objectives, tasks, agent messages, memory, approvals, audit.
+
+One SQLite file (WAL mode) so every agent, the CLI and background workers share
+the same state. Memory uses FTS5 full-text search (BM25 ranking); a vector index
+can be layered on later without changing callers (see docs/ROADMAP.md).
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+import time
+from pathlib import Path
+from typing import Any
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS objectives (
+  id INTEGER PRIMARY KEY, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open',
+  plan TEXT, result TEXT, cost_usd REAL NOT NULL DEFAULT 0,
+  created REAL NOT NULL, updated REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tasks (
+  id INTEGER PRIMARY KEY, objective_id INTEGER NOT NULL REFERENCES objectives(id),
+  seq INTEGER NOT NULL, agent TEXT NOT NULL, title TEXT NOT NULL, detail TEXT NOT NULL,
+  depends_on TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT 'queued',
+  output TEXT, review TEXT, attempts INTEGER NOT NULL DEFAULT 0,
+  created REAL NOT NULL, updated REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY, objective_id INTEGER, sender TEXT NOT NULL,
+  recipient TEXT NOT NULL, body TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0,
+  created REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS memory (
+  id INTEGER PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL,
+  tags TEXT NOT NULL DEFAULT '', source TEXT, objective_id INTEGER, created REAL NOT NULL
+);
+CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(
+  title, body, tags, content='memory', content_rowid='id'
+);
+CREATE TRIGGER IF NOT EXISTS memory_ai AFTER INSERT ON memory BEGIN
+  INSERT INTO memory_fts(rowid, title, body, tags) VALUES (new.id, new.title, new.body, new.tags);
+END;
+CREATE TRIGGER IF NOT EXISTS memory_ad AFTER DELETE ON memory BEGIN
+  INSERT INTO memory_fts(memory_fts, rowid, title, body, tags)
+  VALUES ('delete', old.id, old.title, old.body, old.tags);
+END;
+CREATE TABLE IF NOT EXISTS approvals (
+  id INTEGER PRIMARY KEY, objective_id INTEGER, agent TEXT NOT NULL, action TEXT NOT NULL,
+  payload TEXT NOT NULL, reason TEXT, status TEXT NOT NULL DEFAULT 'pending',
+  created REAL NOT NULL, decided REAL
+);
+CREATE TABLE IF NOT EXISTS audit (
+  id INTEGER PRIMARY KEY, objective_id INTEGER, actor TEXT NOT NULL, event TEXT NOT NULL,
+  detail TEXT, created REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS usage (
+  id INTEGER PRIMARY KEY, objective_id INTEGER, agent TEXT NOT NULL, model TEXT NOT NULL,
+  input_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL,
+  cache_read_tokens INTEGER NOT NULL DEFAULT 0, cost_usd REAL NOT NULL, created REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS schedules (
+  id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, objective TEXT NOT NULL,
+  every_minutes INTEGER NOT NULL, next_run REAL NOT NULL, enabled INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS chat (
+  id INTEGER PRIMARY KEY, role TEXT NOT NULL, content TEXT NOT NULL, created REAL NOT NULL
+);
+"""
+
+
+def _now() -> float:
+    return time.time()
+
+
+class Store:
+    def __init__(self, path: Path | str):
+        self.path = str(path)
+        self.db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.execute("PRAGMA foreign_keys=ON")
+        self.db.executescript(SCHEMA)
+
+    # ---- generic helpers -------------------------------------------------------
+    def _one(self, sql: str, *args: Any) -> dict | None:
+        row = self.db.execute(sql, args).fetchone()
+        return dict(row) if row else None
+
+    def _all(self, sql: str, *args: Any) -> list[dict]:
+        return [dict(r) for r in self.db.execute(sql, args).fetchall()]
+
+    def _insert(self, sql: str, *args: Any) -> int:
+        return int(self.db.execute(sql, args).lastrowid)
+
+    # ---- objectives ------------------------------------------------------------
+    def create_objective(self, text: str) -> int:
+        t = _now()
+        oid = self._insert(
+            "INSERT INTO objectives(text, created, updated) VALUES (?,?,?)", text, t, t)
+        self.audit(oid, "director", "objective.created", text)
+        return oid
+
+    def objective(self, oid: int) -> dict | None:
+        return self._one("SELECT * FROM objectives WHERE id=?", oid)
+
+    def objectives(self, limit: int = 20) -> list[dict]:
+        return self._all("SELECT * FROM objectives ORDER BY id DESC LIMIT ?", limit)
+
+    def update_objective(self, oid: int, **fields: Any) -> None:
+        fields["updated"] = _now()
+        cols = ", ".join(f"{k}=?" for k in fields)
+        self.db.execute(f"UPDATE objectives SET {cols} WHERE id=?", (*fields.values(), oid))
+
+    # ---- tasks -----------------------------------------------------------------
+    def add_task(self, oid: int, seq: int, agent: str, title: str, detail: str,
+                 depends_on: list[int] | None = None) -> int:
+        t = _now()
+        return self._insert(
+            "INSERT INTO tasks(objective_id, seq, agent, title, detail, depends_on, created, updated)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            oid, seq, agent, title, detail, json.dumps(depends_on or []), t, t)
+
+    def tasks(self, oid: int) -> list[dict]:
+        rows = self._all("SELECT * FROM tasks WHERE objective_id=? ORDER BY seq", oid)
+        for r in rows:
+            r["depends_on"] = json.loads(r["depends_on"])
+        return rows
+
+    def update_task(self, tid: int, **fields: Any) -> None:
+        fields["updated"] = _now()
+        cols = ", ".join(f"{k}=?" for k in fields)
+        self.db.execute(f"UPDATE tasks SET {cols} WHERE id=?", (*fields.values(), tid))
+
+    # ---- agent-to-agent messages ------------------------------------------------
+    def send(self, oid: int | None, sender: str, recipient: str, body: str) -> int:
+        self.audit(oid, sender, "message.sent", f"-> {recipient}: {body[:200]}")
+        return self._insert(
+            "INSERT INTO messages(objective_id, sender, recipient, body, created) VALUES (?,?,?,?,?)",
+            oid, sender, recipient, body, _now())
+
+    def inbox(self, recipient: str, oid: int | None = None, mark_read: bool = True) -> list[dict]:
+        if oid is None:
+            rows = self._all("SELECT * FROM messages WHERE recipient=? AND read=0 ORDER BY id", recipient)
+        else:
+            rows = self._all(
+                "SELECT * FROM messages WHERE recipient=? AND read=0 AND objective_id=? ORDER BY id",
+                recipient, oid)
+        if mark_read and rows:
+            self.db.execute(
+                f"UPDATE messages SET read=1 WHERE id IN ({','.join('?' * len(rows))})",
+                [r["id"] for r in rows])
+        return rows
+
+    # ---- memory -----------------------------------------------------------------
+    def remember(self, kind: str, title: str, body: str, tags: str = "",
+                 source: str | None = None, oid: int | None = None) -> int:
+        dup = self._one("SELECT id FROM memory WHERE title=? AND body=?", title, body)
+        if dup:
+            return dup["id"]
+        mid = self._insert(
+            "INSERT INTO memory(kind, title, body, tags, source, objective_id, created)"
+            " VALUES (?,?,?,?,?,?,?)", kind, title, body, tags, source, oid, _now())
+        self.audit(oid, source or "system", "memory.write", f"#{mid} [{kind}] {title}")
+        return mid
+
+    def recall(self, query: str, limit: int = 5, kind: str | None = None) -> list[dict]:
+        terms = [w for w in "".join(c if c.isalnum() else " " for c in query).split() if len(w) > 1]
+        if not terms:
+            return []
+        match = " OR ".join(f'"{w}"' for w in terms[:24])
+        sql = ("SELECT m.*, bm25(memory_fts) AS score FROM memory_fts JOIN memory m"
+               " ON m.id = memory_fts.rowid WHERE memory_fts MATCH ?")
+        args: list[Any] = [match]
+        if kind:
+            sql += " AND m.kind=?"
+            args.append(kind)
+        sql += " ORDER BY score LIMIT ?"
+        args.append(limit)
+        return self._all(sql, *args)
+
+    def memory_count(self) -> int:
+        return self._one("SELECT COUNT(*) AS n FROM memory")["n"]
+
+    # ---- approvals ---------------------------------------------------------------
+    def request_approval(self, oid: int | None, agent: str, action: str,
+                         payload: dict, reason: str = "") -> int:
+        aid = self._insert(
+            "INSERT INTO approvals(objective_id, agent, action, payload, reason, created)"
+            " VALUES (?,?,?,?,?,?)", oid, agent, action, json.dumps(payload), reason, _now())
+        self.audit(oid, agent, "approval.requested", f"#{aid} {action}")
+        return aid
+
+    def decide(self, aid: int, approved: bool) -> None:
+        status = "approved" if approved else "denied"
+        self.db.execute("UPDATE approvals SET status=?, decided=? WHERE id=?", (status, _now(), aid))
+        a = self.approval(aid)
+        self.audit(a["objective_id"] if a else None, "owner", f"approval.{status}", f"#{aid}")
+
+    def approval(self, aid: int) -> dict | None:
+        return self._one("SELECT * FROM approvals WHERE id=?", aid)
+
+    def approvals(self, status: str = "pending") -> list[dict]:
+        return self._all("SELECT * FROM approvals WHERE status=? ORDER BY id", status)
+
+    # ---- audit & usage -------------------------------------------------------------
+    def audit(self, oid: int | None, actor: str, event: str, detail: str = "") -> None:
+        self.db.execute(
+            "INSERT INTO audit(objective_id, actor, event, detail, created) VALUES (?,?,?,?,?)",
+            (oid, actor, event, detail[:4000], _now()))
+
+    def audit_log(self, since: float = 0, limit: int = 200) -> list[dict]:
+        return self._all("SELECT * FROM audit WHERE created>=? ORDER BY id DESC LIMIT ?", since, limit)
+
+    def record_usage(self, oid: int | None, agent: str, model: str, inp: int, out: int,
+                     cache_read: int, cost: float) -> None:
+        self.db.execute(
+            "INSERT INTO usage(objective_id, agent, model, input_tokens, output_tokens,"
+            " cache_read_tokens, cost_usd, created) VALUES (?,?,?,?,?,?,?,?)",
+            (oid, agent, model, inp, out, cache_read, cost, _now()))
+        if oid is not None:
+            self.db.execute("UPDATE objectives SET cost_usd = cost_usd + ? WHERE id=?", (cost, oid))
+
+    def spend(self, oid: int | None = None, since: float = 0) -> float:
+        if oid is not None:
+            r = self._one("SELECT COALESCE(SUM(cost_usd),0) AS c FROM usage WHERE objective_id=?", oid)
+        else:
+            r = self._one("SELECT COALESCE(SUM(cost_usd),0) AS c FROM usage WHERE created>=?", since)
+        return float(r["c"])
+
+    # ---- schedules -------------------------------------------------------------------
+    def add_schedule(self, name: str, objective: str, every_minutes: int) -> None:
+        self.db.execute(
+            "INSERT INTO schedules(name, objective, every_minutes, next_run) VALUES (?,?,?,?)"
+            " ON CONFLICT(name) DO UPDATE SET objective=excluded.objective,"
+            " every_minutes=excluded.every_minutes, enabled=1",
+            (name, objective, every_minutes, _now()))
+
+    def due_schedules(self, now: float | None = None) -> list[dict]:
+        return self._all("SELECT * FROM schedules WHERE enabled=1 AND next_run<=?", now or _now())
+
+    def schedules(self) -> list[dict]:
+        return self._all("SELECT * FROM schedules ORDER BY name")
+
+    def bump_schedule(self, sid: int, every_minutes: int) -> None:
+        self.db.execute("UPDATE schedules SET next_run=? WHERE id=?", (_now() + every_minutes * 60, sid))
+
+    # ---- conversation with the Director -----------------------------------------------
+    def chat_append(self, role: str, content: str) -> None:
+        self.db.execute("INSERT INTO chat(role, content, created) VALUES (?,?,?)", (role, content, _now()))
+
+    def chat_history(self, limit: int = 20) -> list[dict]:
+        rows = self._all("SELECT role, content FROM chat ORDER BY id DESC LIMIT ?", limit)
+        return list(reversed(rows))

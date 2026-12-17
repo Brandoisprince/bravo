@@ -1,0 +1,21 @@
+# Completed capabilities
+
+Each item is covered by the test suite (`make test`) unless marked otherwise.
+
+| Capability | Where | Test |
+|---|---|---|
+| Objective → structured plan (Architect, JSON schema) | orchestrator.plan | test_full_objective_pipeline |
+| Multi-agent execution with dependency hand-off | orchestrator.execute | test_full_objective_pipeline |
+| Critic review with forced revision | orchestrator.review | test_full_objective_pipeline |
+| Shared persistent memory (FTS5, dedup) | store.remember/recall | test_memory_recall_and_dedup |
+| Agent-to-agent message bus | store.send/inbox | test_message_bus |
+| Sandboxed code execution with timeouts | sandbox.py | test_sandbox_runs_and_times_out |
+| Workspace confinement | tools.ToolContext.confine | test_workspace_confinement |
+| Human approval (live, queued, deny) | tools.execute, approvals.py | test_gated_shell_*, test_denied_* |
+| Self-made tools: propose → test → approve → reuse | tools.propose_tool/use_tool | test_propose_promote_and_use_tool |
+| Spending cap per objective | llm.LLM.respond | test_budget_limit_stops_objective |
+| Morning briefing | briefing.py | test_briefing_reports_work_and_approvals |
+| Conversational Director that launches objectives | cli.chat | test_director_chat_launches_objective |
+| Real Claude API request (thinking, effort, fallbacks, web tools) | llm.AnthropicLLM | test_real_sdk_request_shape (fake server) |
+| Scheduled objectives + worker | store.schedules, cli worker | manual |
+| Docker sandbox mode | sandbox.py | manual (needs Docker daemon) |

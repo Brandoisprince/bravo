@@ -1,0 +1,83 @@
+import json
+
+import pytest
+
+from bravo.config import Settings
+from bravo.llm import ScriptedLLM, block_text, block_tool, fake_response
+from bravo.store import Store
+
+
+@pytest.fixture
+def settings(tmp_path, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    s = Settings(home=tmp_path / "data", sandbox="subprocess", max_usd_per_objective=5.0)
+    s.ensure_dirs()
+    return s
+
+
+@pytest.fixture
+def store(settings):
+    return Store(settings.db_path)
+
+
+def last_is_tool_result(messages) -> bool:
+    last = messages[-1]
+    return (last["role"] == "user" and isinstance(last["content"], list)
+            and any(isinstance(c, dict) and c.get("type") == "tool_result" for c in last["content"]))
+
+
+class Team:
+    """Scripted stand-in for the model: each role behaves plausibly and uses
+    real tools, so the pipeline, sandbox, memory and critic loop all run."""
+
+    def __init__(self, critic_first_verdict="revise"):
+        self.reviews = 0
+        self.critic_first_verdict = critic_first_verdict
+
+    def __call__(self, agent, system, messages, tools, schema):
+        done = last_is_tool_result(messages)
+        if agent == "architect":
+            return fake_response(block_text(json.dumps({
+                "summary": "Build and verify a slugify utility, then research alternatives.",
+                "tasks": [
+                    {"agent": "engineer", "title": "Write slugify.py with tests",
+                     "detail": "slugify(s) lowercases and hyphenates; tests must pass.", "depends_on": []},
+                    {"agent": "researcher", "title": "Survey existing slug libraries",
+                     "detail": "Compare python-slugify and alternatives.", "depends_on": [0]},
+                ]})))
+        if agent == "engineer":
+            if not done and not any(m["role"] == "assistant" for m in messages):
+                return fake_response(block_tool("write_file", {
+                    "path": "slugify.py",
+                    "content": "import re\n\ndef slugify(s):\n    return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')\n"}))
+            if sum(1 for m in messages if m["role"] == "assistant") == 1:
+                return fake_response(block_tool("run_python", {
+                    "code": "from slugify import slugify\nassert slugify('Hello, World!') == 'hello-world'\nprint('tests ok')"}))
+            return fake_response(block_text("DEMONSTRATED: slugify.py written; sandbox test printed 'tests ok'."))
+        if agent == "researcher":
+            return fake_response(block_text("SOURCED: python-slugify (MIT) is the common choice."))
+        if agent == "critic":
+            self.reviews += 1
+            verdict = self.critic_first_verdict if self.reviews == 1 else "pass"
+            return fake_response(block_text(json.dumps({
+                "verdict": verdict, "issues": ["add a unicode test"] if verdict == "revise" else [],
+                "summary": f"review {self.reviews}"})))
+        if agent == "memory":
+            if not done:
+                return fake_response(block_tool("memory_write", {
+                    "title": "slugify utility", "body": "Workspace has a tested slugify(s).",
+                    "kind": "finding", "tags": "engineering"}))
+            return fake_response(block_text("Stored 1 entry."))
+        if agent == "director":
+            return fake_response(block_text("Done: slugify.py built and tested; research attached."))
+        return fake_response(block_text(f"{agent} ok"))
+
+
+@pytest.fixture
+def team():
+    return Team()
+
+
+@pytest.fixture
+def llm(settings, store, team):
+    return ScriptedLLM(settings=settings, store=store, handler=team)
