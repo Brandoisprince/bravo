@@ -1,6 +1,6 @@
 {
-  "build": 9,
-  "installer": "BRAVO-install-9.py",
-  "sha256": "9c26dc9925e5dd8e5e91b9f0e15a0af68139b036c741e7f4b277a5a4a0394a20",
-  "notes": "Build 9: BRAVO updates itself from GitHub; phone 'copy status' button."
+  "build": 10,
+  "installer": "BRAVO-install-10.py",
+  "sha256": "82e0b0a3777fa0a508e3742de35f29f4a35d252f15a3eedba1fb8e1abc4cfb31",
+  "notes": "Tappable links in chat; BRAVO sends you straight to the exact page"
 }
