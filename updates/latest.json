@@ -1,6 +1,6 @@
 {
-  "build": 28,
-  "installer": "BRAVO-install-28.py",
-  "sha256": "24f7683ad872eef2e1796c7d3c1dc418951e45da8f03384d1b141998f6b721e0",
-  "notes": "Home-screen icon remembers your key"
+  "build": 29,
+  "installer": "BRAVO-install-29.py",
+  "sha256": "e334cec7f271a0834c7bb147f3f4053c9a618ebffbf6acfdeddcc09f9c05f596",
+  "notes": "Mind tab: BRAVO thinks freely on its own, and you can watch it think"
 }
