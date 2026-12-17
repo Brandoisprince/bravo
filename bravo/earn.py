@@ -43,17 +43,25 @@ EARN_KINDS: dict[str, tuple[str, str]] = {
 }
 
 
-def build_prompt(kind: str, details: str) -> str:
-    """Return the Director instruction for a money task. Raises KeyError on an unknown kind."""
+def build_prompt(kind: str, details: str, business: str = "") -> str:
+    """Return the Director instruction for a money task. Raises KeyError on an unknown kind.
+
+    `business` is the owner's saved profile (company, name, phone, rate, license...) so the
+    deliverable comes out filled in with real details instead of [placeholders].
+    """
     _, instruction = EARN_KINDS[kind]
     details = (details or "").strip()
-    given = f"\n\nHere are the details the owner gave:\n{details}" if details else (
-        "\n\nThe owner gave no details yet — ask for the 3-4 most important specifics you need, "
+    business = (business or "").strip()
+    profile = (f"\n\nThe owner's business details (use these to fill in the document — don't leave "
+               f"them as placeholders):\n{business}" if business else "")
+    given = f"\n\nDetails for this specific job:\n{details}" if details else (
+        "\n\nThe owner gave no job details yet — ask for the 3-4 most important specifics you need, "
         "then show a filled-in example using clearly-marked placeholders.")
     return (
-        "You are helping the business owner make money. " + instruction + given +
+        "You are helping the business owner make money. " + instruction + profile + given +
         "\n\nWrite the finished text, ready to copy and send. No preamble, no 'here is' — just the "
-        "deliverable. Keep it tight and professional. Use plain formatting that pastes cleanly.")
+        "deliverable. Fill in every detail you were given; only use a [placeholder] for something "
+        "genuinely missing. Keep it tight and professional, in plain text that pastes cleanly.")
 
 
 def kinds() -> list[dict]:

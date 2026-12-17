@@ -1,6 +1,6 @@
 {
-  "build": 52,
-  "installer": "BRAVO-install-52.py",
-  "sha256": "1c55530edc90abf354bd438f1352d8f93515deb055fc900842c1a40633fe2ec8",
-  "notes": "New Money tab: write estimates, invoices, ads, proposals and follow-ups from a few details"
+  "build": 53,
+  "installer": "BRAVO-install-53.py",
+  "sha256": "aef7d402e41a513f93853c6b790f3eb79fbf44c084af4a32edae4daff8cf51b3",
+  "notes": "Money tab now auto-fills from your saved business info; long documents pop a clean ready note on the PC"
 }

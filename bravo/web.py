@@ -401,11 +401,12 @@ class Jobs:
             m["done"].append("Free thinking")
         self._marathon_save(m)
 
-    def submit(self, kind: str, text: str, notify: bool = False, todo: int | None = None) -> int:
+    def submit(self, kind: str, text: str, notify: bool = False, todo: int | None = None,
+               ready: str | None = None) -> int:
         jid = next(self.ids)
         self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "queued",
                           "log": [], "result": None, "error": None, "created": time.time(),
-                          "notify": notify, "todo": todo}
+                          "notify": notify, "todo": todo, "ready": ready}
         self.q.put(jid)
         return jid
 
@@ -424,13 +425,19 @@ class Jobs:
         if not job.get("notify"):
             return
         from . import pc
-        task = (job.get("input") or "").strip()
         failed = job.get("status") == "error"
-        verb = "Couldn't finish" if failed else "Done"
-        head = (verb + ": " + task) if task else (verb + ".")
-        body = (job.get("error") or "") if failed else str(job.get("result") or "Done.")
+        if not failed and job.get("ready"):
+            # a long deliverable (e.g. an invoice) would truncate in a tray balloon — show a
+            # clean "it's ready" note instead of a chopped-off dump.
+            text = str(job["ready"])
+        else:
+            task = (job.get("input") or "").strip()
+            verb = "Couldn't finish" if failed else "Done"
+            head = (verb + ": " + task[:80]) if task else (verb + ".")
+            body = (job.get("error") or "") if failed else str(job.get("result") or "Done.")
+            text = head + "\n" + body
         try:
-            pc.act("notify", (head + "\n" + body)[:220])
+            pc.act("notify", text[:220])
         except Exception:  # noqa: BLE001  — a missing screen must never break the job
             pass
 
@@ -758,6 +765,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/earn/kinds":
                 from . import earn
                 return self._json({"kinds": earn.kinds()})
+            if path == "/api/business":
+                return self._json({"business": store.get_setting("business")})
             if path == "/api/owner":
                 from . import persona
                 return self._json({"text": persona.owner_context(settings)})
@@ -961,9 +970,15 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 kind = str(data.get("kind", ""))
                 if kind not in earn.EARN_KINDS:
                     return self._json({"error": "unknown kind"}, 400)
-                prompt = earn.build_prompt(kind, str(data.get("details", "")))
+                prompt = earn.build_prompt(kind, str(data.get("details", "")),
+                                           store.get_setting("business"))
                 pop = data.get("pop", True)
-                return self._json({"job": jobs.submit("chat", prompt, notify=bool(pop))})
+                label = dict((k["kind"], k["label"]) for k in earn.kinds()).get(kind, "Your document")
+                return self._json({"job": jobs.submit("chat", prompt, notify=bool(pop),
+                                                      ready=label + " is ready — open BRAVO to copy it.")})
+            if path == "/api/business":  # save the owner's business profile for auto-filled documents
+                store.set_setting("business", str(data.get("business", "")).strip())
+                return self._json({"ok": True})
             if path == "/api/say":  # pop any message on the PC screen from the phone
                 from . import pc
                 text = str(data.get("text", ""))
@@ -1513,6 +1528,11 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <textarea id="earndetails" placeholder="Details: e.g. 'Replace 200 sq ft of drywall in a kitchen, my rate $55/hr, ~16 hours, materials ~$400, customer is Dave on Oak St.'  (Or leave blank and BRAVO will ask what it needs.)" style="width:100%;min-height:90px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></textarea>
 <div id="earnkinds" class="row" style="margin-top:8px"></div>
 <div id="earnmsg" class="meta" style="margin-top:8px"></div></div>
+<div class="card"><b>🏢 Your business info</b>
+<p class="meta">Save this once and every estimate, invoice and proposal fills in with your real details instead of blanks.</p>
+<textarea id="bizbox" placeholder="e.g. Acme Builders · Your Name · (555) 123-4567 · license #ABC123 · rate $55/hr · service area: East Valley" style="width:100%;min-height:70px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></textarea>
+<button class="btn" onclick="saveBiz()" style="width:100%;padding:12px;margin-top:8px">Save my business info</button>
+<div id="bizmsg" class="meta" style="margin-top:6px"></div></div>
 </section>
 <section id="work"><div id="objs"></div><div class="card" id="reportbox" style="display:none"><pre id="report"></pre></div></section>
 </main>
@@ -1758,7 +1778,9 @@ async function sayPC(speak){const t=$("saybox").value.trim();if(!t)return;const 
 async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";await api("/api/todo/add",{text:t});loadTodos();}
 let earnLoaded=false;
 async function loadEarn(){if(earnLoaded)return;earnLoaded=true;try{const r=await api("/api/earn/kinds");const box=$("earnkinds");box.textContent="";
- r.kinds.forEach(k=>{const b=el("button","btn alt",k.label);b.style.cssText="margin:4px 4px 0 0";b.onclick=()=>earnDo(k.kind,b);box.appendChild(b);});}catch(e){earnLoaded=false;}}
+ r.kinds.forEach(k=>{const b=el("button","btn alt",k.label);b.style.cssText="margin:4px 4px 0 0";b.onclick=()=>earnDo(k.kind,b);box.appendChild(b);});
+ const biz=await api("/api/business");$("bizbox").value=biz.business||"";}catch(e){earnLoaded=false;}}
+async function saveBiz(){await api("/api/business",{business:$("bizbox").value});$("bizmsg").textContent="✓ Saved. Your documents will fill in automatically now.";}
 async function earnDo(kind,btn){if(noBrain){openTab("brain");return;}const d=$("earndetails").value.trim();
  $("earnmsg").textContent="BRAVO is writing it… the answer will pop on the PC and show in Chat.";
  const r=await api("/api/earn",{kind:kind,details:d});pending=r.job;openTab("chat");refresh();}

@@ -306,3 +306,13 @@ as "lesson" memories so the agents learn from them.
 - Phone "💰 Money" tab: details box + one-tap buttons; answer shows in Chat and on the PC screen.
 - Honest by design: keeps the owner's real numbers, marks missing ones [like this], no fake claims.
 - Covered by test_earn (prompt building, kinds, the route, and bad-kind rejection).
+
+## Build 53: Money that's actually usable — business profile + clean PC pop
+- Assume-it's-broken pass on build 52 found two real gaps: documents came out full of
+  [placeholders], and a long invoice truncated mid-sentence in the PC tray balloon.
+- Business profile: new settings KV table (store.set_setting/get_setting). Save company, name,
+  phone, rate, license once on the Money tab; earn.build_prompt injects it so estimates/invoices
+  fill in with real details. Routes GET/POST /api/business.
+- Clean pop: Jobs.submit(ready=...) lets a long deliverable pop "Your invoice is ready — open
+  BRAVO" instead of a chopped-off dump. /api/earn sets it.
+- Covered by test_earn (profile save+inject, KV upsert, ready note) and existing todo tests.

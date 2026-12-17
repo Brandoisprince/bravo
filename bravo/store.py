@@ -69,6 +69,9 @@ CREATE TABLE IF NOT EXISTS todos (
   id INTEGER PRIMARY KEY, text TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
   created REAL NOT NULL, done_at REAL
 );
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY, value TEXT NOT NULL
+);
 """
 
 
@@ -293,3 +296,12 @@ class Store:
 
     def delete_todo(self, tid: int) -> None:
         self.db.execute("DELETE FROM todos WHERE id=?", (tid,))
+
+    # ---- settings (small key/value, e.g. the owner's business profile) ----
+    def set_setting(self, key: str, value: str) -> None:
+        self.db.execute("INSERT INTO settings(key, value) VALUES (?,?) "
+                        "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, value))
+
+    def get_setting(self, key: str, default: str = "") -> str:
+        row = self._one("SELECT value FROM settings WHERE key=?", key)
+        return row["value"] if row else default
