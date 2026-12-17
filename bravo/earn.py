@@ -35,6 +35,21 @@ EARN_KINDS: dict[str, tuple[str, str]] = {
                  "forward (answer a question, nudge for a decision, confirm scheduling). Warm, "
                  "respectful of their time, with one clear next step. Give a text-message-length "
                  "version and an email version."),
+    "outreach": ("🤝 Pitch a client",
+                 "Write a short, warm outreach message to a specific prospect the owner names — a "
+                 "local business that could use a new or better website (or the owner's trade "
+                 "services). One or two lines on a real improvement the owner noticed, what the "
+                 "owner offers, and a low-pressure ask to chat. Honest and specific; no spammy "
+                 "hype, no fake urgency. Give a short text/DM version and a slightly longer email "
+                 "version. If the owner gave no prospect, ask who it is and what they do first."),
+    "bounty": ("🛡️ Write up a security finding",
+               "Help the owner write a clear, professional vulnerability report — ONLY for a target "
+               "the owner is authorized to test (a bug-bounty program that invites testing, or a "
+               "client who hired them). Structure it like a real report: title, severity, affected "
+               "area, clear reproduction steps, impact, and a concrete fix. Factual and responsible. "
+               "If the owner hasn't confirmed authorization, remind them that testing a site without "
+               "permission is illegal, and ask which authorized program or signed client this is for "
+               "before writing the report."),
     "price": ("🔎 What should I charge?",
               "Help the owner price this fairly. Lay out the cost pieces (materials, labor hours x "
               "rate, overhead, a healthy profit margin), show a low/typical/high range, and explain "

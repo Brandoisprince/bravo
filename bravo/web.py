@@ -1380,31 +1380,49 @@ PAGE = r"""<!doctype html>
 <link rel="apple-touch-icon" href="/icon.png"><link rel="icon" href="/icon.png">
 <title>BRAVO</title>
 <style>
-:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--dim:#8b949e;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
-font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 14px 0;z-index:2}
-h1{margin:0 0 10px;font-size:20px;letter-spacing:.12em}h1 small{font-size:12px;color:var(--dim);letter-spacing:0;margin-left:8px}
-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:1 0 auto;white-space:nowrap;background:none;border:0;color:var(--dim);padding:10px 9px;font-size:14px;border-bottom:2px solid transparent}
-nav button.on{color:var(--text);border-color:var(--acc)}
-.badge{background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:12px;margin-left:4px}
-main{padding:12px 14px 110px}section{display:none}section.on{display:block}
-.msg{max-width:88%;padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap;word-wrap:break-word}
-.msg a,.card a{color:#58a6ff;word-break:break-all}
-.user{margin-left:auto;background:#1f6feb;color:#fff;border-bottom-right-radius:4px}
-.assistant{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
-.progress{color:var(--dim);font-size:13px;white-space:pre-wrap;border-left:2px solid var(--acc);padding-left:8px;margin:8px 0}
-.composer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);
-padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px}
-textarea{flex:1;resize:none;height:46px;max-height:140px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
-.btn{background:var(--acc);color:#04101f;border:0;border-radius:12px;padding:0 16px;font-weight:600;font-size:15px}
-.btn.alt{background:var(--panel);color:var(--text);border:1px solid var(--line)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
-.card .meta{color:var(--dim);font-size:13px}.row{display:flex;gap:8px;margin-top:10px}.row .btn{flex:1;padding:12px}
-.ok{background:var(--ok)}.no{background:var(--bad);color:#fff}
-pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0}
-.empty{color:var(--dim);text-align:center;margin-top:40px}
-#keybox{display:none;padding:30px 20px;text-align:center}#keybox input{width:100%;padding:12px;margin:12px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+:root{--bg:#0a0c10;--panel:#161a22;--card:#171c25;--line:#262d39;--text:#f2f5fa;--dim:#9aa6b4;
+--acc:#4f8cff;--acc2:#8b5cff;--ok:#30d158;--bad:#ff453a;--radius:18px;--shadow:0 6px 24px rgba(0,0,0,.38)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;color:var(--text);
+font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+background:radial-gradient(1200px 600px at 50% -10%,#141b2b 0%,var(--bg) 60%) fixed,var(--bg);
+-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer;transition:transform .08s ease,opacity .15s ease,background .2s ease}
+button:active{transform:scale(.97)}
+header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 16px 8px;
+background:rgba(10,12,16,.72);backdrop-filter:saturate(1.6) blur(22px);-webkit-backdrop-filter:saturate(1.6) blur(22px);
+border-bottom:1px solid rgba(255,255,255,.06)}
+h1{margin:0 0 12px;font-size:19px;font-weight:700;letter-spacing:.18em;
+background:linear-gradient(90deg,var(--text),#c7d2e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 small{font-size:12px;color:var(--dim);letter-spacing:0;margin-left:10px;font-weight:500;-webkit-text-fill-color:var(--dim)}
+nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;white-space:nowrap;background:rgba(255,255,255,.04);border:1px solid transparent;
+color:var(--dim);padding:8px 15px;font-size:14px;font-weight:600;border-radius:999px}
+nav button.on{color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 4px 14px rgba(79,140,255,.38)}
+.badge{background:var(--bad);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:5px}
+main{padding:16px 16px 120px;max-width:720px;margin:0 auto}section{display:none}section.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg{max-width:86%;padding:11px 14px;border-radius:20px;margin:10px 0;white-space:pre-wrap;word-wrap:break-word;line-height:1.45;box-shadow:var(--shadow)}
+.msg a,.card a{color:var(--acc);word-break:break-all}
+.user{margin-left:auto;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-bottom-right-radius:6px}
+.assistant{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.progress{color:var(--dim);font-size:13px;white-space:pre-wrap;border-left:2px solid var(--acc);padding-left:10px;margin:8px 0}
+.composer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;
+padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+background:rgba(10,12,16,.78);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:1px solid rgba(255,255,255,.06)}
+textarea,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{flex:1;resize:none;height:48px;max-height:140px}
+textarea:focus,input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,140,255,.18)}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:14px;padding:0 18px;font-weight:600;font-size:15px;box-shadow:0 4px 14px rgba(79,140,255,.3)}
+.btn.alt{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);
+border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.card b{font-size:15px}
+.card .meta{color:var(--dim);font-size:13px;line-height:1.5}.row{display:flex;gap:8px;margin-top:12px}.row .btn{flex:1;padding:13px}
+.ok{background:var(--ok)!important;color:#04210f!important}.no{background:var(--bad)!important;color:#fff!important}
+pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,monospace;margin:0}
+.empty{color:var(--dim);text-align:center;margin-top:48px;font-size:15px}
+#keybox{display:none;padding:34px 22px;text-align:center}#keybox input{width:100%;margin:12px 0}
 </style></head><body>
 <header><h1>BRAVO<small id="state">connecting…</small><button id="voicebtn" onclick="voiceToggle()" title="Read replies out loud" style="float:right;background:none;border:0;font-size:22px;cursor:pointer">🔇</button></h1>
 <nav><button data-t="chat" class="on">Chat</button><button data-t="mind">💭 Mind</button><button data-t="pc">💻 PC</button><button data-t="brief">Brief</button>

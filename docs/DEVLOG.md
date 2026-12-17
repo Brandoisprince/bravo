@@ -326,3 +326,14 @@ as "lesson" memories so the agents learn from them.
 - Routes: GET /api/documents (list), POST /api/documents/open (open the folder on the PC).
 - Money tab: "📂 Saved documents" card lists them and opens the folder on the PC.
 - Covered by test_docs (save/list, slug safety, the earn-saves-a-file flow, open route, guard).
+
+## Build 55: sleek redesign + legit money tools (outreach, authorized bug-bounty reports)
+- Full visual refresh of the phone app (CSS only; every class/id kept so JS is untouched):
+  glassy blurred header + composer, gradient pill navigation, elevated soft-shadow cards,
+  gradient buttons, Apple-style palette, focus rings, section fade-in. Verified with screenshots.
+- Two new Money kinds in earn.py, channeling "find bugs / find clients" into legal forms:
+  - outreach: a warm, honest pitch to a prospect the owner names (no spam, no fake urgency).
+  - bounty: a professional vulnerability write-up ONLY for an authorized target (bug-bounty
+    program or a client who hired them); if authorization isn't confirmed it refuses and asks,
+    and states that testing without permission is illegal.
+- test_earn asserts the bounty tool insists on authorization and outreach stays honest.

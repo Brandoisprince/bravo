@@ -19,8 +19,20 @@ def test_unknown_kind_raises():
 
 def test_kinds_cover_the_money_tasks():
     ks = {k["kind"] for k in earn.kinds()}
-    assert {"estimate", "invoice", "ad", "proposal", "followup", "price"} <= ks
+    assert {"estimate", "invoice", "ad", "proposal", "followup", "price",
+            "outreach", "bounty"} <= ks
     assert all(k["label"] for k in earn.kinds())
+
+
+def test_bounty_insists_on_authorization():
+    p = earn.build_prompt("bounty", "found XSS on example.com")
+    low = p.lower()
+    assert "authorized" in low and "without permission is illegal" in low
+
+
+def test_outreach_is_honest_not_spammy():
+    p = earn.build_prompt("outreach", "Joe's Pizza, no website")
+    assert "no spammy" in p.lower() and "honest" in p.lower()
 
 
 def test_build_prompt_uses_the_saved_business_profile():
