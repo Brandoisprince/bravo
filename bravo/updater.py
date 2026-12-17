@@ -16,7 +16,6 @@ import hashlib
 import json
 import os
 import subprocess
-import time
 import sys
 import urllib.request
 from pathlib import Path
@@ -26,7 +25,10 @@ from . import BUILD
 from .config import Settings
 
 # Baked into each build once a public update feed exists; .env can override.
-DEFAULT_FEED = "https://raw.githubusercontent.com/Brandoisprince/bravo/main/updates/latest.json"
+# GitHub's API serves the newest file instantly; raw.githubusercontent.com can lag ~5 minutes
+# (and ignores ?query cache-busting), so it is only the backup.
+DEFAULT_FEED = "https://api.github.com/repos/Brandoisprince/bravo/contents/updates/latest.json"
+BACKUP_FEED = "https://raw.githubusercontent.com/Brandoisprince/bravo/main/updates/latest.json"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +38,10 @@ def feed_url() -> str:
 
 
 def _get(url: str, timeout: int = 20) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": f"BRAVO/{BUILD}"})
+    headers = {"User-Agent": f"BRAVO/{BUILD}"}
+    if "api.github.com" in url:
+        headers["Accept"] = "application/vnd.github.raw"  # the file itself, not JSON metadata
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - https feed set by owner
         return r.read(50 * 1024 * 1024)
 
@@ -46,9 +51,13 @@ def check(url: str | None = None) -> dict | None:
     url = url if url is not None else feed_url()
     if not url:
         return None
-    # a unique ?t= skips GitHub's 5-minute cache, so a new build is seen right away
-    fresh = url + ("&" if "?" in url else "?") + f"t={int(time.time())}"
-    info = json.loads(_get(fresh, timeout=10))
+    try:
+        info = json.loads(_get(url, timeout=10))
+    except Exception:
+        if url != DEFAULT_FEED:
+            raise
+        url = BACKUP_FEED  # API unreachable or rate-limited: use the (maybe slightly stale) mirror
+        info = json.loads(_get(url, timeout=10))
     build = int(info["build"])
     if build <= BUILD:
         return None

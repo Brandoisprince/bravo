@@ -47,7 +47,7 @@ def test_no_feed_means_no_update(monkeypatch):
 
 def test_default_feed_is_the_github_repo(monkeypatch):
     monkeypatch.delenv("BRAVO_UPDATE_URL", raising=False)
-    assert updater.feed_url().startswith("https://raw.githubusercontent.com/")
+    assert updater.feed_url().startswith("https://api.github.com/repos/")
     assert updater.feed_url().endswith("/updates/latest.json")
 
 
