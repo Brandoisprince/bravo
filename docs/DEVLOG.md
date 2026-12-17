@@ -452,3 +452,8 @@ as "lesson" memories so the agents learn from them.
   settings > Control by mobile apps = Enabled/Permissive. WOL needs it switched on in the target's
   BIOS/network adapter. Next candidates: Philips Hue (button-press pairing = explicit authorization),
   then other brands' documented local APIs.
+- Bug fixed (found because publish caught a flaky test): the job worker set status="done" BEFORE
+  ticking the to-do and saving the document, so the phone — which refreshes the instant it sees
+  "done" — could show a finished task as still open. Now the tick and save run first on a "done"
+  view of the job, then "done" is announced, then the PC pop-up follows. Regression test added in
+  test_todo (suite 215).

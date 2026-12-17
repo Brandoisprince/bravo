@@ -134,3 +134,17 @@ def test_finished_task_pops_on_the_pc(settings, monkeypatch):
     jobs._maybe_notify({"id": 3, "kind": "do", "input": "Risky", "status": "error",
                         "error": "boom", "notify": True})
     assert popped == [("notify", "Couldn't finish: Risky\nboom")]
+
+
+def test_todo_is_ticked_before_the_job_is_announced_done():
+    """Regression (build 65): the phone refreshes the instant a job reads "done", so the to-do tick
+    and the saved document must already be in place by then — never after."""
+    import inspect
+
+    from bravo.web import Jobs
+    src = inspect.getsource(Jobs)
+    blk = src[src.index('fin = dict(job, status="done")'):]
+    blk = blk[:blk.index("self._maybe_notify(job)")]
+    announce = blk.index('job["status"] = "done"')
+    assert blk.index("self._finish_todo(fin)") < announce
+    assert blk.index("self._save_document(fin)") < announce

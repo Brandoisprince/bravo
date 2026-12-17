@@ -597,10 +597,15 @@ class Jobs:
                     else:
                         raise
                 if not job.get("cancel"):
+                    # Tick the to-do and save the document BEFORE announcing "done": the phone
+                    # refreshes the moment it sees "done", so it must already find them updated.
+                    fin = dict(job, status="done")
+                    self._finish_todo(fin)
+                    self._save_document(fin)
+                    if "doc" in fin:
+                        job["doc"] = fin["doc"]
                     job["status"] = "done"
-                    self._finish_todo(job)
-                    self._save_document(job)
-                    self._maybe_notify(job)
+                    self._maybe_notify(job)  # PC pop-up is a side effect; it can follow
             except Exception as e:  # reported to the page
                 if job.get("cancel"):
                     return  # already marked stopped
