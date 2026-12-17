@@ -296,3 +296,13 @@ as "lesson" memories so the agents learn from them.
   (poem, email, list, question) and can still escalate a big job to the team itself via its
   start_objective tool. Reliable, and it's the same path that already worked in chat.
 - test_todo asserts the job is a chat job and returns a real answer.
+
+## Build 52: 💰 Money tab — turn a few details into something that earns
+- New bravo/earn.py: build_prompt(kind, details) turns a short note into a strong Director
+  instruction that writes a finished, ready-to-send deliverable. Kinds: estimate/quote, invoice,
+  listing/ad, proposal/bid, follow-up message, "what should I charge?". General enough for
+  construction, real estate, reselling, and selling services. Blank details -> BRAVO asks first.
+- Routes: GET /api/earn/kinds, POST /api/earn (runs as a chat job, pops the result on the PC).
+- Phone "💰 Money" tab: details box + one-tap buttons; answer shows in Chat and on the PC screen.
+- Honest by design: keeps the owner's real numbers, marks missing ones [like this], no fake claims.
+- Covered by test_earn (prompt building, kinds, the route, and bad-kind rejection).

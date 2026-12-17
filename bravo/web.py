@@ -755,6 +755,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json(pc.status())
             if path == "/api/todos":
                 return self._json({"todos": store.todos()})
+            if path == "/api/earn/kinds":
+                from . import earn
+                return self._json({"kinds": earn.kinds()})
             if path == "/api/owner":
                 from . import persona
                 return self._json({"text": persona.owner_context(settings)})
@@ -953,6 +956,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                             for t in store.todos()]
                     return self._json({"count": len(jids), "jobs": jids})
                 return self._json({"error": "unknown"}, 400)
+            if path == "/api/earn":  # money helper: write an estimate, invoice, ad, proposal, follow-up
+                from . import earn
+                kind = str(data.get("kind", ""))
+                if kind not in earn.EARN_KINDS:
+                    return self._json({"error": "unknown kind"}, 400)
+                prompt = earn.build_prompt(kind, str(data.get("details", "")))
+                pop = data.get("pop", True)
+                return self._json({"job": jobs.submit("chat", prompt, notify=bool(pop))})
             if path == "/api/say":  # pop any message on the PC screen from the phone
                 from . import pc
                 text = str(data.get("text", ""))
@@ -1362,7 +1373,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 </style></head><body>
 <header><h1>BRAVO<small id="state">connecting…</small><button id="voicebtn" onclick="voiceToggle()" title="Read replies out loud" style="float:right;background:none;border:0;font-size:22px;cursor:pointer">🔇</button></h1>
 <nav><button data-t="chat" class="on">Chat</button><button data-t="mind">💭 Mind</button><button data-t="pc">💻 PC</button><button data-t="brief">Brief</button>
-<button data-t="brain">🧠 Brain</button><button data-t="todo">✅ To-do</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
+<button data-t="brain">🧠 Brain</button><button data-t="todo">✅ To-do</button><button data-t="earn">💰 Money</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
 <div id="keybox"><p><b>This BRAVO icon doesn't have its key.</b><br>Easy fix: open BRAVO in <b>Safari</b> (where it already works), then tap Share → <b>Add to Home Screen</b> again, and delete this old icon.</p>
 <p class="meta">Or scan the QR code on the PC's BRAVO page, or paste the key here:</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
@@ -1496,6 +1507,13 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div style="display:flex;gap:6px;margin-top:6px"><input id="todobox" placeholder="Add a task…" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px" onkeydown="if(event.key=='Enter')addTodo()"><button class="btn" onclick="addTodo()" style="padding:10px 14px">Add</button></div>
 <button class="btn alt" id="doallbtn" onclick="doAllTodos()" style="width:100%;padding:12px;margin-top:8px;display:none">🤖 BRAVO, do all of these</button>
 <div id="todolist" style="margin-top:10px"></div></div></section>
+<section id="earn">
+<div class="card"><b>💰 Make money faster</b>
+<p class="meta">Type a few details, pick what you need, and BRAVO writes it — ready to copy and send. The answer also pops on the PC screen.</p>
+<textarea id="earndetails" placeholder="Details: e.g. 'Replace 200 sq ft of drywall in a kitchen, my rate $55/hr, ~16 hours, materials ~$400, customer is Dave on Oak St.'  (Or leave blank and BRAVO will ask what it needs.)" style="width:100%;min-height:90px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></textarea>
+<div id="earnkinds" class="row" style="margin-top:8px"></div>
+<div id="earnmsg" class="meta" style="margin-top:8px"></div></div>
+</section>
 <section id="work"><div id="objs"></div><div class="card" id="reportbox" style="display:none"><pre id="report"></pre></div></section>
 </main>
 <div class="composer" id="composer"><textarea id="box" placeholder="Talk to BRAVO…"></textarea>
@@ -1515,7 +1533,7 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn")loadEarn();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -1738,6 +1756,12 @@ async function labAsk(){const q=$("labq").value.trim();if(!q)return;if(noBrain){
 async function labAuth(){const r=await api("/api/lab/authorize",{name:$("labname").value,scope:$("labscope").value});$("marmsg").textContent=r.message;$("labname").value=$("labscope").value="";labLoad();}
 async function sayPC(speak){const t=$("saybox").value.trim();if(!t)return;const r=await api("/api/say",{text:t,speak:speak});$("saymsg").textContent=r.message;$("saybox").value="";}
 async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";await api("/api/todo/add",{text:t});loadTodos();}
+let earnLoaded=false;
+async function loadEarn(){if(earnLoaded)return;earnLoaded=true;try{const r=await api("/api/earn/kinds");const box=$("earnkinds");box.textContent="";
+ r.kinds.forEach(k=>{const b=el("button","btn alt",k.label);b.style.cssText="margin:4px 4px 0 0";b.onclick=()=>earnDo(k.kind,b);box.appendChild(b);});}catch(e){earnLoaded=false;}}
+async function earnDo(kind,btn){if(noBrain){openTab("brain");return;}const d=$("earndetails").value.trim();
+ $("earnmsg").textContent="BRAVO is writing it… the answer will pop on the PC and show in Chat.";
+ const r=await api("/api/earn",{kind:kind,details:d});pending=r.job;openTab("chat");refresh();}
 async function doAllTodos(){if(noBrain){openTab("brain");return;}const r=await api("/api/todo/do-all",{});$("saymsg").textContent=r.count?("On it — working through "+r.count+" task"+(r.count>1?"s":"")+". Answers will pop on the PC."):"Nothing to do.";if(r.count)openTab("chat"),refresh();}
 async function loadTodos(){try{const r=await api("/api/todos");const L=$("todolist");L.textContent="";
  $("doallbtn").style.display=r.todos.length?"block":"none";

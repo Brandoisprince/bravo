@@ -1,6 +1,6 @@
 {
-  "build": 51,
-  "installer": "BRAVO-install-51.py",
-  "sha256": "d723fa65ce76f618a026c0882b4d83ebff76a774b8927bec52aa416687218361",
-  "notes": "Fix: BRAVO do it now answers simple tasks (poems, emails, lists) reliably via the Director"
+  "build": 52,
+  "installer": "BRAVO-install-52.py",
+  "sha256": "1c55530edc90abf354bd438f1352d8f93515deb055fc900842c1a40633fe2ec8",
+  "notes": "New Money tab: write estimates, invoices, ads, proposals and follow-ups from a few details"
 }

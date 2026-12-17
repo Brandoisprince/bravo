@@ -1,0 +1,61 @@
+"""Money helpers: turn a few details into something that earns — an estimate, an invoice,
+a listing, a proposal, a follow-up. Each returns a strong instruction for the Director, which
+writes the finished, ready-to-send text (and asks for anything important that's missing).
+
+Deliberately general so it fits construction, real estate, reselling, and selling services.
+"""
+from __future__ import annotations
+
+# kind -> (button label, what the Director is told to produce)
+EARN_KINDS: dict[str, tuple[str, str]] = {
+    "estimate": ("🧾 Price estimate / quote",
+                 "Write a clear, professional job estimate the owner can send to a customer. "
+                 "Include: a short intro line, an itemized list (labor, materials, each with a "
+                 "line price), a subtotal, any tax/fees if given, and a bold total. Add a line "
+                 "for timeline and one for what's NOT included. Keep prices only if the owner gave "
+                 "them; otherwise mark them [your price] so nothing is invented. End with a polite "
+                 "call to action to approve the work."),
+    "invoice": ("💵 Invoice",
+                "Write a professional invoice. Include an invoice number placeholder (INV-001), "
+                "today's date, bill-to, an itemized table of work/items with line totals, subtotal, "
+                "tax if given, and a bold amount due. Add payment terms (due date, how to pay). "
+                "Use the owner's real numbers; mark anything missing as [fill in]."),
+    "ad": ("📣 Listing / ad",
+           "Write a punchy listing the owner can post on Craigslist, Facebook Marketplace, or "
+           "Nextdoor. Give a short catchy title, 3-6 benefit-driven lines, the price, the "
+           "location/area if given, and a clear 'message me to ...' call to action. Honest and "
+           "specific — no hype or false claims. Offer a shorter version too."),
+    "proposal": ("📑 Proposal / bid",
+                 "Write a short, persuasive proposal/bid to win the job. Include: the client's need "
+                 "in one line, the owner's approach, what's delivered, a price or price range, a "
+                 "timeline, and why to choose the owner (reliability, quality). Professional and "
+                 "confident, not pushy."),
+    "followup": ("✉️ Follow-up message",
+                 "Write a friendly, brief follow-up message to a customer or lead to move the deal "
+                 "forward (answer a question, nudge for a decision, confirm scheduling). Warm, "
+                 "respectful of their time, with one clear next step. Give a text-message-length "
+                 "version and an email version."),
+    "price": ("🔎 What should I charge?",
+              "Help the owner price this fairly. Lay out the cost pieces (materials, labor hours x "
+              "rate, overhead, a healthy profit margin), show a low/typical/high range, and explain "
+              "the reasoning in plain language so the owner can defend the number. Note where a "
+              "local market check would sharpen it. Do not pretend to know local rates you weren't given."),
+}
+
+
+def build_prompt(kind: str, details: str) -> str:
+    """Return the Director instruction for a money task. Raises KeyError on an unknown kind."""
+    _, instruction = EARN_KINDS[kind]
+    details = (details or "").strip()
+    given = f"\n\nHere are the details the owner gave:\n{details}" if details else (
+        "\n\nThe owner gave no details yet — ask for the 3-4 most important specifics you need, "
+        "then show a filled-in example using clearly-marked placeholders.")
+    return (
+        "You are helping the business owner make money. " + instruction + given +
+        "\n\nWrite the finished text, ready to copy and send. No preamble, no 'here is' — just the "
+        "deliverable. Keep it tight and professional. Use plain formatting that pastes cleanly.")
+
+
+def kinds() -> list[dict]:
+    """For the phone UI: the pickable money tasks."""
+    return [{"kind": k, "label": label} for k, (label, _) in EARN_KINDS.items()]
