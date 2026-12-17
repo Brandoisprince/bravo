@@ -23,3 +23,4 @@ Each item is covered by the test suite (`make test`) unless marked otherwise.
 | Native Windows install (no WSL), one-file installer, launchers | install_bravo.py | Linux-tested; Windows paths reviewed, not yet run on Windows |
 | Scan-to-connect: QR code in terminal + /connect page (this PC only) | web.py | test_connect_page_*, test_terminal_qr |
 | Desktop icon, start-now prompt, START HERE guide | install_bravo.py | Linux-tested |
+| API key setup in the browser, live-validated, no restart | web.py /setkey, config.save_api_key | test_api_key_setup_from_computer_page |

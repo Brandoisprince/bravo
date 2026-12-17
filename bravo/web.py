@@ -10,8 +10,8 @@ queued and decided with buttons on the page.
 from __future__ import annotations
 
 import hmac
-import os
 import itertools
+import os
 import json
 import queue
 import secrets
@@ -20,11 +20,12 @@ import threading
 import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any, Callable
 
 from .approvals import apply_decision
 from .briefing import briefing
-from .config import Settings
+from .config import Settings, has_credentials, save_api_key
 from .director import director_turn, status_text
 from .llm import LLM, AnthropicLLM
 from .orchestrator import Orchestrator, queue_approver
@@ -76,16 +77,43 @@ def qr_svg(text: str) -> str:
         return ""
 
 
-def connect_page(phone_url: str) -> str:
+def check_key(key: str, model: str) -> str:
+    """Returns '' if the key works, else a plain-English problem."""
+    import anthropic
+    try:
+        anthropic.Anthropic(api_key=key, max_retries=1, timeout=20).models.retrieve(model)
+        return ""
+    except anthropic.AuthenticationError:
+        return "Anthropic says this key isn't valid. Copy it again from console.anthropic.com."
+    except anthropic.PermissionDeniedError:
+        return "The key works but has no access to this model yet (check billing at console.anthropic.com)."
+    except anthropic.APIConnectionError:
+        return "Couldn't reach Anthropic. Check this computer's internet connection."
+    except Exception as e:  # noqa: BLE001
+        return f"Unexpected problem: {type(e).__name__}: {str(e)[:200]}"
+
+
+KEY_FORM = """<div style="background:#161b22;border:1px solid #f0883e;border-radius:14px;padding:20px;max-width:560px;margin:0 auto 20px;text-align:left">
+<h2 style="margin-top:0">Step 1: give BRAVO its API key</h2>
+<p>Get it at <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> &rarr; API Keys &rarr; Create Key. Copy it, paste it here.</p>
+<form method="post" action="/setkey"><input type="hidden" name="k" value="@@TOKEN@@">
+<input name="api_key" placeholder="sk-ant-..." autocomplete="off" style="box-sizing:border-box;width:100%;padding:12px;border-radius:10px;border:1px solid #30363d;background:#0d1117;color:#e6edf3;font-size:16px">
+<button style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#58a6ff;font-weight:700;font-size:16px">Save and test key</button></form>
+@@MSG@@<p style="color:#8b949e;font-size:14px">It's saved only on this computer, in the .env file.</p></div>"""
+
+
+def connect_page(phone_url: str, need_key: bool = False, token: str = "", msg: str = "") -> str:
     """Shown on the computer only: a big QR code for the phone's camera."""
     import html
     u = html.escape(phone_url)
+    top = KEY_FORM.replace("@@TOKEN@@", token).replace("@@MSG@@", msg) if need_key else msg
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>Connect your phone to BRAVO</title>
 <style>body{{background:#0d1117;color:#e6edf3;font:18px/1.5 -apple-system,"Segoe UI",sans-serif;text-align:center;padding:30px}}
 .qr{{background:#fff;display:inline-block;padding:18px;border-radius:16px;margin:20px}}.qr svg{{width:320px;height:320px}}
 code{{background:#161b22;padding:6px 10px;border-radius:8px;word-break:break-all;display:inline-block;max-width:90%}}
 ol{{text-align:left;display:inline-block}}a{{color:#58a6ff}}</style></head><body>
 <h1>BRAVO is running</h1>
+{top}
 <ol><li>Make sure your phone is on the <b>same Wi-Fi</b> as this computer.</li>
 <li>Open your phone's <b>Camera</b> and point it at this code. Tap the link that pops up.</li>
 <li>On iPhone: tap <b>Share</b> &rarr; <b>Add to Home Screen</b>. BRAVO is now an app icon.</li></ol>
@@ -173,8 +201,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/connect":  # contains the key: this computer only
                 if self.client_address[0] not in ("127.0.0.1", "::1"):
                     return self._send(403, b"open /connect on the computer running BRAVO", "text/plain")
-                return self._send(200, connect_page(phone_url or f"http://127.0.0.1:{self.server.server_port}/#key={token}").encode(),
-                                  "text/html; charset=utf-8")
+                return self._send(200, self._connect().encode(), "text/html; charset=utf-8")
             if not path.startswith("/api/") or not self._authed():
                 return None if path.startswith("/api/") else self._send(404, b"not found", "text/plain")
             store = Store(settings.db_path)
@@ -187,6 +214,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                                    for o in store.objectives(30)],
                     "chat": store.chat_history(40),
                     "busy": [j for j in jobs.jobs.values() if j["status"] in ("queued", "running")],
+                    "has_key": has_credentials(),
                 })
             if path.startswith("/api/job/"):
                 job = jobs.jobs.get(int(path.rsplit("/", 1)[1] or 0))
@@ -196,7 +224,34 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"report": (o or {}).get("result") or "No report yet."})
             return self._json({"error": "not found"}, 404)
 
+        def _connect(self, msg: str = "") -> str:
+            url = phone_url or f"http://127.0.0.1:{self.server.server_port}/#key={token}"
+            return connect_page(url, need_key=not has_credentials(), token=token, msg=msg)
+
+        def _setkey(self) -> None:
+            """Save the API key from the form on /connect (this computer only)."""
+            from urllib.parse import parse_qs
+            if self.client_address[0] not in ("127.0.0.1", "::1"):
+                return self._send(403, b"forbidden", "text/plain")
+            n = int(self.headers.get("Content-Length") or 0)
+            form = parse_qs(self.rfile.read(min(n, MAX_BODY)).decode("utf-8", "replace"))
+            if not hmac.compare_digest(form.get("k", [""])[0].encode(), token.encode()):
+                return self._send(403, b"forbidden", "text/plain")
+            key = "".join(form.get("api_key", [""])[0].split())
+            if not key.startswith("sk-ant-"):
+                msg = '<p style="color:#f85149">That doesn\'t look like an Anthropic key (they start with sk-ant-).</p>'
+                return self._send(200, self._connect(msg).encode(), "text/html; charset=utf-8")
+            problem = check_key(key, settings.model)
+            if problem:
+                msg = f'<p style="color:#f85149">{problem}</p>'
+                return self._send(200, self._connect(msg).encode(), "text/html; charset=utf-8")
+            save_api_key(settings.env_path or Path(".env").resolve(), key)
+            msg = '<p style="color:#3fb950;font-size:20px">&#10003; Key saved and working. BRAVO can think now.</p>'
+            return self._send(200, self._connect(msg).encode(), "text/html; charset=utf-8")
+
         def do_POST(self) -> None:
+            if self.path.split("?", 1)[0] == "/setkey":
+                return self._setkey()
             if not self._authed():
                 return
             try:
@@ -300,6 +355,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
 <div id="keybox"><p>Paste the key from the link <code>bravo web</code> printed on your computer.</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
+<div id="nokey" style="display:none;background:#3d2a12;color:#f0c58a;padding:10px 14px;font-size:14px">BRAVO has no API key yet, so it can't think. On the computer, open the BRAVO page that popped up and paste your key in the box at the top.</div>
 <main>
 <section id="chat" class="on"><div id="msgs"></div></section>
 <section id="brief"><div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div></section>
@@ -328,7 +384,7 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
 async function refresh(){try{const s=await api("/api/state");
- $("state").textContent=s.busy.length?"working…":"online";
+ $("state").textContent=s.busy.length?"working…":"online";$("nokey").style.display=s.has_key?"none":"block";
  $("briefx").textContent=s.brief;$("statusx").textContent=s.status;
  $("nb").innerHTML=s.approvals.length?'<span class="badge">'+s.approvals.length+"</span>":"";
  const a=$("apps");a.textContent="";if(!s.approvals.length)a.appendChild(el("div","empty","Nothing waiting for you."));

@@ -40,3 +40,11 @@
 - Risk: packages without 3.15 wheels would make the install fail. Installer now
   prefers binary wheels and, on Windows, falls back automatically to Python 3.13/3.12
   (installing 3.13 via `py install 3.13` if needed) and retries.
+
+## v0.4: first Windows install succeeded; key setup in the browser
+- Real-world result: installer ran on the owner's Dell (Python 3.15), packages
+  installed. Owner got stuck at the hidden API-key prompt ("can't type anything").
+- Fix: /connect (this PC only) shows a "paste your API key" box when none is set,
+  validates it live against the API, writes .env, and applies it without a restart.
+  Protected by the page key + loopback-only check. The phone shows a banner until a key exists.
+- Installer hides pip's noisy warnings unless the install fails, and explains the hidden prompt.

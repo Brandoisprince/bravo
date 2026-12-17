@@ -38,6 +38,7 @@ class Settings:
     web: bool = True
     sandbox: str = "auto"
     sandbox_image: str = "bravo-sandbox:latest"
+    env_path: Path | None = None
 
     @property
     def db_path(self) -> Path:
@@ -74,9 +75,31 @@ class Settings:
             sandbox=e.get("BRAVO_SANDBOX", "auto"),
             sandbox_image=e.get("BRAVO_SANDBOX_IMAGE", "bravo-sandbox:latest"),
         )
+        s.env_path = env_file.resolve() if env_file is not None else None
         s.ensure_dirs()
         return s
 
     def ensure_dirs(self) -> None:
         for d in (self.home, self.workspace, self.reports):
             d.mkdir(parents=True, exist_ok=True)
+
+
+def has_credentials() -> bool:
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+
+
+def save_api_key(env_path: Path, key: str) -> None:
+    """Write ANTHROPIC_API_KEY into .env (creating or replacing the line) and apply it now."""
+    lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
+    out, done = [], False
+    for line in lines:
+        if line.strip().startswith("ANTHROPIC_API_KEY="):
+            if not done:
+                out.append(f"ANTHROPIC_API_KEY={key}")
+                done = True
+        else:
+            out.append(line)
+    if not done:
+        out.insert(0, f"ANTHROPIC_API_KEY={key}")
+    env_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    os.environ["ANTHROPIC_API_KEY"] = key

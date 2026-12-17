@@ -12,12 +12,16 @@ from bravo.orchestrator import queue_approver
 from bravo.web import get_token, serve
 
 
+BASE: list = []
+
+
 @pytest.fixture
 def web(settings, store, team):
     httpd = serve(settings, "127.0.0.1", 0,
                   llm_factory=lambda s, st: ScriptedLLM(settings=s, store=st, handler=team))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    BASE[:] = [base]
     key = get_token(settings)
 
     def call(path, body=None, k=key):
@@ -84,3 +88,32 @@ def test_connect_page_has_qr_for_this_computer(web):
 def test_terminal_qr():
     from bravo.web import qr_ascii
     assert "█" in qr_ascii("http://192.168.1.5:8765/#key=abc")
+
+
+def test_api_key_setup_from_computer_page(web, settings, tmp_path, monkeypatch):
+    import urllib.parse
+    from bravo import web as webmod
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    monkeypatch.setattr(webmod, "check_key", lambda key, model: "" if key.endswith("good") else "bad key")
+    settings.env_path = tmp_path / ".env"
+    settings.env_path.write_text("# settings\nANTHROPIC_API_KEY=\nBRAVO_EFFORT=high\n", encoding="utf-8")
+    assert "give BRAVO its API key" in web("/connect")
+    assert web("/api/state")["has_key"] is False
+    token = get_token(settings)
+
+    def post(key, k=token):
+        data = urllib.parse.urlencode({"k": k, "api_key": key}).encode()
+        req = urllib.request.Request(BASE[0] + "/setkey", data=data)
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.read().decode()
+
+    with pytest.raises(urllib.error.HTTPError):
+        post("sk-ant-good", k="wrong")
+    assert "start with sk-ant-" in post("hello")
+    assert "bad key" in post("sk-ant-nope")
+    assert "Key saved and working" in post("  sk-ant-good \n")
+    text = settings.env_path.read_text(encoding="utf-8")
+    assert "ANTHROPIC_API_KEY=sk-ant-good" in text and "BRAVO_EFFORT=high" in text
+    assert web("/api/state")["has_key"] is True
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
