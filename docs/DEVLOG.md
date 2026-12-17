@@ -276,3 +276,9 @@ as "lesson" memories so the agents learn from them.
 - So tapping "🤖 BRAVO do it" on the phone, then walking away, ends with the answer on the
   computer screen — no need to watch the phone. Failures pop too ("Couldn't finish: …").
 - Covered by test_todo (success, opt-out, and error paths).
+
+## Build 49: "BRAVO do it" ticks the task off when it's done
+- Jobs.submit(todo=<id>) remembers which to-do item a job came from; on success,
+  Jobs._finish_todo marks it complete. /api/todo/do passes the id.
+- Full loop now: tap "BRAVO do it" -> BRAVO works -> answer pops on the PC -> task auto-ticked.
+- A failed task stays on the list (nothing lost). Covered by test_todo.

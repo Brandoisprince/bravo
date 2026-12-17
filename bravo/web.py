@@ -401,13 +401,23 @@ class Jobs:
             m["done"].append("Free thinking")
         self._marathon_save(m)
 
-    def submit(self, kind: str, text: str, notify: bool = False) -> int:
+    def submit(self, kind: str, text: str, notify: bool = False, todo: int | None = None) -> int:
         jid = next(self.ids)
         self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "queued",
                           "log": [], "result": None, "error": None, "created": time.time(),
-                          "notify": notify}
+                          "notify": notify, "todo": todo}
         self.q.put(jid)
         return jid
+
+    def _finish_todo(self, job: dict) -> None:
+        """If this job came from a to-do item and it succeeded, tick that item off."""
+        tid = job.get("todo")
+        if not tid or job.get("status") != "done":
+            return
+        try:
+            Store(self.settings.db_path).complete_todo(int(tid))
+        except Exception:  # noqa: BLE001  — ticking the box must never break the job
+            pass
 
     def _maybe_notify(self, job: dict) -> None:
         """When a task was launched with 'pop it on the PC when done', do that now."""
@@ -563,6 +573,7 @@ class Jobs:
                         raise
                 if not job.get("cancel"):
                     job["status"] = "done"
+                    self._finish_todo(job)
                     self._maybe_notify(job)
             except Exception as e:  # reported to the page
                 if job.get("cancel"):
@@ -930,9 +941,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     td = store.todo(int(data["id"]))
                     if not td:
                         return self._json({"message": "That task is gone."})
-                    # pop the answer on the PC screen when it's done (default on)
+                    # pop the answer on the PC screen when it's done, and tick the task off (default on)
                     pop = data.get("pop", True)
-                    return self._json({"job": jobs.submit("do", td["text"], notify=bool(pop))})
+                    return self._json({"job": jobs.submit("do", td["text"],
+                                                          notify=bool(pop), todo=int(td["id"]))})
                 return self._json({"error": "unknown"}, 400)
             if path == "/api/say":  # pop any message on the PC screen from the phone
                 from . import pc

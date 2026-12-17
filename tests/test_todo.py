@@ -81,6 +81,24 @@ def test_bravo_do_it_hands_the_task_to_the_team(web):
     assert web("/api/todo/do", {"id": 99999})["message"] == "That task is gone."
 
 
+def test_do_it_ticks_the_task_off_when_it_succeeds(web, store):
+    tid = web("/api/todo/add", {"text": "Make a slugify helper"})["id"]
+    assert store.todo(tid)["done"] == 0
+    wait(web, web("/api/todo/do", {"id": tid})["job"])
+    assert store.todo(tid)["done"] == 1          # done automatically once BRAVO finished it
+
+
+def test_finish_todo_leaves_a_failed_task_open(settings):
+    from bravo.web import Jobs
+    jobs = Jobs(settings)
+    store = __import__("bravo.store", fromlist=["Store"]).Store(settings.db_path)
+    tid = store.add_todo("something")
+    jobs._finish_todo({"todo": tid, "status": "error"})
+    assert store.todo(tid)["done"] == 0          # a failed task stays on the list
+    jobs._finish_todo({"todo": tid, "status": "done"})
+    assert store.todo(tid)["done"] == 1
+
+
 def test_finished_task_pops_on_the_pc(settings, monkeypatch):
     """A job submitted with notify=True fires the PC pop-up with its result when it lands."""
     from bravo.web import Jobs

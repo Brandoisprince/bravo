@@ -1,6 +1,6 @@
 {
-  "build": 48,
-  "installer": "BRAVO-install-48.py",
-  "sha256": "5653e66d5f6d1741cfd370eb0d348fc2182df05c1cb232f9e43cc0e4e6974575",
-  "notes": "BRAVO do it pops the answer on the PC screen when the task finishes"
+  "build": 49,
+  "installer": "BRAVO-install-49.py",
+  "sha256": "9397d5df68488e93ca2b443632b854715d6302a1d9e2ebccf7ca18f425318c15",
+  "notes": "BRAVO do it now ticks the task off automatically when it finishes"
 }
