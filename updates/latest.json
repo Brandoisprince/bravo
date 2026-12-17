@@ -1,6 +1,6 @@
 {
-  "build": 25,
-  "installer": "BRAVO-install-25.py",
-  "sha256": "f338eda7d800a7a4c916870931a5637c6555a70ad7789592fdef47933a18c103",
-  "notes": "Phone screen refreshes itself after updates; faster replies from the free brain"
+  "build": 26,
+  "installer": "BRAVO-install-26.py",
+  "sha256": "51bc10f3f64cdfffe42cfa8ac669f76f438b2abaa4214992c9107742673c8713",
+  "notes": "BRAVO app icon for your iPhone home screen"
 }
