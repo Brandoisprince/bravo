@@ -79,3 +79,27 @@ def test_bravo_do_it_hands_the_task_to_the_team(web):
     job = wait(web, jid)
     assert job["status"] in ("done", "error")
     assert web("/api/todo/do", {"id": 99999})["message"] == "That task is gone."
+
+
+def test_finished_task_pops_on_the_pc(settings, monkeypatch):
+    """A job submitted with notify=True fires the PC pop-up with its result when it lands."""
+    from bravo.web import Jobs
+
+    popped = []
+    import bravo.pc as pcmod
+    monkeypatch.setattr(pcmod, "act", lambda action, text="": popped.append((action, text)) or "ok")
+
+    jobs = Jobs(settings)
+    job = {"id": 1, "kind": "do", "input": "Tidy the notes", "status": "done",
+           "result": "All tidy.", "notify": True}
+    jobs._maybe_notify(job)
+    assert popped == [("notify", "Done: Tidy the notes\nAll tidy.")]
+
+    popped.clear()
+    jobs._maybe_notify({"id": 2, "kind": "do", "input": "x", "status": "done", "notify": False})
+    assert popped == []   # not asked for -> no pop
+
+    popped.clear()
+    jobs._maybe_notify({"id": 3, "kind": "do", "input": "Risky", "status": "error",
+                        "error": "boom", "notify": True})
+    assert popped == [("notify", "Couldn't finish: Risky\nboom")]

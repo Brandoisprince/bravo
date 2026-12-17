@@ -401,12 +401,28 @@ class Jobs:
             m["done"].append("Free thinking")
         self._marathon_save(m)
 
-    def submit(self, kind: str, text: str) -> int:
+    def submit(self, kind: str, text: str, notify: bool = False) -> int:
         jid = next(self.ids)
         self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "queued",
-                          "log": [], "result": None, "error": None, "created": time.time()}
+                          "log": [], "result": None, "error": None, "created": time.time(),
+                          "notify": notify}
         self.q.put(jid)
         return jid
+
+    def _maybe_notify(self, job: dict) -> None:
+        """When a task was launched with 'pop it on the PC when done', do that now."""
+        if not job.get("notify"):
+            return
+        from . import pc
+        task = (job.get("input") or "").strip()
+        failed = job.get("status") == "error"
+        verb = "Couldn't finish" if failed else "Done"
+        head = (verb + ": " + task) if task else (verb + ".")
+        body = (job.get("error") or "") if failed else str(job.get("result") or "Done.")
+        try:
+            pc.act("notify", (head + "\n" + body)[:220])
+        except Exception:  # noqa: BLE001  — a missing screen must never break the job
+            pass
 
     def _llm(self, store: Store, force_local: bool = False) -> LLM:
         from . import local
@@ -547,6 +563,7 @@ class Jobs:
                         raise
                 if not job.get("cancel"):
                     job["status"] = "done"
+                    self._maybe_notify(job)
             except Exception as e:  # reported to the page
                 if job.get("cancel"):
                     return  # already marked stopped
@@ -561,6 +578,7 @@ class Jobs:
                 else:
                     msg = f"{type(e).__name__}: {e}"
                 job["status"], job["error"] = "error", msg
+                self._maybe_notify(job)
                 traceback.print_exc()
                 try:  # learn from it: agents see lessons when they search memory
                     Store(self.settings.db_path).remember(
@@ -912,7 +930,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     td = store.todo(int(data["id"]))
                     if not td:
                         return self._json({"message": "That task is gone."})
-                    return self._json({"job": jobs.submit("do", td["text"])})
+                    # pop the answer on the PC screen when it's done (default on)
+                    pop = data.get("pop", True)
+                    return self._json({"job": jobs.submit("do", td["text"], notify=bool(pop))})
                 return self._json({"error": "unknown"}, 400)
             if path == "/api/say":  # pop any message on the PC screen from the phone
                 from . import pc

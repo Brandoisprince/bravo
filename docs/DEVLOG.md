@@ -269,3 +269,10 @@ as "lesson" memories so the agents learn from them.
   curls the latest installer to %TEMP% and runs it (py, falling back to python), keeping key/memory.
 - release/build.py publishes it to updates/BRAVO-Update.bat for a permanent raw-GitHub link.
   Covered by test_release.
+
+## Build 48: "BRAVO do it" pops the answer on the PC screen when it's done
+- Jobs.submit takes notify=True; when such a job finishes (or fails), Jobs._maybe_notify pops
+  the result on the PC via pc.act("notify", ...). /api/todo/do defaults pop=True.
+- So tapping "🤖 BRAVO do it" on the phone, then walking away, ends with the answer on the
+  computer screen — no need to watch the phone. Failures pop too ("Couldn't finish: …").
+- Covered by test_todo (success, opt-out, and error paths).
