@@ -24,7 +24,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP_DIRS = {"updates", ".git", ".venv", "data", "dist", "__pycache__", ".pytest_cache"}
+SKIP_DIRS = {"updates", "img", ".git", ".venv", "data", "dist", "__pycache__", ".pytest_cache"}
 SKIP_FILES = {".env"}
 
 
