@@ -89,3 +89,16 @@ def test_write_pitch_runs_a_job_and_saves_it(web, settings):
     assert (settings.documents / job["doc"]).exists()
     assert "ready" in (job.get("ready") or "").lower()
     assert web("/api/lead/pitch", {"id": 99999})["message"] == "That lead is gone."
+
+
+def test_morning_money_nudge(store):
+    from bravo import morning
+    assert morning.money_nudge(store) == ""          # nothing to chase, no line
+    store.add_todo("call supplier")
+    a = store.add_lead("Joe's Pizza")
+    store.set_lead_status(a, "replied")
+    store.add_lead("Dave's Garage")                  # stays 'new'
+    msg = morning.money_nudge(store)
+    assert "1 lead replied — follow up" in msg and "1 new lead to pitch" in msg and "1 to-do" in msg
+    # and it rides along in the full brief, without disturbing the quiet-night logic
+    assert msg in morning.compose(store)

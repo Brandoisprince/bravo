@@ -325,6 +325,13 @@ class Jobs:
         from . import morning, pc
         if morning.due(store):
             text = morning.make(store)
+            # a short money nudge on the PC screen so the owner chases leads/tasks without the phone
+            nudge = morning.money_nudge(store)
+            if nudge:
+                try:
+                    pc.act("notify", "☀️ Good morning. " + nudge)
+                except Exception:  # noqa: BLE001
+                    pass
             if morning.speak_on_pc():
                 try:
                     pc.act("speak", text[:1500])

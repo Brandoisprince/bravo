@@ -370,3 +370,15 @@ as "lesson" memories so the agents learn from them.
   invoices, ads, proposals, client pitches, authorized bug-bounty reports, saved as files),
   the Leads & pipeline tracker, and talk-to-the-PC; plus the one-click BRAVO-Update.bat.
 - Full suite green (164), privacy guard clean, public-safe guard clean.
+
+## Build 60: daily morning money nudge (Continuous Evolution cycle)
+- OBSERVE/THINK/PLAN: owner's priority is money; the pipeline existed but nothing surfaced it
+  daily — the owner had to open the app to remember to follow up.
+- BUILD: morning.money_nudge(store) builds a short "To chase today: N replied — follow up,
+  N new leads, N to-dos" line. Added to the morning brief, and morning_tick now pops it on the
+  PC screen ("☀️ Good morning. …") so the owner is nudged without the phone. Silent when nothing.
+- VERIFY: full suite 165 passing; test_leads covers the nudge text and that it rides in compose()
+  without touching the quiet-night logic; existing morning tests still green.
+- Docs: added CHANGELOG.md; README already current.
+- Backlog (next highest-value): (1) one-tap "mark sent" that advances a lead to contacted when a
+  pitch is written+copied; (2) PDF export of saved money docs; (3) a weekly pipeline recap.

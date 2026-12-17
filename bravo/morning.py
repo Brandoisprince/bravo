@@ -73,10 +73,32 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         parts.append(f"{n} thing{'s' * (n > 1)} waiting for your OK in Approvals.")
     if not (thoughts or found or done or running or waiting or alerts):
         parts.append("Quiet night: nothing new. Turn on free thinking in the Mind tab and I'll have something for you tomorrow.")
+    money = money_nudge(store)
+    if money:
+        parts.append(money)
     if pc_line:
         parts.append(pc_line)
     parts.append("Question for you: " + random.Random(int(now // 86400)).choice(QUESTIONS))
     return "\n\n".join(parts)
+
+
+def money_nudge(store: Store) -> str:
+    """A short money-to-chase line for today: leads to follow up and open tasks. '' if nothing."""
+    try:
+        counts = store.lead_counts()
+        todos = len(store.todos())
+    except Exception:  # noqa: BLE001  — a brief must never fail on an optional line
+        return ""
+    bits = []
+    if counts.get("replied"):
+        n = counts["replied"]
+        bits.append(f"{n} lead{'s' * (n > 1)} replied — follow up")
+    if counts.get("new"):
+        n = counts["new"]
+        bits.append(f"{n} new lead{'s' * (n > 1)} to pitch")
+    if todos:
+        bits.append(f"{todos} to-do{'s' * (todos > 1)}")
+    return "To chase today: " + ", ".join(bits) + "." if bits else ""
 
 
 def pc_line() -> str:

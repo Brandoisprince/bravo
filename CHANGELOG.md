@@ -1,0 +1,30 @@
+# Changelog
+
+Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
+Every build has a unique number; installs self-update from `updates/`.
+
+## 60 — daily morning money nudge
+A short "To chase today" line (leads that replied, new leads, open to-dos) in the morning brief,
+and a morning pop-up on the PC screen so you chase the money without opening the phone.
+
+## 57–58 — Leads & pipeline
+Add a business that needs a website; BRAVO writes the pitch and tracks it new→contacted→replied→won,
+with a summary that flags who replied (hottest leads).
+
+## 52–55 — Money tab + sleek redesign
+Estimates, invoices, ads, proposals, client pitches and authorized bug-bounty reports from a few
+details; auto-filled from your saved business info; saved as files on the PC. Full visual refresh.
+
+## 45–51 — Talk to the PC + to-do task-completer
+Pop messages on the PC screen; a to-do list where "BRAVO do it" completes a task, pops the answer
+on the PC and ticks it off. One-click `BRAVO-Update.bat`. Installer confirms on screen.
+
+## ≤44
+Agent team, memory, personality, council, mind, frontier scan, PC control, fleet, shared brain,
+security watch, encryption/vault, cyber lab, marathon, morning brief, voice, self-update.
+See docs/DEVLOG.md.
+
+## Known limitations (not verified on real Windows hardware from the build environment)
+- PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
+  exercised by tests with stubs, not on live hardware here.
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).

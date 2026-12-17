@@ -1,6 +1,6 @@
 {
-  "build": 59,
-  "installer": "BRAVO-install-59.py",
-  "sha256": "13fd6673b76b6a8d9e8ff8dd58ea726481db858df2324e718126d37e52e2cec8",
-  "notes": "Docs refreshed for the new Money, Leads, To-do and talk-to-PC features"
+  "build": 60,
+  "installer": "BRAVO-install-60.py",
+  "sha256": "9cd3b0700094f828e26d04c6275e41350854a34d09990522eff7512674119e86",
+  "notes": "Daily morning nudge: BRAVO reminds you on the PC which leads to follow up and tasks to do"
 }
