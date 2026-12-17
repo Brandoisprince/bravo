@@ -20,7 +20,7 @@ def feed(monkeypatch):
             pass
 
         def do_GET(self):
-            body = files.get(self.path)
+            body = files.get(self.path.split("?")[0])
             self.send_response(200 if body is not None else 404)
             self.end_headers()
             self.wfile.write(body or b"")

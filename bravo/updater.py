@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 import sys
 import urllib.request
 from pathlib import Path
@@ -45,7 +46,9 @@ def check(url: str | None = None) -> dict | None:
     url = url if url is not None else feed_url()
     if not url:
         return None
-    info = json.loads(_get(url, timeout=10))
+    # a unique ?t= skips GitHub's 5-minute cache, so a new build is seen right away
+    fresh = url + ("&" if "?" in url else "?") + f"t={int(time.time())}"
+    info = json.loads(_get(fresh, timeout=10))
     build = int(info["build"])
     if build <= BUILD:
         return None
