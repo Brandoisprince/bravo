@@ -171,10 +171,12 @@ class Updates:
             threading.Timer(1.5, self.server_ref[0].shutdown).start()
         return f"Updating to build {self.info['build']}. BRAVO will be back in a minute or two."
 
-    def start_auto(self, every_seconds: int = 6 * 3600) -> None:
+    def start_auto(self, every_seconds: int = 6 * 3600, first_after: int = 120) -> None:
         def loop() -> None:
+            wait = first_after  # check soon after the PC starts, then every 6 h
             while True:
-                time.sleep(every_seconds)
+                time.sleep(wait)
+                wait = every_seconds
                 try:
                     self.state(force=True)
                     auto = os.environ.get("BRAVO_AUTO_UPDATE", "on").lower() not in ("off", "0", "no", "false")
