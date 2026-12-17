@@ -125,6 +125,66 @@ ol{{text-align:left;display:inline-block}}a{{color:#58a6ff}}</style></head><body
 <p style="color:#8b949e">Keep the black BRAVO window open while you use it.</p></body></html>"""
 
 
+class Updates:
+    """Checks the update feed (cached) and applies updates when asked or when idle."""
+
+    def __init__(self, settings: Settings, jobs: "Jobs", server_ref: list):
+        self.settings, self.jobs, self.server_ref = settings, jobs, server_ref
+        self.info: dict | None = None
+        self.error = ""
+        self.checked = 0.0
+        self.status = "idle"
+
+    def state(self, force: bool = False) -> dict:
+        from . import updater
+        if updater.feed_url() and (force or time.time() - self.checked > 600):
+            self.checked = time.time()
+            try:
+                self.info, self.error = updater.check(), ""
+            except Exception as e:  # noqa: BLE001 - offline is normal
+                self.error = f"couldn't check for updates ({type(e).__name__})"
+        return {"current": BUILD, "available": self.info, "error": self.error,
+                "status": self.status, "feed": bool(updater.feed_url())}
+
+    def busy(self) -> bool:
+        return any(j["status"] in ("queued", "running") for j in self.jobs.jobs.values())
+
+    def apply(self) -> str:
+        from . import updater
+        if self.status == "updating":
+            return "Already updating."
+        if not self.info:
+            self.state(force=True)
+        if not self.info:
+            return self.error or f"You're on the newest build ({BUILD})."
+        if self.busy():
+            return "BRAVO is in the middle of a job. Try again when it's finished."
+        self.status = "updating"
+        try:
+            path = updater.download(self.info, self.settings)
+            updater.launch_installer(path, self.settings)
+        except Exception as e:  # noqa: BLE001
+            self.status = "idle"
+            return f"Update failed: {e}"
+        print(f"updating to build {self.info['build']}; stopping so the installer can work")
+        if self.server_ref:
+            threading.Timer(1.5, self.server_ref[0].shutdown).start()
+        return f"Updating to build {self.info['build']}. BRAVO will be back in a minute or two."
+
+    def start_auto(self, every_seconds: int = 6 * 3600) -> None:
+        def loop() -> None:
+            while True:
+                time.sleep(every_seconds)
+                try:
+                    self.state(force=True)
+                    auto = os.environ.get("BRAVO_AUTO_UPDATE", "on").lower() not in ("off", "0", "no", "false")
+                    if auto and self.info and not self.busy():
+                        print(self.apply())
+                except Exception:  # noqa: BLE001
+                    traceback.print_exc()
+        threading.Thread(target=loop, daemon=True).start()
+
+
 class Jobs:
     """One worker thread; each job gets its own DB connection and orchestrator."""
 
@@ -175,7 +235,8 @@ class Jobs:
                 traceback.print_exc()
 
 
-def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""):
+def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = "",
+                 updates: "Updates | None" = None):
     class Handler(BaseHTTPRequestHandler):
         server_version = f"BRAVO/{BUILD}"
 
@@ -233,6 +294,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     "has_key": has_credentials(),
                     "build": BUILD,
                 })
+            if path == "/api/update":
+                return self._json(updates.state() if updates else {"feed": False})
             if path.startswith("/api/job/"):
                 job = jobs.jobs.get(int(path.rsplit("/", 1)[1] or 0))
                 return self._json(job or {"error": "no such job"}, 200 if job else 404)
@@ -281,6 +344,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if not text:
                     return self._json({"error": "empty message"}, 400)
                 return self._json({"job": jobs.submit("chat" if path == "/api/chat" else "do", text)})
+            if path == "/api/update":
+                return self._json({"message": updates.apply() if updates else "Updates unavailable."})
             if path == "/api/shutdown":
                 if self.client_address[0] not in ("127.0.0.1", "::1"):
                     return self._json({"error": "only from this computer"}, 403)
@@ -307,7 +372,11 @@ def serve(settings: Settings, host: str = "0.0.0.0", port: int = 8765,
           phone_url: str = "") -> ThreadingHTTPServer:
     token = get_token(settings)
     jobs = Jobs(settings, llm_factory)
-    httpd = _Server((host, port), make_handler(settings, token, jobs, phone_url))
+    server_ref: list = []
+    updates = Updates(settings, jobs, server_ref)
+    httpd = _Server((host, port), make_handler(settings, token, jobs, phone_url, updates))
+    server_ref.append(httpd)
+    httpd.updates = updates  # type: ignore[attr-defined]
     httpd.daemon_threads = True
     return httpd
 
@@ -366,6 +435,7 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
             webbrowser.open(connect)
         return
     httpd.RequestHandlerClass.jobs.start_scheduler()  # type: ignore[attr-defined]
+    httpd.updates.start_auto()  # type: ignore[attr-defined]
     print("\n  BRAVO is running.\n")
     if not local:
         print("  Scan this with your phone's camera (same Wi-Fi):\n")
@@ -422,6 +492,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
 <div id="keybox"><p>Paste the key from the link <code>bravo web</code> printed on your computer.</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
+<div id="upd" style="display:none;background:#12324d;color:#cfe6ff;padding:10px 14px;font-size:14px"></div>
 <div id="nokey" style="display:none;background:#3d2a12;color:#f0c58a;padding:10px 14px;font-size:14px">BRAVO has no API key yet, so it can't think. On the computer, open the BRAVO page that popped up and paste your key in the box at the top.</div>
 <main>
 <section id="chat" class="on"><div id="msgs"></div></section>
@@ -473,10 +544,18 @@ async function refresh(){try{const s=await api("/api/state");
   else lastJob=job;}
  renderChat(s.chat,lastJob);
 }catch(e){$("state").textContent=e.message=="key"?"needs key":"offline — is bravo web running?";}}
+let updChecked=0;
+async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Date.now();
+ try{const u=await api("/api/update");const b=$("upd");b.textContent="";
+  if(u.status=="updating"){b.style.display="block";b.textContent="Updating BRAVO… it will be back in a minute or two.";return;}
+  if(u.available){b.style.display="block";b.appendChild(el("span",null,"New BRAVO build "+u.available.build+" is ready (you have "+u.current+"). "));
+   const x=el("button","btn",'Update now');x.style.cssText="padding:6px 12px;margin-left:6px";
+   x.onclick=async()=>{x.disabled=true;const r=await api("/api/update",{});b.textContent=r.message;};b.appendChild(x);}
+  else b.style.display="none";}catch(e){}}
 async function showReport(id){const r=await api("/api/report/"+id);$("reportbox").style.display="block";$("report").textContent=r.report;$("reportbox").scrollIntoView();}
 async function decide(id,ok){const r=await api("/api/decide",{id:id,approve:ok});alert(r.message.slice(0,600));refresh();}
 async function send(kind){const t=$("box").value.trim();if(!t)return;$("box").value="";
  const r=await api(kind=="do"?"/api/do":"/api/chat",{text:t});pending=r.job;lastJob=null;refresh();}
 $("box").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send("chat");}});
-if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,2000);
+if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,2000);setInterval(checkUpdate,5000);checkUpdate();
 </script></body></html>"""

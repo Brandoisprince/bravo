@@ -89,3 +89,15 @@
   rebuilds it if half-deleted; recognises locked-file errors and gives the real fix
   instead of trying another Python.
 - Lesson recorded: background mode + in-place updates need an explicit stop step.
+
+## Build 9: self-update
+- Owner: "I wish it could update automatically" (emailing installers is the bottleneck).
+- `bravo/updater.py`: reads an update feed (latest.json: build, installer, sha256),
+  downloads, verifies the SHA-256 (mismatch = nothing runs), launches the installer
+  with the base Python (outside the .venv it replaces) in unattended `--yes` mode, and
+  steps aside. Installer stops BRAVO, updates, self-tests, restarts it windowless.
+- Phone: "New build N is ready · Update now" banner. Server checks every 6 h and
+  auto-updates when idle (BRAVO_AUTO_UPDATE=on by default).
+- Verified end-to-end here: build 9 -> 10 via the phone API in ~20 s, no human steps.
+- Missing piece: a public place to host the feed (planned: a GitHub repo); the feed
+  address gets baked into the next build as updater.DEFAULT_FEED.
