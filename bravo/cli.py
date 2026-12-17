@@ -19,6 +19,7 @@ import platform
 import shutil
 import sys
 import time
+from pathlib import Path
 
 from . import sandbox
 from .approvals import apply_decision, interactive_approver
@@ -149,6 +150,24 @@ def update_now(settings, check=None, download=None, launch=None) -> int:
     return 0
 
 
+def _restore(settings: Settings, file: str) -> int:
+    """Recovery on a new (or repaired) PC: the backup file + the recovery code written on paper."""
+    import getpass
+    from . import vault
+    code = getpass.getpass("Recovery code (letters and numbers, dashes optional; it won't show): ")
+    try:
+        info = vault.verify_backup(Path(file), code)
+        print(f"✓ Code and backup check out: {info['files']} files"
+              + (", post-quantum protected." if info["pq"] else "."))
+        if input("Restore now? Your current data folder is moved aside, not deleted. [y/N] ").strip().lower() != "y":
+            return 1
+        print(vault.restore(Path(file), code, settings))
+        return 0
+    except vault.VaultError as e:
+        print(f"✗ {e}")
+        return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="bravo", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -174,16 +193,34 @@ def main(argv: list[str] | None = None) -> int:
     wb.add_argument("--local", action="store_true", help="only this computer, not the home network")
     wb.add_argument("--port", type=int, default=8765)
     wb.add_argument("--no-browser", action="store_true", help="don't open the QR page on this computer")
+    wb.add_argument("--wait", action="store_true", help="restarting: wait for the old BRAVO to let go of the port")
     sub.add_parser("report").add_argument("id", type=int)
     sub.add_parser("stop", help="stop a BRAVO that runs in the background")
     sub.add_parser("update", help="install the newest BRAVO build from GitHub now")
     sub.add_parser("diagnostics", help="status report to paste to Claude (secrets hidden)")
+    rs = sub.add_parser("restore", help="disaster recovery: restore an encrypted backup with your recovery code")
+    rs.add_argument("file")
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):  # never crash on a console that can't show ⚠ or ›
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
 
     settings = Settings.from_env()
+    if a.cmd == "restore":
+        return _restore(settings, a.file)
+    try:  # open the keyring with this PC's protection; finishes any pending database encryption
+        from . import vault
+        vault.unlock(settings)
+    except Exception as e:  # noqa: BLE001
+        msg = (f"BRAVO's encryption keys couldn't be opened ({type(e).__name__}: {e}).\n"
+               "If this is a new PC or a new Windows account: open a command window in the BRAVO folder and run\n"
+               "  .venv\\Scripts\\bravo restore <backup file>\nwith your recovery code. Your data was not changed.\n")
+        print("⚠ " + msg)
+        try:  # BRAVO usually runs without a window: leave the reason where the owner can find it
+            (settings.home / "VAULT-PROBLEM.txt").write_text(msg, encoding="utf-8")
+        except OSError:
+            pass
+        return 2
     store = Store(settings.db_path)
     cmd = a.cmd or "chat"
     if cmd == "version":
@@ -217,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
         print(stop_web(settings)); return 0
     if cmd == "web":
         from .web import run_web
-        run_web(settings, local=a.local, port=a.port, open_browser=not a.no_browser)
+        run_web(settings, local=a.local, port=a.port, open_browser=not a.no_browser, wait=a.wait)
         return 0
 
     interactive = cmd == "chat" or (cmd == "do" and not a.background)

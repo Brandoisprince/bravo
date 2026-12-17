@@ -88,15 +88,18 @@ def _path(settings: Settings) -> Path:
 
 
 def nodes(settings: Settings) -> list[dict]:
-    p = _path(settings)
+    """Paired PCs. Their keys are full keys to those PCs, so the file is encrypted when the vault is on."""
+    from . import vault
     try:
-        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
-    except json.JSONDecodeError:
+        text = vault.read_private(_path(settings))
+        return json.loads(text) if text else []
+    except (json.JSONDecodeError, vault.VaultError):
         return []
 
 
 def _save(settings: Settings, items: list[dict]) -> None:
-    _path(settings).write_text(json.dumps(items, indent=2), encoding="utf-8")
+    from . import vault
+    vault.write_private(_path(settings), json.dumps(items, indent=2))
 
 
 def add(settings: Settings, code: str) -> dict:

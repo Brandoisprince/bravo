@@ -3,7 +3,8 @@ name = "bravo"
 version = "1.0.0"
 description = "BRAVO: private multi-agent AI lab (v0.1 foundation)"
 requires-python = ">=3.10"
-dependencies = ["anthropic>=2,<3", "qrcode>=7.4", "psutil>=5.9"]
+dependencies = ["anthropic>=2,<3", "qrcode>=7.4", "psutil>=5.9", "pynacl>=1.5", "cryptography>=46",
+                "sqlcipher3-wheels>=0.5; python_version < '3.15'"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

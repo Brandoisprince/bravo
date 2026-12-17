@@ -90,6 +90,11 @@ def has_credentials() -> bool:
 
 def set_env_value(env_path: Path, name: str, value: str) -> None:
     """Write NAME=value into .env (creating or replacing the line) and apply it now."""
+    from . import vault
+    if vault.set_secret(name, value):  # encryption on: secrets go to the vault, never .env
+        if env_path.exists():
+            vault._strip_env(env_path, (name,))
+        return
     lines = env_path.read_text(encoding="utf-8-sig").splitlines() if env_path.exists() else []
     out, done = [], False
     for line in lines:

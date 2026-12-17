@@ -7,6 +7,20 @@ from bravo.llm import ScriptedLLM, block_text, block_tool, fake_response
 from bravo.store import Store
 
 
+@pytest.fixture(autouse=True)
+def private_keyring(tmp_path, monkeypatch):
+    """Every test gets its own empty keyring and backup folder: never the machine's real ones."""
+    from bravo import store as store_mod, vault
+    monkeypatch.setenv("BRAVO_KEYRING_DIR", str(tmp_path / "keyring"))
+    monkeypatch.setenv("BRAVO_BACKUP_DIR", str(tmp_path / "backups"))
+    monkeypatch.setenv("BRAVO_KDF_FAST", "1")
+    vault._ACTIVE[0] = None
+    store_mod.DB_KEYS.clear()
+    yield
+    vault._ACTIVE[0] = None
+    store_mod.DB_KEYS.clear()
+
+
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)

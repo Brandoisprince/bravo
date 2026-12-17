@@ -72,11 +72,23 @@ def _now() -> float:
     return time.time()
 
 
+# Database keys registered by the vault at start (resolved path -> hex key). Kept only in
+# this process's memory, never written anywhere. A path listed here opens with SQLCipher.
+DB_KEYS: dict[str, str] = {}
+
+
 class Store:
     def __init__(self, path: Path | str):
         self.path = str(path)
-        self.db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
-        self.db.row_factory = sqlite3.Row
+        key = DB_KEYS.get(str(Path(path).resolve()))
+        if key:
+            from sqlcipher3 import dbapi2 as cipher
+            self.db = cipher.connect(self.path, check_same_thread=False, isolation_level=None)
+            self.db.execute(f"PRAGMA key=\"x'{key}'\"")
+            self.db.row_factory = cipher.Row
+        else:
+            self.db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
+            self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript(SCHEMA)

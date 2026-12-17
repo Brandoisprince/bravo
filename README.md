@@ -42,6 +42,7 @@ No API key needed: on the phone, **🧠 Brain → Set up free local brain** inst
 | 🛰️ **Fleet** | Pair all your PCs with a code; see and control them from one phone. |
 | 🔗 **Shared brain** | A weak laptop thinks with your strong PC's GPU, through BRAVO's key check (Ollama is never exposed). |
 | 🛡️ **Security watch** | Read-only checks every 30 min: what uses the GPU and who started it, risky open ports, firewall, antivirus, encryption, new admins ([architecture](docs/BRAVO_SECURITY_ARCHITECTURE.md)). One-tap hardware inventory of every PC. |
+| 🔐 **Encryption** | Private files, memory database (SQLCipher) and API keys encrypted; keys outside the data, wrapped by Windows DPAPI; Argon2id recovery code; independently encrypted backups with hybrid X25519 + ML-KEM-768; key rotation and a recovery drill ([architecture](docs/BRAVO_CRYPTO_ARCHITECTURE.md)). |
 | 🔊 **Voice** | Replies read aloud on the phone; 🎤 to talk. |
 | ☀️ **Morning brief** | Every morning: overnight thoughts, findings, finished work, PC health, one question. Free, no AI call. |
 | 🧠 **Brain** | Free local model (GPU-sized), Ollama Cloud, or Claude; switch any time; automatic fallback. |

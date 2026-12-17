@@ -219,10 +219,30 @@ def run_checks(home: Path, bravo_port: int = 0, run: Runner = subprocess.run) ->
     if os.environ.get("OLLAMA_HOST", "").startswith("0.0.0.0"):
         out.append(_check("Ollama setting", "bad", "OLLAMA_HOST=0.0.0.0 opens the brain to your whole network",
                           "Remove OLLAMA_HOST from Windows environment variables, restart Ollama."))
+    out.append(encryption_check(home))
     t = talkers()
     if t:
         out.append(_check("Talking to the internet", "info", ", ".join(f"{n} ({c})" for n, c in t)))
     return out
+
+
+def encryption_check(home: Path) -> dict[str, str]:
+    from types import SimpleNamespace
+    from . import vault
+    st = vault.status()
+    if not st["enabled"]:
+        return _check("BRAVO encryption", "warn", "off: private files, memory and keys are stored unencrypted",
+                      "PC tab → 🔐 Encryption → Turn on (on the PC itself or over Tailscale).")
+    bd = vault.backups_dir(SimpleNamespace(home=home))
+    newest = max((f.stat().st_mtime for f in bd.glob("*.bravo")), default=0) if bd.exists() else 0
+    if not st["recovery_tested"]:
+        return _check("BRAVO encryption", "warn", "on, but the recovery code was never checked",
+                      "PC tab → 🔐 Encryption → Recovery drill.")
+    if time.time() - newest > 30 * 86400:
+        return _check("BRAVO encryption", "warn", "on, but the newest encrypted backup is over 30 days old",
+                      "PC tab → 🔐 Encryption → Back up now, then copy it to a USB drive.")
+    return _check("BRAVO encryption", "ok", "on" + (", memory encrypted" if st["db"] == "encrypted" else "")
+                  + (", post-quantum backups" if st["pq"] else ""))
 
 
 def accept_baseline(home: Path, run: Runner = subprocess.run) -> None:

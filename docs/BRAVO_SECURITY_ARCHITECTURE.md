@@ -19,7 +19,7 @@ firewall or a VPN alone does not make a system secure.
 | Multi-computer | Fleet: pair PCs with a code, see stats, run safe actions | Traffic is plain HTTP on the home Wi-Fi; one key per PC, no per-device revoke yet (phase 2) |
 | Shared brain | Other PCs use the GPU PC's brain **through BRAVO's key check**; Ollama itself is never opened | — |
 | AI permissions | Approval gates for shell, tools, outward actions; sandbox; workspace confinement; audit log | BRAVO runs as the owner's Windows user, not a separate restricted account (phase 3) |
-| Storage / backups | Not managed yet | Phases 3-4 |
+| Encryption & backups | Vault (build 38): encrypted private files, memory DB, API keys; encrypted, post-quantum backups; recovery drill ([crypto](BRAVO_CRYPTO_ARCHITECTURE.md)) | TPM-sealed keys; storage layout (phase 3) |
 | Hardware inventory | One tap: all PCs, CPU, RAM, GPU, disks with health, drives, network | Router, NAS, phones: owner fills in |
 
 ## 1. GPU security

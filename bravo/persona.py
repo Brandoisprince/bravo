@@ -68,18 +68,23 @@ def owner_context(settings: Settings | None) -> str:
     """The owner's own "about me" document: private, on this PC only (data/), never in git."""
     if settings is None:
         return ""
-    p = owner_context_path(settings)
-    return p.read_text(encoding="utf-8").strip()[:MAX_OWNER] if p.exists() else ""
+    from . import vault
+    try:
+        text = vault.read_private(owner_context_path(settings))
+    except vault.VaultError:
+        return ""
+    return (text or "").strip()[:MAX_OWNER]
 
 
 def save_owner_context(settings: Settings, text: str) -> None:
+    """Saved encrypted when the vault is on (owner_context.md.enc); old versions backed up the same way."""
+    from . import vault
     p = owner_context_path(settings)
-    if p.exists():
+    old = vault.read_private(p)
+    if old is not None:
         backups = settings.home / "persona-backups"
-        backups.mkdir(parents=True, exist_ok=True)
-        (backups / f"owner-{time.strftime('%Y%m%d-%H%M%S')}.md").write_text(
-            p.read_text(encoding="utf-8"), encoding="utf-8")
-    p.write_text(text.strip()[:MAX_OWNER] + "\n", encoding="utf-8")
+        vault.write_private(backups / f"owner-{time.strftime('%Y%m%d-%H%M%S')}.md", old)
+    vault.write_private(p, text.strip()[:MAX_OWNER] + "\n")
 
 
 OWNER_INTRO = ("ABOUT YOUR OWNER, in their own words (private; never repeat it to anyone else or store "

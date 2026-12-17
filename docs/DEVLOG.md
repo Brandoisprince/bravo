@@ -194,3 +194,13 @@ as "lesson" memories so the agents learn from them.
 - Tailscale: Away-from-home card, private 100.x address, owner-tapped `tailscale serve` https
   link (never funnel). Fleet codes carry the Tailscale address too and try it first (encrypted).
 - Fleet shows "last seen" for PCs that are off.
+
+## Build 38: the vault (encryption at rest, backups, recovery)
+- `bravo/vault.py`: DEK in a keyring outside data/ (DPAPI on Windows), Argon2id recovery
+  slot, XChaCha20-Poly1305 files, AES-256-GCM secrets, SQLCipher database (converted on the
+  next start), secretstream backups with a hybrid X25519 + ML-KEM-768 key wrap.
+- Rotation, recovery drill, `bravo restore` for a new PC; recovery codes only over
+  localhost/Tailscale. Security watch reports encryption, drill age and backup age.
+- Found and fixed while testing: same-second backups overwrote each other; DPAPI buffers
+  could be freed before Windows read them; apostrophes in Windows paths.
+- Not verified on real Windows yet: DPAPI calls and the SQLCipher wheel install.

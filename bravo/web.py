@@ -46,6 +46,19 @@ def get_token(settings: Settings) -> str:
     return f.read_text(encoding="utf-8").strip()
 
 
+def private_channel(addr: str) -> bool:
+    """True for this PC itself or a Tailscale device (encrypted). Recovery codes only travel these ways."""
+    import ipaddress
+    try:
+        ip = ipaddress.ip_address(addr.split("%")[0])
+        if getattr(ip, "ipv4_mapped", None):
+            ip = ip.ipv4_mapped
+        return ip.is_loopback or ip in ipaddress.ip_network("100.64.0.0/10") or \
+            ip in ipaddress.ip_network("fd7a:115c:a1e0::/48")
+    except ValueError:
+        return False
+
+
 def get_brain_token(settings: Settings) -> str:
     """A second, weaker key: it can only use this PC's brain (/ollama/...), nothing else.
     Give this one to a PC someone else also uses, never the full key."""
@@ -620,6 +633,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     except Exception:  # noqa: BLE001
                         items.append({"name": n["name"], "offline": True})
                 return self._json({"text": security.inventory_text(items)})
+            if path == "/api/vault":
+                from . import vault
+                bd = vault.backups_dir(settings)
+                files = sorted(bd.glob("*.bravo"), reverse=True)[:10] if bd.exists() else []
+                return self._json({**vault.status(), "private_channel": self._private_channel(), "backup_dir": str(bd),
+                                   "backups": [{"name": f.name, "kb": f.stat().st_size // 1024, "at": f.stat().st_mtime} for f in files]})
             if path == "/api/away":  # reaching BRAVO away from home (Tailscale)
                 from . import tailnet
                 st = tailnet.status()
@@ -705,6 +724,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 for line in r:  # stream through, line by line (pull progress, streamed replies)
                     self.wfile.write(line)
                     self.wfile.flush()
+
+        def _private_channel(self) -> bool:
+            return private_channel(self.client_address[0])
 
         def _my_url(self) -> str:
             return f"http://{lan_ip()}:{self.server.server_address[1]}"
@@ -818,6 +840,51 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"ok": True})
             if path == "/api/mind/think":
                 return self._json({"job": jobs.submit("think", str(data.get("about", ""))[:500])})
+            if path.startswith("/api/vault/") or path == "/api/restart":
+                from . import vault
+                code_paths = ("/api/vault/setup", "/api/vault/confirm", "/api/vault/verify", "/api/vault/rotate")
+                if path in code_paths and not self._private_channel():
+                    return self._json({"message": "For your safety, recovery codes never travel over plain Wi-Fi. "
+                                                  "Do this on the PC itself, or on your phone over Tailscale "
+                                                  "(PC tab → Away from home).", "blocked": True})
+                try:
+                    if path == "/api/vault/setup":
+                        r = vault.setup(settings, settings.env_path or Path(".env").resolve())
+                        store.audit(None, "owner", "vault.setup", f"files={r['files']} secrets={r['secrets']} pq={r['pq']}")
+                        return self._json(r)
+                    if path == "/api/vault/confirm":  # owner typed the code back: proves it was written right
+                        vault.mark_recovery_tested(str(data.get("code", "")))
+                        store.audit(None, "owner", "vault.recovery_tested", "")
+                        need = vault.status().get("db") in ("pending", "rekey")
+                        if need:
+                            restart_bravo(updates.server_ref if updates else [])
+                        return self._json({"message": "✓ Recovery code confirmed." + (
+                            " BRAVO is restarting to encrypt its memory database (about 10 seconds)." if need else "")})
+                    if path == "/api/vault/verify":
+                        bd = vault.backups_dir(settings)
+                        files = sorted(bd.glob("*.bravo"), reverse=True)
+                        if not files:
+                            return self._json({"message": "No backup yet: tap Back up now first."})
+                        info = vault.verify_backup(files[0], str(data.get("code", "")))
+                        store.audit(None, "owner", "vault.drill", files[0].name)
+                        return self._json({"message": f"✓ Recovery drill passed: {files[0].name} decrypts with your code "
+                                                      f"({info['files']} files" + (", post-quantum protected)." if info["pq"] else ").")})
+                    if path == "/api/vault/backup":
+                        out = vault.backup(settings)
+                        store.audit(None, "owner", "vault.backup", out.name)
+                        return self._json({"message": f"✓ Encrypted backup saved: {out}\nCopy it to a USB drive "
+                                                      "or another PC too: a backup on the same disk doesn't survive a dead disk."})
+                    if path == "/api/vault/rotate":
+                        r = vault.rotate(settings)
+                        store.audit(None, "owner", "vault.rotate", f"files={r['files']}")
+                        return self._json(r)
+                    if path == "/api/restart":
+                        restart_bravo(updates.server_ref if updates else [])
+                        return self._json({"message": "Restarting BRAVO (about 10 seconds)…"})
+                except vault.VaultError as e:
+                    return self._json({"message": str(e)})
+                except ImportError:
+                    return self._json({"message": "The encryption parts aren't installed yet: update BRAVO first."})
             if path in ("/api/away/on", "/api/away/off"):  # owner-tapped: private HTTPS link on/off
                 from . import tailnet
                 store.audit(None, "owner", "tailscale.serve." + path.rsplit("/", 1)[1], "")
@@ -936,7 +1003,22 @@ def stop_web(settings: Settings, port: int = 8765) -> str:
         return "BRAVO isn't running."
 
 
-def run_web(settings: Settings, local: bool = False, port: int = 8765, open_browser: bool = True) -> None:
+def restart_bravo(server_ref: list, popen: Callable[..., Any] | None = None) -> None:
+    """Start a fresh BRAVO that waits for this one to let go of the port, then stop this one."""
+    import subprocess
+    cmd = [sys.executable, "-m", "bravo", "web", "--no-browser", "--wait"]
+    kw: dict = {"cwd": os.getcwd(), "stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if os.name == "nt":
+        kw["creationflags"] = 0x00000008 | 0x00000200 | 0x08000000
+    else:
+        kw["start_new_session"] = True
+    (popen or subprocess.Popen)(cmd, **kw)
+    if server_ref:
+        threading.Timer(1.5, server_ref[0].shutdown).start()
+
+
+def run_web(settings: Settings, local: bool = False, port: int = 8765, open_browser: bool = True,
+            wait: bool = False) -> None:
     _log_to_file(settings)
     _quiet_console_freeze()
     host = "127.0.0.1" if local else "0.0.0.0"
@@ -945,7 +1027,14 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
     phone_url = f"http://{where}:{port}/#key={token}"
     connect = f"http://127.0.0.1:{port}/connect"
     try:
-        httpd = serve(settings, host, port, phone_url=phone_url)
+        for attempt in range(40 if wait else 1):  # restarting: the old BRAVO needs a moment to stop
+            try:
+                httpd = serve(settings, host, port, phone_url=phone_url)
+                break
+            except OSError:
+                if attempt == (39 if wait else 0):
+                    raise
+                time.sleep(0.5)
     except OSError:
         # Already running (e.g. the icon was double-clicked again): just show the page.
         print(f"BRAVO is already running. Opening {connect}")
@@ -1117,6 +1206,9 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <button class="btn alt" onclick="invAll()" style="width:100%;padding:12px;margin-top:8px">📋 Hardware inventory (all PCs) for Claude</button>
 <div id="invbox" style="display:none;margin-top:8px"><textarea id="invtext" readonly style="width:100%;height:200px;box-sizing:border-box;font:12px ui-monospace,monospace;border-radius:10px;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--line)"></textarea>
 <button class="btn" onclick="copyBox('invtext','invmsg')" style="width:100%;padding:12px;margin-top:6px">📋 Copy</button><div id="invmsg" class="meta"></div></div></div>
+<div class="card"><b>🔐 Encryption</b> <span class="meta" id="vaultst"></span>
+<p class="meta">Locks your private data on this PC: the About-me document, memory database, API keys and fleet keys. Backups are locked a second time with post-quantum protection. You get a recovery code: the only way back in on a new PC. Nobody can recover it for you, not even Claude.</p>
+<div id="vaultbody"></div><div id="vaultmsg" class="meta" style="margin-top:6px;white-space:pre-wrap"></div></div>
 <div class="card"><b>🌍 Away from home</b> <span class="meta" id="awayst"></span>
 <p class="meta">Reach BRAVO from anywhere, privately, with Tailscale: an encrypted network only your own devices can join (free for personal use). Nothing is opened to the internet.</p>
 <div id="awaysteps"></div><div id="awaymsg" class="meta" style="margin-top:6px;white-space:pre-wrap"></div></div>
@@ -1178,7 +1270,7 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();}if(b.dataset.t=="mind"&&!$("ownertext").value)loadOwner();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"&&!$("ownertext").value)loadOwner();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -1364,6 +1456,28 @@ async function awayLoad(){try{const a=await api("/api/away");const S=$("awaystep
  const t=el("button","btn"+(a.serving?" alt":""),a.serving?"Turn secure link off":"🔒 Turn on secure https link");t.style.cssText="width:100%;padding:12px;margin-top:8px";
  t.onclick=async()=>{if(!a.serving&&!confirm("Give BRAVO an https address that only your own Tailscale devices can open (never public)?"))return;
   $("awaymsg").textContent="Working…";const r=await api(a.serving?"/api/away/off":"/api/away/on",{});$("awaymsg").textContent="";$("awaymsg").appendChild(linked("",r.message));awayLoad();};S.appendChild(t);}catch(e){}}
+let vaultCode="";
+async function vaultLoad(){try{const v=await api("/api/vault");const B=$("vaultbody");B.textContent="";
+ const btn=(t,f,alt)=>{const b=el("button","btn"+(alt?" alt":""),t);b.style.cssText="width:100%;padding:12px;margin-top:8px";b.onclick=f;B.appendChild(b);return b;};
+ const codeIn=(ph)=>{const i=el("input");i.placeholder=ph;i.autocomplete="off";i.autocapitalize="characters";i.spellcheck=false;i.setAttribute("style",'flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;font-family:ui-monospace,monospace'.replace(/&quot;/g,'"'));i.style.width="100%";i.style.boxSizing="border-box";i.style.marginTop="8px";B.appendChild(i);return i;};
+ const say_=(t)=>{$("vaultmsg").textContent=t;};
+ if(!v.private_channel)B.appendChild(el("div","meta","🔒 Turning it on, drills and key changes show or ask for your recovery code, so they only work on the PC itself or over Tailscale (not plain Wi-Fi other people share)."));
+ if(vaultCode){const c=el("div");c.style.cssText="font:700 22px ui-monospace,monospace;letter-spacing:1px;text-align:center;padding:14px;margin-top:8px;border:2px dashed #d29922;border-radius:10px;word-break:break-all";c.textContent=vaultCode;B.appendChild(c);
+  B.appendChild(el("div",null,"✍️ Write this on paper now. Keep it somewhere safe, away from the PC (not in a photo, not in notes on this phone). It is shown only once."));
+  const i=codeIn("Type the code back to confirm");btn("✓ I wrote it down: confirm",async()=>{const r=await api("/api/vault/confirm",{code:i.value});say_(r.message);if(r.message.startsWith("✓")){vaultCode="";setTimeout(vaultLoad,12000);}});return;}
+ if(!v.enabled){$("vaultst").textContent="off";
+  btn("🔐 Turn on encryption",async()=>{if(!confirm("Turn on encryption?\n\n1. BRAVO makes an encrypted backup first.\n2. Then it encrypts your private files and keys.\n3. You'll get a recovery code to write on paper.\n4. BRAVO restarts once to encrypt its memory."))return;
+   say_("Backing up and encrypting…");const r=await api("/api/vault/setup",{});if(r.code){vaultCode=r.code;say_("✓ Done: "+r.files.length+" private files and "+r.secrets.length+" keys encrypted. Backup: "+r.backup+(r.pq?" (post-quantum protected)":""));vaultLoad();}else say_(r.message);});return;}
+ const tested=v.recovery_tested?"recovery checked "+new Date(v.recovery_tested*1000).toLocaleDateString():"⚠ recovery code never checked";
+ $("vaultst").textContent="✓ on · "+(v.db=="encrypted"?"memory encrypted":"memory: encrypts on restart")+(v.pq?" · post-quantum backups":"");
+ B.appendChild(el("div","meta","Keys: "+v.method_text+". "+tested+"."));
+ if(v.db=="pending"||v.db=="rekey")btn("↻ Restart BRAVO to finish",async()=>{const r=await api("/api/restart",{});say_(r.message);setTimeout(vaultLoad,12000);});
+ btn("💾 Back up now",async()=>{say_("Backing up…");const r=await api("/api/vault/backup",{});say_(r.message);vaultLoad();});
+ const i=codeIn("Recovery code (for the drill)");btn("🧪 Recovery drill: prove the newest backup opens",async()=>{say_("Checking (a few seconds)…");const r=await api("/api/vault/verify",{code:i.value});i.value="";say_(r.message);vaultLoad();},true);
+ btn("🔄 Change all keys (new recovery code)",async()=>{if(!confirm("Make all-new keys and a new recovery code? BRAVO backs up first. Keep your OLD code too: it opens backups made before today."))return;
+  const r=await api("/api/vault/rotate",{});if(r.code){vaultCode=r.code;say_("✓ New keys. Backup made first: "+r.backup_before);vaultLoad();}else say_(r.message);},true);
+ if(v.backups.length)B.appendChild(el("div","meta","Backups in "+v.backup_dir+":\n"+v.backups.slice(0,5).map(b=>b.name+" · "+b.kb+" KB").join("\n")));
+ }catch(e){}}
 async function fleetAdd(){$("fleetmsg").textContent="Checking that PC…";const r=await api("/api/fleet/add",{code:$("fleetcode").value});$("fleetmsg").textContent=r.message;if(r.message.startsWith("✓"))$("fleetcode").value="";fleetLoad();}
 async function fleetRemove(n){if(!confirm("Remove "+n.name+" from the fleet?"))return;await api("/api/fleet/remove",{url:n.url});fleetLoad();}
 async function fleetAct(n,a,arg,ask){if(ask&&!confirm(ask))return;if(a=="speak"){arg=prompt("What should "+n.name+" say?");if(!arg)return;}
