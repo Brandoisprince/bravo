@@ -34,3 +34,9 @@
 - Windows: the server refuses to silently share a busy port (SO_REUSEADDR semantics);
   a second launch tells you BRAVO is already running.
 - New dependency: qrcode (BSD-3-Clause, pure Python, no deps).
+
+## v0.3.1: first real Windows contact
+- Owner's Dell got Python 3.15 through the new Python install manager.
+- Risk: packages without 3.15 wheels would make the install fail. Installer now
+  prefers binary wheels and, on Windows, falls back automatically to Python 3.13/3.12
+  (installing 3.13 via `py install 3.13` if needed) and retries.
