@@ -1,6 +1,6 @@
 {
-  "build": 62,
-  "installer": "BRAVO-install-62.py",
-  "sha256": "6479a9b7ffd1d2239d4631e59c635bb11f6266813c1e76abc89203ddc25e0aa2",
-  "notes": "New: Is this file safe to open? \u2014 checks a download's real type and warns about disguised programs"
+  "build": 63,
+  "installer": "BRAVO-install-63.py",
+  "sha256": "7858fdc5bcf4e7e24396741cadecd171cf78545890e96e414fec1ce31b710819",
+  "notes": "Build 63: '\ud83d\udce1 What's on my Wi-Fi?' \u2014 a read-only list of devices your PC has seen on the network (phones, TVs, smart plugs) with best-effort maker names. BRAVO only looks, never controls them."
 }
