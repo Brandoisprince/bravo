@@ -1036,6 +1036,13 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 from . import pc
                 store.audit(None, "owner", "documents.open", "")
                 return self._json({"message": pc.act("folder", str(settings.documents))})
+            if path == "/api/inspect":  # read-only: is this file safe to open? (owner's own PC)
+                from . import fileinspect
+                p = str(data.get("path", "")).strip()
+                if not p:
+                    return self._json({"ok": False, "message": "Paste the file's path first."})
+                store.audit(None, "owner", "file.inspect", p[:200])
+                return self._json(fileinspect.inspect_file(p))
             if path == "/api/say":  # pop any message on the PC screen from the phone
                 from . import pc
                 text = str(data.get("text", ""))
@@ -1557,6 +1564,10 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div id="mycodebox" style="display:none;margin-top:8px"><textarea id="mycode" readonly style="width:100%;height:70px;box-sizing:border-box;font:12px ui-monospace,monospace;border-radius:10px;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--line)"></textarea>
 <button class="btn" onclick="copyCode()" style="width:100%;padding:12px;margin-top:6px">📋 Copy code</button></div></div>
 <div class="card"><b>Biggest programs right now</b><div id="pcprocs" class="meta" style="margin-top:6px"></div></div>
+<div class="card"><b>🔍 Is this file safe to open?</b>
+<p class="meta">Paste the full path of a file you downloaded. BRAVO checks what it really is (read-only — it never opens it) and warns if it's a program disguised as a document.</p>
+<div style="display:flex;gap:6px"><input id="inspectpath" placeholder="C:\Users\…\Downloads\invoice.pdf" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn" onclick="inspectFile()" style="padding:10px 14px">Check</button></div>
+<div id="inspectout" style="margin-top:10px"></div></div>
 </section>
 <section id="brain">
 <button class="btn alt" onclick="healthCheck()" style="width:100%;padding:14px;margin:6px 0">🩺 Health check</button>
@@ -1859,6 +1870,13 @@ async function runDemo(id){const o=$("labdemoout");o.style.display="block";o.tex
 async function marathon(){const on=$("marbtn").textContent.includes("Stop");const r=await api("/api/marathon",on?{stop:true}:{hours:+$("marhours").value});$("marmsg").textContent=r.message;labLoad();}
 async function labAsk(){const q=$("labq").value.trim();if(!q)return;if(noBrain){openTab("brain");return;}$("labq").value="";const r=await api("/api/lab",{text:q});pending=r.job;lastJob=null;openTab("chat");refresh();}
 async function labAuth(){const r=await api("/api/lab/authorize",{name:$("labname").value,scope:$("labscope").value});$("marmsg").textContent=r.message;$("labname").value=$("labscope").value="";labLoad();}
+async function inspectFile(){const p=$("inspectpath").value.trim();if(!p)return;const O=$("inspectout");O.textContent="Checking…";
+ const r=await api("/api/inspect",{path:p});O.textContent="";
+ if(!r.ok){O.appendChild(el("div","meta",r.message));return;}
+ const v=el("div",null,r.verdict);v.style.cssText="font-weight:700;margin-bottom:6px;color:"+(r.risky?"var(--bad)":r.is_program?"var(--acc)":"var(--ok)");O.appendChild(v);
+ O.appendChild(el("div","meta","Really a: "+r.real_type+"  ·  name ends in "+r.ext+"  ·  "+Math.round(r.size/1024)+" KB"));
+ (r.flags||[]).forEach(f=>{const d=el("div","meta",f);d.style.marginTop="6px";O.appendChild(d);});
+ const h=el("div","meta","SHA-256: "+r.sha256);h.style.cssText="margin-top:6px;word-break:break-all;opacity:.7";O.appendChild(h);}
 async function sayPC(speak){const t=$("saybox").value.trim();if(!t)return;const r=await api("/api/say",{text:t,speak:speak});$("saymsg").textContent=r.message;$("saybox").value="";}
 async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";await api("/api/todo/add",{text:t});loadTodos();}
 let earnLoaded=false;

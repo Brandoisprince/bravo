@@ -1,6 +1,6 @@
 {
-  "build": 61,
-  "installer": "BRAVO-install-61.py",
-  "sha256": "6da1918c35404ec48abe28a2274d2f9df084818e2100b7af4236dd029ba25510",
-  "notes": "Money documents now save as clean printable pages (open and Save as PDF)"
+  "build": 62,
+  "installer": "BRAVO-install-62.py",
+  "sha256": "6479a9b7ffd1d2239d4631e59c635bb11f6266813c1e76abc89203ddc25e0aa2",
+  "notes": "New: Is this file safe to open? \u2014 checks a download's real type and warns about disguised programs"
 }

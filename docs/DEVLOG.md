@@ -388,3 +388,14 @@ as "lesson" memories so the agents learn from them.
   clean, print-ready .html page (HTML-escaped) — open it and Print > Save as PDF for a real
   document to send a client. list_documents lists .html. The phone chat still shows copyable text.
 - test_docs covers the .html output, the printable title, and HTML escaping.
+
+## Build 62: safe file inspector ("Is this download safe?") + cybernetics constitution
+- New bravo/fileinspect.py: read-only inspection of a file the owner points at — real type from
+  magic bytes, SHA-256, and flags for the classic disguises (executable wearing a .pdf name,
+  double extensions like invoice.pdf.exe). NEVER executes or modifies the file. A defensive aid,
+  not a virus scan. Route POST /api/inspect (owner-tap, audited); "🔍 Is this file safe?" card
+  on the PC tab with a clear colored verdict.
+- Added docs/BRAVO_CYBERNETICS_CONSTITUTION.md: BRAVO's governing identity for autonomous technical
+  work, with the authorized/defensive-only security boundary that binds the build loop.
+- test_fileinspect covers type detection, the disguised-exe and double-extension flags, an honest
+  .exe, missing/folder paths, and the route. Full suite 172 passing.
