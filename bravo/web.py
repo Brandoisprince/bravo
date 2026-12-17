@@ -46,6 +46,15 @@ def get_token(settings: Settings) -> str:
     return f.read_text(encoding="utf-8").strip()
 
 
+def get_brain_token(settings: Settings) -> str:
+    """A second, weaker key: it can only use this PC's brain (/ollama/...), nothing else.
+    Give this one to a PC someone else also uses, never the full key."""
+    f = settings.home / "brain_token"
+    if not f.exists():
+        f.write_text(secrets.token_urlsafe(18), encoding="utf-8")
+    return f.read_text(encoding="utf-8").strip()
+
+
 def lan_ip() -> str:
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -153,10 +162,13 @@ class Updates:
 
     def busy(self) -> bool:
         # never restart for an update mid-job or mid-download of the free brain
-        return self.jobs.setup_running or any(j["status"] in ("queued", "running")
-                                               for j in self.jobs.jobs.values())
+        # background thoughts don't count, and a job running 20+ minutes counts as stuck
+        now = time.time()
+        return self.jobs.setup_running or any(
+            j["status"] in ("queued", "running") and j["kind"] != "think"
+            and now - j.get("started", now) < 20 * 60 for j in self.jobs.jobs.values())
 
-    def apply(self) -> str:
+    def apply(self, force: bool = False) -> str:
         from . import updater
         if self.status == "updating":
             return "Already updating."
@@ -164,8 +176,9 @@ class Updates:
             self.state(force=True)
         if not self.info:
             return self.error or f"You're on the newest build ({BUILD})."
-        if self.busy():
-            return "BRAVO is in the middle of a job. Try again when it's finished."
+        if self.busy() and not force:
+            return "BRAVO is in the middle of a job. Tap Update anyway to stop it and update now."
+        self.jobs.stop()
         self.status = "updating"
         try:
             path = updater.download(self.info, self.settings)
@@ -192,6 +205,21 @@ class Updates:
                 except Exception:  # noqa: BLE001
                     traceback.print_exc()
         threading.Thread(target=loop, daemon=True).start()
+
+
+class JobStopped(Exception):
+    """Raised inside a job's brain stream when the owner (or the time limit) stopped it."""
+
+
+JOB_LIMITS_MIN = {"chat": 15, "think": 15, "council": 40, "evolve": 20, "do": 90}
+
+
+def job_limit_seconds(kind: str) -> int:
+    """How long a job may run before BRAVO lets it go. BRAVO_JOB_MAX_MIN overrides all kinds."""
+    try:
+        return int(float(os.environ["BRAVO_JOB_MAX_MIN"]) * 60)
+    except (KeyError, ValueError):
+        return JOB_LIMITS_MIN.get(kind, 30) * 60
 
 
 class Jobs:
@@ -276,8 +304,16 @@ class Jobs:
                             log=lambda line, j=job: j["log"].append(line.strip()))
         self.brain = "claude" if isinstance(llm, AnthropicLLM) else "local"
         if hasattr(llm, "on_text"):
-            llm.on_text = lambda t, j=job: j.__setitem__("partial", t[-4000:])
-            llm.on_think = lambda t, j=job: j.__setitem__("thinking", t)
+            def on_text(t: str, j: dict = job) -> None:
+                if j.get("cancel"):
+                    raise JobStopped(j.get("error") or "Stopped.")
+                j["partial"] = t[-4000:]
+
+            def on_think(t: str, j: dict = job) -> None:
+                if j.get("cancel"):
+                    raise JobStopped(j.get("error") or "Stopped.")
+                j["thinking"] = t
+            llm.on_text, llm.on_think = on_text, on_think
         try:
             if job["kind"] == "chat":
                 job["result"] = director_turn(orch, job["input"])
@@ -338,10 +374,40 @@ class Jobs:
             return f"✗ {name} didn't answer: {type(e).__name__}: {str(e)[:200]}"
 
     def _worker(self) -> None:
-        from . import local
+        """Runs jobs one at a time. A job that hangs or runs too long is let go, so one stuck
+        message can never block chat, thinking or updates again."""
         while True:
             job = self.jobs[self.q.get()]
-            job["status"] = "running"
+            if job.get("cancel"):  # stopped while still waiting in line
+                continue
+            job["status"], job["started"] = "running", time.time()
+            t = threading.Thread(target=self._execute, args=(job,), daemon=True)
+            t.start()
+            limit = job_limit_seconds(job["kind"])
+            while t.is_alive():
+                t.join(0.5)
+                why = ("Stopped by you." if job.get("cancel") else
+                       f"Stopped: it ran longer than {limit // 60} minutes (the limit for this kind of job)."
+                       if time.time() - job["started"] > limit else "")
+                if why and t.is_alive():
+                    job["cancel"] = True  # a streaming brain stops at its next word
+                    job["status"], job["error"] = "error", why
+                    break
+
+    def stop(self, jid: int | None = None) -> int:
+        """Stop one job, or every queued/running job. Returns how many were stopped."""
+        n = 0
+        for j in self.jobs.values():
+            if j["status"] in ("queued", "running") and (jid is None or j["id"] == jid):
+                j["cancel"] = True
+                if j["status"] == "queued":
+                    j["status"], j["error"] = "error", "Stopped by you."
+                n += 1
+        return n
+
+    def _execute(self, job: dict) -> None:
+        from . import local
+        if True:
             try:
                 store = Store(self.settings.db_path)
                 llm = self._llm(store)
@@ -356,8 +422,11 @@ class Jobs:
                         self._run(job, self._llm(store, force_local=True))
                     else:
                         raise
-                job["status"] = "done"
+                if not job.get("cancel"):
+                    job["status"] = "done"
             except Exception as e:  # reported to the page
+                if job.get("cancel"):
+                    return  # already marked stopped
                 if local.is_claude_account_problem(e):
                     self.key_bad = True
                     msg = ("Claude can't answer: the API key was rejected or the account has no credit. "
@@ -483,6 +552,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             given = self.headers.get("X-Bravo-Key", "")
             if hmac.compare_digest(given.encode(), token.encode()):
                 return True
+            brain_only = self.path.startswith("/ollama/") or self.path.split("?")[0] == "/api/fleet/hello"
+            if brain_only and hmac.compare_digest(given.encode(), get_brain_token(settings).encode()):
+                return True
             self._json({"error": "wrong or missing key: open the link `bravo web` printed"}, 401)
             return False
 
@@ -544,16 +616,25 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 items = [security.inventory()]
                 for n in fleet.nodes(settings):
                     try:
-                        items.append(fleet.call(n["url"], n["key"], "/api/inventory", timeout=30))
+                        items.append(fleet.call_node(n, "/api/inventory", timeout=30))
                     except Exception:  # noqa: BLE001
                         items.append({"name": n["name"], "offline": True})
                 return self._json({"text": security.inventory_text(items)})
+            if path == "/api/away":  # reaching BRAVO away from home (Tailscale)
+                from . import tailnet
+                st = tailnet.status()
+                return self._json({**st, "urls": tailnet.urls(self.server.server_address[1], token, st),
+                                   "download_pc": tailnet.DOWNLOAD_PC, "download_iphone": tailnet.DOWNLOAD_IPHONE})
             if path == "/api/fleet/hello":
                 from . import fleet
                 return self._json({"name": fleet.machine_name(), "build": BUILD})
             if path == "/api/fleet":
-                from . import fleet, local
-                return self._json({"me": {"name": fleet.machine_name(), "code": fleet.make_code(self._my_url(), token)},
+                from . import fleet, local, tailnet
+                port = self.server.server_address[1]
+                ts = tailnet.status()
+                alt = f"http://{ts['ip']}:{port}" if ts["running"] and ts["ip"] else ""
+                return self._json({"me": {"name": fleet.machine_name(), "code": fleet.make_code(self._my_url(), token, alt),
+                                          "brain_code": fleet.make_code(self._my_url(), get_brain_token(settings), alt)},
                                    "nodes": fleet.overview(settings),
                                    "remote_brain": local.remote_brain(),
                                    "remote_brain_url": os.environ.get("BRAVO_OLLAMA_URL", "") if local.remote_brain() else ""})
@@ -691,7 +772,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     if path == "/api/fleet/act":
                         n = fleet.find(settings, str(data.get("url", "")))
                         store.audit(None, "owner", f"fleet.{data.get('action')}", n["name"])
-                        r = fleet.call(n["url"], n["key"], "/api/pc/act",
+                        r = fleet.call_node(n, "/api/pc/act",
                                        {"action": data.get("action", ""), "arg": data.get("arg", "")}, timeout=60)
                         return self._json({"message": f"{n['name']}: {r.get('message', '')}"})
                 except ValueError as e:
@@ -706,8 +787,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     set_env_value(env, "BRAVO_OLLAMA_KEY", "")
                     return self._json({"message": "Using this PC's own brain again."})
                 try:
-                    url, key = fleet.read_code(str(data.get("code", "")))
-                    name = fleet.call(url, key, "/api/fleet/hello", timeout=6).get("name", url)
+                    urls, key = fleet.candidates(str(data.get("code", "")))
+                    url, hello = fleet.first_reachable(urls, key)
+                    name = hello.get("name", url)
                     fleet.call(url, key, "/ollama/api/tags", timeout=6)
                 except ValueError as e:
                     return self._json({"message": str(e)})
@@ -736,6 +818,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"ok": True})
             if path == "/api/mind/think":
                 return self._json({"job": jobs.submit("think", str(data.get("about", ""))[:500])})
+            if path in ("/api/away/on", "/api/away/off"):  # owner-tapped: private HTTPS link on/off
+                from . import tailnet
+                store.audit(None, "owner", "tailscale.serve." + path.rsplit("/", 1)[1], "")
+                msg = (tailnet.secure_link_on(self.server.server_address[1]) if path.endswith("on")
+                       else tailnet.secure_link_off())
+                return self._json({"message": msg})
             if path == "/api/security/accept":  # owner says: the current admin list is fine
                 from . import security
                 security.accept_baseline(settings.home)
@@ -772,7 +860,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                                                "local": "Using the free local brain.",
                                                "claude": "Using Claude."}[c]})
             if path == "/api/update":
-                return self._json({"message": updates.apply() if updates else "Updates unavailable."})
+                return self._json({"message": updates.apply(force=bool(data.get("force"))) if updates else "Updates unavailable."})
+            if path == "/api/job/stop":  # the owner's ⏹ button: one job, or everything
+                jid = data.get("id")
+                n = jobs.stop(int(jid) if jid else None)
+                return self._json({"message": f"Stopped {n} job{'s' * (n != 1)}." if n else "Nothing was running."})
             if path == "/api/shutdown":
                 if self.client_address[0] not in ("127.0.0.1", "::1"):
                     return self._json({"error": "only from this computer"}, 403)
@@ -1025,11 +1117,14 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <button class="btn alt" onclick="invAll()" style="width:100%;padding:12px;margin-top:8px">📋 Hardware inventory (all PCs) for Claude</button>
 <div id="invbox" style="display:none;margin-top:8px"><textarea id="invtext" readonly style="width:100%;height:200px;box-sizing:border-box;font:12px ui-monospace,monospace;border-radius:10px;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--line)"></textarea>
 <button class="btn" onclick="copyBox('invtext','invmsg')" style="width:100%;padding:12px;margin-top:6px">📋 Copy</button><div id="invmsg" class="meta"></div></div></div>
+<div class="card"><b>🌍 Away from home</b> <span class="meta" id="awayst"></span>
+<p class="meta">Reach BRAVO from anywhere, privately, with Tailscale: an encrypted network only your own devices can join (free for personal use). Nothing is opened to the internet.</p>
+<div id="awaysteps"></div><div id="awaymsg" class="meta" style="margin-top:6px;white-space:pre-wrap"></div></div>
 <div class="card"><b>🛰️ Fleet: all your PCs</b>
-<p class="meta">Control your other PCs from here too. On each other PC: open BRAVO → 💻 PC → Show this PC's code → Copy, then paste it below. Same Wi-Fi needed. A code is a full key to that PC: only share it between your own machines.</p>
+<p class="meta">Control your other PCs from here too. On each other PC: open BRAVO → 💻 PC → 🔑 Full code → Copy, then paste it below (same Wi-Fi, or Tailscale from anywhere). The full code is a key to that whole PC: never paste THIS hub's full code into a PC someone else uses. Give a shared PC the brain-only code at most.</p>
 <div style="display:flex;gap:6px"><input id="fleetcode" placeholder="Paste a PC's code: BRAVO-…" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="fleetAdd()" style="padding:10px 14px">Add</button></div>
 <div id="fleetmsg" class="meta" style="margin-top:6px"></div><div id="fleetlist"></div>
-<button class="btn alt" onclick="showCode()" style="width:100%;padding:12px;margin-top:8px">🔑 Show this PC's code</button>
+<div class="row"><button class="btn alt" onclick="showCode('code')">🔑 Full code</button><button class="btn alt" onclick="showCode('brain_code')">🧠 Brain-only code</button></div>
 <div id="mycodebox" style="display:none;margin-top:8px"><textarea id="mycode" readonly style="width:100%;height:70px;box-sizing:border-box;font:12px ui-monospace,monospace;border-radius:10px;padding:8px;background:var(--bg);color:var(--text);border:1px solid var(--line)"></textarea>
 <button class="btn" onclick="copyCode()" style="width:100%;padding:12px;margin-top:6px">📋 Copy code</button></div></div>
 <div class="card"><b>Biggest programs right now</b><div id="pcprocs" class="meta" style="margin-top:6px"></div></div>
@@ -1049,7 +1144,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <button class="btn alt" id="cloudbtn" onclick="pickModel('cloud')" style="width:100%;padding:14px">Use Ollama Cloud brain</button>
 <button class="btn alt" id="pcbtn" onclick="pickModel('pc')" style="width:100%;padding:12px;margin-top:8px;display:none">Back to the on-PC brain (private, offline)</button></div>
 <div class="card"><b>🔗 Borrow another PC's brain</b> <span id="remotest" class="meta"></span>
-<p class="meta">Weak laptop? Think with your strong PC's graphics card instead. On the strong PC: 💻 PC → Show this PC's code → Copy, then paste it here. Same Wi-Fi needed.</p>
+<p class="meta">Weak laptop? Think with your strong PC's graphics card instead. On the strong PC: 💻 PC → <b>🧠 Show brain-only code</b> → Copy, then paste it here. A brain-only code can use the brain but can't see or control that PC, so it's the safe one for a PC someone else uses.</p>
 <div style="display:flex;gap:6px"><input id="remotecode" placeholder="BRAVO-…" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="remoteBrain()" style="padding:10px 14px">Use</button></div>
 <button class="btn alt" id="remoteoff" onclick="remoteBrain(true)" style="width:100%;padding:12px;margin-top:8px;display:none">Use this PC's own brain again</button>
 <div id="remotemsg" class="meta" style="margin-top:6px"></div></div>
@@ -1083,7 +1178,7 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();}if(b.dataset.t=="mind"&&!$("ownertext").value)loadOwner();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();}if(b.dataset.t=="mind"&&!$("ownertext").value)loadOwner();$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -1098,6 +1193,8 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
  chat.forEach(c=>m.appendChild(linked("msg "+c.role,c.content)));
  if(job){m.appendChild(el("div","msg user",job.input));
   const p=el("div","progress",(job.status=="queued"?"queued…":"working…")+(job.log.length?"\n"+job.log.slice(-12).join("\n"):""));m.appendChild(p);
+  if(job.status=="running"||job.status=="queued"){const st=el("button","btn alt","⏹ Stop");st.style.cssText="padding:8px 14px;margin:4px 0";
+   st.onclick=async()=>{st.disabled=true;await api("/api/job/stop",{id:job.id});refresh();};m.appendChild(st);}
   if(job.partial&&(job.status=="running"||job.status=="queued")){const w=linked("msg assistant",job.partial);w.style.opacity=".85";m.appendChild(w);m.scrollTop=m.scrollHeight;}
   if(job.status=="done"&&job.kind!="chat")m.appendChild(linked("msg assistant",job.result));
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
@@ -1137,7 +1234,9 @@ async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Da
   if(u.status=="updating"){b.style.display="block";b.textContent="Updating BRAVO… it will be back in a minute or two.";return;}
   if(u.available){b.style.display="block";b.appendChild(el("span",null,"New BRAVO build "+u.available.build+" is ready (you have "+u.current+"). "));
    const x=el("button","btn",'Update now');x.style.cssText="padding:6px 12px;margin-left:6px";
-   x.onclick=async()=>{x.disabled=true;const r=await api("/api/update",{});b.textContent=r.message;};b.appendChild(x);}
+   x.onclick=async()=>{x.disabled=true;const r=await api("/api/update",{});b.textContent=r.message;
+    if(r.message.includes("Update anyway")){const f=el("button","btn",'Update anyway');f.style.cssText="padding:6px 12px;margin-left:6px";
+     f.onclick=async()=>{f.disabled=true;const q=await api("/api/update",{force:true});b.textContent=q.message;};b.appendChild(f);}};b.appendChild(x);}
   else b.style.display="none";}catch(e){}}
 const BRAINS={claude:"✨ Claude",local:"🖥️ Free local brain",none:"Nothing yet"};
 let mindOn=false,seenThought=0;
@@ -1241,6 +1340,7 @@ let fleetMe=null;
 async function fleetLoad(){try{const r=await api("/api/fleet");fleetMe=r.me;const L=$("fleetlist");L.textContent="";
  r.nodes.forEach(n=>{const c=el("div");c.style.cssText="border-top:1px solid var(--line);margin-top:10px;padding-top:8px";
   const p=n.pc||{};c.appendChild(el("div",null,(n.online?"🟢 ":"⚫ ")+n.name));
+  if(!n.online&&n.last_seen)c.appendChild(el("div","meta","last seen "+new Date(n.last_seen*1000).toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})));
   c.appendChild(el("div","meta",n.online?"CPU "+Math.round(p.cpu)+"% · RAM "+Math.round(p.ram_pct)+"% · "+Math.round(p.disk_free_gb)+" GB free"+(p.gpu&&p.gpu.util!=null?" · GPU "+p.gpu.util+"%":""):"offline (BRAVO not running, or not on this Wi-Fi)"));
   const row=el("div","row");[["🚀","boost","","Boost "+n.name+"?"],["🧹","clean_temp"],["🔒","lock","","Lock "+n.name+"?"],["🔊","speak"],["✕","remove"]].forEach(([t,a,arg,ask])=>{
    const b=el("button","btn alt",t);b.onclick=()=>a=="remove"?fleetRemove(n):fleetAct(n,a,arg,ask);row.appendChild(b);});
@@ -1253,12 +1353,24 @@ async function secCheck(){const b=$("secbox");b.style.display="block";b.textCont
   a.onclick=async()=>{if(!confirm("Only if YOU added the new admin account. Accept it as normal?"))return;const x=await api("/api/security/accept",{});alert(x.message);secCheck();};b.appendChild(a);}}
 async function invAll(){$("invbox").style.display="block";$("invtext").value="Collecting from every PC…";const r=await api("/api/inventory/all");$("invtext").value=r.text;}
 async function copyBox(id,msg){const t=$(id);try{await navigator.clipboard.writeText(t.value);}catch(e){t.focus();t.select();document.execCommand("copy");}$(msg).textContent="✓ Copied. Paste it to Claude.";}
+async function awayLoad(){try{const a=await api("/api/away");const S=$("awaysteps");S.textContent="";
+ const link=(t,h)=>{const x=el("a","btn alt",t);x.href=h;x.target="_blank";x.rel="noopener";x.style.cssText="display:block;padding:12px;margin-top:8px;text-align:center;text-decoration:none";return x;};
+ $("awayst").textContent=a.serving?"✓ secure link on":a.running?"✓ connected":a.installed?"installed, not signed in":"not set up";
+ if(!a.installed){S.appendChild(el("div","meta","1. On this PC, install Tailscale and sign in. 2. On your iPhone, install Tailscale and sign in with the same account. 3. Come back here."));
+  S.appendChild(link("💻 Tailscale for this PC",a.download_pc));S.appendChild(link("📱 Tailscale for iPhone",a.download_iphone));return;}
+ if(!a.running){S.appendChild(el("div","meta","Open Tailscale on the PC (icon by the clock) and sign in."));return;}
+ if(a.urls.secure){S.appendChild(el("div","meta","Use this link on your iPhone (with Tailscale on). Open it in Safari, then Share → Add to Home Screen:"));S.appendChild(link("🔒 "+a.urls.secure.split("/?")[0],a.urls.secure));}
+ else if(a.urls.private){S.appendChild(el("div","meta","Works from anywhere with Tailscale on:"));S.appendChild(link("🌍 "+a.urls.private.split("/?")[0],a.urls.private));}
+ const t=el("button","btn"+(a.serving?" alt":""),a.serving?"Turn secure link off":"🔒 Turn on secure https link");t.style.cssText="width:100%;padding:12px;margin-top:8px";
+ t.onclick=async()=>{if(!a.serving&&!confirm("Give BRAVO an https address that only your own Tailscale devices can open (never public)?"))return;
+  $("awaymsg").textContent="Working…";const r=await api(a.serving?"/api/away/off":"/api/away/on",{});$("awaymsg").textContent="";$("awaymsg").appendChild(linked("",r.message));awayLoad();};S.appendChild(t);}catch(e){}}
 async function fleetAdd(){$("fleetmsg").textContent="Checking that PC…";const r=await api("/api/fleet/add",{code:$("fleetcode").value});$("fleetmsg").textContent=r.message;if(r.message.startsWith("✓"))$("fleetcode").value="";fleetLoad();}
 async function fleetRemove(n){if(!confirm("Remove "+n.name+" from the fleet?"))return;await api("/api/fleet/remove",{url:n.url});fleetLoad();}
 async function fleetAct(n,a,arg,ask){if(ask&&!confirm(ask))return;if(a=="speak"){arg=prompt("What should "+n.name+" say?");if(!arg)return;}
  $("fleetmsg").textContent="Working…";const r=await api("/api/fleet/act",{url:n.url,action:a,arg:arg||""});$("fleetmsg").textContent=r.message;fleetLoad();}
-async function showCode(){if(!fleetMe)await fleetLoad();if(!confirm("This code is a full key to this PC's BRAVO. Only paste it into your own PCs. Show it?"))return;
- $("mycodebox").style.display="block";$("mycode").value=fleetMe.code;}
+async function showCode(w){if(!fleetMe)await fleetLoad();
+ if(w=="code"&&!confirm("The full code is a key to this whole PC's BRAVO. Only paste it into a PC that only YOU use. For a shared PC use the brain-only code. Show it?"))return;
+ $("mycodebox").style.display="block";$("mycode").value=fleetMe[w];}
 async function copyCode(){const t=$("mycode");try{await navigator.clipboard.writeText(t.value);}catch(e){t.focus();t.select();document.execCommand("copy");}
  $("fleetmsg").textContent="✓ Copied. Paste it on your other PC.";}
 async function remoteBrain(off){$("remotemsg").textContent=off?"Switching back…":"Connecting to that PC's brain…";

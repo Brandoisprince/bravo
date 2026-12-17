@@ -14,6 +14,7 @@ import base64
 import json
 import socket
 import threading
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -21,10 +22,37 @@ from typing import Any
 
 from .config import Settings
 
+_LOCK = threading.Lock()
 
-def make_code(url: str, key: str) -> str:
-    raw = json.dumps({"u": url.rstrip("/"), "k": key}, separators=(",", ":")).encode()
+
+def make_code(url: str, key: str, alt: str = "") -> str:
+    """alt: the PC's Tailscale address (encrypted, works away from home), tried first."""
+    d = {"u": url.rstrip("/"), "k": key}
+    if alt:
+        d["a"] = alt.rstrip("/")
+    raw = json.dumps(d, separators=(",", ":")).encode()
     return "BRAVO-" + base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def candidates(code: str) -> tuple[list[str], str]:
+    """Addresses to try for a code (Tailscale first), and its key."""
+    url, key = read_code(code)
+    body = "".join(code.split())[6:]
+    alt = str(json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))).get("a", ""))
+    ok = alt.startswith("http://") or alt.startswith("https://")
+    return ([alt] if ok else []) + [url], key
+
+
+def first_reachable(urls: list[str], key: str, path: str = "/api/fleet/hello") -> tuple[str, Any]:
+    last: Exception = ValueError("no address")
+    for u in urls:
+        try:
+            return u, call(u, key, path, timeout=6)
+        except urllib.error.HTTPError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise last
 
 
 def read_code(code: str) -> tuple[str, str]:
@@ -72,15 +100,17 @@ def _save(settings: Settings, items: list[dict]) -> None:
 
 
 def add(settings: Settings, code: str) -> dict:
-    url, key = read_code(code)
+    urls, key = candidates(code)
+    url = urls[-1]
     try:
-        st = call(url, key, "/api/state", timeout=6)
-        hello = call(url, key, "/api/fleet/hello", timeout=6)
+        used, st = first_reachable(urls, key, "/api/state")
+        hello = call(used, key, "/api/fleet/hello", timeout=6)
     except urllib.error.HTTPError as e:
-        raise ValueError("That PC said the key is wrong: copy its fleet code again.") from e
+        raise ValueError("That PC said no: copy its full fleet code again (a brain-only code can't control a PC).") from e
     except Exception as e:  # noqa: BLE001
-        raise ValueError(f"Couldn't reach that PC ({url}). Is BRAVO running there, on the same Wi-Fi?") from e
-    node = {"name": hello.get("name") or url, "url": url, "key": key, "build": st.get("build")}
+        raise ValueError("Couldn't reach that PC. Is it on, with BRAVO running, on the same Wi-Fi or on Tailscale?") from e
+    node = {"name": hello.get("name") or url, "url": url, "key": key, "build": st.get("build"),
+            "alt": urls[0] if len(urls) > 1 else "", "last_seen": time.time()}
     items = [n for n in nodes(settings) if n["url"] != url] + [node]
     _save(settings, items)
     return node
@@ -88,6 +118,20 @@ def add(settings: Settings, code: str) -> dict:
 
 def remove(settings: Settings, url: str) -> None:
     _save(settings, [n for n in nodes(settings) if n["url"] != url])
+
+
+def call_node(n: dict, path: str, body: dict | None = None, timeout: float = 8) -> Any:
+    """Talk to a fleet PC: Tailscale address first (encrypted, works anywhere), then home Wi-Fi."""
+    urls = [u for u in (n.get("alt"), n["url"]) if u]
+    last: Exception = ValueError("no address")
+    for u in urls:
+        try:
+            return call(u, n["key"], path, body, timeout=timeout)
+        except urllib.error.HTTPError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise last
 
 
 def find(settings: Settings, url: str) -> dict:
@@ -102,16 +146,25 @@ def overview(settings: Settings) -> list[dict]:
     out: list[dict] = []
 
     def one(n: dict) -> None:
-        item = {"name": n["name"], "url": n["url"], "online": False}
+        item = {"name": n["name"], "url": n["url"], "online": False, "last_seen": n.get("last_seen", 0)}
         try:
-            item["pc"] = call(n["url"], n["key"], "/api/pc", timeout=5)
+            item["pc"] = call_node(n, "/api/pc", timeout=5)
             item["online"] = True
+            item["last_seen"] = n["last_seen"] = time.time()
         except Exception:  # noqa: BLE001
             pass
         out.append(item)
-    threads = [threading.Thread(target=one, args=(n,)) for n in nodes(settings)]
+    items = nodes(settings)
+    threads = [threading.Thread(target=one, args=(n,)) for n in items]
     for t in threads:
         t.start()
     for t in threads:
-        t.join(7)
+        t.join(12)
+    if any(o["online"] for o in out):
+        with _LOCK:
+            seen = {n["url"]: n.get("last_seen", 0) for n in items}
+            fresh = nodes(settings)
+            for n in fresh:
+                n["last_seen"] = max(n.get("last_seen", 0), seen.get(n["url"], 0))
+            _save(settings, fresh)
     return sorted(out, key=lambda x: x["name"])

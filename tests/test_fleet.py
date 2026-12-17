@@ -12,7 +12,7 @@ from bravo.agents import run_agent
 from bravo.tools import ToolContext
 from bravo.config import Settings
 from bravo.store import Store
-from bravo.web import get_token, serve
+from bravo.web import get_brain_token, get_token, serve
 from tests.test_local import ollama  # noqa: F401  (fixture: a stand-in Ollama)
 from tests.test_web import no_proxy  # noqa: F401
 
@@ -47,7 +47,7 @@ def test_two_pcs_pair_and_hub_controls_the_other(tmp_path, monkeypatch):
     try:
         code = fleet.make_code(obase, okey)
         bad = fleet.make_code(obase, "wrong-key")
-        assert "key is wrong" in hub_call("/api/fleet/add", {"code": bad})["message"]
+        assert "said no" in hub_call("/api/fleet/add", {"code": bad})["message"]
         assert hub_call("/api/fleet/add", {"code": code})["message"].startswith("✓ Added")
         f = hub_call("/api/fleet")
         assert f["me"]["code"].startswith("BRAVO-") and len(f["nodes"]) == 1
@@ -68,7 +68,7 @@ def test_offline_pc_shows_offline(tmp_path):
     s = Settings(home=tmp_path / "d", sandbox="subprocess")
     s.ensure_dirs()
     (s.home / "fleet.json").write_text(json.dumps([{"name": "gone", "url": "http://127.0.0.1:9", "key": "k"}]))
-    assert fleet.overview(s) == [{"name": "gone", "url": "http://127.0.0.1:9", "online": False}]
+    assert fleet.overview(s) == [{"name": "gone", "url": "http://127.0.0.1:9", "online": False, "last_seen": 0}]
 
 
 def test_shared_brain_door_needs_the_key_and_streams(ollama, tmp_path, monkeypatch):  # noqa: F811
@@ -80,7 +80,7 @@ def test_shared_brain_door_needs_the_key_and_streams(ollama, tmp_path, monkeypat
         with pytest.raises(urllib.error.HTTPError) as e:  # no key, no brain
             urllib.request.urlopen(sbase + "/ollama/api/tags", timeout=5)
         assert e.value.code == 401
-        assert "brain" in wcall("/api/brain/remote", {"code": fleet.make_code(sbase, skey)})["message"]
+        assert wcall("/api/brain/remote", {"code": fleet.make_code(sbase, skey)})["message"].startswith("✓")
         env = (ws.env_path).read_text()
         assert f"BRAVO_OLLAMA_URL={sbase}/ollama" in env and f"BRAVO_OLLAMA_KEY={skey}" in env
         assert local.remote_brain() and wcall("/api/state")["brain"]["remote"]
@@ -152,3 +152,44 @@ def test_morning_and_voice_on_the_phone(tmp_path, monkeypatch):
             call("/api/morning/set", {"at": "rm -rf"})
     finally:
         srv.shutdown()
+
+
+def test_brain_only_code_can_think_but_not_control(ollama, tmp_path, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("BRAVO_OLLAMA_LOCAL", local.ollama_url())
+    strong, sbase, skey, scall, ss = _pc(tmp_path, "strong2")
+    shared, _, _, shcall, _ = _pc(tmp_path, "shared")
+    try:
+        me = scall("/api/fleet")["me"]
+        assert fleet.read_code(me["brain_code"])[1] == get_brain_token(ss) != skey
+        bkey = get_brain_token(ss)
+        brain_code = fleet.make_code(sbase, bkey)
+        # the brain-only key works for the brain...
+        assert shcall("/api/brain/remote", {"code": brain_code})["message"].startswith("✓")
+        # ...but can't read or control the PC
+        for path in ("/api/state", "/api/pc", "/api/fleet", "/api/inventory"):
+            with pytest.raises(urllib.error.HTTPError) as e:
+                scall(path, k=bkey)
+            assert e.value.code == 401
+        with pytest.raises(urllib.error.HTTPError):
+            scall("/api/pc/act", {"action": "lock"}, k=bkey)
+        assert "said no" in shcall("/api/fleet/add", {"code": brain_code})["message"]
+        shcall("/api/brain/remote", {"off": True})
+    finally:
+        strong.shutdown()
+        shared.shutdown()
+
+
+def test_tailscale_address_is_tried_first_then_home_wifi(tmp_path):
+    hub, _, _, hub_call, hs = _pc(tmp_path, "hub2")
+    other, obase, okey, _, _ = _pc(tmp_path, "lap2")
+    try:
+        code = fleet.make_code(obase, okey, alt="http://127.0.0.1:9")  # Tailscale off right now
+        assert fleet.candidates(code) == (["http://127.0.0.1:9", obase], okey)
+        assert hub_call("/api/fleet/add", {"code": code})["message"].startswith("✓")
+        node = fleet.nodes(hs)[0]
+        assert node["alt"] == "http://127.0.0.1:9" and node["last_seen"] > 0
+        assert "cpu" in fleet.call_node(node, "/api/pc")  # falls back to the home address
+        assert hub_call("/api/fleet")["nodes"][0]["online"]
+    finally:
+        hub.shutdown()
+        other.shutdown()

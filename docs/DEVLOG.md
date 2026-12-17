@@ -183,3 +183,14 @@ as "lesson" memories so the agents learn from them.
   baseline) every 30 minutes; new problems become alerts in the morning brief.
 - One-tap hardware inventory of every fleet PC, as text to paste to Claude.
 - Director tool `security_check`. Architecture doc: docs/BRAVO_SECURITY_ARCHITECTURE.md.
+
+## Build 37: never stuck again, brain-only keys, away from home
+- A single hung message blocked every update (one worker, no stop, updates wait for idle).
+  Now: ⏹ Stop on every running job; per-kind time limits (chat 15 min … objectives 90 min,
+  `BRAVO_JOB_MAX_MIN` overrides); a job running 20+ minutes or a background thought never
+  blocks an update; "Update anyway" stops jobs and updates.
+- Brain-only key: a second key that can only use the brain (/ollama/...), for a PC someone
+  else uses. The full key stays on the owner's own machines.
+- Tailscale: Away-from-home card, private 100.x address, owner-tapped `tailscale serve` https
+  link (never funnel). Fleet codes carry the Tailscale address too and try it first (encrypted).
+- Fleet shows "last seen" for PCs that are off.
