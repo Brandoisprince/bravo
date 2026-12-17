@@ -36,9 +36,19 @@ def _history(store: Store) -> list[dict]:
     return history
 
 
+def owner_profile(store: Store) -> list[str]:
+    rows = store._all("SELECT body FROM memory WHERE kind='owner' ORDER BY id DESC LIMIT 40")
+    return [r["body"] for r in reversed(rows)]
+
+
 def director_turn(orch: Orchestrator, line: str) -> str:
     """Send one owner message to the Director; it may launch objectives. Raises on API errors."""
     store = orch.store
+
+    def remember_owner(a: dict) -> str:
+        fact = " ".join(str(a["fact"]).split())[:500]
+        mid = store.remember("owner", fact[:80], fact, "owner,profile", source="director")
+        return f"Saved to the owner profile (#{mid})."
 
     def start_objective(a: dict) -> str:
         res = orch.run(a["objective"])
@@ -53,6 +63,14 @@ def director_turn(orch: Orchestrator, line: str) -> str:
             "input_schema": {"type": "object", "properties": {"objective": {"type": "string"}},
                              "required": ["objective"], "additionalProperties": False},
         }, start_objective),
+        "remember_owner": ({
+            "name": "remember_owner",
+            "description": "Save one lasting fact about the owner (who they are, goals, projects, "
+                           "preferences, equipment, schedule) to their permanent profile. One short "
+                           "sentence per call. Don't save secrets like passwords or keys.",
+            "input_schema": {"type": "object", "properties": {"fact": {"type": "string"}},
+                             "required": ["fact"], "additionalProperties": False},
+        }, remember_owner),
         "system_status": ({
             "name": "system_status",
             "description": "Recent objectives, pending approvals, memory size, spend, and the "
@@ -60,7 +78,11 @@ def director_turn(orch: Orchestrator, line: str) -> str:
             "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
         }, lambda _a: status_text(store) + "\n\n" + briefing(store)),
     }
-    run = run_agent(orch.llm, orch.ctx(None, "director"), "director", line, extra=extra,
+    profile = owner_profile(store)
+    prompt = (("What you already know about the owner:\n" + "\n".join(f"- {f}" for f in profile)
+               if profile else "You don't know anything about the owner yet.")
+              + f"\n\nOwner's message:\n{line}")
+    run = run_agent(orch.llm, orch.ctx(None, "director"), "director", prompt, extra=extra,
                     history=_history(store), max_turns=6)
     reply = run.text or "(no reply)"
     store.chat_append("user", line)

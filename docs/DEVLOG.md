@@ -68,3 +68,13 @@
   older download, and says which number to look for.
 - Build history: 1 = v0.2 phone app, 2 = v0.3 QR, 3 = v0.3.1 Python fallback,
   4 = v0.4 key page, 5 = v0.5 background mode, 6 = numbered builds.
+
+## Build 7: BRAVO gets to know its owner
+- Owner's first Windows command attempt was `run py BRAVO-install-6.py` from the
+  home folder: instructions now always give the exact full command.
+- Owner profile: the Director saves lasting facts with `remember_owner` (memory kind
+  "owner") and receives the whole profile on every turn, so it stays personal across
+  sessions. First contact: it introduces the team and asks what to work on.
+- Director replies are tuned for phone reading (short, plain).
+- Phone app: tap-to-send starter buttons on an empty chat.
+- Installer also shipped as .txt (Python runs it the same) in case mail blocks .py.

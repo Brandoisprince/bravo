@@ -27,3 +27,5 @@ Each item is covered by the test suite (`make test`) unless marked otherwise.
 | Background mode (no window), log file, re-launch opens page, `bravo stop` | web.py run_web/stop_web | test_scheduler_runs_due_objectives_and_stop + manual |
 | Scheduled objectives run inside the server (continuous operation) | web.Jobs.start_scheduler | test_scheduler_runs_due_objectives_and_stop |
 | Auto-start with Windows | install_bravo.py | not yet run on Windows |
+| Owner profile memory, injected into every Director turn | director.py remember_owner | test_director_remembers_the_owner_across_turns |
+| Phone starter buttons | web.py PAGE | phone screenshot |

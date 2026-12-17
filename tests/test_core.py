@@ -146,3 +146,24 @@ def test_director_chat_launches_objective(settings, store, team):
     joined = "\n".join(out)
     assert "Report is ready" in joined and "[done] Build slugify" in joined
     assert store.chat_history()[-1]["role"] == "assistant"
+
+
+def test_director_remembers_the_owner_across_turns(settings, store):
+    from bravo.director import director_turn
+    from bravo.llm import ScriptedLLM, block_text, block_tool, fake_response
+
+    def handler(agent, system, messages, tools, schema):
+        last = messages[-1]["content"]
+        if isinstance(last, list):  # tool result came back
+            return fake_response(block_text("Nice to meet you, Brando."))
+        if "Brando" in last and "Owner's message:\nI'm Brando" in last:
+            return fake_response(block_tool("remember_owner", {"fact": "Owner's name is Brando; uses a Dell with an RTX GPU."}))
+        return fake_response(block_text("ok"))
+
+    llm = ScriptedLLM(settings=settings, store=store, handler=handler)
+    orch = Orchestrator(settings, store, llm, log=lambda *_: None)
+    assert "Brando" in director_turn(orch, "I'm Brando and I use a Dell with an RTX")
+    director_turn(orch, "what do you know about me?")
+    second_prompt = llm.calls[-1]["messages"][-1]["content"]
+    assert "Owner's name is Brando" in second_prompt
+    assert "don't know anything" in llm.calls[0]["messages"][-1]["content"]
