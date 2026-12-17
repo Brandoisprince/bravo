@@ -942,12 +942,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     if not td:
                         return self._json({"message": "That task is gone."})
                     # pop the answer on the PC screen when it's done, and tick the task off (default on)
+                    # "chat" = the Director: it answers directly (poem, email, list) and can hand a
+                    # big job to the team itself. The heavy "do" engine mangled simple tasks.
                     pop = data.get("pop", True)
-                    return self._json({"job": jobs.submit("do", td["text"],
+                    return self._json({"job": jobs.submit("chat", td["text"],
                                                           notify=bool(pop), todo=int(td["id"]))})
                 if path == "/api/todo/do-all":  # work through every open task, one at a time
                     pop = data.get("pop", True)
-                    jids = [jobs.submit("do", t["text"], notify=bool(pop), todo=int(t["id"]))
+                    jids = [jobs.submit("chat", t["text"], notify=bool(pop), todo=int(t["id"]))
                             for t in store.todos()]
                     return self._json({"count": len(jids), "jobs": jids})
                 return self._json({"error": "unknown"}, 400)

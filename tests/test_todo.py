@@ -77,7 +77,9 @@ def test_bravo_do_it_hands_the_task_to_the_team(web):
     tid = web("/api/todo/add", {"text": "Build a slugify helper"})["id"]
     jid = web("/api/todo/do", {"id": tid})["job"]
     job = wait(web, jid)
-    assert job["status"] in ("done", "error")
+    assert job["status"] == "done"
+    assert job["kind"] == "chat"              # the reliable Director path, not the heavy engine
+    assert job["result"]                      # it actually produced an answer
     assert web("/api/todo/do", {"id": 99999})["message"] == "That task is gone."
 
 

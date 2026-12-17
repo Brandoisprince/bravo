@@ -288,3 +288,11 @@ as "lesson" memories so the agents learn from them.
   time by the single worker. Phone gets a "🤖 BRAVO, do all of these" button (hidden when empty).
 - Each answer pops on the PC and ticks its task off, so you can hand over the whole list and
   walk away. Covered by test_todo (runs all, empties the list, then count 0).
+
+## Build 51: fix "BRAVO do it" — simple tasks actually work now
+- The to-do task-completer was running the heavy multi-agent "objective" engine (architect writes
+  a JSON plan, team executes). A local brain mangled that for simple asks like "write a poem".
+- /api/todo/do and /api/todo/do-all now submit a "chat" job: the Director answers directly
+  (poem, email, list, question) and can still escalate a big job to the team itself via its
+  start_objective tool. Reliable, and it's the same path that already worked in chat.
+- test_todo asserts the job is a chat job and returns a real answer.

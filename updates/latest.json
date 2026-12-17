@@ -1,6 +1,6 @@
 {
-  "build": 50,
-  "installer": "BRAVO-install-50.py",
-  "sha256": "6d1d83cdbf2fd0eb22f543dd948a3998ecf4e2720e8e8fac3292e1cc632bdc44",
-  "notes": "BRAVO do all of these: one tap works through your whole to-do list"
+  "build": 51,
+  "installer": "BRAVO-install-51.py",
+  "sha256": "d723fa65ce76f618a026c0882b4d83ebff76a774b8927bec52aa416687218361",
+  "notes": "Fix: BRAVO do it now answers simple tasks (poems, emails, lists) reliably via the Director"
 }
