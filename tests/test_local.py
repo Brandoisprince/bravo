@@ -219,3 +219,22 @@ def test_health_check(ollama, monkeypatch):
     assert checks["Free brain model"]["ok"] and checks["BRAVO can think"]["ok"]
     assert checks["Claude"]["ok"] is None  # optional
     assert "✗ Internet" in health.text(list(checks.values()))
+
+
+def test_switch_to_ollama_cloud_and_back(ollama, settings, monkeypatch, tmp_path):
+    seen, state = ollama
+    monkeypatch.setattr(settings, "env_path", tmp_path / ".env")
+    from bravo.web import Jobs
+    from bravo.config import set_env_value
+    jobs = Jobs(settings, None)
+    set_env_value(settings.env_path, "BRAVO_LOCAL_MODEL", local.cloud_model())
+    assert local.is_cloud(local.local_model())
+    state["models"] = []
+    logs: list[str] = []
+    monkeypatch.setattr(local, "free_gb", lambda: 1)  # no disk needed for a cloud model
+    local.setup(logs.append)
+    assert any("Ollama Cloud" in x for x in logs) and not any("disk space" in x for x in logs)
+    assert seen[-1]["model"] == "gpt-oss:120b-cloud"
+    set_env_value(settings.env_path, "BRAVO_LOCAL_MODEL", "")
+    assert local.local_model() == "qwen3:8b"
+    monkeypatch.delenv("BRAVO_LOCAL_MODEL")

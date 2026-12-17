@@ -49,14 +49,16 @@ def run(claude_status: str = "unknown", update_info: dict | None = None) -> list
     free = local.free_gb()
     need = local.SIZE_GB.get(local.local_model(), 10) + 2
     ready = local.local_ready()
-    out.append(_check("Disk space", True if ready else (free >= need if free else None),
+    cloud = local.is_cloud(local.local_model())
+    out.append(_check("Disk space", True if (ready or cloud) else (free >= need if free else None),
                       f"{free} GB free" + ("" if ready else f" (brain needs ~{need} GB)"),
                       "Empty the Recycle Bin and delete big old downloads."))
     up = ready or local.ollama_up()
     out.append(_check("Ollama engine", up, "running" if up else
                       ("installed but not running" if local.ollama_exe() else "not installed"),
                       "Brain tab → Set up free local brain (or restart the PC if it's installed)."))
-    out.append(_check("Free brain model", ready, f"{local.local_model()} " + ("downloaded" if ready else "not downloaded"),
+    out.append(_check("Free brain model", ready, f"{local.local_model()} " + (("connected" if ready else "not connected (sign in to Ollama on the PC)")
+                                                          if cloud else ("downloaded" if ready else "not downloaded")),
                       "Brain tab → Set up free local brain."))
     labels = {"working": "key works", "rejected": "key rejected", "nocredit": "no credit",
               "unknown": "key saved, not tested yet"}

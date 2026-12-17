@@ -30,6 +30,17 @@ from .store import Store
 OLLAMA_SETUP_URL = "https://ollama.com/download/OllamaSetup.exe"
 DEFAULT_LOCAL_MODEL = "qwen3:8b"  # ~5 GB; good at tools; fits an 8 GB RTX card
 SIZE_GB = {"qwen3:8b": 5, "qwen3:14b": 9, "qwen3:30b": 19}
+# Ollama Cloud: huge models run on Ollama's servers (needs the free Ollama account signed in
+# on the PC, has usage limits, prompts leave the PC). Override with BRAVO_CLOUD_MODEL.
+DEFAULT_CLOUD_MODEL = "gpt-oss:120b-cloud"
+
+
+def cloud_model() -> str:
+    return os.environ.get("BRAVO_CLOUD_MODEL", "").strip() or DEFAULT_CLOUD_MODEL
+
+
+def is_cloud(model: str) -> bool:
+    return model.endswith("-cloud") or model.endswith(":cloud")
 
 
 def ollama_url() -> str:
@@ -289,14 +300,17 @@ def setup(log: Callable[[str], None], run: Callable[..., Any] = subprocess.run) 
         return True
     need = SIZE_GB.get(local_model(), 10) + 2
     free = free_gb()
-    if free and free < need:
+    if is_cloud(local_model()):
+        log(f"Connecting the Ollama Cloud brain ({local_model()})… nothing big to download.")
+    elif free and free < need:
         log(f"Not enough disk space: the brain needs about {need} GB free, the PC has {free} GB. "
             "Free up space (empty the Recycle Bin, delete big downloads) and tap again.")
         return False
     g = gpu()
     if g[0]:
         log(f"Graphics card: {g[0]} ({g[1] // 1024} GB) → best model for it: {local_model()}")
-    log(f"Downloading the brain ({local_model()}, {SIZE_GB.get(local_model(), 'several')} GB). This takes a while on slow Wi-Fi…")
+    if not is_cloud(local_model()):
+        log(f"Downloading the brain ({local_model()}, {SIZE_GB.get(local_model(), 'several')} GB). This takes a while on slow Wi-Fi…")
     last = -10
     with _req("/api/pull", {"model": local_model(), "stream": True}, timeout=3600) as r:
         for line in r:
@@ -305,7 +319,10 @@ def setup(log: Callable[[str], None], run: Callable[..., Any] = subprocess.run) 
             except json.JSONDecodeError:
                 continue
             if ev.get("error"):
-                log("Download failed: " + str(ev["error"]))
+                err = str(ev["error"])
+                hint = (" Sign in to Ollama on the PC (open the Ollama app → Sign in), then tap again."
+                        if is_cloud(local_model()) and ("auth" in err.lower() or "sign" in err.lower()) else "")
+                log("Download failed: " + err + hint)
                 return False
             total, done = ev.get("total"), ev.get("completed")
             if total and done:

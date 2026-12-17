@@ -369,6 +369,7 @@ def _brain_state(jobs: Jobs) -> dict:
         using, why = "none", "No working Claude key and no local brain yet. Set one up below."
     return {"using": using, "why": why, "choice": choice, "claude": claude, "local_ready": ready,
             "ollama": ready or local.ollama_up(), "local_model": local.local_model(),
+            "cloud": local.is_cloud(local.local_model()), "cloud_model": local.cloud_model(),
             "gpu": "{} ({} GB)".format(*local.gpu()[:1], local.gpu()[1] // 1024) if local.gpu()[0] else "",
             "setup_running": jobs.setup_running, "setup_log": jobs.setup_log[-8:]}
 
@@ -504,6 +505,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 jobs.key_bad, jobs.claude = False, "working"
                 return self._json({"ok": True, "message": "✓ Key saved and working. BRAVO can think now."})
             if path == "/api/brain/setup":
+                return self._json({"message": jobs.setup_local()})
+            if path == "/api/brain/model":  # "cloud" = Ollama Cloud, "pc" = best model for this PC
+                from . import local
+                which = str(data.get("which", ""))
+                if which not in ("cloud", "pc"):
+                    return self._json({"error": "which must be cloud or pc"}, 400)
+                set_env_value(settings.env_path or Path(".env").resolve(), "BRAVO_LOCAL_MODEL",
+                              local.cloud_model() if which == "cloud" else "")
                 return self._json({"message": jobs.setup_local()})
             if path == "/api/brain/test":
                 return self._json({"message": jobs.test_brain()})
@@ -684,6 +693,10 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <button class="btn" id="brainbtn" onclick="setupBrain()" style="width:100%;padding:14px">Set up free local brain</button>
 <div id="brainbar" style="display:none;height:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-top:10px;overflow:hidden"><div id="brainfill" style="height:100%;width:0;background:#3fb950;transition:width .5s"></div></div>
 <pre id="brainlog" style="margin-top:8px"></pre></div>
+<div class="card"><b>☁️ Ollama Cloud brain</b> <span id="cloudst" class="meta"></span>
+<p class="meta">Much bigger, smarter models that run on Ollama's computers, using the free Ollama account signed in on your PC. Free plan has usage limits; your messages go to Ollama (not just your PC); needs internet.</p>
+<button class="btn alt" id="cloudbtn" onclick="pickModel('cloud')" style="width:100%;padding:14px">Use Ollama Cloud brain</button>
+<button class="btn alt" id="pcbtn" onclick="pickModel('pc')" style="width:100%;padding:12px;margin-top:8px;display:none">Back to the on-PC brain (private, offline)</button></div>
 <div class="card"><b>✨ Claude</b> <span id="claudest" class="meta"></span>
 <p class="meta">The smartest brain, with web search. Needs an API key with credit (pay as you go).
 <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get a key</a> · <a href="https://console.anthropic.com/settings/billing" target="_blank" rel="noopener">Add credit</a></p>
@@ -777,9 +790,12 @@ function renderBrain(b){if(!b.using)return;const none=b.using=="none";noBrain=no
  if(b.setup_log&&b.setup_log.length){$("brainlog").textContent=b.setup_log.join("\n");
   const m=[...b.setup_log].reverse().join(" ").match(/(\d+)%/);const pct=b.local_ready?100:m?+m[1]:0;
   $("brainbar").style.display=(b.setup_running||b.local_ready)&&(pct||b.local_ready)?"block":"none";$("brainfill").style.width=pct+"%";}
+ $("cloudst").textContent=b.cloud?(b.local_ready?"✓ in use":"connecting…"):"";$("cloudbtn").style.display=b.cloud?"none":"block";$("pcbtn").style.display=b.cloud?"block":"none";
+ $("cloudbtn").textContent="Use Ollama Cloud brain ("+b.cloud_model+")";
  document.querySelectorAll("#choice button").forEach(x=>x.className="btn"+(x.dataset.c==b.choice?"":" alt"));}
 async function setupBrain(){$("brainbtn").disabled=true;const r=await api("/api/brain/setup",{});$("brainlog").textContent=r.message;setTimeout(refresh,1000);}
 async function choose(c){const r=await api("/api/brain/choice",{choice:c});$("testmsg").textContent=r.message;refresh();}
+async function pickModel(w){const r=await api("/api/brain/model",{which:w});$("brainlog").textContent=r.message;openTab("brain");setTimeout(refresh,1000);}
 async function healthCheck(){const h=$("healthbox");h.style.display="block";h.textContent="Checking everything…";
  const r=await api("/api/health");h.textContent="";const icon={true:"✓",false:"✗",null:"–"};
  const bad=r.checks.filter(c=>c.ok===false).length;
