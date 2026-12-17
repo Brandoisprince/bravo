@@ -715,7 +715,8 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <header><h1>BRAVO<small id="state">connecting…</small></h1>
 <nav><button data-t="chat" class="on">Chat</button><button data-t="brief">Brief</button>
 <button data-t="brain">🧠 Brain</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
-<div id="keybox"><p>Paste the key from the link <code>bravo web</code> printed on your computer.</p>
+<div id="keybox"><p><b>This BRAVO icon doesn't have its key.</b><br>Easy fix: open BRAVO in <b>Safari</b> (where it already works), then tap Share → <b>Add to Home Screen</b> again, and delete this old icon.</p>
+<p class="meta">Or scan the QR code on the PC's BRAVO page, or paste the key here:</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
 <div id="upd" style="display:none;background:#12324d;color:#cfe6ff;padding:10px 14px;font-size:14px"></div>
 <div id="nokey" onclick="openTab('brain')" style="display:none;background:#4a1d1d;color:#ffb4b4;padding:12px 14px;font-size:15px;cursor:pointer"><b>⚠ BRAVO can't think yet.</b> Tap here to give it a brain →</div>
@@ -758,7 +759,10 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <script>
 const $=id=>document.getElementById(id);
 const PAGE_BUILD=+"@@BUILD@@";
-let key=new URLSearchParams(location.hash.slice(1)).get("key")||localStorage.getItem("bravoKey")||"";
+let key=new URLSearchParams(location.hash.slice(1)).get("key")||new URLSearchParams(location.search).get("k")||localStorage.getItem("bravoKey")||"";
+// Keep the key in the address itself, so "Add to Home Screen" saves an icon that already knows it
+// (iPhone home-screen apps don't share Safari's saved data).
+if(key&&new URLSearchParams(location.search).get("k")!==key)history.replaceState(null,"","/?k="+encodeURIComponent(key));
 if(location.hash.includes("key=")){localStorage.setItem("bravoKey",key);history.replaceState(null,"",location.pathname);}
 let pending=null,lastJob=null;
 function saveKey(){key=$("keyin").value.trim();localStorage.setItem("bravoKey",key);$("keybox").style.display="none";refresh();}

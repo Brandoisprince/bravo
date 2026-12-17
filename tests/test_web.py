@@ -176,3 +176,8 @@ def test_home_screen_icon(web):
         data = r.read()
         assert r.headers["Content-Type"] == "image/png" and data.startswith(b"\x89PNG")
     assert 'rel="apple-touch-icon"' in web("/")
+
+
+def test_home_screen_icon_keeps_the_key(web):
+    page = web("/?k=whatever")  # the address a home-screen icon is saved with
+    assert 'get("k")' in page and "history.replaceState" in page and "Add to Home Screen" in page
