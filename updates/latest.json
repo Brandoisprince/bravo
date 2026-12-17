@@ -1,6 +1,6 @@
 {
-  "build": 22,
-  "installer": "BRAVO-install-22.py",
-  "sha256": "c0908126490cdf1372b9e85e495244bd2a9f00840f7e414b8ad045def011f873",
-  "notes": "Instant updates; free brain picks the strongest model for your card and can search the web"
+  "build": 23,
+  "installer": "BRAVO-install-23.py",
+  "sha256": "d71d01117e4696568ae02cb3120bfe2ad846a4bca98ba4c7725852fcdf5303f6",
+  "notes": "Health check; fixes: no flashing windows, no update during brain download, disk space check; BRAVO learns from errors"
 }
