@@ -3,7 +3,7 @@ VENV    := .venv
 BIN     := $(VENV)/bin
 IMAGE   ?= bravo-sandbox:latest
 
-.PHONY: help up down venv test run web doctor worker brief status release clean
+.PHONY: help up down venv test run web doctor worker brief status release publish clean
 
 help:
 	@echo "make up      build the isolated sandbox image (needs Docker; skipped if unavailable)"
@@ -64,6 +64,12 @@ status: venv
 
 release: test
 	$(BIN)/python release/build.py --notes "$(NOTES)"
+
+# release + push: every BRAVO picks the new build up from GitHub within 6 hours
+publish: release
+	git add updates bravo/__init__.py
+	git commit -m "Release build $$(sed -n 's/^BUILD = //p' bravo/__init__.py): $(NOTES)" || true
+	git push origin HEAD:main
 
 clean:
 	rm -rf $(VENV) .pytest_cache *.egg-info dist
