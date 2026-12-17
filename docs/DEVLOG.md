@@ -355,3 +355,12 @@ as "lesson" memories so the agents learn from them.
   status pill, ✍️ Write pitch, →advance stage, delete. Verified with a rendered screenshot.
 - The owner supplies the leads (no scraping/harvesting); pitches stay honest (outreach kind).
 - Covered by test_leads (store CRUD, bad-status rejection, the routes, and the pitch flow).
+
+## Build 58: pipeline at a glance — follow-up nudge for hot leads (hour 4/5)
+- "Assume it's broken" on build 57's leads: no summary, and the hottest leads (ones who REPLIED)
+  weren't flagged. Added store.lead_counts() and counts in /api/leads.
+- Money tab now shows a pipeline summary line ("🔥 2 replied — follow up! · 3 new · ✅ 1 won"),
+  highlights replied leads with an accent border, and leads the eye to who to contact next.
+- Covered by test_leads (lead_counts totals + counts in the route).
+- Note: deferred this hour's scheduled security tasks (TPM key slot, engineer static-analysis)
+  in favor of the owner's stated live priority (money tools). They remain available to pick up.

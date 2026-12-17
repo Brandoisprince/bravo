@@ -1,6 +1,6 @@
 {
-  "build": 57,
-  "installer": "BRAVO-install-57.py",
-  "sha256": "7869ccbb300687ef7bd71e49fbd75403fadd3cb527533e71333107ecb0298eb7",
-  "notes": "New Leads and pipeline tracker: add businesses, write pitches, track contacted and replied"
+  "build": 58,
+  "installer": "BRAVO-install-58.py",
+  "sha256": "3972338d113f90eccfa3948124bf7dd0f7b67fbea04040e5f7125ad291f8e59e",
+  "notes": "Leads pipeline summary: see new/waiting/replied/won at a glance and follow up on hot leads"
 }

@@ -325,6 +325,15 @@ class Store:
     def delete_lead(self, lid: int) -> None:
         self.db.execute("DELETE FROM leads WHERE id=?", (lid,))
 
+    def lead_counts(self) -> dict[str, int]:
+        """How many leads sit at each stage — for the pipeline summary."""
+        rows = self._all("SELECT status, COUNT(*) AS n FROM leads GROUP BY status")
+        counts = {s: 0 for s in LEAD_STATUSES}
+        for r in rows:
+            if r["status"] in counts:
+                counts[r["status"]] = r["n"]
+        return counts
+
     # ---- settings (small key/value, e.g. the owner's business profile) ----
     def set_setting(self, key: str, value: str) -> None:
         self.db.execute("INSERT INTO settings(key, value) VALUES (?,?) "

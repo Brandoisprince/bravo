@@ -784,7 +784,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"documents": docs.list_documents(settings)})
             if path == "/api/leads":
                 from .store import LEAD_STATUSES
-                return self._json({"leads": store.leads(), "statuses": list(LEAD_STATUSES)})
+                return self._json({"leads": store.leads(), "statuses": list(LEAD_STATUSES),
+                                   "counts": store.lead_counts()})
             if path == "/api/owner":
                 from . import persona
                 return self._json({"text": persona.owner_context(settings)})
@@ -1863,7 +1864,11 @@ const LEAD_NEXT={new:"contacted",contacted:"replied",replied:"won"};
 async function addLead(){const n=$("leadname").value.trim();if(!n)return;await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";loadLeads();}
 async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadlist");L.textContent="";
  if(!r.leads.length){L.appendChild(el("div","empty","No leads yet. Add a business above."));return;}
- r.leads.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
+ const cc=r.counts||{};const parts=[];
+ if(cc.replied)parts.push("🔥 "+cc.replied+" replied — follow up!");
+ if(cc.new)parts.push(cc.new+" new");if(cc.contacted)parts.push(cc.contacted+" waiting");if(cc.won)parts.push("✅ "+cc.won+" won");
+ if(parts.length){const sum=el("div","meta",parts.join("  ·  "));sum.style.cssText="margin-bottom:10px;font-weight:600"+(cc.replied?";color:var(--acc)":"");L.appendChild(sum);}
+ r.leads.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0"+(d.status=="replied"?";border-color:var(--acc)":"");
   const done=d.status=="won"||d.status=="lost";
   const head=el("div");head.style.cssText="display:flex;align-items:center;gap:8px";
   const tag=el("span",null,d.status.toUpperCase());tag.style.cssText="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:"+(d.status=="won"?"var(--ok)":d.status=="lost"?"var(--line)":d.status=="replied"?"var(--acc)":"rgba(255,255,255,.08)")+";color:"+(d.status=="won"?"#04210f":"#fff");

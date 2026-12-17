@@ -33,6 +33,22 @@ def test_statuses_are_the_pipeline_stages():
     assert LEAD_STATUSES == ("new", "contacted", "replied", "won", "lost")
 
 
+def test_lead_counts_summarize_the_pipeline(store):
+    assert store.lead_counts() == {"new": 0, "contacted": 0, "replied": 0, "won": 0, "lost": 0}
+    a = store.add_lead("A")
+    b = store.add_lead("B")
+    store.add_lead("C")
+    store.set_lead_status(a, "replied")
+    store.set_lead_status(b, "won")
+    assert store.lead_counts() == {"new": 1, "contacted": 0, "replied": 1, "won": 1, "lost": 0}
+
+
+def test_leads_route_includes_counts(web):
+    web("/api/lead/add", {"name": "Joe's Pizza"})
+    body = web("/api/leads")
+    assert body["counts"]["new"] == 1 and sum(body["counts"].values()) == 1
+
+
 # ---- the phone drives it ----
 
 def test_pipeline_roundtrip_from_phone(web):
