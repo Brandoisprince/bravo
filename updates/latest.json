@@ -1,6 +1,6 @@
 {
-  "build": 33,
-  "installer": "BRAVO-install-33.py",
-  "sha256": "72c351b03b1904b32e4257e060c67546b2523a1a1508cf35c60131ea9fb92062",
-  "notes": "BRAVO 1.0: personality, Intellectual Council, frontier scans, one-line install; fixes PC tab buttons"
+  "build": 34,
+  "installer": "BRAVO-install-34.py",
+  "sha256": "da64bde4f62568d23340f19d12e456a5cd29d1afdbbbdbb4e62e18938557e047",
+  "notes": "About me: tell BRAVO who you are (private, stays on your PC)"
 }
