@@ -475,6 +475,7 @@ nav button.on{color:var(--text);border-color:var(--acc)}
 .badge{background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:12px;margin-left:4px}
 main{padding:12px 14px 110px}section{display:none}section.on{display:block}
 .msg{max-width:88%;padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap;word-wrap:break-word}
+.msg a{color:#58a6ff;word-break:break-all}
 .user{margin-left:auto;background:#1f6feb;color:#fff;border-bottom-right-radius:4px}
 .assistant{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
 .progress{color:var(--dim);font-size:13px;white-space:pre-wrap;border-left:2px solid var(--acc);padding-left:8px;margin:8px 0}
@@ -518,16 +519,21 @@ async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET"
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
  b.classList.add("on");$(b.dataset.t).classList.add("on");$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
+ while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
+  const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
+  e.appendChild(a);last=m.index+a.textContent.length;}
+ e.appendChild(document.createTextNode(text.slice(last)));return e;}
 function renderChat(chat,job){const m=$("msgs");m.textContent="";
  if(!chat.length&&!job){m.appendChild(el("div","empty","Tap one to start, or type below.\nSend = talk to BRAVO · Team = the whole team works on it"));
   [["Hi BRAVO, introduce your team","chat"],["What can you do for me?","chat"],["Research something interesting today and tell me about it","do"],
    ["Research the best free duplicate-file finders, then build me a simple one","do"]].forEach(([t,k])=>{
    const b=el("button","btn alt",(k=="do"?"👥 ":"💬 ")+t);b.style.cssText="display:block;width:100%;text-align:left;padding:14px;margin:10px 0;font-weight:500";
    b.onclick=()=>{$("box").value=t;send(k);};m.appendChild(b);});}
- chat.forEach(c=>m.appendChild(el("div","msg "+c.role,c.content)));
+ chat.forEach(c=>m.appendChild(linked("msg "+c.role,c.content)));
  if(job){m.appendChild(el("div","msg user",job.input));
   const p=el("div","progress",(job.status=="queued"?"queued…":"working…")+(job.log.length?"\n"+job.log.slice(-12).join("\n"):""));m.appendChild(p);
-  if(job.status=="done"&&job.kind=="do")m.appendChild(el("div","msg assistant",job.result));
+  if(job.status=="done"&&job.kind=="do")m.appendChild(linked("msg assistant",job.result));
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
 async function refresh(){try{const s=await api("/api/state");

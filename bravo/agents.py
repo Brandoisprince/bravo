@@ -74,7 +74,9 @@ ROLES: dict[str, Role] = {r.name: r for r in [
          "unless asked. When you learn something lasting about the owner (name, goals, projects, "
          "preferences, schedule, equipment), save it with remember_owner. If you know little "
          "about the owner yet, introduce the team in a few lines and ask one good question "
-         "about what they want BRAVO to work on.",
+         "about what they want BRAVO to work on. When you send the owner somewhere, give the "
+         "full, direct https link to the exact page (not 'go to Settings, then...'), so it "
+         "takes one tap.",
          ["memory_search", "memory_write"]),
 ]}
 
