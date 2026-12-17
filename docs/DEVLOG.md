@@ -59,3 +59,12 @@
 - The web server now also runs due schedules: BRAVO works while you sleep without
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
+
+## Build 6: numbered builds
+- Owner asked for numbers to tell downloads apart. Every installer sent is now
+  `BRAVO-install-<BUILD>.py`; BUILD lives in bravo/__init__.py and shows in the phone
+  header, the start page, `bravo --version` and `bravo doctor`.
+- Installer refuses (unless confirmed) to replace a newer installed build with an
+  older download, and says which number to look for.
+- Build history: 1 = v0.2 phone app, 2 = v0.3 QR, 3 = v0.3.1 Python fallback,
+  4 = v0.4 key page, 5 = v0.5 background mode, 6 = numbered builds.

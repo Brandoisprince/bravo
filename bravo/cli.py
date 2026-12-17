@@ -98,6 +98,8 @@ def memory_text(store: Store, q: str) -> str:
 
 def doctor(settings: Settings) -> int:
     ok = True
+    from . import BUILD
+    print(f"bravo       build {BUILD}")
     print(f"python      {platform.python_version()}  ({platform.system()} {platform.machine()})")
     print(f"cpu cores   {os.cpu_count()}")
     try:
@@ -130,7 +132,10 @@ def doctor(settings: Settings) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="bravo", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    from . import BUILD, __version__
+    p.add_argument("--version", action="version", version=f"BRAVO build {BUILD} (v{__version__})")
     sub = p.add_subparsers(dest="cmd")
+    sub.add_parser("version")
     sub.add_parser("chat")
     d = sub.add_parser("do"); d.add_argument("objective", nargs="+")
     d.add_argument("--background", action="store_true", help="queue approvals instead of asking")
@@ -159,6 +164,8 @@ def main(argv: list[str] | None = None) -> int:
     settings = Settings.from_env()
     store = Store(settings.db_path)
     cmd = a.cmd or "chat"
+    if cmd == "version":
+        print(f"BRAVO build {BUILD} (v{__version__})"); return 0
     if cmd == "status":
         print(status_text(store)); return 0
     if cmd == "brief":

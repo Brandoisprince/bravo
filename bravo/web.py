@@ -24,6 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
 
+from . import BUILD
 from .approvals import apply_decision
 from .briefing import briefing
 from .config import Settings, has_credentials, save_api_key
@@ -113,7 +114,7 @@ def connect_page(phone_url: str, need_key: bool = False, token: str = "", msg: s
 .qr{{background:#fff;display:inline-block;padding:18px;border-radius:16px;margin:20px}}.qr svg{{width:320px;height:320px}}
 code{{background:#161b22;padding:6px 10px;border-radius:8px;word-break:break-all;display:inline-block;max-width:90%}}
 ol{{text-align:left;display:inline-block}}a{{color:#58a6ff}}</style></head><body>
-<h1>BRAVO is running</h1>
+<h1>BRAVO is running <span style="font-size:16px;color:#8b949e">build {BUILD}</span></h1>
 {top}
 <ol><li>Make sure your phone is on the <b>same Wi-Fi</b> as this computer.</li>
 <li>Open your phone's <b>Camera</b> and point it at this code. Tap the link that pops up.</li>
@@ -176,7 +177,7 @@ class Jobs:
 
 def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""):
     class Handler(BaseHTTPRequestHandler):
-        server_version = "BRAVO/0.5"
+        server_version = f"BRAVO/{BUILD}"
 
         def log_message(self, fmt: str, *args: Any) -> None:  # keep the console quiet
             pass
@@ -230,6 +231,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     "chat": store.chat_history(40),
                     "busy": [j for j in jobs.jobs.values() if j["status"] in ("queued", "running")],
                     "has_key": has_credentials(),
+                    "build": BUILD,
                 })
             if path.startswith("/api/job/"):
                 job = jobs.jobs.get(int(path.rsplit("/", 1)[1] or 0))
@@ -449,7 +451,7 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
 async function refresh(){try{const s=await api("/api/state");
- $("state").textContent=s.busy.length?"working…":"online";$("nokey").style.display=s.has_key?"none":"block";
+ $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");$("nokey").style.display=s.has_key?"none":"block";
  $("briefx").textContent=s.brief;$("statusx").textContent=s.status;
  $("nb").innerHTML=s.approvals.length?'<span class="badge">'+s.approvals.length+"</span>":"";
  const a=$("apps");a.textContent="";if(!s.approvals.length)a.appendChild(el("div","empty","Nothing waiting for you."));

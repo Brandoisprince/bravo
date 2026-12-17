@@ -10,8 +10,8 @@ report. Everything is logged, budgeted, and gated by your approval where it matt
 ## Quick start: Windows (no Linux needed)
 
 1. Install Python 3.12+ from python.org and tick **"Add python.exe to PATH"**.
-2. Put `install_bravo.py` anywhere (e.g. Downloads), open the folder, click the
-   address bar, type `cmd`, press Enter, then run: `py install_bravo.py`
+2. Put the newest `BRAVO-install-<number>.py` anywhere (e.g. Downloads), open the folder, click the
+   address bar, type `cmd`, press Enter, then run: `py BRAVO-install-<number>.py`
 3. Paste your Anthropic API key when asked (typing is hidden).
 4. Answer **Y** to "Start BRAVO now?". A page with a **QR code** opens.
 5. Point your phone's camera at it (same Wi-Fi), tap the link, then Share → Add to Home Screen.
@@ -19,7 +19,7 @@ report. Everything is logged, budgeted, and gated by your approval where it matt
    background (no window to keep open); double-click again to reopen the page.
    **BRAVO Stop** in the bravo folder stops it. Optional: auto-start with Windows.
 
-Run the installer again any time to update: your memory, reports and key are kept.
+Highest number = newest. Run a newer installer any time to update: your memory, reports and key are kept.
 
 ## Quick start: Mac/Linux
 

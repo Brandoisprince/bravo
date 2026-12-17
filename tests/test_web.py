@@ -63,6 +63,8 @@ def test_chat_and_team_jobs_from_phone(web, settings):
     assert job["status"] == "done", job
     state = web("/api/state")
     assert [m["role"] for m in state["chat"]] == ["user", "assistant"]
+    from bravo import BUILD
+    assert state["build"] == BUILD
 
     job = wait(web, web("/api/do", {"text": "Build slugify"})["job"])
     assert job["status"] == "done", job
