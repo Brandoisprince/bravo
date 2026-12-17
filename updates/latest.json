@@ -1,6 +1,6 @@
 {
-  "build": 13,
-  "installer": "BRAVO-install-13.py",
-  "sha256": "b57a00f8c4cd65df318a6edd63fa1044417e245f7c79f96a94cb80eb02d81f75",
-  "notes": "Check for updates button; Update Now button; checks 2 min after start"
+  "build": 14,
+  "installer": "BRAVO-install-14.py",
+  "sha256": "a8ddc1d622dcd7181385f04f1dac4f965c6cc034e5ad801bd8d8f86b11e6599b",
+  "notes": "Paste your API key from the phone; clear message when a key is rejected"
 }
