@@ -72,7 +72,13 @@ CREATE TABLE IF NOT EXISTS todos (
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY, value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS leads (
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'new', created REAL NOT NULL, updated REAL NOT NULL
+);
 """
+
+LEAD_STATUSES = ("new", "contacted", "replied", "won", "lost")
 
 
 def _now() -> float:
@@ -296,6 +302,28 @@ class Store:
 
     def delete_todo(self, tid: int) -> None:
         self.db.execute("DELETE FROM todos WHERE id=?", (tid,))
+
+    # ---- leads / sales pipeline (businesses the owner wants to pitch) ----
+    def add_lead(self, name: str, note: str = "") -> int:
+        t = _now()
+        return self._insert("INSERT INTO leads(name, note, status, created, updated) "
+                            "VALUES (?,?, 'new', ?, ?)", name.strip()[:200], note.strip()[:1000], t, t)
+
+    def leads(self, limit: int = 200) -> list[dict]:
+        # open leads first (not won/lost), then newest first
+        return self._all(
+            "SELECT * FROM leads ORDER BY (status IN ('won','lost')), id DESC LIMIT ?", limit)
+
+    def lead(self, lid: int) -> dict | None:
+        return self._one("SELECT * FROM leads WHERE id=?", lid)
+
+    def set_lead_status(self, lid: int, status: str) -> None:
+        if status not in LEAD_STATUSES:
+            raise ValueError(f"status must be one of {LEAD_STATUSES}")
+        self.db.execute("UPDATE leads SET status=?, updated=? WHERE id=?", (status, _now(), lid))
+
+    def delete_lead(self, lid: int) -> None:
+        self.db.execute("DELETE FROM leads WHERE id=?", (lid,))
 
     # ---- settings (small key/value, e.g. the owner's business profile) ----
     def set_setting(self, key: str, value: str) -> None:

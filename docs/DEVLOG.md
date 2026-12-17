@@ -345,3 +345,13 @@ as "lesson" memories so the agents learn from them.
   now routes cpu/ram/disk/gpu through it. Regression test in test_fleet asserts the guard is
   wired and the bare Math.round(p.cpu) is gone.
 - Reviewed fleet code parsing, tailnet status, and cyberlab.next_topic — logic there is sound.
+
+## Build 57: Leads & pipeline — turn "find clients" into a real sales funnel (hour 3)
+- New leads table + store methods (add_lead/leads/lead/set_lead_status/delete_lead) with the
+  stages new→contacted→replied→won/lost (store.LEAD_STATUSES). Won/lost sink to the bottom.
+- Routes: GET /api/leads, POST /api/lead/add, /api/lead/status, /api/lead/delete,
+  /api/lead/pitch (writes an honest outreach pitch via earn, saved to Documents + popped on PC).
+- Money tab "📇 Leads & pipeline" card: add a business + what you noticed; per-lead colored
+  status pill, ✍️ Write pitch, →advance stage, delete. Verified with a rendered screenshot.
+- The owner supplies the leads (no scraping/harvesting); pitches stay honest (outreach kind).
+- Covered by test_leads (store CRUD, bad-status rejection, the routes, and the pitch flow).

@@ -1,6 +1,6 @@
 {
-  "build": 56,
-  "installer": "BRAVO-install-56.py",
-  "sha256": "994ee3c7ebdc3c1110eece0f801210f2b6f9a19cb20620350e0ff29e25417c50",
-  "notes": "Bug fix: a paired PC on an older build no longer shows CPU NaN percent"
+  "build": 57,
+  "installer": "BRAVO-install-57.py",
+  "sha256": "7869ccbb300687ef7bd71e49fbd75403fadd3cb527533e71333107ecb0298eb7",
+  "notes": "New Leads and pipeline tracker: add businesses, write pitches, track contacted and replied"
 }

@@ -1,0 +1,75 @@
+"""The leads / sales pipeline: add a prospect, write a pitch, track contacted/replied/won."""
+import pytest
+
+from bravo.store import LEAD_STATUSES
+from tests.test_web import web, wait  # noqa: F401  (reuse the live-server fixture)
+
+
+# ---- the store keeps the pipeline ----
+
+def test_store_add_list_status_delete(store):
+    a = store.add_lead("Joe's Pizza", "no website")
+    b = store.add_lead("Dave's Garage", "old slow site")
+    assert [l["name"] for l in store.leads()] == ["Dave's Garage", "Joe's Pizza"]  # newest first
+    assert store.lead(a)["status"] == "new"
+
+    store.set_lead_status(a, "contacted")
+    assert store.lead(a)["status"] == "contacted"
+
+    store.set_lead_status(a, "won")                 # won/lost sink to the bottom
+    assert [l["id"] for l in store.leads()][-1] == a
+
+    store.delete_lead(b)
+    assert store.lead(b) is None
+
+
+def test_bad_status_is_rejected(store):
+    lid = store.add_lead("X")
+    with pytest.raises(ValueError):
+        store.set_lead_status(lid, "definitely-paying")
+
+
+def test_statuses_are_the_pipeline_stages():
+    assert LEAD_STATUSES == ("new", "contacted", "replied", "won", "lost")
+
+
+# ---- the phone drives it ----
+
+def test_pipeline_roundtrip_from_phone(web):
+    assert web("/api/leads")["leads"] == []
+    lid = web("/api/lead/add", {"name": "Joe's Pizza", "note": "no website"})["id"]
+    leads = web("/api/leads")["leads"]
+    assert len(leads) == 1 and leads[0]["name"] == "Joe's Pizza"
+    assert web("/api/leads")["statuses"] == list(LEAD_STATUSES)
+
+    web("/api/lead/status", {"id": lid, "status": "replied"})
+    assert web("/api/leads")["leads"][0]["status"] == "replied"
+
+    web("/api/lead/delete", {"id": lid})
+    assert web("/api/leads")["leads"] == []
+
+
+def test_add_rejects_empty_name(web):
+    try:
+        web("/api/lead/add", {"name": "   "})
+        raise AssertionError("expected 400")
+    except Exception as e:
+        assert "400" in str(e)
+
+
+def test_bad_status_route_returns_400(web):
+    lid = web("/api/lead/add", {"name": "X"})["id"]
+    try:
+        web("/api/lead/status", {"id": lid, "status": "nope"})
+        raise AssertionError("expected 400")
+    except Exception as e:
+        assert "400" in str(e)
+
+
+def test_write_pitch_runs_a_job_and_saves_it(web, settings):
+    lid = web("/api/lead/add", {"name": "Joe's Pizza", "note": "no website"})["id"]
+    job = wait(web, web("/api/lead/pitch", {"id": lid})["job"])
+    assert job["status"] == "done" and job["kind"] == "chat" and job.get("doc")
+    assert (settings.documents / job["doc"]).exists()
+    assert "ready" in (job.get("ready") or "").lower()
+    assert web("/api/lead/pitch", {"id": 99999})["message"] == "That lead is gone."

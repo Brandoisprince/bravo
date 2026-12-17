@@ -782,6 +782,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/documents":
                 from . import docs
                 return self._json({"documents": docs.list_documents(settings)})
+            if path == "/api/leads":
+                from .store import LEAD_STATUSES
+                return self._json({"leads": store.leads(), "statuses": list(LEAD_STATUSES)})
             if path == "/api/owner":
                 from . import persona
                 return self._json({"text": persona.owner_context(settings)})
@@ -995,6 +998,32 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/business":  # save the owner's business profile for auto-filled documents
                 store.set_setting("business", str(data.get("business", "")).strip())
                 return self._json({"ok": True})
+            if path.startswith("/api/lead"):  # sales pipeline: businesses the owner wants to pitch
+                from . import earn
+                if path == "/api/lead/add":
+                    name = str(data.get("name", "")).strip()
+                    if not name:
+                        return self._json({"error": "empty"}, 400)
+                    return self._json({"id": store.add_lead(name, str(data.get("note", "")))})
+                if path == "/api/lead/status":
+                    try:
+                        store.set_lead_status(int(data["id"]), str(data.get("status", "")))
+                    except ValueError as e:
+                        return self._json({"error": str(e)}, 400)
+                    return self._json({"ok": True})
+                if path == "/api/lead/delete":
+                    store.delete_lead(int(data["id"]))
+                    return self._json({"ok": True})
+                if path == "/api/lead/pitch":  # write an outreach pitch for this lead (saved + popped)
+                    ld = store.lead(int(data["id"]))
+                    if not ld:
+                        return self._json({"message": "That lead is gone."})
+                    detail = f"Prospect: {ld['name']}. What I noticed: {ld['note'] or '(nothing yet)'}"
+                    prompt = earn.build_prompt("outreach", detail, store.get_setting("business"))
+                    return self._json({"job": jobs.submit(
+                        "chat", prompt, notify=True, save="outreach",
+                        ready=f"Pitch for {ld['name']} is ready and saved to your Documents folder.")})
+                return self._json({"error": "unknown"}, 400)
             if path == "/api/documents/open":  # open the Documents folder on the PC (owner's tap)
                 from . import pc
                 store.audit(None, "owner", "documents.open", "")
@@ -1571,6 +1600,11 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <textarea id="bizbox" placeholder="e.g. Acme Builders · Your Name · (555) 123-4567 · license #ABC123 · rate $55/hr · service area: East Valley" style="width:100%;min-height:70px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></textarea>
 <button class="btn" onclick="saveBiz()" style="width:100%;padding:12px;margin-top:8px">Save my business info</button>
 <div id="bizmsg" class="meta" style="margin-top:6px"></div></div>
+<div class="card"><b>📇 Leads &amp; pipeline</b>
+<p class="meta">Spotted a business that needs a website (or your trade)? Add it. BRAVO writes the pitch and tracks who you've contacted and who replied.</p>
+<input id="leadname" placeholder="Business name" style="width:100%;margin-bottom:6px">
+<div style="display:flex;gap:6px"><input id="leadnote" placeholder="What you noticed (no site, old site, slow…)" style="flex:1;min-width:0"><button class="btn" onclick="addLead()" style="padding:10px 14px">Add</button></div>
+<div id="leadlist" style="margin-top:12px"></div></div>
 <div class="card"><b>📂 Saved documents</b>
 <p class="meta">Every estimate, invoice and ad is saved as a file on the PC so you can open, print and keep it.</p>
 <button class="btn alt" onclick="openDocs()" style="width:100%;padding:12px">Open my documents folder on the PC</button>
@@ -1596,7 +1630,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadLeads();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -1824,7 +1858,25 @@ async function loadEarn(){if(earnLoaded)return;earnLoaded=true;try{const r=await
  r.kinds.forEach(k=>{const b=el("button","btn alt",k.label);b.style.cssText="margin:4px 4px 0 0";b.onclick=()=>earnDo(k.kind,b);box.appendChild(b);});
  const biz=await api("/api/business");$("bizbox").value=biz.business||"";}catch(e){earnLoaded=false;}}
 async function saveBiz(){await api("/api/business",{business:$("bizbox").value});$("bizmsg").textContent="✓ Saved. Your documents will fill in automatically now.";}
-async function openDocs(){const r=await api("/api/documents/open",{});$("bizmsg").textContent=r.message;}
+async function openDocs(){const r=await api("/api/documents/open",{go:1});$("bizmsg").textContent=r.message;}
+const LEAD_NEXT={new:"contacted",contacted:"replied",replied:"won"};
+async function addLead(){const n=$("leadname").value.trim();if(!n)return;await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";loadLeads();}
+async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadlist");L.textContent="";
+ if(!r.leads.length){L.appendChild(el("div","empty","No leads yet. Add a business above."));return;}
+ r.leads.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
+  const done=d.status=="won"||d.status=="lost";
+  const head=el("div");head.style.cssText="display:flex;align-items:center;gap:8px";
+  const tag=el("span",null,d.status.toUpperCase());tag.style.cssText="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:"+(d.status=="won"?"var(--ok)":d.status=="lost"?"var(--line)":d.status=="replied"?"var(--acc)":"rgba(255,255,255,.08)")+";color:"+(d.status=="won"?"#04210f":"#fff");
+  const nm=el("div",null,d.name);nm.style.cssText="flex:1;font-weight:600"+(done?";opacity:.55":"");
+  head.append(nm,tag);c.appendChild(head);
+  if(d.note)c.appendChild(el("div","meta",d.note));
+  const row=el("div","row");row.style.marginTop="8px";
+  const pitch=el("button","btn","✍️ Write pitch");pitch.onclick=async()=>{if(noBrain){openTab("brain");return;}const x=await api("/api/lead/pitch",{id:d.id});pending=x.job;openTab("chat");refresh();};
+  row.appendChild(pitch);
+  const nx=LEAD_NEXT[d.status];
+  if(nx){const adv=el("button","btn alt","→ "+nx);adv.onclick=async()=>{await api("/api/lead/status",{id:d.id,status:nx});loadLeads();};row.appendChild(adv);}
+  const del=el("button","btn alt","🗑️");del.onclick=async()=>{await api("/api/lead/delete",{id:d.id});loadLeads();};row.appendChild(del);
+  c.appendChild(row);L.appendChild(c);});}catch(e){}}
 async function loadDocs(){try{const r=await api("/api/documents");const L=$("doclist");L.textContent="";
  if(!r.documents.length){L.appendChild(el("div","empty","No saved documents yet. Make an estimate or invoice above."));return;}
  r.documents.forEach(d=>{const row=el("div","meta",d.name);row.style.cssText="padding:6px 0;border-top:1px solid var(--line)";L.appendChild(row);});}catch(e){}}
