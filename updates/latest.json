@@ -1,6 +1,6 @@
 {
-  "build": 27,
-  "installer": "BRAVO-install-27.py",
-  "sha256": "d2b0e0aeb5c09a0bb8a29823519738e7ba54a2f6fe02942a901b0dbda249f6c9",
-  "notes": "Replies appear word by word as BRAVO writes them"
+  "build": 28,
+  "installer": "BRAVO-install-28.py",
+  "sha256": "24f7683ad872eef2e1796c7d3c1dc418951e45da8f03384d1b141998f6b721e0",
+  "notes": "Home-screen icon remembers your key"
 }
