@@ -3,7 +3,7 @@ VENV    := .venv
 BIN     := $(VENV)/bin
 IMAGE   ?= bravo-sandbox:latest
 
-.PHONY: help up down venv test run web doctor worker brief status clean
+.PHONY: help up down venv test run web doctor worker brief status release clean
 
 help:
 	@echo "make up      build the isolated sandbox image (needs Docker; skipped if unavailable)"
@@ -62,5 +62,8 @@ brief: venv
 status: venv
 	@$(BIN)/bravo status
 
+release: test
+	$(BIN)/python release/build.py --notes "$(NOTES)"
+
 clean:
-	rm -rf $(VENV) .pytest_cache *.egg-info
+	rm -rf $(VENV) .pytest_cache *.egg-info dist

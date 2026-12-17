@@ -101,3 +101,10 @@
 - Verified end-to-end here: build 9 -> 10 via the phone API in ~20 s, no human steps.
 - Missing piece: a public place to host the feed (planned: a GitHub repo); the feed
   address gets baked into the next build as updater.DEFAULT_FEED.
+
+## Build 9 (cont.): release tooling lives in the repo
+- `release/build.py` + `release/installer_template.py` (moved out of the assistant's
+  scratch space): `make release NOTES="..."` -> dist/BRAVO-install-N.py (+ .txt) and
+  dist/updates/latest.json with SHA-256. Reproducible, tested (test_release.py), and
+  usable later by BRAVO's own Engineer agent to propose releases.
+- Waiting on: GitHub connection to host the public update feed.
