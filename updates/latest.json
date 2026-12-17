@@ -1,6 +1,6 @@
 {
-  "build": 24,
-  "installer": "BRAVO-install-24.py",
-  "sha256": "a0f846c5026d7b84adc2a64d7d745d16b9acc14d0194b342ba41daf92acd5ffe",
-  "notes": "Ollama Cloud brain: much bigger models through your free Ollama account"
+  "build": 25,
+  "installer": "BRAVO-install-25.py",
+  "sha256": "f338eda7d800a7a4c916870931a5637c6555a70ad7789592fdef47933a18c103",
+  "notes": "Phone screen refreshes itself after updates; faster replies from the free brain"
 }
