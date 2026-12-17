@@ -243,9 +243,13 @@ class Jobs:
         self.brain = "claude" if isinstance(llm, AnthropicLLM) else "local"
         if hasattr(llm, "on_text"):
             llm.on_text = lambda t, j=job: j.__setitem__("partial", t[-4000:])
+            llm.on_think = lambda t, j=job: j.__setitem__("thinking", t)
         try:
             if job["kind"] == "chat":
                 job["result"] = director_turn(orch, job["input"])
+            elif job["kind"] == "think":
+                from . import mind
+                job["result"] = mind.think_once(llm, store, job["input"])
             else:
                 job["result"] = orch.run(job["input"])["report"]
         except Exception as e:
@@ -334,6 +338,25 @@ class Jobs:
                 except Exception:  # noqa: BLE001
                     pass
 
+    def start_mind(self, every_seconds: int = 60) -> None:
+        """Free thinking: when switched on and idle, think on the free brain every N minutes."""
+        def loop() -> None:
+            from . import local, mind
+            while True:
+                time.sleep(every_seconds)
+                try:
+                    if not mind.enabled() or any(j["status"] in ("queued", "running") for j in self.jobs.values()):
+                        continue
+                    store = Store(self.settings.db_path)
+                    if time.time() - mind.last_thought_at(store) < mind.every_minutes() * 60:
+                        continue
+                    # never spends money: only thinks on its own with the free brain
+                    if isinstance(self._llm(store), local.OllamaLLM):
+                        self.submit("think", "")
+                except Exception:  # noqa: BLE001
+                    traceback.print_exc()
+        threading.Thread(target=loop, daemon=True).start()
+
     def setup_local(self) -> str:
         from . import local
         if self.setup_running:
@@ -349,6 +372,14 @@ class Jobs:
                 self.setup_running = False
         threading.Thread(target=go, daemon=True).start()
         return "Setting up the free local brain…"
+
+
+def _mind_state(store: Store, jobs: Jobs) -> dict:
+    from . import mind
+    live = next((j for j in reversed(list(jobs.jobs.values()))
+                 if j["kind"] == "think" and j["status"] in ("queued", "running")), None)
+    return {"enabled": mind.enabled(), "every": mind.every_minutes(), "thoughts": mind.thoughts(store, 15),
+            "live": {k: live.get(k) for k in ("id", "status", "input", "thinking", "partial")} if live else None}
 
 
 def _brain_state(jobs: Jobs) -> dict:
@@ -436,6 +467,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     "busy": [j for j in jobs.jobs.values() if j["status"] in ("queued", "running")],
                     "has_key": has_credentials() and not jobs.key_bad,
                     "brain": _brain_state(jobs),
+                    "mind": _mind_state(store, jobs),
                     "build": BUILD,
                 })
             if path == "/api/update":
@@ -518,6 +550,15 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 set_env_value(settings.env_path or Path(".env").resolve(), "BRAVO_LOCAL_MODEL",
                               local.cloud_model() if which == "cloud" else "")
                 return self._json({"message": jobs.setup_local()})
+            if path == "/api/mind/think":
+                return self._json({"job": jobs.submit("think", str(data.get("about", ""))[:500])})
+            if path == "/api/mind/set":
+                env = settings.env_path or Path(".env").resolve()
+                if "enabled" in data:
+                    set_env_value(env, "BRAVO_FREE_THINK", "on" if data["enabled"] else "off")
+                if "every" in data:
+                    set_env_value(env, "BRAVO_THINK_EVERY", str(max(5, int(data["every"]))))
+                return self._json({"ok": True})
             if path == "/api/brain/test":
                 return self._json({"message": jobs.test_brain()})
             if path == "/api/brain/choice":
@@ -620,6 +661,7 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
         return
     httpd.RequestHandlerClass.jobs.start_scheduler()  # type: ignore[attr-defined]
     httpd.RequestHandlerClass.jobs.check_claude_at_start()  # type: ignore[attr-defined]
+    httpd.RequestHandlerClass.jobs.start_mind()  # type: ignore[attr-defined]
     from . import local
     threading.Thread(target=local.warm_up, daemon=True).start()  # first reply comes faster
     httpd.updates.start_auto()  # type: ignore[attr-defined]
@@ -691,7 +733,7 @@ PAGE = r"""<!doctype html>
 font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 14px 0;z-index:2}
 h1{margin:0 0 10px;font-size:20px;letter-spacing:.12em}h1 small{font-size:12px;color:var(--dim);letter-spacing:0;margin-left:8px}
-nav{display:flex;gap:4px}nav button{flex:1;background:none;border:0;color:var(--dim);padding:10px 2px;font-size:14px;border-bottom:2px solid transparent}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:1 0 auto;white-space:nowrap;background:none;border:0;color:var(--dim);padding:10px 9px;font-size:14px;border-bottom:2px solid transparent}
 nav button.on{color:var(--text);border-color:var(--acc)}
 .badge{background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:12px;margin-left:4px}
 main{padding:12px 14px 110px}section{display:none}section.on{display:block}
@@ -713,7 +755,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 #keybox{display:none;padding:30px 20px;text-align:center}#keybox input{width:100%;padding:12px;margin:12px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 </style></head><body>
 <header><h1>BRAVO<small id="state">connecting…</small></h1>
-<nav><button data-t="chat" class="on">Chat</button><button data-t="brief">Brief</button>
+<nav><button data-t="chat" class="on">Chat</button><button data-t="mind">💭 Mind</button><button data-t="brief">Brief</button>
 <button data-t="brain">🧠 Brain</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
 <div id="keybox"><p><b>This BRAVO icon doesn't have its key.</b><br>Easy fix: open BRAVO in <b>Safari</b> (where it already works), then tap Share → <b>Add to Home Screen</b> again, and delete this old icon.</p>
 <p class="meta">Or scan the QR code on the PC's BRAVO page, or paste the key here:</p>
@@ -727,6 +769,19 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.5 ui-monospace,Menlo,C
 <div id="updmsg" class="meta" style="margin:4px 2px 10px"></div>
 <div id="diagbox" style="display:none" class="card"><div class="meta" id="diagmsg"></div><textarea id="diagtext" readonly style="width:100%;height:220px;margin-top:8px;font:12px ui-monospace,monospace"></textarea></div>
 <div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div></section>
+<section id="mind">
+<div class="card"><b>💭 Free thinking</b> <span id="mindst" class="meta"></span>
+<p class="meta">BRAVO thinks on its own when it's idle: wonders, connects what it knows, questions itself, dreams up projects. Each thought builds on the last. Runs on the free brain only, so it never costs money.</p>
+<div class="row"><button class="btn" id="mindtoggle" onclick="mindSet({enabled:!mindOn})">Turn on</button>
+<select id="mindevery" onchange="mindSet({every:+this.value})" style="flex:1;padding:10px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);font-size:15px">
+<option value="10">every 10 min</option><option value="30">every 30 min</option><option value="60">every hour</option><option value="180">every 3 hours</option></select></div>
+<div style="display:flex;gap:6px;margin-top:10px"><input id="mindabout" placeholder="Topic (optional)" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px">
+<button class="btn" onclick="thinkNow()" style="padding:10px 14px">Think now</button></div></div>
+<div class="card" id="mindlive" style="display:none"><div class="meta">💭 thinking right now…</div>
+<div id="mindraw" style="font-style:italic;color:var(--dim);white-space:pre-wrap;max-height:260px;overflow:auto;margin-top:6px;font-size:14px"></div>
+<div id="mindout" style="white-space:pre-wrap;margin-top:8px"></div></div>
+<div id="thoughts"></div>
+</section>
 <section id="brain">
 <button class="btn alt" onclick="healthCheck()" style="width:100%;padding:14px;margin:6px 0">🩺 Health check</button>
 <div class="card" id="healthbox" style="display:none"></div>
@@ -791,7 +846,7 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
 async function refresh(){try{const s=await api("/api/state");
- $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});
+ $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});renderMind(s.mind);
  if(PAGE_BUILD&&s.build!=PAGE_BUILD){location.reload();return;}  // BRAVO updated: load the new screen
  const was=+(localStorage.getItem("bravoBuild")||0);localStorage.setItem("bravoBuild",s.build);
  if(was&&s.build>was){const u=$("upd");u.style.display="block";u.style.background="#12391f";u.style.color="#aff5b4";
@@ -828,6 +883,21 @@ async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Da
    x.onclick=async()=>{x.disabled=true;const r=await api("/api/update",{});b.textContent=r.message;};b.appendChild(x);}
   else b.style.display="none";}catch(e){}}
 const BRAINS={claude:"✨ Claude",local:"🖥️ Free local brain",none:"Nothing yet"};
+let mindOn=false,seenThought=0;
+function renderMind(m){if(!m)return;mindOn=m.enabled;$("mindtoggle").textContent=m.enabled?"Turn off":"Turn on";
+ $("mindtoggle").className="btn"+(m.enabled?" alt":"");$("mindst").textContent=m.enabled?"on · every "+m.every+" min":"off";
+ $("mindevery").value=String(m.every);const L=m.live;$("mindlive").style.display=L?"block":"none";
+ if(L){$("mindraw").textContent=L.thinking?L.thinking.slice(-1500):(L.status=="queued"?"waiting for the brain…":"…");
+  $("mindout").textContent=L.partial&&!L.partial.startsWith("💭")?L.partial:"";const r=$("mindraw");r.scrollTop=r.scrollHeight;}
+ const top=m.thoughts.length?m.thoughts[0].id:0;if(top==seenThought)return;seenThought=top;
+ const t=$("thoughts");t.textContent="";if(!m.thoughts.length)t.appendChild(el("div","empty","No thoughts yet. Tap Think now, or turn free thinking on."));
+ m.thoughts.forEach(x=>{const c=el("div","card");const h=el("div",null,x.title);h.style.cssText="font-weight:700;margin-bottom:4px";c.appendChild(h);
+  c.appendChild(el("div","meta",new Date(x.created*1000).toLocaleString()+(x.tags.includes("prompted")?" · you suggested this":"")));
+  const b=linked("",x.body);b.style.cssText="white-space:pre-wrap;margin-top:8px";c.appendChild(b);
+  const d=el("button","btn alt","💬 Talk about this");d.style.cssText="margin-top:10px;padding:8px 12px";
+  d.onclick=()=>{$("box").value="About your thought \""+x.title+"\": ";openTab("chat");$("box").focus();};c.appendChild(d);t.appendChild(c);});}
+async function mindSet(o){await api("/api/mind/set",o);refresh();}
+async function thinkNow(){await api("/api/mind/think",{about:$("mindabout").value});$("mindabout").value="";refresh();}
 let noBrain=false;
 function renderBrain(b){if(!b.using)return;const none=b.using=="none";noBrain=none;
  const onBrain=$("brain").classList.contains("on");$("nokey").style.display=none&&!onBrain?"block":"none";

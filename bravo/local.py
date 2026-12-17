@@ -213,6 +213,7 @@ class OllamaLLM(LLM):
 
     server_tools = False  # no Claude web search: agents get search_web / fetch_page instead
     on_text: Callable[[str], None] | None = None  # set by the phone server to stream replies
+    on_think: Callable[[str], None] | None = None  # the model's raw thinking, streamed (Mind tab)
 
     def model_name(self, agent: str) -> str:
         return local_model()
@@ -243,6 +244,8 @@ class OllamaLLM(LLM):
                 msg = ev.get("message") or {}
                 if msg.get("thinking"):
                     thinking += msg["thinking"]
+                    if self.on_think:
+                        self.on_think(thinking[-6000:])
                     if not text:
                         self.on_text("💭 thinking… " + thinking[-160:].replace("\n", " "))
                 if msg.get("content"):

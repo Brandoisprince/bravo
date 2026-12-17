@@ -42,7 +42,7 @@ def ollama(monkeypatch):
                     self.wfile.write((json.dumps({"status": "pulling", "total": 100, "completed": done}) + "\n").encode())
                 state["models"] = [{"name": "qwen3:8b"}]
                 return
-            if not any(m["role"] == "tool" for m in body["messages"]):
+            if body.get("tools") and not any(m["role"] == "tool" for m in body["messages"]):
                 return self._send({"model": "qwen3:8b", "done_reason": "stop", "prompt_eval_count": 50, "eval_count": 5,
                                    "message": {"role": "assistant", "content": "",
                                                "tool_calls": [{"function": {"name": "memory_search",
@@ -268,3 +268,58 @@ def test_streaming_reply_shows_words_as_they_come(ollama, settings, store):
     assert run.text == "Hi Brando, local brain online." and run.tool_calls == ["memory_search"]
     assert shown[0].startswith("💭") and shown[-1] == "Hi Brando, local brain online."
     assert "Hi Brando, " in shown
+
+
+def test_free_thinking_mind(ollama, settings, monkeypatch, tmp_path):
+    import time
+    import urllib.request
+    from bravo import mind, web
+    for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setenv("BRAVO_BRAIN", "auto")
+    monkeypatch.setattr(settings, "env_path", tmp_path / ".env")
+    httpd = web.serve(settings, "127.0.0.1", 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base, key = f"http://127.0.0.1:{httpd.server_address[1]}", web.get_token(settings)
+
+    def call(path, body=None):
+        req = urllib.request.Request(base + path, data=json.dumps(body).encode() if body else None,
+                                     headers={"X-Bravo-Key": key, "Content-Type": "application/json"})
+        return json.loads(urllib.request.urlopen(req, timeout=10).read())
+
+    assert 'data-t="mind"' in urllib.request.urlopen(base + "/", timeout=5).read().decode()
+    jid = call("/api/mind/think", {"about": "what makes a good lab assistant"})["job"]
+    for _ in range(100):
+        if call(f"/api/job/{jid}")["status"] in ("done", "error"):
+            break
+        time.sleep(0.05)
+    job = call(f"/api/job/{jid}")
+    assert job["status"] == "done", job
+    assert job["thinking"] == "hmm"  # the raw thinking streamed for the Mind tab
+    m = call("/api/state")["mind"]
+    assert m["thoughts"][0]["title"] == "Hi Brando, local brain online."
+    assert "prompted" in m["thoughts"][0]["tags"]
+    call("/api/mind/set", {"enabled": True, "every": 10})
+    assert mind.enabled() and mind.every_minutes() == 10
+    assert "BRAVO_FREE_THINK=on" in (tmp_path / ".env").read_text()
+
+    # the background loop thinks on its own when on, idle and the last thought is old enough
+    jobs = httpd.RequestHandlerClass.jobs
+    monkeypatch.setattr(mind, "last_thought_at", lambda store: 0)
+    before = len(jobs.jobs)
+    jobs.start_mind(every_seconds=0.05)
+    for _ in range(100):
+        if len(jobs.jobs) > before:
+            break
+        time.sleep(0.05)
+    assert any(j["kind"] == "think" and j["input"] == "" for j in jobs.jobs.values())
+    call("/api/mind/set", {"enabled": False})
+    httpd.shutdown()
+
+
+def test_mind_prompt_sees_memory(settings, store):
+    from bravo import mind
+    store.remember("owner", "o", "Owner is Brando, building BRAVO on a Dell")
+    store.remember("thought", "On curiosity", "I keep wondering...")
+    ctx = mind.context(store)
+    assert "Brando" in ctx and "On curiosity" in ctx

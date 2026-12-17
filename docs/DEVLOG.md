@@ -145,3 +145,12 @@ Errors found and fixed before they hit the real PC:
 - Health check's "internet" test said offline on any HTTP error → any GitHub reply = online.
 New: 🩺 Health check (Brain tab; also in the status report for Claude). Failed jobs are saved
 as "lesson" memories so the agents learn from them.
+
+## Builds 24-29
+- 24 Ollama Cloud brain option. 25 phone page reloads after updates; model kept on GPU + warm-up.
+- 26 home-screen app icon (drawn in code), full-screen. 27 replies stream word by word.
+- 28 home-screen icon keeps the access key (?k= in the address; iOS apps don't share Safari storage).
+- 29 Free-thinking mind (`bravo/mind.py`): when on and idle, every N minutes, on the free brain only,
+  BRAVO reflects on its memory (owner, past thoughts, lessons, random knowledge) and saves a
+  "thought" memory. Mind tab: on/off, interval, Think now (+ topic), live raw thinking, thought feed,
+  "Talk about this". The prompt tells it plainly it's a model, not a conscious being.
