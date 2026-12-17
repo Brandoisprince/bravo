@@ -1,6 +1,6 @@
 {
-  "build": 38,
-  "installer": "BRAVO-install-38.py",
-  "sha256": "98a75cdaf10448ad29586201ee086e6a1850366ff30edfb815acddd3a163930c",
-  "notes": "Encryption vault: private files, memory and keys encrypted; post-quantum backups; recovery drill"
+  "build": 39,
+  "installer": "BRAVO-install-39.py",
+  "sha256": "e7ea9c8175c1fd7d0f1cd6ae24ddd67960d644cb067b7bf5324ae0dbeb7c5d9e",
+  "notes": "Cyber Lab, BRAVO reviews its own code, Marathon: work on its own for 6 hours"
 }
