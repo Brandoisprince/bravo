@@ -193,3 +193,13 @@ def test_tailscale_address_is_tried_first_then_home_wifi(tmp_path):
     finally:
         hub.shutdown()
         other.shutdown()
+
+
+def test_fleet_stats_never_show_nan_for_an_older_build():
+    """A fleet PC on an older build may omit cpu/ram/gpu; the phone must show '—', not 'NaN%'.
+    Regression: the render used Math.round(p.cpu) which prints NaN when the field is missing."""
+    from bravo import web
+    assert "function num(" in web.PAGE
+    # the fleet stat line goes through the num() guard, not a bare Math.round on remote stats
+    assert "num(p.cpu" in web.PAGE and "num(p.ram_pct" in web.PAGE
+    assert "Math.round(p.cpu)" not in web.PAGE

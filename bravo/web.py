@@ -1593,6 +1593,7 @@ function saveKey(){key=$("keyin").value.trim();localStorage.setItem("bravoKey",k
 async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Bravo-Key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
  if(r.status==401){$("keybox").style.display="block";throw new Error("key");}return r.json();}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
  b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
@@ -1760,7 +1761,7 @@ async function fleetLoad(){try{const r=await api("/api/fleet");fleetMe=r.me;cons
  r.nodes.forEach(n=>{const c=el("div");c.style.cssText="border-top:1px solid var(--line);margin-top:10px;padding-top:8px";
   const p=n.pc||{};c.appendChild(el("div",null,(n.online?"🟢 ":"⚫ ")+n.name));
   if(!n.online&&n.last_seen)c.appendChild(el("div","meta","last seen "+new Date(n.last_seen*1000).toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})));
-  c.appendChild(el("div","meta",n.online?"CPU "+Math.round(p.cpu)+"% · RAM "+Math.round(p.ram_pct)+"% · "+Math.round(p.disk_free_gb)+" GB free"+(p.gpu&&p.gpu.util!=null?" · GPU "+p.gpu.util+"%":""):"offline (BRAVO not running, or not on this Wi-Fi)"));
+  c.appendChild(el("div","meta",n.online?"CPU "+num(p.cpu,"%")+" · RAM "+num(p.ram_pct,"%")+" · "+num(p.disk_free_gb," GB")+" free"+(p.gpu&&isFinite(p.gpu.util)?" · GPU "+p.gpu.util+"%":""):"offline (BRAVO not running, or not on this Wi-Fi)"));
   const row=el("div","row");[["🚀","boost","","Boost "+n.name+"?"],["🧹","clean_temp"],["🔒","lock","","Lock "+n.name+"?"],["🔊","speak"],["✕","remove"]].forEach(([t,a,arg,ask])=>{
    const b=el("button","btn alt",t);b.onclick=()=>a=="remove"?fleetRemove(n):fleetAct(n,a,arg,ask);row.appendChild(b);});
   c.appendChild(row);L.appendChild(c);});}catch(e){}}

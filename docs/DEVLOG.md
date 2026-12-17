@@ -337,3 +337,11 @@ as "lesson" memories so the agents learn from them.
     program or a client who hired them); if authorization isn't confirmed it refuses and asks,
     and states that testing without permission is illegal.
 - test_earn asserts the bounty tool insists on authorization and outreach stays honest.
+
+## Build 56: bug hunt (hour 2) — no more "CPU NaN%" on the fleet
+- Review pass over the fleet code. Real owner-facing bug: when a paired PC runs an OLDER build
+  whose /api/pc omits cpu/ram/gpu, the phone rendered "CPU NaN% · RAM NaN% · NaN GB free".
+- Fix: a num(v,suffix) JS guard shows "—" for a missing/non-finite value; the fleet stat line
+  now routes cpu/ram/disk/gpu through it. Regression test in test_fleet asserts the guard is
+  wired and the bare Math.round(p.cpu) is gone.
+- Reviewed fleet code parsing, tailnet status, and cyberlab.next_topic — logic there is sound.
