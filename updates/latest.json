@@ -1,6 +1,6 @@
 {
-  "build": 66,
-  "installer": "BRAVO-install-66.py",
-  "sha256": "f3342cdb445a646a11c43d0d9cf43d07812669179533d06a8a4183903b5dcb07",
-  "notes": "Build 66: \ud83d\udd2c Model lab \u2014 paste a Hugging Face model name and BRAVO tells you how it's built, its size, and whether your PC can run it (reads only its config file \u2014 no download, no code)."
+  "build": 67,
+  "installer": "BRAVO-install-67.py",
+  "sha256": "5725f0ffa895dccb74beec9570a4bc6cc9c045d7ce3706e1fb6366d02ee4b85b",
+  "notes": "Build 67: \ud83c\udfe0 OMNILINK Home Assistant bridge \u2014 control your lights, plugs, speakers and locks from your phone. Every device starts view-only, locks always ask 'are you sure?', and BRAVO checks the device really changed."
 }
