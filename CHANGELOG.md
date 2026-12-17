@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 65 — My devices: control your own TV and smart gear
+A phone remote for your Roku / Roku TV (on/off, home, arrows, OK, play, volume, mute) and a
+"Turn it on" button for PCs/devices that support Wake-on-LAN. You add each device yourself
+(or tap ＋ Add from the Wi-Fi list); BRAVO only accepts home-network addresses and speaks each
+device's own documented remote protocol. Every press is your tap, and logged.
+
 ## 64 — weekly pipeline recap
 A one-tap "This week's pipeline" on the Money tab: what moved this week (new leads, leads that
 advanced, wins), who replied and needs a follow-up, and the single most valuable thing to do next.

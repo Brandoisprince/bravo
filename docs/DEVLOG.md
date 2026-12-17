@@ -429,3 +429,26 @@ as "lesson" memories so the agents learn from them.
 - Builds straight on the leads pipeline + morning money nudge: the nudge is today, the recap is the
   week. test_recap covers the counts, the follow-up naming cap, focus prioritization, an empty
   pipeline, the never-raises guarantee, and the route. Suite 187 green.
+
+## Build 65: My devices — Project UBIQUITY Level 2 (Control), owner's own devices only
+- New bravo/smarthome.py. The owner asked to control their TV and home electronics. Built with the
+  boundaries enforced IN CODE:
+  * Owner-added registry only (JSON in the settings KV, `smart_devices`). No scan-and-control:
+    devices.py stays look-only; its list now offers "＋ Add to My devices" that pre-fills the form,
+    and the owner still names, types and confirms.
+  * is_home_address(): private / link-local / loopback IPs and local-only names (.local/.lan/
+    .home/.internal, bare single-label hosts). Public IPs and domains are refused at add time AND
+    re-checked at send time (a hand-edited setting can't aim BRAVO at the internet).
+  * Documented interfaces only: Roku External Control Protocol (POST :8060/keypress/<Key>, GET
+    /query/device-info) and the standard Wake-on-LAN magic packet (6×FF + MAC×16, UDP broadcast :9).
+  * Every command is an owner tap through the authenticated phone route, audited (smart.add/
+    remove/do). control() never raises; an unreachable TV gets a plain "same Wi-Fi?" hint.
+- Routes: GET /api/smart; POST /api/smart/{add,remove,check,do}. "📺 My devices" card on the PC
+  tab: add form (Roku or Wake-on-LAN), per-device remote pad, 🔎 Check connection, confirm-to-remove.
+- test_smarthome (27): address guard both ways, WOL bytes + broadcast, bad MAC, ECP key mapping and
+  unknown-button refusal, POST capture, stored-public-address refusal, friendly failure, device-info
+  XML parse, registry CRUD + bad input + corrupt JSON, and the routes. Suite 214 green.
+- NOT verified on real hardware (no TV here). Roku TVs may need Settings > System > Advanced system
+  settings > Control by mobile apps = Enabled/Permissive. WOL needs it switched on in the target's
+  BIOS/network adapter. Next candidates: Philips Hue (button-press pairing = explicit authorization),
+  then other brands' documented local APIs.

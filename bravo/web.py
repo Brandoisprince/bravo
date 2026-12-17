@@ -793,6 +793,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 from .store import LEAD_STATUSES
                 return self._json({"leads": store.leads(), "statuses": list(LEAD_STATUSES),
                                    "counts": store.lead_counts()})
+            if path == "/api/smart":  # the owner's own TV / smart devices (added by the owner)
+                from . import smarthome
+                return self._json({"devices": smarthome.list_devices(store),
+                                   "protocols": smarthome.PROTOCOLS})
             if path == "/api/recap":  # weekly pipeline recap: where the money stands
                 from . import recap
                 return self._json(recap.weekly_pipeline(store))
@@ -1009,6 +1013,41 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/business":  # save the owner's business profile for auto-filled documents
                 store.set_setting("business", str(data.get("business", "")).strip())
                 return self._json({"ok": True})
+            if path.startswith("/api/smart/"):  # control the owner's OWN devices — owner tap, audited
+                from . import smarthome
+                if path == "/api/smart/add":
+                    try:
+                        dev = smarthome.add_device(store, str(data.get("name", "")),
+                                                   str(data.get("protocol", "")),
+                                                   str(data.get("host", "")), str(data.get("mac", "")))
+                    except ValueError as e:
+                        return self._json({"ok": False, "message": str(e)})
+                    store.audit(None, "owner", "smart.add", f"{dev['name']} ({dev['protocol']})")
+                    return self._json({"ok": True, "device": dev})
+                if path == "/api/smart/remove":
+                    smarthome.remove_device(store, int(data.get("id", 0)))
+                    store.audit(None, "owner", "smart.remove", str(data.get("id")))
+                    return self._json({"ok": True})
+                dev = smarthome.get_device(store, int(data.get("id", 0) or 0))
+                if not dev:
+                    return self._json({"ok": False, "message": "That device isn't in your list."})
+                if path == "/api/smart/check":  # who is this TV? (read-only)
+                    if dev.get("protocol") != "roku":
+                        return self._json({"ok": False, "message": "Nothing to check for this one."})
+                    try:
+                        info = smarthome.roku_info(dev["host"])
+                    except Exception as e:  # noqa: BLE001
+                        return self._json({"ok": False, "message":
+                                           f"Couldn't reach it ({type(e).__name__}). Is the TV on, "
+                                           "and is 'Control by mobile apps' allowed in its settings?"})
+                    return self._json({"ok": True, "message":
+                                       f"✓ Found {info['name'] or 'your TV'} {info['model']} "
+                                       f"— power: {info['power'] or 'unknown'}"})
+                if path == "/api/smart/do":
+                    action = str(data.get("action", ""))
+                    store.audit(None, "owner", "smart.do", f"{dev['name']}: {action}")
+                    return self._json(smarthome.control(dev, action))
+                return self._json({"error": "not found"}, 404)
             if path.startswith("/api/lead"):  # sales pipeline: businesses the owner wants to pitch
                 from . import earn
                 if path == "/api/lead/add":
@@ -1576,9 +1615,20 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div style="display:flex;gap:6px"><input id="inspectpath" placeholder="C:\Users\…\Downloads\invoice.pdf" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn" onclick="inspectFile()" style="padding:10px 14px">Check</button></div>
 <div id="inspectout" style="margin-top:10px"></div></div>
 <div class="card"><b>📡 What's on my Wi-Fi?</b>
-<p class="meta">A read-only list of devices your PC has seen on the network (phones, TVs, smart plugs…). BRAVO only looks — it doesn't control them.</p>
+<p class="meta">A read-only list of devices your PC has seen on the network (phones, TVs, smart plugs…). This list is look-only — to control one, add it to My devices below.</p>
 <button class="btn alt" onclick="loadDevices()" style="width:100%;padding:12px">Show devices on my network</button>
 <div id="devlist" style="margin-top:10px"></div></div>
+<div class="card" id="smartcard"><b>📺 My devices</b>
+<p class="meta">Control your own TV and smart gear from your phone. You add each device; BRAVO only talks to devices on your home network, through their own remote-control feature.</p>
+<input id="smartname" placeholder="Name, e.g. Living room TV" style="width:100%;margin-bottom:6px">
+<select id="smartproto" onchange="smartForm()" style="width:100%;margin-bottom:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px">
+<option value="roku">Roku / Roku TV (TCL, Hisense, onn…)</option>
+<option value="wol">Turn on a PC or device (Wake-on-LAN)</option></select>
+<input id="smarthost" placeholder="TV address on your Wi-Fi, e.g. 192.168.1.20" autocapitalize="off" spellcheck="false" style="width:100%;margin-bottom:6px">
+<input id="smartmac" placeholder="Hardware ID (MAC), e.g. a4:83:e7:00:aa:bb" autocapitalize="off" spellcheck="false" style="width:100%;margin-bottom:6px;display:none">
+<button class="btn" onclick="smartAdd()" style="width:100%;padding:12px">Add device</button>
+<div id="smartmsg" class="meta" style="margin-top:6px"></div>
+<div id="smartlist" style="margin-top:10px"></div></div>
 </section>
 <section id="brain">
 <button class="btn alt" onclick="healthCheck()" style="width:100%;padding:14px;margin:6px 0">🩺 Health check</button>
@@ -1664,7 +1714,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadLeads();loadRecap();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadLeads();loadRecap();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
@@ -1899,9 +1949,31 @@ async function loadDevices(){const O=$("devlist");O.textContent="Looking…";
   O.appendChild(el("div","meta",r.count+" device"+(r.count==1?"":"s")+" your PC has seen recently"));
   r.devices.forEach(d=>{const c=el("div","card");c.style.cssText="padding:10px 12px;margin:8px 0";
    const nm=el("div",null,d.vendor||"Unknown device");nm.style.cssText="font-weight:600";c.appendChild(nm);
-   c.appendChild(el("div","meta",d.ip+(d.mac?"  ·  "+d.mac:"")));O.appendChild(c);});
-  const n=el("div","meta","BRAVO only looks at this list — it can't control these devices.");n.style.cssText="margin-top:8px;opacity:.7";O.appendChild(n);
+   c.appendChild(el("div","meta",d.ip+(d.mac?"  ·  "+d.mac:"")));
+   const add=el("button","btn alt","＋ Add to My devices");add.style.cssText="margin-top:8px;padding:8px 12px";
+   add.onclick=()=>{$("smarthost").value=d.ip;$("smartmac").value=d.mac||"";if(!$("smartname").value)$("smartname").value=d.vendor||"";$("smartmsg").textContent="Filled in — pick the type, give it a name, then tap Add device.";$("smartcard").scrollIntoView({behavior:"smooth"});};
+   c.appendChild(add);O.appendChild(c);});
+  const n=el("div","meta","This list is look-only. BRAVO controls a device only after you add it to My devices below.");n.style.cssText="margin-top:8px;opacity:.7";O.appendChild(n);
  }catch(e){O.textContent="";O.appendChild(el("div","meta","Couldn't read the network list."));}}
+function smartForm(){const w=$("smartproto").value=="wol";$("smarthost").style.display=w?"none":"";$("smartmac").style.display=w?"":"none";}
+async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname").value,protocol:$("smartproto").value,host:$("smarthost").value,mac:$("smartmac").value});
+ $("smartmsg").textContent=r.ok?"✓ Added "+r.device.name+".":(r.message||"Couldn't add that.");
+ if(r.ok){$("smartname").value=$("smarthost").value=$("smartmac").value="";smartLoad();}}
+async function smartDo(id,action,msg){msg.textContent="Sending…";const r=await api("/api/smart/do",{id:id,action:action});msg.textContent=r.message||"";}
+const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["play","⏯ Play"],["volume_down","🔉"],["volume_up","🔊"],["mute","🔇"]];
+async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartlist");L.textContent="";
+ if(!r.devices.length){L.appendChild(el("div","empty","No devices yet. Add your TV above — or tap “Show devices on my network” and use ＋ Add."));return;}
+ r.devices.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
+  const head=el("div");head.style.cssText="display:flex;align-items:center;gap:8px";
+  const nm=el("div",null,(d.protocol=="roku"?"📺 ":"⚡ ")+d.name);nm.style.cssText="flex:1;font-weight:600";
+  const del=el("button","btn alt","🗑️");del.style.padding="6px 10px";del.onclick=async()=>{if(!confirm("Remove "+d.name+" from My devices?"))return;await api("/api/smart/remove",{id:d.id});smartLoad();};
+  head.append(nm,del);c.appendChild(head);c.appendChild(el("div","meta",d.host||d.mac||""));
+  const msg=el("div","meta");msg.style.marginTop="6px";
+  const pad=el("div");pad.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";
+  if(d.protocol=="roku"){REMOTE.forEach(([a,label])=>{const b=el("button","btn alt",label);b.style.cssText="flex:1 0 22%;padding:10px 4px";b.onclick=()=>smartDo(d.id,a,msg);pad.appendChild(b);});
+   const chk=el("button","btn alt","🔎 Check connection");chk.style.cssText="flex:1 0 100%;padding:10px";chk.onclick=async()=>{msg.textContent="Checking…";const x=await api("/api/smart/check",{id:d.id});msg.textContent=x.message;};pad.appendChild(chk);}
+  else{const b=el("button","btn","⚡ Turn it on");b.style.cssText="flex:1;padding:12px";b.onclick=()=>smartDo(d.id,"wake",msg);pad.appendChild(b);}
+  c.append(pad,msg);L.appendChild(c);});}catch(e){}}
 async function sayPC(speak){const t=$("saybox").value.trim();if(!t)return;const r=await api("/api/say",{text:t,speak:speak});$("saymsg").textContent=r.message;$("saybox").value="";}
 async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";await api("/api/todo/add",{text:t});loadTodos();}
 let earnLoaded=false;
