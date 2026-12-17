@@ -1,6 +1,6 @@
 {
-  "build": 42,
-  "installer": "BRAVO-install-42.py",
-  "sha256": "86e39b9b7f4774583561c9f2c69a6b5f8ed10d3a1093a0044c24a23ab19a58c9",
-  "notes": "Keep the PC awake while BRAVO runs, so your phone stays connected"
+  "build": 43,
+  "installer": "BRAVO-install-43.py",
+  "sha256": "421051f1744421d3927942bbaf0fd975d14c2d8f824cf3c4a2e252942079fe84",
+  "notes": "BRAVO Update Now reliably recovers a stuck BRAVO"
 }
