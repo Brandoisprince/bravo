@@ -159,9 +159,38 @@ class Updates:
         self.error = ""
         self.checked = 0.0
         self.status = "idle"
+        self.stalled: dict | None = None  # an update that launched but never took hold
+        self._check_pending()
+
+    def _pending_path(self) -> Path:
+        return self.settings.home / "update-pending.json"
+
+    def _mark_pending(self, build: int) -> None:
+        try:
+            self._pending_path().write_text(json.dumps({"build": build, "at": time.time()}), encoding="utf-8")
+        except OSError:
+            pass
+
+    def _check_pending(self) -> None:
+        """Did the last self-update actually land? If it was launched but we're still on the old
+        build 10 min later, it stalled (usually file locks on an old, busy BRAVO)."""
+        p = self._pending_path()
+        try:
+            m = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            self.stalled = None
+            return
+        if int(m.get("build", 0)) <= BUILD:            # we're on it (or past it): success
+            p.unlink(missing_ok=True)
+            self.stalled = None
+        elif time.time() - float(m.get("at", 0)) > 600:  # launched, but still not on it
+            self.stalled = m
+        else:
+            self.stalled = None
 
     def state(self, force: bool = False) -> dict:
         from . import updater
+        self._check_pending()
         if updater.feed_url() and (force or time.time() - self.checked > 600):
             self.checked = time.time()
             try:
@@ -171,7 +200,8 @@ class Updates:
                               if type(e).__name__ in ("URLError", "TimeoutError", "socket.timeout", "gaierror")
                               else f"couldn't check for updates ({type(e).__name__})")
         return {"current": BUILD, "available": self.info, "error": self.error,
-                "status": self.status, "feed": bool(updater.feed_url())}
+                "status": self.status, "feed": bool(updater.feed_url()),
+                "stalled": self.stalled}
 
     def busy(self) -> bool:
         # never restart for an update mid-job or mid-download of the free brain
@@ -195,6 +225,7 @@ class Updates:
         self.status = "updating"
         try:
             path = updater.download(self.info, self.settings)
+            self._mark_pending(int(self.info["build"]))  # so we can tell if it never lands
             updater.launch_installer(path, self.settings)
         except Exception as e:  # noqa: BLE001
             self.status = "idle"
@@ -213,7 +244,10 @@ class Updates:
                 try:
                     self.state(force=True)
                     auto = os.environ.get("BRAVO_AUTO_UPDATE", "on").lower() not in ("off", "0", "no", "false")
-                    if auto and self.info and not self.busy():
+                    # if a self-update already stalled for this build, don't loop on it: wait for
+                    # the owner to run the manual recovery (the page tells them how)
+                    stalled_here = self.stalled and self.info and int(self.stalled.get("build", 0)) >= int(self.info["build"])
+                    if auto and self.info and not self.busy() and not stalled_here:
                         print(self.apply())
                 except Exception:  # noqa: BLE001
                     traceback.print_exc()
@@ -1448,6 +1482,8 @@ async function diag(){const r=await api("/api/diagnostics");const t=$("diagtext"
 let updChecked=0;
 async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Date.now();
  try{const u=await api("/api/update");const b=$("upd");b.textContent="";
+  if(u.stalled){b.style.display="block";b.style.background="#4a1d1d";b.style.color="#ffb4b4";
+   b.textContent="⚠ An update to build "+u.stalled.build+" didn't finish (BRAVO was busy). To fix it, on the computer: restart the PC, or double-click \"BRAVO Update Now\" in the BRAVO folder. The phone can't do this step.";return;}
   if(u.status=="updating"){b.style.display="block";b.textContent="Updating BRAVO… it will be back in a minute or two.";return;}
   if(u.available){b.style.display="block";b.appendChild(el("span",null,"New BRAVO build "+u.available.build+" is ready (you have "+u.current+"). "));
    const x=el("button","btn",'Update now');x.style.cssText="padding:6px 12px;margin-left:6px";

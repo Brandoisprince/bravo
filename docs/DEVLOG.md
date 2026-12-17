@@ -240,3 +240,11 @@ as "lesson" memories so the agents learn from them.
 - `bravo update` (and the "BRAVO Update Now" desktop script) now stops the running BRAVO
   before installing, so a stuck instance can't lock files and fail the update. This is the
   manual recovery when a BRAVO too old to self-heal won't pick up new builds.
+
+## Build 44: stalled-update detection (no more silent update loop)
+- Updates writes update-pending.json when it launches a self-update; on restart it checks
+  whether the new build actually landed. If still on the old build 10 min later, it's "stalled".
+- The phone shows a red banner with the exact PC-side fix (restart, or BRAVO Update Now) instead
+  of looping "Updating…". Auto-update stops retrying a build that already stalled.
+- This is the fix for the build-28 trap seen in the field: free-thinking kept old BRAVO "busy",
+  blocking its own update; now BRAVO tells the owner how to recover.
