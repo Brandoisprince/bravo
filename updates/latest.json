@@ -1,6 +1,6 @@
 {
-  "build": 11,
-  "installer": "BRAVO-install-11.py",
-  "sha256": "0529da16fa8aef7c83ab105efc54cbea51a7d04ffb33fa3ff88ded63829099ed",
-  "notes": "BRAVO Update Now button"
+  "build": 12,
+  "installer": "BRAVO-install-12.py",
+  "sha256": "c09bc6ed9e0491c7455a4c35a90d86c28de45844998186d500a61e30017e9042",
+  "notes": "Checks for updates 2 minutes after the PC starts; Update Now button"
 }
