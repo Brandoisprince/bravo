@@ -399,3 +399,20 @@ as "lesson" memories so the agents learn from them.
   work, with the authorized/defensive-only security boundary that binds the build loop.
 - test_fileinspect covers type detection, the disguised-exe and double-extension flags, an honest
   .exe, missing/folder paths, and the route. Full suite 172 passing.
+
+## Build 63: "What's on my Wi-Fi?" — Level 1 (Observation) device discovery
+- New bravo/devices.py: PASSIVE, read-only reading of the PC's existing neighbor/ARP cache
+  (`ip neigh` on Linux/Mac-ish, `arp -a` on Windows). Sends no packets, scans nothing, touches no
+  other device. parse_neighbors() handles all three OS output formats, dedupes by MAC, and drops
+  broadcast/incomplete rows. mac_vendor() names a maker only from a small high-confidence OUI map
+  (Raspberry Pi, Espressif, Apple) and returns '' otherwise — honesty over coverage, never guessed.
+  discover() resolves its runner at call time (so tests can inject/patch) and sorts by IP.
+- This is the FIRST step of the Project UBIQUITY "Universal Device Intelligence" vision, deliberately
+  built as Level 1 (Observation) ONLY. Device control/actuation is NOT built here: discovering a
+  device is not permission to control it, and that is where the real risk and liability live.
+- Route POST /api/devices (owner-tap, audited, read-only). "📡 What's on my Wi-Fi?" card on the PC
+  tab lists each device (maker · IP · MAC) with a plain note that BRAVO can't control them.
+- test_devices covers the three OS formats, broadcast/incomplete skipping, MAC dedupe, mac_vendor
+  known/unknown, discover() with an injected runner, command failure, and the route. Suite 180 green.
+- Not verified on real hardware from the build environment (parsing covered by captured-output tests;
+  the live `ip neigh` / `arp -a` call runs on the owner's own PC).

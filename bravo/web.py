@@ -1036,6 +1036,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 from . import pc
                 store.audit(None, "owner", "documents.open", "")
                 return self._json({"message": pc.act("folder", str(settings.documents))})
+            if path == "/api/devices":  # read-only: what's on my Wi-Fi? (passive neighbor cache)
+                from . import devices
+                store.audit(None, "owner", "devices.discover", "")
+                return self._json(devices.discover())
             if path == "/api/inspect":  # read-only: is this file safe to open? (owner's own PC)
                 from . import fileinspect
                 p = str(data.get("path", "")).strip()
@@ -1568,6 +1572,10 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <p class="meta">Paste the full path of a file you downloaded. BRAVO checks what it really is (read-only — it never opens it) and warns if it's a program disguised as a document.</p>
 <div style="display:flex;gap:6px"><input id="inspectpath" placeholder="C:\Users\…\Downloads\invoice.pdf" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn" onclick="inspectFile()" style="padding:10px 14px">Check</button></div>
 <div id="inspectout" style="margin-top:10px"></div></div>
+<div class="card"><b>📡 What's on my Wi-Fi?</b>
+<p class="meta">A read-only list of devices your PC has seen on the network (phones, TVs, smart plugs…). BRAVO only looks — it doesn't control them.</p>
+<button class="btn alt" onclick="loadDevices()" style="width:100%;padding:12px">Show devices on my network</button>
+<div id="devlist" style="margin-top:10px"></div></div>
 </section>
 <section id="brain">
 <button class="btn alt" onclick="healthCheck()" style="width:100%;padding:14px;margin:6px 0">🩺 Health check</button>
@@ -1877,6 +1885,16 @@ async function inspectFile(){const p=$("inspectpath").value.trim();if(!p)return;
  O.appendChild(el("div","meta","Really a: "+r.real_type+"  ·  name ends in "+r.ext+"  ·  "+Math.round(r.size/1024)+" KB"));
  (r.flags||[]).forEach(f=>{const d=el("div","meta",f);d.style.marginTop="6px";O.appendChild(d);});
  const h=el("div","meta","SHA-256: "+r.sha256);h.style.cssText="margin-top:6px;word-break:break-all;opacity:.7";O.appendChild(h);}
+async function loadDevices(){const O=$("devlist");O.textContent="Looking…";
+ try{const r=await api("/api/devices");O.textContent="";
+  if(!r.ok){O.appendChild(el("div","meta",r.message||r.note||"Couldn't read the network list."));return;}
+  if(!r.count){O.appendChild(el("div","empty",r.note||"No devices seen yet. Try again in a minute."));return;}
+  O.appendChild(el("div","meta",r.count+" device"+(r.count==1?"":"s")+" your PC has seen recently"));
+  r.devices.forEach(d=>{const c=el("div","card");c.style.cssText="padding:10px 12px;margin:8px 0";
+   const nm=el("div",null,d.vendor||"Unknown device");nm.style.cssText="font-weight:600";c.appendChild(nm);
+   c.appendChild(el("div","meta",d.ip+(d.mac?"  ·  "+d.mac:"")));O.appendChild(c);});
+  const n=el("div","meta","BRAVO only looks at this list — it can't control these devices.");n.style.cssText="margin-top:8px;opacity:.7";O.appendChild(n);
+ }catch(e){O.textContent="";O.appendChild(el("div","meta","Couldn't read the network list."));}}
 async function sayPC(speak){const t=$("saybox").value.trim();if(!t)return;const r=await api("/api/say",{text:t,speak:speak});$("saymsg").textContent=r.message;$("saybox").value="";}
 async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";await api("/api/todo/add",{text:t});loadTodos();}
 let earnLoaded=false;

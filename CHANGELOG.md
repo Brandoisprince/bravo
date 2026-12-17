@@ -3,6 +3,14 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 63 — "What's on my Wi-Fi?"
+A read-only list of the devices your PC has already seen on the network (phones, TVs, smart plugs),
+with best-effort maker names. BRAVO only *looks* — it never controls these devices.
+
+## 62 — safe file inspector
+Point BRAVO at a download and it tells you what the file really is (from its bytes, not its name),
+and flags the classic disguises — a program wearing a `.pdf` name, or `invoice.pdf.exe`.
+
 ## 60 — daily morning money nudge
 A short "To chase today" line (leads that replied, new leads, open to-dos) in the morning brief,
 and a morning pop-up on the PC screen so you chase the money without opening the phone.
