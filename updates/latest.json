@@ -1,6 +1,6 @@
 {
-  "build": 99,
-  "installer": "BRAVO-install-99.py",
-  "sha256": "19ab62a0dec0f4ab27155563995a536969e76b691c09fe1517dd4b8a951de180",
-  "notes": "The QR code on the PC now always shows the PC's current address, even if Wi-Fi came up late or the router changed it."
+  "build": 100,
+  "installer": "BRAVO-install-100.py",
+  "sha256": "331de9ab3d96eb1d12f8305d8c07d29c4ae30b8273deba09e566cc4a4f86279b",
+  "notes": "Build 100: the PC page now shows whether your phone has reached BRAVO and when"
 }
