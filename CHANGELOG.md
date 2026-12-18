@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 74 — 🚗 Car tab (OMNILINK Automotive, stage 1)
+New 🚗 Car tab: add a pretend test car and try everything — battery, range, locks, climate,
+charging — with per-car switches for what BRAVO may see and do. Location and all controls start
+OFF. Every command asks first and only says ✓ when the car confirms it. BRAVO never drives or
+moves a car. Real brands connect once we know your car.
+
 ## 73 — Open apps on the TV
 "open Netflix on the TV", "watch YouTube on the TV", "switch the TV to HDMI 1" in Chat — or tap
 📱 Apps on the TV remote for one-tap buttons for every installed app. BRAVO checks the TV really

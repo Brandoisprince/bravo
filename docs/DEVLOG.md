@@ -613,3 +613,20 @@ as "lesson" memories so the agents learn from them.
 - Tests: +16 in test_commands (parse, non-app phrases, home precedence, matching, verified launch,
   stuck launch not claimed, odd id/public host refused, unknown app lists installed and sends no
   POST, routes + chat end to end). Suite 315 green. Not verified on a real Roku.
+
+## Build 74: OMNILINK AUTOMOTIVE stages A–C — registry, adapters, telemetry, permissions, router
+- bravo/automotive.py: VehicleAdapter interface (unsupported = NOT_SUPPORTED, read() raises
+  AdapterError), SimulatedCar (clearly labeled, offline simulation), ADAPTERS registry.
+- Registry in setting `vehicles` (no VIN, no passwords). Per-vehicle permissions: status, charging,
+  maintenance, diagnostics on; LOCATION and every CONTROL_* off by default.
+- Telemetry normalized per reading: {value, supported, permitted, available, source, at, stale};
+  None never shown as 0; readings older than 15 min flagged stale ("as of N min ago").
+- run_command: enrolled vehicle → known command (closed list; no movement/driving/safety commands
+  exist) → permission → adapter support → confirm every time → 15 s duplicate guard → send →
+  re-read status → ✓ only when verified, else "Sent, but … still reports X". Never raises.
+- Routes GET /api/automotive/vehicles; POST /api/automotive/{enroll,status,permission,revoke,
+  command}; audited auto.* (refusals too). New 🚗 Car nav tab (miles/°F/psi on screen).
+- docs/OMNILINK_AUTOMOTIVE.md: feasibility, brand matrix (tagged), what needs the owner.
+- Tests: test_automotive.py +13 (defaults, NOT_SUPPORTED, no movement commands, location gate,
+  null vs zero, stale, permission→confirm→verify, dedupe, offline, ignored command not claimed,
+  unknown vehicle/command, revoke, unsupported, routes end to end). Simulated only — no real car.

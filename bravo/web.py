@@ -835,6 +835,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 from .store import LEAD_STATUSES
                 return self._json({"leads": store.leads(), "statuses": list(LEAD_STATUSES),
                                    "counts": store.lead_counts()})
+            if path == "/api/automotive/vehicles":  # OMNILINK AUTOMOTIVE: the owner's enrolled cars
+                from . import automotive as au
+                return self._json({"vehicles": au.vehicles(store), "integrations": list(au.ADAPTERS),
+                                   "permissions": list(au.PERMISSIONS), "commands": list(au.COMMANDS)})
             if path == "/api/smart":  # the owner's own TV / smart devices (added by the owner)
                 from . import smarthome
                 return self._json({"devices": smarthome.list_devices(store),
@@ -1148,6 +1152,42 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                              "message": f"Couldn't reach Home Assistant ({type(e).__name__})."}
                     store.audit(None, "owner", "ha.do",
                                 f"{eid} {service} -> {'verified' if r.get('verified') else r.get('ok')}")
+                    return self._json(r)
+                return self._json({"error": "not found"}, 404)
+            if path.startswith("/api/automotive/"):  # owner tap only; every command audited
+                from . import automotive as au
+                try:
+                    vid = int(data.get("id", 0) or 0)
+                except (TypeError, ValueError):
+                    vid = 0
+                if path == "/api/automotive/enroll":
+                    try:
+                        v = au.enroll(store, str(data.get("name", "")), str(data.get("adapter", "simulated")),
+                                      str(data.get("make", "")), str(data.get("model", "")),
+                                      str(data.get("year", "")))
+                    except ValueError as e:
+                        return self._json({"ok": False, "message": str(e)})
+                    store.audit(None, "owner", "auto.enroll", f"{v['name']} ({v['adapter']})")
+                    return self._json({"ok": True, "vehicle": v})
+                if path == "/api/automotive/status":
+                    return self._json(au.status(store, vid))
+                if path == "/api/automotive/permission":
+                    try:
+                        au.set_permission(store, vid, str(data.get("perm", "")), bool(data.get("on")))
+                    except ValueError as e:
+                        return self._json({"ok": False, "message": str(e)})
+                    store.audit(None, "owner", "auto.permission", f"{vid} {data.get('perm')}={bool(data.get('on'))}")
+                    return self._json({"ok": True})
+                if path == "/api/automotive/revoke":
+                    au.revoke(store, vid)
+                    store.audit(None, "owner", "auto.revoke", str(vid))
+                    return self._json({"ok": True})
+                if path == "/api/automotive/command":
+                    cmd = str(data.get("command", ""))
+                    r = au.run_command(store, vid, cmd, bool(data.get("confirm")))
+                    if not r.get("confirm"):  # refusals are audited too
+                        store.audit(None, "owner", "auto.command",
+                                    f"{vid} {cmd[:20]} -> {'verified' if r.get('verified') else r.get('message', '')[:80]}")
                     return self._json(r)
                 return self._json({"error": "not found"}, 404)
             if path.startswith("/api/smart/"):  # control the owner's OWN devices — owner tap, audited
@@ -1699,7 +1739,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 </style></head><body>
 <header><h1>BRAVO<small id="state">connecting…</small><button id="voicebtn" onclick="voiceToggle()" title="Read replies out loud" style="float:right;background:none;border:0;font-size:22px;cursor:pointer">🔇</button></h1>
 <nav><button data-t="chat" class="on">Chat</button><button data-t="mind">💭 Mind</button><button data-t="pc">💻 PC</button><button data-t="brief">Brief</button>
-<button data-t="brain">🧠 Brain</button><button data-t="todo">✅ To-do</button><button data-t="earn">💰 Money</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
+<button data-t="brain">🧠 Brain</button><button data-t="todo">✅ To-do</button><button data-t="earn">💰 Money</button><button data-t="car">🚗 Car</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
 <div id="keybox"><p><b>This BRAVO icon doesn't have its key.</b><br>Easy fix: open BRAVO in <b>Safari</b> (where it already works), then tap Share → <b>Add to Home Screen</b> again, and delete this old icon.</p>
 <p class="meta">Or scan the QR code on the PC's BRAVO page, or paste the key here:</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
@@ -1871,6 +1911,14 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <button class="btn alt" onclick="testBrain()" style="width:100%;padding:12px;margin-top:4px">⚡ Test the brain</button><div id="testmsg" class="meta" style="margin-top:6px;white-space:pre-wrap"></div></div>
 </section>
 <section id="approvals"><div id="apps"></div></section>
+<section id="car">
+<div class="card"><b>🚗 My car</b>
+<p class="meta">Check your car and (only if you switch it on) lock, unlock, climate and charging — every command asks first and is only called done when the car confirms it. BRAVO never drives or moves a car. Real brands get connected once we know your car; the test car is pretend, for trying everything safely.</p>
+<div id="carlist"></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="carname" placeholder="Name, e.g. My car" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="carEnroll()" style="padding:10px 14px">＋ Test car</button></div>
+<div id="carmsg" class="meta" style="margin-top:6px"></div></div>
+<div id="carview"></div>
+</section>
 <section id="todo">
 <div class="card"><b>💬 Pop a message on the PC screen</b>
 <p class="meta">Type something and it shows up as a pop-up on your computer right now (and can read it aloud). Great for notes-to-self or reminders while you're away from the keyboard.</p>
@@ -1925,7 +1973,42 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();haLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadLeads();loadRecap();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();haLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="car")carLoad();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadLeads();loadRecap();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+
+const CARLBL={battery_level:["🔋 Battery","%"],estimated_range:["🛣️ Range","mi"],charging_state:["⚡ Charging",""],fuel_level:["⛽ Fuel","%"],lock_state:["🔒 Locks",""],door_states:["🚪 Doors",""],climate_state:["❄️ Climate",""],cabin_temp_c:["🌡️ Inside","°F"],odometer_km:["📏 Odometer","mi"],tire_pressure_kpa:["🛞 Tires","psi"],maintenance_alerts:["🔧 Service alerts",""],location:["📍 Location",""]};
+const CARCMD={lock:"🔒 Lock",unlock:"🔓 Unlock",climate_on:"❄️ Climate on",climate_off:"Climate off",charge_start:"⚡ Start charge",charge_stop:"Stop charge"};
+const CARPERM={VIEW_VEHICLE_STATUS:"See status",VIEW_CHARGING_STATUS:"See charging",VIEW_MAINTENANCE:"See service alerts",VIEW_DIAGNOSTICS:"See diagnostics",VIEW_VEHICLE_LOCATION:"See location",CONTROL_SUPPORTED_CLIMATE:"Control climate",CONTROL_SUPPORTED_LOCKS:"Control locks",CONTROL_SUPPORTED_CHARGING:"Control charging"};
+let carSel=0;
+function carVal(v){if(v===null||v===undefined)return "unknown";if(Array.isArray(v))return v.length?v.join(", "):"none";if(typeof v=="object")return v.label||"on map";return String(v);}
+async function carLoad(){const r=await api("/api/automotive/vehicles");const L=$("carlist");L.innerHTML="";
+ if((r.vehicles||[]).length&&!r.vehicles.some(v=>v.id==carSel))carSel=r.vehicles[0].id;
+ (r.vehicles||[]).forEach(v=>{const row=el("div","meta");row.style.cssText="display:flex;gap:6px;align-items:center;margin:6px 0";
+  const b=el("button","btn"+(v.id==carSel?"":" alt"),v.name+(v.adapter=="simulated"?" (test)":""));b.style.padding="8px 12px";b.onclick=()=>{carSel=v.id;carLoad();};row.appendChild(b);L.appendChild(row);});
+ if(!(r.vehicles||[]).length){L.appendChild(el("div","meta","No car yet. Add the test car to try it out."));$("carview").innerHTML="";return;}
+ if(!(r.vehicles||[]).some(v=>v.id==carSel))carSel=r.vehicles[0].id;
+ carShow((r.vehicles||[]).find(v=>v.id==carSel));}
+async function carShow(v){const V=$("carview");V.innerHTML="";const c=el("div","card");V.appendChild(c);c.appendChild(el("b","",v.name));
+ const s=await api("/api/automotive/status",{id:v.id});
+ if(!s.ok){c.appendChild(el("div","meta","⚠️ "+(s.message||"Couldn't reach it.")));}
+ else{if(s.simulated)c.appendChild(el("div","meta","🧪 Pretend car — none of this is a real vehicle."));
+  Object.keys(CARLBL).forEach(k=>{const x=s.readings[k];if(!x)return;const row=el("div","meta");let t;
+   if(!x.supported)t="— not available on this car";else if(!x.permitted)t="🔒 not allowed (switch on below)";
+   else{let val=x.value;if(typeof val=="number"&&(k=="estimated_range"||k=="odometer_km"))val=Math.round(val*0.621371);if(typeof val=="number"&&k=="cabin_temp_c")val=Math.round(val*9/5+32);if(Array.isArray(val)&&k=="tire_pressure_kpa")val=val.map(n=>Math.round(n*0.145038));t=carVal(val)+(x.value!==null&&CARLBL[k][1]?" "+CARLBL[k][1]:"");if(x.stale&&x.at)t+=" · as of "+Math.round((Date.now()/1000-x.at)/60)+" min ago";}
+   row.textContent=CARLBL[k][0]+": "+t;c.appendChild(row);});}
+ const cm=el("div","");cm.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";c.appendChild(cm);
+ const msg=el("div","meta");msg.style.marginTop="6px";
+ Object.keys(CARCMD).forEach(k=>{const caps=(s.capabilities||{}).commands||{};const b=el("button","btn alt",CARCMD[k]+(caps[k]===false?" ✗":""));b.style.padding="8px 10px";
+  b.onclick=async()=>{let r=await api("/api/automotive/command",{id:v.id,command:k});
+   if(r.confirm){if(!confirm(r.message))return;msg.textContent="Sending… waiting for the car to confirm.";r=await api("/api/automotive/command",{id:v.id,command:k,confirm:1});}
+   msg.textContent=r.message||"";if(r.ok)setTimeout(()=>carShow(v),600);};cm.appendChild(b);});
+ c.appendChild(msg);
+ const p=el("div","card");V.appendChild(p);p.appendChild(el("b","","What BRAVO may do with "+v.name));
+ Object.keys(CARPERM).forEach(k=>{const on=!!(v.permissions||{})[k];const row=el("label","meta");row.style.cssText="display:flex;gap:8px;align-items:center;margin:6px 0";
+  const t=document.createElement("input");t.type="checkbox";t.checked=on;t.onchange=async()=>{await api("/api/automotive/permission",{id:v.id,perm:k,on:t.checked?1:0});carLoad();};
+  row.appendChild(t);row.appendChild(document.createTextNode(CARPERM[k]));p.appendChild(row);});
+ const rm=el("button","btn alt","Remove this car");rm.style.marginTop="8px";rm.onclick=async()=>{if(!confirm("Remove "+v.name+" and its permissions?"))return;await api("/api/automotive/revoke",{id:v.id});carSel=0;carLoad();};p.appendChild(rm);}
+async function carEnroll(){const r=await api("/api/automotive/enroll",{name:$("carname").value||"Test car",adapter:"simulated"});
+ $("carmsg").textContent=r.ok?"✓ Added. Tap it to look around.":(r.message||"Couldn't add it.");if(r.ok){carSel=r.vehicle.id;$("carname").value="";carLoad();}}
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
  while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
   const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
