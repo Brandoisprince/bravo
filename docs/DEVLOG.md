@@ -737,3 +737,11 @@ as "lesson" memories so the agents learn from them.
   disabled 4 s; server: Jobs.busy_todos() (queued/running jobs' todo ids) skipped by do-all and
   refused by do ("already working on that one"). Bad/missing id → 400.
 - Tests: test_todo_ui.py +9; two test_todo assertions updated to "no OPEN tasks left".
+
+## Build 87: saved documents render the AI's markdown
+- docs.render(): plain text unchanged (pre-wrap); if markdown hints (#, **, - bullets, |tables|,
+  ---) → escape FIRST, then build only our own tags: h1–h3, p/br, b/i, ul/li, table/th/td (separator
+  rows dropped), hr. Template gains print styles; class "doc md".
+- save_document: "-2", "-3"… suffix if the same-second filename exists (no overwrite).
+- Tests: test_docs_render.py +4 (plain, estimate with table/list/bold, injection stays escaped,
+  same-second saves).

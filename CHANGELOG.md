@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 87 — Estimates and invoices print clean
+Saved documents (estimates, invoices, proposals) no longer show raw ** and | symbols when the AI
+uses formatting — headings, bold, bullet lists and price tables now print as a proper, clean page.
+Two documents saved at the same moment no longer overwrite each other.
+
 ## 86 — To-do: untick a mis-tap, no accidental deletes, no double work
 Ticked tasks now stay on the list (crossed out) for a day so you can untick a mis-tap — before,
 they vanished instantly. 🗑️ asks first. Tapping "BRAVO, do all of these" twice no longer makes
