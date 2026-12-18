@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 101
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 102
+- Car questions in chat: “where did I park my truck?”, “is the car charged?”, “is my truck OK?” now get real answers. “Remote start my truck” / “start my car” gets an honest no: BRAVO never starts the engine or moves the car (use Climate on in the Car tab instead).
+
+## Build 101
 - TV chat understands more everyday phrases: “shut the TV off”, “turn the TV down a bit / a little bit”, “turn it up a lot” (5 steps), “turn/set the TV to HDMI 2”. HDMI inputs are found even if you renamed them on the TV (e.g. “PlayStation”). “Shut the TV up” is not treated as power off.
 
 ## Build 100

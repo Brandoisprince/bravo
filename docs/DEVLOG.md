@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 102
+Probed ~40 car phrases in carchat. Added topics: `charged` → battery+charging; `where did I/we park|leave` → location; `is my car ok/okay/fine` → status. Engine/movement verbs (remote start, start, drive, move, park) now get a specific safety message instead of the generic Car-tab redirect (the Car tab has no start button). 10 tests.
+
 ## Build 101
 Probed ~80 TV phrases. Misfires fixed: `shut` as a power-off verb; `a bit/a little (bit)/a lot/some` after up/down; `a lot/lots/way` → repeat 5; `turn|set|flip … to X` launches; `match_app` falls back to `tvinput.<hdmiN|avN|component>` ids for renamed inputs. 12 tests (test_tv_phrases).
 

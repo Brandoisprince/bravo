@@ -16,7 +16,7 @@ from .commands import _clean
 
 MAX_WORDS = 10
 _CAR = r"\b(?:my|the|our) (?:car|truck|vehicle|van|suv|ride)\b|^(?:car|truck|vehicle)\b"
-_CONTROL = re.compile(r"^(?:lock|unlock|start|stop|turn|warm|cool|heat|charge|open|close|honk|flash|"
+_CONTROL = re.compile(r"^(?:remote ?start|lock|unlock|start|stop|turn|warm|cool|heat|charge|open|close|honk|flash|"
                       r"drive|move|park|pre ?heat|precondition|set)\b")
 _OFFTOPIC = re.compile(r"^(?:where should|how much (?:does|is|would|will)|how do|should i|why|when should)\b")
 
@@ -25,14 +25,15 @@ TOPICS = [  # (pattern, readings) — first match order is the reply order
     (r"\bbattery\b|\bcharge level\b|\bhow much charge\b", ("battery_level", "estimated_range")),
     (r"\brange\b|\bhow (?:many miles|far)\b", ("estimated_range",)),
     (r"\bcharging\b|\bplugged in\b", ("charging_state",)),
+    (r"\b(?:fully )?charged\b", ("battery_level", "charging_state")),
     (r"\bdoors?\b", ("door_states",)),
     (r"\b(?:climate|heater|heat|ac|air|temperature|temp|warm|cold|hot)\b", ("climate_state", "cabin_temp_c")),
     (r"\b(?:tires?|tyres?|pressure)\b", ("tire_pressure_kpa",)),
     (r"\b(?:service|maintenance|warnings?|alerts?|check engine)\b", ("maintenance_alerts",)),
     (r"\b(?:mileage|odometer|miles on)\b", ("odometer_km",)),
-    (r"\bwhere(?:'?s| is)\b|\blocation\b|\bparked\b", ("location",)),
+    (r"\bwhere(?:'?s| is)\b|\blocation\b|\bparked\b|\bwhere did (?:i|we) (?:park|leave)\b", ("location",)),
     (r"\b(?:fuel|gas|tank)\b", ("fuel_level",)),
-    (r"\bstatus\b|^(?:how'?s|how is|check(?: on)?) (?:my|the) (?:car|truck|vehicle)|^(?:my|the) (?:car|truck)$",
+    (r"\bstatus\b|^(?:how'?s|how is|check(?: on)?) (?:my|the) (?:car|truck|vehicle)|^(?:my|the) (?:car|truck)$|^is (?:my|the|our) (?:car|truck|vehicle|van) (?:ok|okay|alright|all right|good|fine)$",
      ("lock_state", "battery_level", "estimated_range", "charging_state", "climate_state")),
 ]
 
@@ -73,6 +74,9 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
         return None
     if _OFFTOPIC.match(t):
         return None  # "where should I take my car for service?" is a chat question, not a reading
+    if re.match(r"^(?:remote ?start|start|drive|move|park)\b", t):
+        return {"ask": "BRAVO never starts the engine or moves the car — that's on purpose, for safety. "
+                       "To warm it up or cool it down, use Climate on in the 🚗 Car tab (if your car allows it)."}
     if _CONTROL.match(t):
         return {"ask": "I don't change the car from chat. Open the 🚗 Car tab and tap the button — "
                        "it asks you first and checks the car really did it."}
