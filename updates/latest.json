@@ -1,6 +1,6 @@
 {
-  "build": 75,
-  "installer": "BRAVO-install-75.py",
-  "sha256": "015cb5f5b2740203bed7a59ec9947680763bcc08d310954c56739c49e9529e46",
-  "notes": "Phone can't connect? Short address without :8765 now works on home Wi-Fi; PC page explains white page causes and checks Windows Public-network / firewall blocks."
+  "build": 76,
+  "installer": "BRAVO-install-76.py",
+  "sha256": "483461fd4d49048c94f381157146ef9801eb651621f3e7022375ac3f701ba810",
+  "notes": "Fixed: asking about the TV (is the TV off?) could switch it off. Questions now only look. Also: turn the TV up/down, put the TV on mute, turn on Netflix on the TV."
 }
