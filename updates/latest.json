@@ -1,6 +1,6 @@
 {
-  "build": 81,
-  "installer": "BRAVO-install-81.py",
-  "sha256": "3f0b3ed36d783bfa8579ac2f9a2ee0eb74cb618aff36bff1678e216bacade37a",
-  "notes": "Use BRAVO anywhere: the PC's BRAVO page now walks you through Tailscale and shows a QR code for an icon that works on 5G."
+  "build": 82,
+  "installer": "BRAVO-install-82.py",
+  "sha256": "c990a42314290014fd41112e453f5aa6c18ab9ad2340b3a952822c5173cad87c",
+  "notes": "Fixed: the short address (no :8765) kept losing the key part of a saved link. Now the whole link is kept."
 }
