@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 75 — Phone can't connect? BRAVO now tells you why
+Typing just the PC address (http://192.168.x.y, without :8765) now opens BRAVO on home Wi-Fi.
+The PC's BRAVO page lists the reasons a phone gets a white page — phone on 5G instead of home
+Wi-Fi, missing :8765, Windows calling your Wi-Fi "Public", or a firewall block — and checks the
+last two for you (look-only; it changes nothing).
+
 ## 74 — 🚗 Car tab (OMNILINK Automotive, stage 1)
 New 🚗 Car tab: add a pretend test car and try everything — battery, range, locks, climate,
 charging — with per-car switches for what BRAVO may see and do. Location and all controls start

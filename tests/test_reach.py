@@ -1,0 +1,85 @@
+"""Phone-can't-connect helpers: port-80 redirect and read-only Windows checks."""
+import http.client
+
+from bravo import reach
+
+PROFILE = """
+Name            : HomeWiFi-5G
+NetworkCategory : Public
+
+Name            : Ethernet
+NetworkCategory : Private
+"""
+
+RULES = """
+DisplayName : python.exe
+Direction   : Inbound
+Action      : Block
+Enabled     : True
+"""
+
+
+class Run:
+    def __init__(self, outs):
+        self.outs = outs
+
+    def __call__(self, argv, **kw):
+        cmd = argv[-1]
+        out = self.outs[0] if "NetConnectionProfile" in cmd else self.outs[1]
+        return type("R", (), {"stdout": out})()
+
+
+def test_parsers():
+    assert reach.public_networks(PROFILE) == ["HomeWiFi-5G"]
+    assert reach.public_networks("Name : X\nNetworkCategory : Private") == []
+    assert reach.blocked_python(RULES)
+    assert not reach.blocked_python(RULES.replace("True", "False"))
+    assert not reach.blocked_python(RULES.replace("Block", "Allow"))
+    assert not reach.blocked_python("")
+
+
+def test_windows_checks_reports_both_and_only_on_windows():
+    found = reach.windows_checks(_run=Run([PROFILE, RULES]), _os="nt")
+    assert len(found) == 2 and "Public" in found[0]["problem"] and "Private" in found[0]["fix"]
+    assert reach.windows_checks(_run=Run([PROFILE, RULES]), _os="posix") == []
+    assert reach.windows_checks(_run=Run(["", ""]), _os="nt") == []
+
+
+def test_windows_checks_never_raises():
+    def boom(*a, **k):
+        raise FileNotFoundError("no powershell")
+    assert reach.windows_checks(_run=boom, _os="nt") == []
+
+
+def test_front_door_redirects_to_bravo_port():
+    srv = reach.front_door(port=8765, listen="127.0.0.1", door_port=0)
+    assert srv is not None
+    try:
+        c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=5)
+        c.request("GET", "/anything", headers={"Host": "192.168.0.219"})
+        r = c.getresponse()
+        assert r.status == 302 and r.getheader("Location") == "http://192.168.0.219:8765/"
+        c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=5)
+        c.request("GET", "/", headers={"Host": "evil.com/path"})
+        assert c.getresponse().status == 400
+    finally:
+        srv.shutdown()
+
+
+def test_front_door_busy_port_is_quiet():
+    srv = reach.front_door(port=8765, listen="127.0.0.1", door_port=0)
+    try:
+        assert reach.front_door(listen="127.0.0.1", door_port=srv.server_address[1]) is None
+    finally:
+        srv.shutdown()
+
+
+def test_connect_page_shows_phone_help():
+    from bravo import web
+    web.REACH.update(problems=[{"problem": "Network is Public", "fix": "Set Private"}],
+                     short="http://192.168.0.219")
+    try:
+        page = web.connect_page("http://192.168.0.219:8765/#key=x")
+        assert "HOME Wi-Fi" in page and "Network is Public" in page and "http://192.168.0.219<" in page
+    finally:
+        web.REACH.update(problems=[], short="")

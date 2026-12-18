@@ -129,6 +129,22 @@ KEY_FORM = """<div style="background:#161b22;border:1px solid #f0883e;border-rad
 @@MSG@@<p style="color:#8b949e;font-size:14px">It's saved only on this computer, in the .env file.</p></div>"""
 
 
+REACH: dict = {"problems": [], "short": ""}  # filled at start by run_web (reach.windows_checks)
+
+
+def _reach_html() -> str:
+    import html
+    from .reach import PHONE_TIPS
+    probs = "".join(f"<li><b>⚠️ {html.escape(p['problem'])}</b><br>Fix: {html.escape(p['fix'])}</li>"
+                    for p in REACH["problems"])
+    short = (f"<p>Short address (home Wi-Fi only): <code>{html.escape(REACH['short'])}</code></p>"
+             if REACH["short"] else "")
+    tips = "".join(f"<li>{html.escape(t)}</li>" for t in PHONE_TIPS)
+    return (f"{short}<div style='text-align:left;max-width:640px;margin:20px auto;background:#161b22;"
+            f"padding:14px 20px;border-radius:12px'><b>Phone shows a white page or “can't connect”?</b>"
+            f"<ol>{probs}{tips}</ol></div>")
+
+
 def connect_page(phone_url: str, need_key: bool = False, token: str = "", msg: str = "") -> str:
     """Shown on the computer only: a big QR code for the phone's camera."""
     import html
@@ -147,7 +163,7 @@ ol{{text-align:left;display:inline-block}}a{{color:#58a6ff}}</style></head><body
 <div class="qr">{qr_svg(phone_url)}</div>
 <p>Or type this on your phone:<br><code>{u}</code></p>
 <p>Use BRAVO on this computer instead: <a href="{u.replace(u.split('/#')[0], '')}">open here</a></p>
-<p style="color:#8b949e">Keep the black BRAVO window open while you use it.</p></body></html>"""
+<p style="color:#8b949e">Keep the black BRAVO window open while you use it.</p>{_reach_html()}</body></html>"""
 
 
 class Updates:
@@ -1632,6 +1648,15 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
         print("  Keeping this PC awake so your phone can always reach BRAVO.")
     print("\n  BRAVO is running.\n")
     if not local:
+        from . import reach
+        if reach.front_door(port):  # http://<pc-address> with no :8765 now works too
+            REACH["short"] = f"http://{where}"
+
+        def _check_reach() -> None:  # read-only; in the background so startup stays fast
+            REACH["problems"] = reach.windows_checks()
+            for p in REACH["problems"]:
+                print(f"  ! Phone may not connect: {p['problem']}\n    Fix: {p['fix']}")
+        threading.Thread(target=_check_reach, daemon=True).start()
         print("  Scan this with your phone's camera (same Wi-Fi):\n")
         print(qr_ascii(phone_url))
     print(f"  Phone link:  {phone_url}")

@@ -630,3 +630,16 @@ as "lesson" memories so the agents learn from them.
 - Tests: test_automotive.py +13 (defaults, NOT_SUPPORTED, no movement commands, location gate,
   null vs zero, stale, permission→confirm→verify, dedupe, offline, ignored command not claimed,
   unknown vehicle/command, revoke, unsupported, routes end to end). Simulated only — no real car.
+
+## Build 75: phone reachability — port-80 front door + read-only Windows checks
+- Owner report: Safari "couldn't connect" at http://192.168.0.219 while the phone showed 5G
+  (cellular) and the address had no :8765. Build 74 itself starts and serves (checked on Linux).
+- bravo/reach.py: front_door() — port-80 helper that only 302-redirects to http://<Host>:8765/
+  (Host validated; the #key fragment survives redirects); quietly skipped if port 80 is busy.
+  windows_checks() — read-only PowerShell: connected networks with NetworkCategory Public, and
+  enabled inbound Block rules for python. Never raises; empty off Windows.
+- run_web starts the front door (not with --local) and runs the checks in a background thread
+  (ASCII console output). The PC /connect page gains the short address and a "white page?"
+  checklist with any detected problems; diagnostics report gains a "phone reach" line.
+- Tests: test_reach.py +6 (parsers, both problems found, non-Windows, never raises, redirect +
+  bad Host refused, busy port, connect page). Windows paths not verified on hardware.

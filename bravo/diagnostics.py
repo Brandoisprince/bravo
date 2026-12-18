@@ -57,6 +57,9 @@ def report(settings: Settings, store: Store, health_text: str = "") -> str:
     ]
     if health_text:
         lines += ["health check:", health_text, ""]
+    from . import reach
+    probs = reach.windows_checks()
+    lines += ["phone reach: " + ("; ".join(p["problem"] for p in probs) if probs else "no Windows blocks found"), ""]
     lines += ["recent objectives:"]
     objs = store.objectives(8)
     lines += [f"  #{o['id']} [{o['status']}] {o['text'][:80]}"
