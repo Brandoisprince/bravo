@@ -680,3 +680,22 @@ as "lesson" memories so the agents learn from them.
 - run_command recorded _LAST_SENT before sending, so an offline/refused send blocked the retry
   for 15 s with "Already sent a moment ago". Now recorded only after the adapter accepts; revoke
   clears the vehicle's entries. Test +1 (offline → retry ok; refused → retry not "twice").
+
+## Build 80: car questions in chat (read-only)
+- bravo/carchat.py: fixed parser (no AI): needs "my/the car|truck|vehicle…" or an enrolled car's
+  name, ≤10 words; off-topic openers ("where should", "how much does", "why"…) → None (AI chat);
+  imperative control verbs → redirect to the Car tab (never executes); topic regexes → readings.
+  run() uses automotive.status: permission gates named, "not available", unknown ≠ 0, US units,
+  "(test car)" label, staleness "as of N min ago". Never raises.
+- web: intercept before the TV router on /api/chat and /api/command; audited chat.car.
+  Car tab tip line.
+- Tests: test_carchat.py +17 (parse, off-topic, controls never run, no/two cars, gates/units/stale/
+  offline, chat route leaves the lock unchanged). Simulated car only.
+
+## Build 81: away-from-home setup on the PC's /connect page
+- Owner: page still won't load; wants BRAVO when nowhere near the PC. The Tailscale card lived in
+  the phone's PC tab — unreachable when the phone can't connect. /connect (PC-only) now renders
+  _away_html(): not installed → PC download link + App Store QR + "same account" steps; installed
+  but signed out → sign-in step; running → QR of tailnet.urls() (secure https if serving, else the
+  100.x private address). Status errors → box omitted. Never funnel (public internet).
+- Test +1 in test_reach. Not verified on Windows hardware / iPhone.

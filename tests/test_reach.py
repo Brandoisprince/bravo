@@ -83,3 +83,20 @@ def test_connect_page_shows_phone_help():
         assert "HOME Wi-Fi" in page and "Network is Public" in page and "http://192.168.0.219<" in page
     finally:
         web.REACH.update(problems=[], short="")
+
+
+def test_away_from_home_box_on_pc_page():
+    from bravo import web
+    url = "http://192.168.0.219:8765/#key=abc123"
+    none = web._away_html(url, _status=lambda: {"installed": False})
+    assert "tailscale.com/download/windows" in none and "SAME account" in none
+    signin = web._away_html(url, _status=lambda: {"installed": True, "running": False})
+    assert "Log in" in signin
+    ready = web._away_html(url, _status=lambda: {"installed": True, "running": True, "ip": "100.64.1.2",
+                                                 "dns": "", "serving": False})
+    assert "http://100.64.1.2:8765/?k=abc123" in ready and "<svg" in ready
+    secure = web._away_html(url, _status=lambda: {"installed": True, "running": True, "ip": "100.64.1.2",
+                                                  "dns": "pc.tail1.ts.net", "serving": True})
+    assert "https://pc.tail1.ts.net/?k=abc123" in secure
+    assert web._away_html(url, _status=lambda: 1 / 0) == ""
+    assert "funnel" not in ready

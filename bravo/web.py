@@ -151,6 +151,37 @@ def _reach_html() -> str:
             f"<ol>{probs}{tips}</ol></div>")
 
 
+def _away_html(phone_url: str, _status: Callable | None = None) -> str:
+    """Away from home: set up Tailscale right here on the PC (the phone can't reach BRAVO yet)."""
+    import html
+    import urllib.parse
+    from . import tailnet
+    try:
+        u = urllib.parse.urlparse(phone_url)
+        port, key = u.port or 8765, urllib.parse.parse_qs(u.fragment).get("key", [""])[0]
+        st = (_status or tailnet.status)()
+    except Exception:  # noqa: BLE001
+        return ""
+    box = ("<div style='text-align:left;max-width:640px;margin:30px auto;background:#0f2a1a;"
+           "padding:14px 20px;border-radius:12px'><h2 style='margin-top:0'>🌍 Use BRAVO away from home</h2>")
+    links = tailnet.urls(port, key, st) if key else {}
+    link = links.get("secure") or links.get("private")
+    if link:
+        return box + (f"<p>✓ Ready. On the iPhone: open the <b>Tailscale</b> app and make sure it's ON "
+                      f"(same account as this PC). Then scan this and tap Share → Add to Home Screen. "
+                      f"It works on 5G, anywhere — only your own devices can open it.</p>"
+                      f"<div class='qr'>{qr_svg(link)}</div><p><code>{html.escape(link)}</code></p></div>")
+    if st.get("installed"):
+        step = "Tailscale is installed on this PC but not signed in. Open Tailscale (icon near the clock) → Log in. Then refresh this page."
+    else:
+        step = (f"1. On this PC: install Tailscale — <a href='{tailnet.DOWNLOAD_PC}' target='_blank'>{tailnet.DOWNLOAD_PC}</a> "
+                f"— and sign in (Google or Apple account is fine). Free.<br>"
+                f"2. On the iPhone: scan this to get the Tailscale app, open it, sign in with the SAME account, turn it ON.<br>"
+                f"<span class='qr' style='padding:10px;margin:10px 0'>{qr_svg(tailnet.DOWNLOAD_IPHONE)}</span><br>"
+                f"3. Refresh this page — a new QR code for your away-from-home icon appears here.")
+    return box + f"<p>{step}</p><p style='color:#8b949e'>Private: only devices signed in to your Tailscale can open it. BRAVO is never put on the public internet.</p></div>"
+
+
 def connect_page(phone_url: str, need_key: bool = False, token: str = "", msg: str = "") -> str:
     """Shown on the computer only: a big QR code for the phone's camera."""
     import html
@@ -169,7 +200,7 @@ ol{{text-align:left;display:inline-block}}a{{color:#58a6ff}}</style></head><body
 <div class="qr">{qr_svg(phone_url)}</div>
 <p>Or type this on your phone:<br><code>{u}</code></p>
 <p>Use BRAVO on this computer instead: <a href="{u.replace(u.split('/#')[0], '')}">open here</a></p>
-<p style="color:#8b949e">Keep the black BRAVO window open while you use it.</p>{_reach_html()}</body></html>"""
+<p style="color:#8b949e">Keep the black BRAVO window open while you use it.</p>{_reach_html()}{_away_html(phone_url)}</body></html>"""
 
 
 class Updates:
@@ -1022,6 +1053,15 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 # A short, clear TV command in the owner's own words runs directly — no AI in the
                 # loop, so nothing the AI reads can trigger a device. Everything else: the AI.
                 from . import commands, smarthome
+                if path != "/api/do":  # "is my car locked?" — read-only, no AI in the loop
+                    from . import automotive as au_, carchat
+                    car = carchat.parse(text, au_.vehicles(store))
+                    if car:
+                        reply = carchat.run(car, store)
+                        store.chat_append("user", text)
+                        store.chat_append("assistant", reply)
+                        store.audit(None, "owner", "chat.car", text[:80])
+                        return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
                 cmd = commands.parse(text, smarthome.list_devices(store)) if path != "/api/do" else None
                 if cmd:
                     reply = commands.run(cmd)
@@ -1951,7 +1991,8 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <p class="meta">Check your car and (only if you switch it on) lock, unlock, climate and charging — every command asks first and is only called done when the car confirms it. BRAVO never drives or moves a car. Real brands get connected once we know your car; the test car is pretend, for trying everything safely.</p>
 <div id="carlist"></div>
 <div style="display:flex;gap:6px;margin-top:8px"><input id="carname" placeholder="Name, e.g. My car" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="carEnroll()" style="padding:10px 14px">＋ Test car</button></div>
-<div id="carmsg" class="meta" style="margin-top:6px"></div></div>
+<div id="carmsg" class="meta" style="margin-top:6px"></div>
+<p class="meta" style="margin-top:8px">💬 Tip: ask in Chat — “is my car locked?”, “car battery?”, “how's my car?”. Chat only looks; changes happen here, with a confirm.</p></div>
 <div id="carview"></div>
 </section>
 <section id="todo">

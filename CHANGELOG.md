@@ -3,6 +3,16 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 81 — Set up "use BRAVO anywhere" right on the PC
+The PC's BRAVO page now has a "🌍 Use BRAVO away from home" box: it walks you through Tailscale
+(free, private — only your own devices) on the PC and iPhone, and once both are signed in it shows
+a QR code for a home-screen icon that works on 5G, anywhere. No phone access to BRAVO needed first.
+
+## 80 — Ask about your car in Chat
+Type "is my car locked?", "car battery?", "how's my car?" or "where's my truck?" in Chat and get
+the answer straight from the car (miles/°F/psi), with "as of N min ago" if the reading is old.
+Chat only looks — "unlock my car" points you to the Car tab, where it asks first.
+
 ## 79 — Car tab: retry works after a failed send
 Fixed: if the car didn't answer (asleep, no signal), tapping the button again within 15 seconds
 wrongly said "Already sent". Now only a command the car actually accepted blocks a repeat.
