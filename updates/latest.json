@@ -1,6 +1,6 @@
 {
-  "build": 71,
-  "installer": "BRAVO-install-71.py",
-  "sha256": "ab0a3c1276311710491be14bd8a18f01597c734cb4a0d3fbf3354271677091de",
-  "notes": "Build 71: \ud83e\uddea BRAVO tests your devices itself \u2014 tap 'Test all my devices' to check your Roku and PlayStation (on? what's playing?), plus a Wiggle test that proves the TV remote works. It also checks by itself every 6 hours."
+  "build": 72,
+  "installer": "BRAVO-install-72.py",
+  "sha256": "f015cb9a6182a08a7565f09ae98897d5e1c0896711768fb21713ddefcb1ec761",
+  "notes": "Build 72: \ud83d\udcfa Talk to your TV in chat \u2014 type 'pause the TV', 'TV volume up 3', 'turn off the TV' or 'what's on the TV?' and it just happens. Instant, works without a brain set up."
 }
