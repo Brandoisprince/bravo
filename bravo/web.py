@@ -133,7 +133,25 @@ KEY_FORM = """<div style="background:#161b22;border:1px solid #f0883e;border-rad
 @@MSG@@<p style="color:#8b949e;font-size:14px">It's saved only on this computer, in the .env file.</p></div>"""
 
 
-REACH: dict = {"problems": [], "short": "", "stable": ""}  # filled at start by run_web (reach.windows_checks)
+REACH: dict = {"problems": [], "short": "", "stable": "", "visit": None}  # filled at start by run_web (reach.windows_checks)
+
+
+def visit_html(now: float | None = None) -> str:
+    """Has a phone actually reached BRAVO? Tells network problems apart from app problems."""
+    import html
+    v = REACH.get("visit")
+    if not v:
+        return ("<p style='background:#3a2a10;padding:10px 14px;border-radius:10px'>📵 No phone has "
+                "reached BRAVO since it started. That means the phone can't get to this PC — use the "
+                "checklist below (home Wi-Fi, the full address with :8765, or Tailscale).</p>")
+    mins = max(0, round(((now or time.time()) - v["at"]) / 60))
+    ago = "just now" if mins < 1 else f"{mins} min ago"
+    if v["ok"]:
+        return (f"<p style='background:#0f2a1a;padding:10px 14px;border-radius:10px'>📱 ✓ Your phone "
+                f"reached BRAVO {ago} (over {html.escape(v['via'])}).</p>")
+    return (f"<p style='background:#3a1d1d;padding:10px 14px;border-radius:10px'>📱 A phone reached "
+            f"BRAVO {ago}, but with an old or missing key — scan the QR code above again and make a "
+            f"new home-screen icon.</p>")
 
 
 def _reach_html() -> str:
@@ -145,6 +163,7 @@ def _reach_html() -> str:
     short = (f"<p>Short address (home Wi-Fi only): <code>{html.escape(addr)}</code></p>"
              if REACH["short"] else "")
     tips = "".join(f"<li>{html.escape(t)}</li>" for t in PHONE_TIPS)
+    short = visit_html() + short
     if REACH["stable"]:
         st = html.escape(REACH["stable"])
         short = (f"<h2>Best link for the home-screen icon</h2><p>Keeps working even when your router "
@@ -870,7 +889,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
 
         def _authed(self) -> bool:
             given = self.headers.get("X-Bravo-Key", "")
-            if hmac.compare_digest(given.encode(), token.encode()):
+            ok = hmac.compare_digest(given.encode(), token.encode())
+            if not self._from_this_pc():  # remember the last phone visit (shown on the PC page)
+                ip = self.client_address[0]
+                away = bool(self.headers.get("Tailscale-User-Login")) or ip.startswith("100.") \
+                    or ip.startswith("127.")  # 127.x without the PC check = came through the secure link
+                REACH["visit"] = {"at": time.time(), "ip": ip, "ok": ok,
+                                  "via": "Tailscale" if away else "home Wi-Fi"}
+            if ok:
                 return True
             brain_only = self.path.startswith("/ollama/") or self.path.split("?")[0] == "/api/fleet/hello"
             if brain_only and hmac.compare_digest(given.encode(), get_brain_token(settings).encode()):

@@ -184,3 +184,30 @@ def test_connect_page_uses_the_current_address(web, monkeypatch):
     monkeypatch.setattr(w, "lan_ip", lambda: "192.168.0.233")
     page = urllib.request.urlopen(BASE[0] + "/connect", timeout=5).read().decode()
     assert "http://192.168.0.233:" in page and "Short address (home Wi-Fi only): <code>http://192.168.0.233<" in page
+
+
+def test_phone_visit_shown_on_pc_page(web):
+    import time
+    import urllib.error
+    import urllib.request
+    from bravo import web as w
+    from tests.test_web import BASE
+    w.REACH["visit"] = None
+    assert "No phone has reached BRAVO" in w.visit_html()
+    # a request that came through a proxy (like Tailscale's secure link) counts as a phone visit
+    req = urllib.request.Request(BASE[0] + "/api/state", headers={"X-Bravo-Key": "stale", "X-Forwarded-For": "100.64.0.9"})
+    try:
+        urllib.request.urlopen(req, timeout=5)
+    except urllib.error.HTTPError:
+        pass
+    assert w.REACH["visit"]["ok"] is False and "old or missing key" in w.visit_html()
+    w.REACH["visit"] = {"at": time.time() - 180, "ip": "192.168.0.40", "ok": True, "via": "home Wi-Fi"}
+    assert "reached BRAVO 3 min ago (over home Wi-Fi)" in w.visit_html()
+    w.REACH["visit"] = None
+
+
+def test_pc_own_requests_are_not_phone_visits(web):
+    from bravo import web as w
+    w.REACH["visit"] = None
+    web("/api/state")
+    assert w.REACH["visit"] is None

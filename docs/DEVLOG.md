@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 100
+Owner's phone showed a white page. To tell "network can't reach the PC" from "app/key problem", `_authed` records the last non-PC request in `REACH['visit']` (time, ip, key ok, via) and `visit_html()` renders it at the top of the reach box on /connect. PC's own requests are not counted. 2 tests.
+
 ## Build 6: numbered builds
 - Owner asked for numbers to tell downloads apart. Every installer sent is now
   `BRAVO-install-<BUILD>.py`; BUILD lives in bravo/__init__.py and shows in the phone

@@ -217,4 +217,7 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 100
+- The PC's BRAVO page now says whether a phone has actually reached BRAVO, and when: ✓ reached N min ago (home Wi-Fi or Tailscale), reached with an old key (re-scan the QR), or no phone yet (network problem — checklist below).
+
+
