@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 77 — "Turn off the TV in 5 minutes" no longer turns it off right now
+Fixed: a TV command with a time in it ("in 5 minutes", "at 10", "tonight", "later") ran
+immediately. Now BRAVO does nothing and says it can't time TV commands yet. Also fixed: "turn the
+TV back on" (was ignored) and "put Netflix on the TV" (now opens Netflix).
+
 ## 76 — Asking about the TV no longer switches it
 Fixed a real bug: typing "is the TV off?" or "how do I turn off the TV?" in Chat could turn the TV
 off. Questions now only look; stories go to BRAVO as normal chat. Also new: "turn the TV up",

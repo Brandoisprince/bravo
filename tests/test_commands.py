@@ -236,3 +236,23 @@ def test_questions_and_sentences_never_switch(text):
 ])
 def test_commands_still_work(text, want):
     assert _act(text) == want
+
+
+# Build 77: timed commands must not run now; "back on" is power; "put X on the TV" opens X
+@pytest.mark.parametrize("text", ["turn off the tv in 5 minutes", "turn the tv off at 10",
+                                  "turn off the tv later", "pause the tv in a minute",
+                                  "tv off tonight", "turn the tv off for an hour"])
+def test_timed_commands_do_nothing_now(text):
+    r = commands.parse(text, TV1)
+    assert r and "ask" in r and "didn't do anything" in r["ask"]
+
+
+@pytest.mark.parametrize("text,want", [
+    ("turn the tv back on", ("power_on", None, 1)),
+    ("turn the tv back off", ("power_off", None, 1)),
+    ("go back on the tv", ("back", None, 1)),
+    ("put netflix on the tv", ("launch", "netflix", 1)),
+    ("put the tv on mute", ("mute", None, 1)),
+])
+def test_round_two(text, want):
+    assert _act(text) == want

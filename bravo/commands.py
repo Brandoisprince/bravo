@@ -66,7 +66,7 @@ def _repeat(t: str) -> int:
     return 1
 
 
-_LAUNCH_RE = re.compile(r"^(?:open|launch|start|watch|put on|go to|turn on|"
+_LAUNCH_RE = re.compile(r"^(?:open|launch|start|watch|put on|go to|turn on|put|"
                         r"switch(?: the \w+)? to|change(?: the \w+)? to|put(?: the \w+)? on)\s+(.+)$")
 _FILLER = r"\b(?:on|the|app|channel|tv|television|roku|telly|my|up)\b"
 
@@ -91,6 +91,12 @@ def _launch_query(t: str, tvs: list[dict]) -> str:
 # a message that ASKS something must never switch the TV
 _QUESTION = re.compile(r"^(?:is|are|was|were|did|does|do|how|why|when|where|who|which|has|have|"
                        r"should|shall|what|whats|what's)\b")
+
+
+# "in 5 minutes", "at 10", "tonight", "later" — a timed command must never run right now
+_LATER = re.compile(r"\b(?:in (?:a|an|\d+|\w+) (?:min|mins|minute|minutes|hour|hours|hr|hrs|sec|seconds)|"
+                    r"at \d{1,2}(?: ?(?:am|pm|o'?clock))?|later|tonight|tomorrow|after (?:this|the)|"
+                    r"when (?:it|this|the)|until|for (?:a|an|\d+|\w+) (?:min|mins|minutes|hour|hours))\b")
 
 
 def _tv_token(t: str, tvs: list[dict]) -> str:
@@ -121,6 +127,9 @@ def parse(text: str, devices: list[dict]) -> dict | None:
             names = " or ".join(f"“{d['name']}”" for d in tvs)
             return {"ask": f"Which TV — {names}? Say its name, e.g. “open {app} on {tvs[0]['name']}”."}
         return {"device": dev, "action": "launch", "app": app, "repeat": 1}
+    if _LATER.search(t) and not _QUESTION.match(t):
+        return {"ask": "I can't time TV commands yet, so I didn't do anything. "
+                       "Say it again when you want it done (e.g. “turn off the TV”)."}
     if re.search(r"\b(?:and|then|also)\b", t) and not _QUESTION.match(t):
         return None  # two things at once ("turn on the TV and open Netflix") → let the AI ask
     if _QUESTION.match(t):
@@ -133,6 +142,8 @@ def parse(text: str, devices: list[dict]) -> dict | None:
     else:
         tt = _tv_token(t, tvs)
         hits = [a for a, pat in _ACTIONS if re.search(pat, tt if a.startswith("power") else t)]
+        if "back" in hits and re.search(r"\bback (?:on|off)$", t):
+            hits.remove("back")             # "turn the TV back on" = power, not the Back button
         if "status" in hits:
             hits = ["status"]
     if len(hits) != 1:

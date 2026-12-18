@@ -654,3 +654,11 @@ as "lesson" memories so the agents learn from them.
   END with on/off. "and/then/also" (two things) → None. Volume: "turn the TV up/down [N]".
   Launch: "turn on X" opens X; mute/pause/play/off are never app names.
 - Tests +19 in test_commands. Not verified on a real Roku.
+
+## Build 77: chat TV router round 2 — timed commands, "back on", "put X on"
+- Loop probe found "turn off the TV in 5 minutes" → power_off immediately. New _LATER regex
+  (in N min/hours, at N, later, tonight, tomorrow, until, for N minutes, after this, when it…)
+  → {"ask": "I can't time TV commands yet, so I didn't do anything…"}; questions unaffected.
+- "turn the TV back on/off" hit both back + power → dropped back when the message ends "back on/off".
+- _LAUNCH_RE gains bare "put": "put netflix on the tv" → launch netflix; "put the tv on mute" still mute.
+- Tests +11 in test_commands. Not verified on a real Roku.
