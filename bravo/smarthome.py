@@ -412,6 +412,10 @@ def match_app(query: str, apps: list[dict]) -> dict | None:
         hits = [a for a in apps if test(_norm(a["name"]))]
         if hits:
             return min(hits, key=lambda a: len(a["name"]))
+    m = re.fullmatch(r"(hdmi|av|component)(\d?)", q)  # an input the owner renamed ("PlayStation")
+    if m:
+        want = f"tvinput.{m.group(1)}{m.group(2)}"
+        return next((a for a in apps if a["id"].lower() == want), None)
     return None
 
 

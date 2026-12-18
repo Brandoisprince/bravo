@@ -17,22 +17,22 @@ from . import smarthome
 
 MAX_WORDS = 9
 MAX_REPEAT = 10
-_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+_NUM = {"a lot": 5, "lots": 5, "way": 5, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
         "nine": 9, "ten": 10, "a couple": 2, "couple": 2, "a few": 3, "few": 3}
 _GENERIC = ("tv", "television", "roku", "telly")
 
 # (action, pattern) — checked on the cleaned message; exactly one action must match.
 _ACTIONS = [
     ("status", r"\bwhat(?:'?s| is) (?:on|playing)\b|\bstatus\b|\bis (?:the )?\w* ?on\b\??$"),
-    ("volume_up", r"\bvolume up\b|\bturn (?:it |the volume )?up\b|\bturn (?:\w+ ){1,5}up(?: by)?(?: \w+)?$|\bup the volume\b|\blouder\b|\bvol up\b"),
-    ("volume_down", r"\bvolume down\b|\bturn (?:it |the volume )?down\b|\bturn (?:\w+ ){1,5}down(?: by)?(?: \w+)?$|\bquieter\b|\bsofter\b|\bvol down\b"),
+    ("volume_up", r"\bvolume up\b|\bturn (?:it |the volume )?up\b|\bturn (?:\w+ ){1,5}up(?: by)?(?: \w+)?$|\bturn (?:\w+ ){1,5}up (?:a bit|a little(?: bit)?|a lot|some)$|\bup the volume\b|\blouder\b|\bvol up\b"),
+    ("volume_down", r"\bvolume down\b|\bturn (?:it |the volume )?down\b|\bturn (?:\w+ ){1,5}down(?: by)?(?: \w+)?$|\bturn (?:\w+ ){1,5}down (?:a bit|a little(?: bit)?|a lot|some)$|\bquieter\b|\bsofter\b|\bvol down\b"),
     ("mute", r"\b(?:un)?mute\b"),
     ("play", r"\bpause\b|\bplay\b|\bresume\b|\bunpause\b"),
     ("home", r"\bhome\b|\bhome screen\b"),
     ("back", r"\bgo back\b|\bback\b"),
     # "turn on …" / "turn the TV on" (must END with on) — never "turn the volume on the TV up"
     ("power_on", r"\b(?:turn|switch|power) on\b|\b(?:turn|switch|power) (?:\w+ ){1,4}on$|^ztvz on$"),
-    ("power_off", r"\b(?:turn|switch|power) off\b|\b(?:turn|switch|power) (?:\w+ ){1,4}off$|^ztvz off$"),
+    ("power_off", r"\b(?:turn|switch|power|shut) off\b|\b(?:turn|switch|power|shut) (?:\w+ ){1,4}off$|^ztvz off$"),
 ]
 
 
@@ -67,7 +67,7 @@ def _repeat(t: str) -> int:
 
 
 _LAUNCH_RE = re.compile(r"^(?:open|launch|start|watch|put on|go to|turn on|put|"
-                        r"switch(?: the \w+)? to|change(?: the \w+)? to|put(?: the \w+)? on)\s+(.+)$")
+                        r"(?:switch|change|turn|set|flip)(?: the \w+)? to|put(?: the \w+)? on)\s+(.+)$")
 _FILLER = r"\b(?:on|the|app|channel|tv|television|roku|telly|my|up)\b"
 
 

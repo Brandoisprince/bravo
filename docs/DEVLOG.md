@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 101
+Probed ~80 TV phrases. Misfires fixed: `shut` as a power-off verb; `a bit/a little (bit)/a lot/some` after up/down; `a lot/lots/way` → repeat 5; `turn|set|flip … to X` launches; `match_app` falls back to `tvinput.<hdmiN|avN|component>` ids for renamed inputs. 12 tests (test_tv_phrases).
+
 ## Build 100
 Owner's phone showed a white page. To tell "network can't reach the PC" from "app/key problem", `_authed` records the last non-PC request in `REACH['visit']` (time, ip, key ok, via) and `visit_html()` renders it at the top of the reach box on /connect. PC's own requests are not counted. 2 tests.
 

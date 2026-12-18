@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 100
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 101
+- TV chat understands more everyday phrases: “shut the TV off”, “turn the TV down a bit / a little bit”, “turn it up a lot” (5 steps), “turn/set the TV to HDMI 2”. HDMI inputs are found even if you renamed them on the TV (e.g. “PlayStation”). “Shut the TV up” is not treated as power off.
+
+## Build 100
 - The PC's BRAVO page now says whether a phone has actually reached BRAVO, and when: ✓ reached N min ago (home Wi-Fi or Tailscale), reached with an old key (re-scan the QR), or no phone yet (network problem — checklist below).
 
 
