@@ -1,6 +1,6 @@
 {
-  "build": 89,
-  "installer": "BRAVO-install-89.py",
-  "sha256": "ffe4ab874ff9d71f58cbf7f2908590cc840d8b90687c13ab056228c4e671c84e",
-  "notes": "The TV keeps working when the router changes its address: BRAVO finds the same TV again and updates it."
+  "build": 90,
+  "installer": "BRAVO-install-90.py",
+  "sha256": "5d367629b184dcca9ca94b85277d6cbd0afd9836ce7622404809ba6565e1f6ca",
+  "notes": "Locks and doors: BRAVO only says done when they are really locked or closed, not while still moving."
 }
