@@ -1,6 +1,6 @@
 {
-  "build": 87,
-  "installer": "BRAVO-install-87.py",
-  "sha256": "338cfe36fac53388e2c14ccb45be00bc23d3b6a27d162208641f0ac7aad98105",
-  "notes": "Estimates and invoices print clean: headings, bold, lists and price tables instead of raw symbols."
+  "build": 88,
+  "installer": "BRAVO-install-88.py",
+  "sha256": "720cb53a899fb81cf220eb60fb6324e68e20e0ca46dd75099f878f681dd53551",
+  "notes": "The PC now says the date naturally: Friday, December 18th."
 }
