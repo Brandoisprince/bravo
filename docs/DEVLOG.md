@@ -699,3 +699,10 @@ as "lesson" memories so the agents learn from them.
   but signed out → sign-in step; running → QR of tailnet.urls() (secure https if serving, else the
   100.x private address). Status errors → box omitted. Never funnel (public internet).
 - Test +1 in test_reach. Not verified on Windows hardware / iPhone.
+
+## Build 82: port-80 front door keeps path + query
+- Bug from build 75: the page rewrites its address to /?k=<key> (that's what an iPhone home-screen
+  icon saves); the redirect sent everyone to "/" — dropping k, and iOS home-screen apps don't share
+  Safari's localStorage, so the icon asked for the key. Location now = http://<validated host>:8765
+  + request path (must start with "/", control chars stripped, ≤2048). http.server already collapses
+  a leading "//", so the redirect can't leave the host. Test updated (+query kept, same-host check).

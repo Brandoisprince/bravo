@@ -56,9 +56,12 @@ def test_front_door_redirects_to_bravo_port():
     assert srv is not None
     try:
         c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=5)
-        c.request("GET", "/anything", headers={"Host": "192.168.0.219"})
+        c.request("GET", "/?k=abc123", headers={"Host": "192.168.0.219"})
         r = c.getresponse()
-        assert r.status == 302 and r.getheader("Location") == "http://192.168.0.219:8765/"
+        assert r.status == 302 and r.getheader("Location") == "http://192.168.0.219:8765/?k=abc123"
+        c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=5)
+        c.request("GET", "//evil.com/x", headers={"Host": "192.168.0.219"})
+        assert c.getresponse().getheader("Location").startswith("http://192.168.0.219:8765/")  # same host, always
         c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=5)
         c.request("GET", "/", headers={"Host": "evil.com/path"})
         assert c.getresponse().status == 400

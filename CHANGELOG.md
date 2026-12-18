@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 82 — Short address keeps your key
+Fixed: opening BRAVO through the short address (http://192.168.x.y, no :8765) lost the key part of
+a saved link, so a home-screen icon made that way opened asking for the key. Now the whole link is
+kept.
+
 ## 81 — Set up "use BRAVO anywhere" right on the PC
 The PC's BRAVO page now has a "🌍 Use BRAVO away from home" box: it walks you through Tailscale
 (free, private — only your own devices) on the PC and iPhone, and once both are signed in it shows

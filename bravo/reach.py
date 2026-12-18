@@ -1,7 +1,7 @@
 """Can the phone reach BRAVO? Fixes and read-only checks for "the page is white / won't load".
 
 * front_door(): a tiny helper on port 80 so typing just the PC's address (http://192.168.x.y,
-  no ":8765") still lands on BRAVO. It only ever answers with a redirect to BRAVO's real port —
+  no ":8765") still lands on BRAVO. It only ever answers with a redirect to BRAVO's real port (same host, same path) —
   it serves nothing else. If port 80 is taken or not allowed, it quietly does nothing.
 * windows_checks(): read-only look at the two Windows settings that silently block a phone:
   the Wi-Fi marked "Public", and a firewall rule blocking Python. Never changes anything.
@@ -35,9 +35,12 @@ def _redirect_handler(port: int):
                 self.send_response(400)
                 self.end_headers()
                 return
-            # path is dropped on purpose; the #key=… fragment survives a redirect in browsers
+            # keep the path AND query: the phone app's saved address carries its key as /?k=…
+            # (the #key=… fragment survives a redirect on its own). Same host only.
+            path = self.path if self.path.startswith("/") and not self.path.startswith("//") else "/"
+            path = re.sub(r"[\r\n\x00-\x1f]", "", path)[:2048]
             self.send_response(302)
-            self.send_header("Location", f"http://{host}:{port}/")
+            self.send_header("Location", f"http://{host}:{port}{path}")
             self.send_header("Content-Length", "0")
             self.end_headers()
 
