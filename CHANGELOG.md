@@ -3,6 +3,13 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 71 — BRAVO tests your devices itself (Roku + PlayStation)
+"🧪 Test all my devices" on the PC tab checks every device: is your Roku answering, is it on, what's
+it showing, is there a Roku you haven't added, is your PlayStation on or resting and what's
+playing. BRAVO also runs this look-only check by itself every 6 hours and alerts you once if a
+device stops answering. "🧪 Wiggle test" on a TV proves control works (volume up, then back down).
+PlayStation is look-only — Sony offers no way for other apps to control it.
+
 ## 70 — BRAVO may talk any time (your call)
 You said talking is fine whenever — so "any time" is now the default (a "mornings only" switch is
 in the Brief tab if you ever want it). A pop-up still shows first, and when the PC asks today's

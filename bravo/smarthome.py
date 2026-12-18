@@ -10,7 +10,9 @@ The rules this module enforces in code, not just in words:
         - Roku / Roku TV : Roku's External Control Protocol (ECP) — HTTP on port 8060.
         - Wake-on-LAN    : the standard "magic packet" to switch a device on.
   * Every command is an owner tap (the phone route is authenticated + audited). Nothing runs on
-    its own.
+    its own. (The automatic device self-test in devicecheck.py is look-only.)
+  * PlayStation is LOOK-ONLY: Sony publishes no control API; BRAVO only asks the console the
+    discovery question Sony's Remote Play app uses (is it on, what's running) and never controls it.
 
 Not verified on real hardware from the build environment: protocol logic is covered by tests with
 injected network calls; the live commands run only on the owner's PC against the owner's devices.
@@ -247,3 +249,86 @@ def find_rokus(_sock: Callable[[], Any] | None = None, _http: Http | None = None
         rokus.append({"host": h, "name": info["name"] or "Roku", "model": info["model"],
                       "power": info["power"]})
     return {"ok": True, "rokus": rokus}
+
+
+def roku_active_app(host: str, _http: Http | None = None) -> str:
+    """What's on the TV right now (documented ECP /query/active-app). Read-only."""
+    status, body = (_http or _default_http)("GET", f"http://{host}:{ROKU_PORT}/query/active-app", 5)
+    if status != 200:
+        raise RuntimeError(f"TV answered {status}")
+    app = ET.fromstring(body).find("app")
+    return (app.text or "").strip() if app is not None else ""
+
+
+def roku_wiggle(dev: dict, _http: Http | None = None) -> dict:
+    """A real control test that leaves nothing changed: volume up one, then back down."""
+    up = control(dev, "volume_up", _http=_http)
+    if not up["ok"]:
+        return {"ok": False, "message": "Control test failed: " + up["message"]}
+    down = control(dev, "volume_down", _http=_http)
+    if not down["ok"]:
+        return {"ok": False, "message": "Volume went up but not back down: " + down["message"]}
+    return {"ok": True, "message": f"✓ {dev.get('name', 'TV')} took two commands (volume up, then "
+                                   "back down). Control works."}
+
+
+# ---------- PlayStation: LOOK-ONLY status ----------
+# Sony publishes no local control API for PlayStation. Consoles do answer a small discovery
+# question ("SRCH", UDP 9302 for PS5 / 987 for PS4) — the same one Sony's Remote Play app uses to
+# find them. BRAVO only ASKS (is it on? what's running?). It never wakes, registers with or
+# controls the console.
+PS_PORTS = {9302: b"SRCH * HTTP/1.1\ndevice-discovery-protocol-version:00030010\n",
+            987: b"SRCH * HTTP/1.1\ndevice-discovery-protocol-version:00020020\n"}
+
+
+def parse_ddp(text: str) -> dict:
+    """A console's discovery reply -> {state, name, type, app, system} ({} if not one)."""
+    lines = [ln.strip() for ln in (text or "").replace("\r", "").split("\n") if ln.strip()]
+    if not lines or not lines[0].upper().startswith("HTTP/1.1"):
+        return {}
+    code = lines[0].split()[1] if len(lines[0].split()) > 1 else ""
+    kv = {}
+    for ln in lines[1:]:
+        if ":" in ln:
+            k, v = ln.split(":", 1)
+            kv[k.strip().lower()] = v.strip()
+    if "host-type" not in kv and "host-id" not in kv:
+        return {}
+    return {"state": {"200": "on", "620": "resting"}.get(code, "unknown"),
+            "name": kv.get("host-name", "PlayStation"), "type": kv.get("host-type", ""),
+            "app": kv.get("running-app-name", ""), "system": kv.get("system-version", "")}
+
+
+def find_playstations(_sock: Callable[[], Any] | None = None, wait: float = 2.0,
+                      _clock: Callable[[], float] | None = None) -> dict:
+    """Ask 'any PlayStations here?' and report what answers. Look-only. Never raises."""
+    import time as _t
+    clock = _clock or _t.monotonic
+    found: dict[str, dict] = {}
+    try:
+        s = (_sock or (lambda: socket.socket(socket.AF_INET, socket.SOCK_DGRAM)))()
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "consoles": [], "message": f"Couldn't search ({type(e).__name__})."}
+    try:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        s.settimeout(0.5)
+        for port, msg in PS_PORTS.items():
+            s.sendto(msg, ("255.255.255.255", port))
+        end = clock() + wait
+        while clock() < end and len(found) < 10:
+            try:
+                data, addr = s.recvfrom(4096)
+            except (socket.timeout, TimeoutError):
+                continue
+            info = parse_ddp(data.decode("utf-8", "replace"))
+            ip = addr[0] if addr else ""
+            if info and is_home_address(ip) and ip not in found:
+                found[ip] = dict(info, host=ip)
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "consoles": [], "message": f"Couldn't search ({type(e).__name__})."}
+    finally:
+        try:
+            s.close()
+        except Exception:  # noqa: BLE001
+            pass
+    return {"ok": True, "consoles": list(found.values())}

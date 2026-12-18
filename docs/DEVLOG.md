@@ -556,3 +556,26 @@ as "lesson" memories so the agents learn from them.
   recovers from a rejected push / BUILD-number collision, and records the owner's preferences.
 - Tests: test_morning_voice now 8 (any-time default, mornings-only option incl. 23:33, spoken
   question with where-to-answer, quiet brief has no question line, setting from the phone). Suite 263 green.
+
+## Build 71: device self-test — BRAVO tests the owner's devices itself (Roku + PlayStation)
+- Owner: "let's test it… make it so it can freestyle and test itself on other devices, example
+  Roku or PS5." Constraint stated to the owner: the hourly build loop runs in the cloud and can't
+  reach his home network, so live device tests run on his PC.
+- New bravo/devicecheck.py run(store): LOOK-ONLY checks — each added Roku (device-info, power,
+  /query/active-app "showing: …"), Wake-on-LAN devices noted as "can't check without switching
+  on", a fresh Roku search (found-but-not-added = warn), PlayStation status. Every check has a
+  plain fix. new_failures() makes an alert fire once per newly failing device, and again only
+  after it recovered and failed again.
+- Jobs.device_tick(): automatic look-only run every 6 h (first one 5 min after start so startup
+  stays fast); new failures -> memory alerts ("Old TV isn't answering") which the morning brief
+  already reports. POST /api/devicetest runs it now (audited).
+- smarthome additions: roku_active_app (documented ECP), roku_wiggle (owner tap only: VolumeUp
+  then VolumeDown, net zero change; POST /api/smart/wiggle, audited), and PlayStation LOOK-ONLY
+  discovery: parse_ddp + find_playstations — broadcast the console discovery question ("SRCH",
+  UDP 9302 PS5 / 987 PS4) that Sony's Remote Play app uses; read on/resting, name, running app;
+  home addresses only; never wake/register/control (Sony publishes no control API; the protocol
+  is undocumented, so it's used for asking only). Docstring updated.
+- UI: "🧪 Test all my devices" + per-TV "🧪 Wiggle test".
+- test_devicecheck (9, simulated network; asserts the self-test sends only GETs). Real broadcast
+  path run once on the build box: {'ok': True, 'consoles': []}. Suite 272 green. Not verified
+  against a real Roku or PS5.

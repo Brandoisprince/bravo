@@ -288,6 +288,10 @@ class Jobs:
 
     def start_scheduler(self, every_seconds: int = 60) -> None:
         """Run due scheduled objectives while the server is up (continuous operation)."""
+        from . import devicecheck
+        # first automatic device self-test 5 minutes after start, not during startup
+        self.device_at = time.time() - devicecheck.EVERY_SECONDS + 300
+
         def tick() -> None:
             while True:
                 try:
@@ -297,6 +301,7 @@ class Jobs:
                         self.submit("do", sch["objective"])
                     self.morning_tick(store)
                     self.security_tick(store)
+                    self.device_tick(store)
                     self.marathon_tick(store)
                 except Exception:  # noqa: BLE001 - never let the ticker die
                     traceback.print_exc()
@@ -319,6 +324,25 @@ class Jobs:
             store.remember("alert", f"{c['name']}: {c['detail'][:90]}", c["detail"] + ("\nFix: " + c["fix"] if c["fix"] else ""),
                            tags="security", source="bravo")
         return checks
+
+    device_at = 0.0
+    device_failed: set = set()
+    device_last: dict = {}
+
+    def device_tick(self, store: Store, force: bool = False) -> dict:
+        """Look-only device self-test every few hours; a device that newly stops answering
+        becomes an alert (shown in the morning brief), once — not on every run."""
+        from . import devicecheck
+        if not force and time.time() - self.device_at < devicecheck.EVERY_SECONDS:
+            return self.device_last
+        self.device_at = time.time()
+        result = devicecheck.run(store)
+        fresh, self.device_failed = devicecheck.new_failures(result, self.device_failed)
+        for c in fresh:
+            store.remember("alert", f"{c['name']} isn't answering", c["detail"] + "\nFix: " + c["fix"],
+                           tags="devices", source="bravo")
+        self.device_last = result
+        return result
 
     def morning_tick(self, store: Store) -> None:
         """Make the day's morning brief at the chosen time (and say it out loud on the PC if asked)."""
@@ -1032,6 +1056,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"job": jobs.submit(
                     "chat", prompt, notify=bool(pop), save=kind,
                     ready=label + " is ready and saved to your BRAVO Documents folder.")})
+            if path == "/api/devicetest":  # look-only self-test of the owner's devices, on tap
+                store.audit(None, "owner", "devices.selftest", "")
+                return self._json(jobs.device_tick(store, force=True))
             if path == "/api/modellab":  # can this PC run that model? (reads config.json only)
                 from . import modellab
                 repo = str(data.get("repo", ""))
@@ -1139,6 +1166,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     return self._json({"ok": True, "message":
                                        f"✓ Found {info['name'] or 'your TV'} {info['model']} "
                                        f"— power: {info['power'] or 'unknown'}"})
+                if path == "/api/smart/wiggle":  # real control test that leaves nothing changed
+                    if dev.get("protocol") != "roku":
+                        return self._json({"ok": False, "message": "The wiggle test is for TVs."})
+                    store.audit(None, "owner", "smart.wiggle", dev["name"])
+                    return self._json(smarthome.roku_wiggle(dev))
                 if path == "/api/smart/do":
                     action = str(data.get("action", ""))
                     store.audit(None, "owner", "smart.do", f"{dev['name']}: {action}")
@@ -1745,6 +1777,8 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div class="card" id="smartcard"><b>📺 My devices</b>
 <p class="meta">Control your own TV and smart gear from your phone. You add each device; BRAVO only talks to devices on your home network, through their own remote-control feature.</p>
 <button class="btn" onclick="smartFind()" style="width:100%;padding:14px;margin-bottom:6px">🔎 Find my Roku automatically</button>
+<button class="btn alt" onclick="devTest()" style="width:100%;padding:12px;margin-bottom:6px">🧪 Test all my devices</button>
+<div id="devtest" style="margin-bottom:10px"></div>
 <div id="smartfound" style="margin-bottom:10px"></div>
 <p class="meta" style="margin-top:4px">Or add one by hand:</p>
 <input id="smartname" placeholder="Name, e.g. Living room TV" style="width:100%;margin-bottom:6px">
@@ -2142,6 +2176,14 @@ async function smartFind(){const O=$("smartfound");O.textContent="Looking for Ro
    else{const b=el("button","btn","＋ Add");b.style.padding="10px 14px";b.onclick=async()=>{const a=await api("/api/smart/add",{name:x.name,protocol:"roku",host:x.host});if(a.ok){b.replaceWith(el("span","meta","✓ added"));smartLoad();}else{$("smartmsg").textContent=a.message;}};c.appendChild(b);}
    O.appendChild(c);});
  }catch(e){O.textContent="Couldn't search right now.";}}
+const DT_ICON={ok:"✅",warn:"⚠️",fail:"❌",info:"ℹ️"};
+async function devTest(){const O=$("devtest");O.textContent="Testing your devices… (about 5 seconds)";
+ try{const r=await api("/api/devicetest",{go:1});O.textContent="";
+  const h=el("div",null,r.summary);h.style.cssText="font-weight:700;margin-bottom:6px";O.appendChild(h);
+  (r.checks||[]).forEach(c=>{const d=el("div","meta",(DT_ICON[c.status]||"•")+" "+c.name+": "+c.detail);d.style.marginTop="4px";O.appendChild(d);
+   if(c.fix&&c.status!="ok"){const f=el("div","meta","   → "+c.fix);f.style.opacity=".75";O.appendChild(f);}});
+  const n=el("div","meta","BRAVO also runs this look-only check by itself every 6 hours and tells you if something stops answering.");n.style.cssText="margin-top:8px;opacity:.6";O.appendChild(n);
+ }catch(e){O.textContent="Couldn't run the test right now.";}}
 function smartForm(){const w=$("smartproto").value=="wol";$("smarthost").style.display=w?"none":"";$("smartmac").style.display=w?"":"none";}
 async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname").value,protocol:$("smartproto").value,host:$("smarthost").value,mac:$("smartmac").value});
  $("smartmsg").textContent=r.ok?"✓ Added "+r.device.name+".":(r.message||"Couldn't add that.");
@@ -2158,6 +2200,7 @@ async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartl
   const msg=el("div","meta");msg.style.marginTop="6px";
   const pad=el("div");pad.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";
   if(d.protocol=="roku"){REMOTE.forEach(([a,label])=>{const b=el("button","btn alt",label);b.style.cssText="flex:1 0 22%;padding:10px 4px";b.onclick=()=>smartDo(d.id,a,msg);pad.appendChild(b);});
+   const wig=el("button","btn alt","🧪 Wiggle test");wig.style.cssText="flex:1 0 100%;padding:10px";wig.onclick=async()=>{msg.textContent="Volume up, then back down…";const x=await api("/api/smart/wiggle",{id:d.id});msg.textContent=x.message;};pad.appendChild(wig);
    const chk=el("button","btn alt","🔎 Check connection");chk.style.cssText="flex:1 0 100%;padding:10px";chk.onclick=async()=>{msg.textContent="Checking…";const x=await api("/api/smart/check",{id:d.id});msg.textContent=x.message;};pad.appendChild(chk);}
   else{const b=el("button","btn","⚡ Turn it on");b.style.cssText="flex:1;padding:12px";b.onclick=()=>smartDo(d.id,"wake",msg);pad.appendChild(b);}
   c.append(pad,msg);L.appendChild(c);});}catch(e){}}
