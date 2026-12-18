@@ -1,6 +1,6 @@
 {
-  "build": 80,
-  "installer": "BRAVO-install-80.py",
-  "sha256": "31904e318a22975e438e5064c6d95618e2419a22e69a3de92815687c00300d54",
-  "notes": "Ask about your car in Chat: is my car locked, car battery, hows my car. Chat only looks; changes stay in the Car tab with a confirm."
+  "build": 81,
+  "installer": "BRAVO-install-81.py",
+  "sha256": "3f0b3ed36d783bfa8579ac2f9a2ee0eb74cb618aff36bff1678e216bacade37a",
+  "notes": "Use BRAVO anywhere: the PC's BRAVO page now walks you through Tailscale and shows a QR code for an icon that works on 5G."
 }
