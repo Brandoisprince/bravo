@@ -1,6 +1,6 @@
 {
-  "build": 90,
-  "installer": "BRAVO-install-90.py",
-  "sha256": "5d367629b184dcca9ca94b85277d6cbd0afd9836ce7622404809ba6565e1f6ca",
-  "notes": "Locks and doors: BRAVO only says done when they are really locked or closed, not while still moving."
+  "build": 91,
+  "installer": "BRAVO-install-91.py",
+  "sha256": "40c0287e8864d702c3f6404e0c564d2af5d322ea8b914d6420bd23f75808786e",
+  "notes": "Engine check in the Car tab: read check-engine codes in plain English with a Wi-Fi OBD-II reader. Read-only."
 }
