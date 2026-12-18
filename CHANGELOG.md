@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 90 — Locks and doors: ✓ only when really finished
+Home Assistant: a lock that said "locking" or a door that said "closing" was already reported as
+✓ Done — even though a door can jam halfway. Now BRAVO keeps checking (up to ~20 seconds) and only
+says ✓ when it's actually locked/closed; otherwise it tells you it's still moving.
+
 ## 89 — The TV keeps working when its address changes
 Your router can give the TV a new address (it happened to the PC's link too) — then every TV
 command failed with "Couldn't reach". Now BRAVO notices, finds the same TV again on your Wi-Fi

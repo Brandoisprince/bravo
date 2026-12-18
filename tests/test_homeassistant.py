@@ -224,3 +224,33 @@ def test_connect_refuses_without_the_vault(web, monkeypatch):
     monkeypatch.setattr(vault, "active", lambda: None)
     r = web("/api/ha/connect", {"url": "192.168.1.50", "token": TOKEN})
     assert not r["ok"] and "vault" in r["message"]
+
+
+# Build 90: "locking"/"closing" is NOT done — a door can jam halfway
+class SlowLock:
+    def __init__(self, states):
+        self.seq = list(states)  # what each state read returns, in order (last one repeats)
+
+    def __call__(self, method, url, token, body):
+        if method == "POST":
+            return 200, []
+        s = self.seq.pop(0) if len(self.seq) > 1 else self.seq[0]
+        return 200, {"state": s}
+
+
+def test_lock_not_done_until_locked():
+    h = ha.HA("192.168.1.50", TOKEN, _http=SlowLock(["unlocked", "locking", "locking", "locked"]), _sleep=lambda s: None)
+    r = h.run("lock.front_door", "lock")
+    assert r["verified"] and r["state"] == "locked"
+
+
+def test_jammed_door_is_not_reported_done():
+    h = ha.HA("192.168.1.50", TOKEN, _http=SlowLock(["open", "closing"]), _sleep=lambda s: None)
+    r = h.run("cover.garage", "close_cover")
+    assert not r["ok"] and not r["verified"] and "still closing" in r["message"]
+
+
+def test_bad_entity_ids_refused(store):
+    h = ha.HA("192.168.1.50", TOKEN, _http=SlowLock(["on"]), _sleep=lambda s: None)
+    assert "isn't a Home Assistant device" in h.run("light.../../config", "turn_on")["message"]
+    assert "isn't a Home Assistant device" in ha.authorize(store, "../api/config", "turn_on", True)

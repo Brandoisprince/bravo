@@ -761,3 +761,10 @@ as "lesson" memories so the agents learn from them.
 - Tests: test_roku_relocate.py +6 (learn serial, moved by serial, different TV never adopted,
   ambiguous no-serial refused, non-home address refused, search failure). Two tests updated for the
   extra read-only GET / serial field. Not verified on a real Roku or router.
+
+## Build 90: Home Assistant verification — transitional states aren't success
+- _EXPECT accepted "locking"/"unlocking"/"opening"/"closing" as verified. Now final states only;
+  _MOVING services poll up to SLOW_TRIES=30 (×0.7 s ≈ 20 s); still moving at the end → "Sent —
+  it's still closing. Not finished yet" (ok/verified False). ENTITY_RE validates entity ids in
+  run() and authorize() (no path tricks in /api/states/<id>).
+- Tests +3 (locking→locked verified, jammed door not done, bad ids refused).

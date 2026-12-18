@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -46,10 +47,13 @@ CRITICAL = {"lock", "cover"}  # physically consequential: confirm every single t
 
 # expected state after a service, for verification (None = can't be verified by state)
 _EXPECT: dict[str, tuple[str, ...]] = {
-    "turn_on": ("on",), "turn_off": ("off",), "lock": ("locked", "locking"),
-    "unlock": ("unlocked", "unlocking"), "open_cover": ("open", "opening"),
-    "close_cover": ("closed", "closing"),
+    "turn_on": ("on",), "turn_off": ("off",), "lock": ("locked",),
+    "unlock": ("unlocked",), "open_cover": ("open",), "close_cover": ("closed",),
 }
+# still moving — NOT done yet (a door can jam halfway; "locking" is not "locked")
+_MOVING = {"lock": "locking", "unlock": "unlocking", "open_cover": "opening", "close_cover": "closing"}
+SLOW_TRIES = 30  # locks/doors: keep checking ~20 s before giving up
+ENTITY_RE = re.compile(r"^[a-z_]{1,40}\.[a-z0-9_]{1,120}$")
 
 Http = Callable[[str, str, str, "dict | None"], "tuple[int, Any]"]
 
@@ -128,7 +132,11 @@ class HA:
 
     def run(self, entity_id: str, service: str, tries: int = 4) -> dict:
         """Call one service, then read the entity back to VERIFY it changed."""
+        if not ENTITY_RE.match(entity_id or ""):
+            return {"ok": False, "verified": False, "message": "That isn't a Home Assistant device id."}
         domain = entity_id.split(".", 1)[0]
+        if service in _MOVING:
+            tries = max(tries, SLOW_TRIES)
         before = self.state(entity_id)
         status, _ = self._call("POST", f"/api/services/{domain}/{service}", {"entity_id": entity_id})
         if status not in (200, 201):
@@ -149,6 +157,9 @@ class HA:
             now = self.state(entity_id)
             if good(now):
                 return {"ok": True, "verified": True, "state": now, "message": f"✓ Done — it's now {now}."}
+        if _MOVING.get(service) and now == _MOVING[service]:
+            return {"ok": False, "verified": False, "state": now,
+                    "message": f"Sent — it's still {now}. Not finished yet; check it again in a moment."}
         return {"ok": False, "verified": False, "state": now,
                 "message": f"Sent, but it still reads '{now or 'unknown'}'. It may be offline."}
 
@@ -195,6 +206,8 @@ def inventory(states: list[dict], granted: dict[str, str]) -> dict:
 
 def authorize(store: Any, entity_id: str, service: str, confirm: bool) -> str:
     """'' if allowed, else the plain reason it isn't. Checked before EVERY command."""
+    if not ENTITY_RE.match(entity_id or ""):
+        return "That isn't a Home Assistant device id."
     domain = entity_id.split(".", 1)[0]
     if service not in SERVICES.get(domain, []):
         return "That device can't do that."
