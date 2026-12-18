@@ -662,3 +662,16 @@ as "lesson" memories so the agents learn from them.
 - "turn the TV back on/off" hit both back + power → dropped back when the message ends "back on/off".
 - _LAUNCH_RE gains bare "put": "put netflix on the tv" → launch netflix; "put the tv on mute" still mute.
 - Tests +11 in test_commands. Not verified on a real Roku.
+
+## Build 78: stable address — bravo.local (mDNS responder)
+- Owner: home-screen icon stopped working; asked for a new link. Saved links embed the PC's DHCP
+  address, so they break when it changes.
+- bravo/mdns.py: stdlib RFC 6762 responder for ONE name, bravo.local → lan_ip() (looked up fresh per
+  reply, A record, cache-flush, TTL 120). Parses questions incl. compression (loop-guarded), ignores
+  responses/junk/AAAA/other names; QU bit → unicast; legacy one-shot (src port ≠ 5353) → unicast
+  with the query id. Joins 224.0.0.251 on the LAN interface with SO_REUSEADDR(/PORT) so it can share
+  5353 with Windows' own mDNS; failure → quietly off.
+- run_web (not --local) starts it; console prints the "Lasting link"; /connect shows a second QR
+  "Best link for the home-screen icon" (falls back to the numeric QR above it).
+- Tests: test_mdns.py +3; live query/answer round trip checked on the Linux build box. Not
+  verified on Windows hardware or from an iPhone.

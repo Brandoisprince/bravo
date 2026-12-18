@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 78 — A link that doesn't break: bravo.local
+Your phone link used the PC's number (192.168.…), which the router can change — and then the
+home-screen icon goes white. BRAVO now also answers at http://bravo.local:8765 on your home Wi-Fi.
+The PC's BRAVO page shows a second QR code, "Best link for the home-screen icon" — use that one.
+
 ## 77 — "Turn off the TV in 5 minutes" no longer turns it off right now
 Fixed: a TV command with a time in it ("in 5 minutes", "at 10", "tonight", "later") ran
 immediately. Now BRAVO does nothing and says it can't time TV commands yet. Also fixed: "turn the

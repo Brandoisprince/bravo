@@ -129,7 +129,7 @@ KEY_FORM = """<div style="background:#161b22;border:1px solid #f0883e;border-rad
 @@MSG@@<p style="color:#8b949e;font-size:14px">It's saved only on this computer, in the .env file.</p></div>"""
 
 
-REACH: dict = {"problems": [], "short": ""}  # filled at start by run_web (reach.windows_checks)
+REACH: dict = {"problems": [], "short": "", "stable": ""}  # filled at start by run_web (reach.windows_checks)
 
 
 def _reach_html() -> str:
@@ -140,6 +140,12 @@ def _reach_html() -> str:
     short = (f"<p>Short address (home Wi-Fi only): <code>{html.escape(REACH['short'])}</code></p>"
              if REACH["short"] else "")
     tips = "".join(f"<li>{html.escape(t)}</li>" for t in PHONE_TIPS)
+    if REACH["stable"]:
+        st = html.escape(REACH["stable"])
+        short = (f"<h2>Best link for the home-screen icon</h2><p>Keeps working even when your router "
+                 f"changes the PC's number. Scan this one, then Share → Add to Home Screen:</p>"
+                 f"<div class='qr'>{qr_svg(REACH['stable'])}</div><p><code>{st}</code></p>"
+                 f"<p style='color:#8b949e'>If that one doesn't open, use the code above instead.</p>") + short
     return (f"{short}<div style='text-align:left;max-width:640px;margin:20px auto;background:#161b22;"
             f"padding:14px 20px;border-radius:12px'><b>Phone shows a white page or “can't connect”?</b>"
             f"<ol>{probs}{tips}</ol></div>")
@@ -1651,6 +1657,10 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
         from . import reach
         if reach.front_door(port):  # http://<pc-address> with no :8765 now works too
             REACH["short"] = f"http://{where}"
+        from . import mdns
+        if mdns.start(lan_ip):  # http://bravo.local:8765 survives the router changing the PC's number
+            REACH["stable"] = f"http://{mdns.NAME}:{port}/#key={token}"
+            print(f"  Lasting link: {REACH['stable']}")
 
         def _check_reach() -> None:  # read-only; in the background so startup stays fast
             REACH["problems"] = reach.windows_checks()
