@@ -1,6 +1,6 @@
 {
-  "build": 96,
-  "installer": "BRAVO-install-96.py",
-  "sha256": "37bc02713c7df4d8896a092a9d3445483657c8538e1147569c02b62466595bb6",
-  "notes": "BRAVO's whole team now knows today's date and time, not just Chat."
+  "build": 97,
+  "installer": "BRAVO-install-97.py",
+  "sha256": "7f053029b59e156ded8fd946995713b23145f822f2bcd6aeaeaa7e97f3da425a",
+  "notes": "Steadier when left running for weeks: old finished items are let go, background checks can't trip over each other."
 }
