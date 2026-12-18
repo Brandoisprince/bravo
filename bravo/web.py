@@ -273,7 +273,7 @@ class Updates:
         now = time.time()
         return self.jobs.setup_running or any(
             j["status"] in ("queued", "running") and j["kind"] != "think"
-            and now - j.get("started", now) < 20 * 60 for j in self.jobs.jobs.values())
+            and now - j.get("started", now) < 20 * 60 for j in list(self.jobs.jobs.values()))
 
     def apply(self, force: bool = False) -> str:
         from . import updater
@@ -475,7 +475,7 @@ class Jobs:
             return
         if time.time() >= m["until"]:
             return self._marathon_finish(m, "finished")
-        if any(j["status"] in ("queued", "running") for j in self.jobs.values()):
+        if any(j["status"] in ("queued", "running") for j in list(self.jobs.values())):
             return  # one thing at a time; the owner's own messages go first
         step = m["step"] % 3
         m["step"] += 1
@@ -502,12 +502,22 @@ class Jobs:
 
     def submit(self, kind: str, text: str, notify: bool = False, todo: int | None = None,
                ready: str | None = None, save: str | None = None) -> int:
+        self._prune()
         jid = next(self.ids)
         self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "queued",
                           "log": [], "result": None, "error": None, "created": time.time(),
                           "notify": notify, "todo": todo, "ready": ready, "save": save}
         self.q.put(jid)
         return jid
+
+    KEEP_FINISHED = 200  # finished jobs kept in memory (the phone only needs recent ones)
+
+    def _prune(self) -> None:
+        """Forget old finished jobs so an always-on BRAVO doesn't grow forever. Never drops
+        queued/running work. Chat history and saved documents live in the database, not here."""
+        done = [jid for jid, j in list(self.jobs.items()) if j.get("status") not in ("queued", "running")]
+        for jid in sorted(done)[:max(0, len(done) - self.KEEP_FINISHED)]:
+            self.jobs.pop(jid, None)
 
     def pending_saves(self, kind: str) -> int:
         """Documents of this kind still being written (queued/running) — not saved to disk yet."""
@@ -521,6 +531,7 @@ class Jobs:
 
     def add_done(self, kind: str, text: str, result: str) -> int:
         """Record work that finished instantly (e.g. a TV command) as a done job the page can show."""
+        self._prune()
         jid = next(self.ids)
         self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "done", "log": [],
                           "result": result, "error": None, "created": time.time(), "notify": False,
@@ -680,7 +691,7 @@ class Jobs:
     def stop(self, jid: int | None = None) -> int:
         """Stop one job, or every queued/running job. Returns how many were stopped."""
         n = 0
-        for j in self.jobs.values():
+        for j in list(self.jobs.values()):
             if j["status"] in ("queued", "running") and (jid is None or j["id"] == jid):
                 j["cancel"] = True
                 if j["status"] == "queued":
@@ -747,7 +758,7 @@ class Jobs:
             while not self.mind_stop:
                 time.sleep(every_seconds)
                 try:
-                    if not mind.enabled() or any(j["status"] in ("queued", "running") for j in self.jobs.values()):
+                    if not mind.enabled() or any(j["status"] in ("queued", "running") for j in list(self.jobs.values())):
                         continue
                     store = Store(self.settings.db_path)
                     if time.time() - mind.last_thought_at(store) < mind.every_minutes() * 60:
@@ -882,7 +893,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     "objectives": [{k: o[k] for k in ("id", "text", "status", "cost_usd", "updated")}
                                    for o in store.objectives(30)],
                     "chat": store.chat_history(40),
-                    "busy": [j for j in jobs.jobs.values() if j["status"] in ("queued", "running")],
+                    "busy": [j for j in list(jobs.jobs.values()) if j["status"] in ("queued", "running")],
                     "has_key": has_credentials() and not jobs.key_bad,
                     "brain": _brain_state(jobs),
                     "mind": _mind_state(store, jobs),

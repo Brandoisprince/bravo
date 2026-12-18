@@ -807,3 +807,11 @@ as "lesson" memories so the agents learn from them.
 - now_line moved to bravo/clock.py (director re-exports it). agents.run_agent prepends it to any
   string prompt that doesn't already carry clock.MARK — planner/worker/reviewer etc. now know the
   date too; the Director's prompt isn't double-dated. Test +1 (prepended once, not twice).
+
+## Build 97: Jobs memory + thread-safe iteration
+- Jobs.jobs grew forever (every chat/TV command/task). _prune() on submit/add_done keeps the newest
+  KEEP_FINISHED=200 finished jobs; queued/running never dropped. Chat history, memory and documents
+  are in SQLite/disk, unaffected.
+- Background threads iterated self.jobs.values() while the HTTP threads inserted → possible
+  "dictionary changed size during iteration" (Updates idle check, scheduler, mind, /api/state).
+  All iterations now snapshot with list(). Tests: test_jobs_memory.py +2 (prune, concurrent).
