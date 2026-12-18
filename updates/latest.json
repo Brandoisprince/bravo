@@ -1,6 +1,6 @@
 {
-  "build": 84,
-  "installer": "BRAVO-install-84.py",
-  "sha256": "7bbb05cfdd164a9053c0fd831130f8f7a039ea98521b86584f81113f1f92425d",
-  "notes": "Away from home: one-click Turn on secure link button on the PC's BRAVO page (private, goes around the Windows firewall)."
+  "build": 85,
+  "installer": "BRAVO-install-85.py",
+  "sha256": "bed377a89c1f0c95e933bd522699cbeeb54c3b2f42442a185fc7f51e37bfafb4",
+  "notes": "Leads: delete now asks first, a back button undoes a stage, and you can mark a lead lost."
 }
