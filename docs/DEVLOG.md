@@ -791,3 +791,9 @@ as "lesson" memories so the agents learn from them.
   always "INV-001". Now the prompt states today's date (local, "December 8, 2026") for every kind
   and, for invoices, INV-<n> from docs.next_invoice_number() (saved *_invoice*.html + 1).
   Outreach instruction rewritten for contracting prospects. Tests: test_earn_facts.py +3.
+
+## Build 94: the Director gets the real date/time
+- Same gap as build 93, in chat: director_turn's prompt had no clock. director.now_line()
+  ("Right now it is Friday, December 18th, 2026, 3:05 PM (the owner's local time)…") is added to
+  every Director prompt — both brains (Claude and the free local one) go through director_turn.
+  Tests: test_director_now.py +2.

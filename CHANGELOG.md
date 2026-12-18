@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 94 — BRAVO knows what day it is
+Chat didn't know today's date or the time, so "what's due Friday?" or "write a note dated today"
+meant guessing. Every message now carries the PC's real date and time.
+
 ## 93 — Invoices get the real date and their own number
 Invoices and estimates now carry today's real date (before, the AI had to guess it), and
 invoices count up — INV-001, INV-002, … — instead of all being INV-001. "Pitch a client" now
