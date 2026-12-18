@@ -1,6 +1,6 @@
 {
-  "build": 76,
-  "installer": "BRAVO-install-76.py",
-  "sha256": "483461fd4d49048c94f381157146ef9801eb651621f3e7022375ac3f701ba810",
-  "notes": "Fixed: asking about the TV (is the TV off?) could switch it off. Questions now only look. Also: turn the TV up/down, put the TV on mute, turn on Netflix on the TV."
+  "build": 77,
+  "installer": "BRAVO-install-77.py",
+  "sha256": "e9d70aed608d4c6c0c168434173e000a8b59164ff067636370ef657a86ffcc9c",
+  "notes": "Fixed: turn off the TV in 5 minutes no longer turns it off right away. Also: turn the TV back on, put Netflix on the TV."
 }
