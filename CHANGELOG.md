@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 85 — Leads: no more accidental deletes, and you can undo a stage
+Money tab → Leads: 🗑️ now asks before deleting a lead. New "↩" button moves a lead back a stage
+if you tapped too far, and "✗ lost" marks a lead that said no (before, there was no way to).
+
 ## 84 — One-click secure link on the PC
 Once Tailscale is set up, the PC's BRAVO page has a "🔒 Turn on secure link" button. It gives
 your phone a private https:// link that goes around the Windows firewall — the most reliable way

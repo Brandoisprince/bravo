@@ -723,3 +723,10 @@ as "lesson" memories so the agents learn from them.
   https QR). Routed before _authed in do_POST like /setkey.
 - Test +1 (button shown only when not serving; wrong key 403; proxied 403; success runs, link
   clickable, audited). Not verified with real Tailscale on Windows.
+
+## Build 85: leads pipeline fixes
+- Loop probe of Money → Leads: 🗑️ deleted on one tap (destructive, no confirm); stages only moved
+  forward (a mis-tap on "→ won" was permanent); "lost" was unreachable from the UI; a missing/bad
+  id raised a server error. Now: confirm() before delete; LEAD_PREV "↩ <stage>" button; "✗ lost"
+  on open leads; /api/lead/{status,delete,pitch} validate id → 400.
+- Tests: test_leads_ui.py +5 (page guards, back/lost round trip, bad id 400 ×3).

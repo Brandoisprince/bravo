@@ -1357,6 +1357,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"error": "not found"}, 404)
             if path.startswith("/api/lead"):  # sales pipeline: businesses the owner wants to pitch
                 from . import earn
+                if path != "/api/lead/add":
+                    try:
+                        data["id"] = int(data.get("id"))
+                    except (TypeError, ValueError):
+                        return self._json({"error": "missing or bad lead id"}, 400)
                 if path == "/api/lead/add":
                     name = str(data.get("name", "")).strip()
                     if not name:
@@ -2454,6 +2459,7 @@ async function loadEarn(){if(earnLoaded)return;earnLoaded=true;try{const r=await
 async function saveBiz(){await api("/api/business",{business:$("bizbox").value});$("bizmsg").textContent="✓ Saved. Your documents will fill in automatically now.";}
 async function openDocs(){const r=await api("/api/documents/open",{go:1});$("bizmsg").textContent=r.message;}
 const LEAD_NEXT={new:"contacted",contacted:"replied",replied:"won"};
+const LEAD_PREV={contacted:"new",replied:"contacted",won:"replied",lost:"contacted"};
 async function loadRecap(){const O=$("recapout");O.textContent="Adding it up…";
  try{const r=await api("/api/recap");O.textContent="";
   if(r.headline){const h=el("div",null,r.headline);h.style.cssText="font-weight:700;margin-bottom:8px";O.appendChild(h);}
@@ -2479,7 +2485,10 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
   row.appendChild(pitch);
   const nx=LEAD_NEXT[d.status];
   if(nx){const adv=el("button","btn alt","→ "+nx);adv.onclick=async()=>{await api("/api/lead/status",{id:d.id,status:nx});loadLeads();};row.appendChild(adv);}
-  const del=el("button","btn alt","🗑️");del.onclick=async()=>{await api("/api/lead/delete",{id:d.id});loadLeads();};row.appendChild(del);
+  if(!done){const lo=el("button","btn alt","✗ lost");lo.title="They said no / went elsewhere";lo.onclick=async()=>{await api("/api/lead/status",{id:d.id,status:"lost"});loadLeads();};row.appendChild(lo);}
+  const pv=LEAD_PREV[d.status];
+  if(pv){const back=el("button","btn alt","↩ "+pv);back.title="Move back to "+pv;back.onclick=async()=>{await api("/api/lead/status",{id:d.id,status:pv});loadLeads();};row.appendChild(back);}
+  const del=el("button","btn alt","🗑️");del.onclick=async()=>{if(!confirm("Delete the lead “"+d.name+"”? This can't be undone."))return;await api("/api/lead/delete",{id:d.id});loadLeads();};row.appendChild(del);
   c.appendChild(row);L.appendChild(c);});}catch(e){}}
 async function loadDocs(){try{const r=await api("/api/documents");const L=$("doclist");L.textContent="";
  if(!r.documents.length){L.appendChild(el("div","empty","No saved documents yet. Make an estimate or invoice above."));return;}
