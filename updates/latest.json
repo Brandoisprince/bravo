@@ -1,6 +1,6 @@
 {
-  "build": 82,
-  "installer": "BRAVO-install-82.py",
-  "sha256": "c990a42314290014fd41112e453f5aa6c18ab9ad2340b3a952822c5173cad87c",
-  "notes": "Fixed: the short address (no :8765) kept losing the key part of a saved link. Now the whole link is kept."
+  "build": 83,
+  "installer": "BRAVO-install-83.py",
+  "sha256": "13062ea58d17049c890e7224857151c8153febb298327a09590201fb1eafe947",
+  "notes": "Safety fix before Tailscale setup: PC-only pages stay PC-only even through the secure away-from-home link."
 }
