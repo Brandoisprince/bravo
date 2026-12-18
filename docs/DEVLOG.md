@@ -797,3 +797,8 @@ as "lesson" memories so the agents learn from them.
   ("Right now it is Friday, December 18th, 2026, 3:05 PM (the owner's local time)…") is added to
   every Director prompt — both brains (Claude and the free local one) go through director_turn.
   Tests: test_director_now.py +2.
+
+## Build 95: invoice numbering counts in-flight invoices
+- next_invoice_number only counted saved files; a second invoice requested before the first job
+  finished got the same INV number. Jobs.pending_saves(kind) (queued/running jobs with save=kind)
+  is added. Tests +2 (pending_saves; two back-to-back route calls with the worker held).

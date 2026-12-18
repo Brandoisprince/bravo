@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 95 — Two invoices in a row get different numbers
+Making two invoices back-to-back could give both the same number (the first wasn't saved yet).
+Invoices still being written now count too.
+
 ## 94 — BRAVO knows what day it is
 Chat didn't know today's date or the time, so "what's due Friday?" or "write a note dated today"
 meant guessing. Every message now carries the PC's real date and time.

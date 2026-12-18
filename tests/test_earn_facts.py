@@ -2,6 +2,7 @@
 import time
 
 from bravo import docs, earn
+from tests.test_web import web  # noqa: F401
 
 
 def test_date_is_given_not_invented():
@@ -22,3 +23,26 @@ def test_invoice_number_counts_up(settings):
 def test_outreach_fits_contracting():
     p = earn.build_prompt("outreach", "Joe's rental, peeling paint")
     assert "website" not in p and "property manager" in p
+
+
+def test_back_to_back_invoices_get_different_numbers(web, monkeypatch):
+    from bravo import earn as e
+    seen = []
+    real = e.build_prompt
+    monkeypatch.setattr(e, "build_prompt", lambda *a, **k: seen.append(k.get("invoice_no")) or real(*a, **k))
+    import threading
+    gate = threading.Event()
+    from bravo import web as w
+    monkeypatch.setattr(w.Jobs, "_execute", lambda self, jid: gate.wait(5), raising=False)
+    web("/api/earn", {"kind": "invoice", "details": "a"})
+    web("/api/earn", {"kind": "invoice", "details": "b"})
+    gate.set()
+    assert len(seen) == 2 and seen[0] != seen[1]
+
+
+def test_pending_saves_counts_only_unfinished():
+    from bravo import web as w
+    j = w.Jobs.__new__(w.Jobs)
+    j.jobs = {1: {"save": "invoice", "status": "queued"}, 2: {"save": "invoice", "status": "running"},
+              3: {"save": "invoice", "status": "done"}, 4: {"save": "estimate", "status": "queued"}}
+    assert j.pending_saves("invoice") == 2

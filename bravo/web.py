@@ -509,6 +509,11 @@ class Jobs:
         self.q.put(jid)
         return jid
 
+    def pending_saves(self, kind: str) -> int:
+        """Documents of this kind still being written (queued/running) — not saved to disk yet."""
+        return sum(1 for j in list(self.jobs.values())
+                   if j.get("save") == kind and j.get("status") in ("queued", "running"))
+
     def busy_todos(self) -> set[int]:
         """To-dos that already have a queued or running job (so they're never queued twice)."""
         return {int(j["todo"]) for j in list(self.jobs.values())
@@ -1198,7 +1203,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 from . import docs as docs_
                 prompt = earn.build_prompt(kind, str(data.get("details", "")),
                                            store.get_setting("business"),
-                                           invoice_no=docs_.next_invoice_number(settings) if kind == "invoice" else None)
+                                           invoice_no=(docs_.next_invoice_number(settings) + jobs.pending_saves("invoice"))
+                                           if kind == "invoice" else None)
                 pop = data.get("pop", True)
                 label = dict((k["kind"], k["label"]) for k in earn.kinds()).get(kind, "Your document")
                 return self._json({"job": jobs.submit(
