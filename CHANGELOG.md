@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 88 — The PC says the date properly
+The morning brief now says "Friday, December 18th" instead of "Friday 18 December" (which some
+PC voices read as "zero eight" on single-digit days).
+
 ## 87 — Estimates and invoices print clean
 Saved documents (estimates, invoices, proposals) no longer show raw ** and | symbols when the AI
 uses formatting — headings, bold, bullet lists and price tables now print as a proper, clean page.

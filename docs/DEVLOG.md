@@ -745,3 +745,8 @@ as "lesson" memories so the agents learn from them.
 - save_document: "-2", "-3"… suffix if the same-second filename exists (no overwrite).
 - Tests: test_docs_render.py +4 (plain, estimate with table/list/bold, injection stays escaped,
   same-second saves).
+
+## Build 88: spoken date
+- morning.compose used strftime('%A %d %B') → "08" read as "zero eight" by some voices, and
+  localized names on non-English Windows. spoken_date(): fixed English names + US ordinal
+  ("Tuesday, December 8th"). Test +1 (ordinals incl. 11–13th).

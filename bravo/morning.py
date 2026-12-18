@@ -43,12 +43,26 @@ def _greeting(hour: int) -> str:
     return "Good morning" if hour < 12 else "Good afternoon" if hour < 18 else "Good evening"
 
 
+_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+           "October", "November", "December")
+
+
+def _ordinal(n: int) -> str:
+    return f"{n}{'th' if 11 <= n % 100 <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def spoken_date(lt: time.struct_time) -> str:
+    """'Friday, December 8th' — reads naturally aloud (no 'zero eight'), same on any PC language."""
+    return f"{_DAYS[lt.tm_wday]}, {_MONTHS[lt.tm_mon - 1]} {_ordinal(lt.tm_mday)}"
+
+
 def compose(store: Store, pc_line: str = "", now: float | None = None, hours: float = 16) -> str:
     """The brief, as plain sentences that also sound right read aloud."""
     now = now or time.time()
     since = now - hours * 3600
     lt = time.localtime(now)
-    parts = [f"{_greeting(lt.tm_hour)}. It's {time.strftime('%A %d %B', lt)}."]
+    parts = [f"{_greeting(lt.tm_hour)}. It's {spoken_date(lt)}."]
 
     thoughts = store._all("SELECT title FROM memory WHERE kind='thought' AND created>=? ORDER BY id DESC LIMIT 3", since)
     if thoughts:
