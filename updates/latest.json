@@ -1,6 +1,6 @@
 {
-  "build": 79,
-  "installer": "BRAVO-install-79.py",
-  "sha256": "9b03dea3928b61145c04997ba82cd69acdadf546f4d3522780ab0def1e23deb7",
-  "notes": "Car tab: if the car didn't answer, you can tap again right away (no more false Already sent)."
+  "build": 80,
+  "installer": "BRAVO-install-80.py",
+  "sha256": "31904e318a22975e438e5064c6d95618e2419a22e69a3de92815687c00300d54",
+  "notes": "Ask about your car in Chat: is my car locked, car battery, hows my car. Chat only looks; changes stay in the Car tab with a confirm."
 }
