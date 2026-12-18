@@ -127,3 +127,37 @@ def test_pc_only_pages_refuse_proxied_requests(web):
         raise AssertionError("proxied /setkey accepted")
     except urllib.error.HTTPError as e:
         assert e.code == 403
+
+
+def test_secure_link_button(web, settings, store, monkeypatch):
+    import urllib.error
+    import urllib.request
+    from bravo import tailnet, web as w
+    from tests.test_web import BASE
+    url = "http://192.168.0.219:8765/#key=abc123"
+    st = {"installed": True, "running": True, "ip": "100.64.1.2", "dns": "pc.ts.net", "serving": False}
+    box = w._away_html(url, _status=lambda: st)
+    assert "/securelink" in box and "abc123" in box
+    assert "/securelink" not in w._away_html(url, _status=lambda: dict(st, serving=True))
+    calls = []
+    monkeypatch.setattr(tailnet, "secure_link_on", lambda port: calls.append(port) or
+                        "One-time step: Open this link, tap Enable:\nhttps://login.tailscale.com/f/serve?node=x")
+    # wrong key → refused, nothing run
+    try:
+        urllib.request.urlopen(urllib.request.Request(BASE[0] + "/securelink", data=b"k=wrong"), timeout=5)
+        raise AssertionError("accepted a wrong key")
+    except urllib.error.HTTPError as e:
+        assert e.code == 403
+    # proxied (came in over Tailscale) → refused
+    try:
+        urllib.request.urlopen(urllib.request.Request(BASE[0] + "/securelink", data=b"k=x",
+                                                      headers={"Tailscale-User-Login": "a@b"}), timeout=5)
+        raise AssertionError("accepted a proxied request")
+    except urllib.error.HTTPError as e:
+        assert e.code == 403
+    assert calls == []
+    # right key, typed on this PC → runs, shows a clickable Enable link, audited
+    good = urllib.request.urlopen(urllib.request.Request(
+        BASE[0] + "/securelink", data=("k=" + w.get_token(settings)).encode()), timeout=5).read().decode()
+    assert calls and '<a href="https://login.tailscale.com/f/serve?node=x"' in good
+    assert any(a["event"] == "tailnet.secure_on" for a in store.audit_log())

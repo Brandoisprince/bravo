@@ -714,3 +714,12 @@ as "lesson" memories so the agents learn from them.
   X-Real-IP, Tailscale-User-Login/Name, X-Forwarded-Host/Proto). All 3 sites switched.
   private_channel() unchanged (tailnet is encrypted; recovery codes may travel it by design).
 - Test +1 (live server: plain /connect 200; with each proxy header 403; proxied /setkey 403).
+
+## Build 84: secure-link button on /connect
+- _away_html: when Tailscale runs but isn't serving, a form posts to /securelink (k=<token>).
+- Handler._securelink: _from_this_pc() + constant-time token check → tailnet.secure_link_on(port)
+  (serve, never funnel); output escaped, only https://login.tailscale.com/... made clickable for the
+  one-time HTTPS enable; audited tailnet.secure_on; re-renders /connect (which then shows the
+  https QR). Routed before _authed in do_POST like /setkey.
+- Test +1 (button shown only when not serving; wrong key 403; proxied 403; success runs, link
+  clickable, audited). Not verified with real Tailscale on Windows.

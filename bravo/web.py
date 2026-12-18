@@ -174,7 +174,14 @@ def _away_html(phone_url: str, _status: Callable | None = None) -> str:
         return box + (f"<p>✓ Ready. On the iPhone: open the <b>Tailscale</b> app and make sure it's ON "
                       f"(same account as this PC). Then scan this and tap Share → Add to Home Screen. "
                       f"It works on 5G, anywhere — only your own devices can open it.</p>"
-                      f"<div class='qr'>{qr_svg(link)}</div><p><code>{html.escape(link)}</code></p></div>")
+                      f"<div class='qr'>{qr_svg(link)}</div><p><code>{html.escape(link)}</code></p>"
+                      + ("" if links.get("secure") else
+                         f"<form method='post' action='/securelink'><input type='hidden' name='k' "
+                         f"value='{html.escape(key)}'><p>If that link won't open on the phone (Windows "
+                         f"firewall), switch on the secure link — it goes around the firewall and "
+                         f"stays private to your devices:</p><button style='font-size:18px;padding:10px 18px;"
+                         f"border-radius:10px'>🔒 Turn on secure link</button></form>")
+                      + "</div>")
     if st.get("installed"):
         step = "Tailscale is installed on this PC but not signed in. Open Tailscale (icon near the clock) → Log in. Then refresh this page."
     else:
@@ -984,6 +991,27 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             url = phone_url or f"http://127.0.0.1:{self.server.server_port}/#key={token}"
             return connect_page(url, need_key=not has_credentials(), token=token, msg=msg)
 
+        def _securelink(self) -> None:
+            """PC page button: `tailscale serve` (private HTTPS for the owner's own devices; never funnel)."""
+            from urllib.parse import parse_qs
+            from . import tailnet
+            if not self._from_this_pc():
+                return self._send(403, b"forbidden", "text/plain")
+            n = int(self.headers.get("Content-Length") or 0)
+            form = parse_qs(self.rfile.read(min(n, MAX_BODY)).decode("utf-8", "replace"))
+            if not hmac.compare_digest(form.get("k", [""])[0].encode(), token.encode()):
+                return self._send(403, b"forbidden", "text/plain")
+            import html as _h
+            try:
+                out = tailnet.secure_link_on(self.server.server_address[1])
+            except Exception as e:  # noqa: BLE001
+                out = f"Couldn't turn on the secure link: {type(e).__name__}"
+            Store(settings.db_path).audit(None, "owner", "tailnet.secure_on", out[:120])
+            safe = re.sub(r"(https://login\.tailscale\.com/[^\s<&\"']+)",
+                          r'<a href="\1" target="_blank">\1</a>', _h.escape(out))  # the one-time Enable link
+            msg = f'<p style="font-size:18px;white-space:pre-wrap">{safe}</p>'
+            return self._send(200, self._connect(msg).encode(), "text/html; charset=utf-8")
+
         def _setkey(self) -> None:
             """Save the API key from the form on /connect (this computer only)."""
             from urllib.parse import parse_qs
@@ -1047,6 +1075,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
         def do_POST(self) -> None:
             if self.path.startswith("/ollama/"):
                 return self._ollama_door()
+            if self.path.split("?", 1)[0] == "/securelink":
+                return self._securelink()
             if self.path.split("?", 1)[0] == "/setkey":
                 return self._setkey()
             if not self._authed():

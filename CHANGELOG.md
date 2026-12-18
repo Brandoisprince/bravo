@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 84 — One-click secure link on the PC
+Once Tailscale is set up, the PC's BRAVO page has a "🔒 Turn on secure link" button. It gives
+your phone a private https:// link that goes around the Windows firewall — the most reliable way
+to reach BRAVO from anywhere. If Tailscale needs a one-time "Enable", the page shows the link.
+
 ## 83 — Safer away-from-home link
 Behind-the-scenes safety fix before you set up Tailscale: the PC-only pages (the one showing
 BRAVO's key, saving the Claude key, stopping BRAVO) now stay PC-only even when your phone reaches
