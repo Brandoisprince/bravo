@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 86 — To-do: untick a mis-tap, no accidental deletes, no double work
+Ticked tasks now stay on the list (crossed out) for a day so you can untick a mis-tap — before,
+they vanished instantly. 🗑️ asks first. Tapping "BRAVO, do all of these" twice no longer makes
+BRAVO do every task twice.
+
 ## 85 — Leads: no more accidental deletes, and you can undo a stage
 Money tab → Leads: 🗑️ now asks before deleting a lead. New "↩" button moves a lead back a stage
 if you tapped too far, and "✗ lost" marks a lead that said no (before, there was no way to).

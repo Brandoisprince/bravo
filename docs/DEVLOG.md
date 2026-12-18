@@ -730,3 +730,10 @@ as "lesson" memories so the agents learn from them.
   id raised a server error. Now: confirm() before delete; LEAD_PREV "↩ <stage>" button; "✗ lost"
   on open leads; /api/lead/{status,delete,pitch} validate id → 400.
 - Tests: test_leads_ui.py +5 (page guards, back/lost round trip, bad id 400 ×3).
+
+## Build 86: to-do list fixes
+- GET /api/todos returned only open tasks, so ✅ made a task vanish (untick impossible). Now open +
+  ticked in the last 24 h (done_at); done rows show only 🗑️. Delete confirm(). Do-all button
+  disabled 4 s; server: Jobs.busy_todos() (queued/running jobs' todo ids) skipped by do-all and
+  refused by do ("already working on that one"). Bad/missing id → 400.
+- Tests: test_todo_ui.py +9; two test_todo assertions updated to "no OPEN tasks left".

@@ -509,6 +509,11 @@ class Jobs:
         self.q.put(jid)
         return jid
 
+    def busy_todos(self) -> set[int]:
+        """To-dos that already have a queued or running job (so they're never queued twice)."""
+        return {int(j["todo"]) for j in list(self.jobs.values())
+                if j.get("todo") and j.get("status") in ("queued", "running")}
+
     def add_done(self, kind: str, text: str, result: str) -> int:
         """Record work that finished instantly (e.g. a TV command) as a done job the page can show."""
         jid = next(self.ids)
@@ -885,8 +890,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/pc":
                 from . import pc
                 return self._json(pc.status())
-            if path == "/api/todos":
-                return self._json({"todos": store.todos()})
+            if path == "/api/todos":  # open tasks + ones ticked in the last day (so a mis-tap can be unticked)
+                cut = time.time() - 86400
+                recent = [t for t in store.todos(include_done=True) if t.get("done") and (t.get("done_at") or 0) > cut]
+                return self._json({"todos": store.todos() + recent})
             if path == "/api/earn/kinds":
                 from . import earn
                 return self._json({"kinds": earn.kinds()})
@@ -1136,6 +1143,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"message": jobs.setup_local()})
             if path.startswith("/api/todo"):
                 from . import pc
+                if path not in ("/api/todo/add", "/api/todo/do-all"):
+                    try:
+                        data["id"] = int(data.get("id"))
+                    except (TypeError, ValueError):
+                        return self._json({"error": "missing or bad task id"}, 400)
                 if path == "/api/todo/add":
                     t = str(data.get("text", "")).strip()
                     if not t:
@@ -1163,13 +1175,16 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     # pop the answer on the PC screen when it's done, and tick the task off (default on)
                     # "chat" = the Director: it answers directly (poem, email, list) and can hand a
                     # big job to the team itself. The heavy "do" engine mangled simple tasks.
+                    if int(td["id"]) in jobs.busy_todos():
+                        return self._json({"message": "BRAVO is already working on that one."})
                     pop = data.get("pop", True)
                     return self._json({"job": jobs.submit("chat", td["text"],
                                                           notify=bool(pop), todo=int(td["id"]))})
                 if path == "/api/todo/do-all":  # work through every open task, one at a time
                     pop = data.get("pop", True)
+                    busy = jobs.busy_todos()  # a double tap must not queue every task twice
                     jids = [jobs.submit("chat", t["text"], notify=bool(pop), todo=int(t["id"]))
-                            for t in store.todos()]
+                            for t in store.todos() if int(t["id"]) not in busy]
                     return self._json({"count": len(jids), "jobs": jids})
                 return self._json({"error": "unknown"}, 400)
             if path == "/api/earn":  # money helper: write an estimate, invoice, ad, proposal, follow-up
@@ -2496,9 +2511,9 @@ async function loadDocs(){try{const r=await api("/api/documents");const L=$("doc
 async function earnDo(kind,btn){if(noBrain){openTab("brain");return;}const d=$("earndetails").value.trim();
  $("earnmsg").textContent="BRAVO is writing it… the answer will pop on the PC and show in Chat.";
  const r=await api("/api/earn",{kind:kind,details:d});pending=r.job;openTab("chat");refresh();}
-async function doAllTodos(){if(noBrain){openTab("brain");return;}const r=await api("/api/todo/do-all",{});$("saymsg").textContent=r.count?("On it — working through "+r.count+" task"+(r.count>1?"s":"")+". Answers will pop on the PC."):"Nothing to do.";if(r.count)openTab("chat"),refresh();}
+async function doAllTodos(){if(noBrain){openTab("brain");return;}const b=$("doallbtn");if(b.disabled)return;b.disabled=true;setTimeout(()=>b.disabled=false,4000);const r=await api("/api/todo/do-all",{});$("saymsg").textContent=r.count?("On it — working through "+r.count+" task"+(r.count>1?"s":"")+". Answers will pop on the PC."):"Nothing to do.";if(r.count)openTab("chat"),refresh();}
 async function loadTodos(){try{const r=await api("/api/todos");const L=$("todolist");L.textContent="";
- $("doallbtn").style.display=r.todos.length?"block":"none";
+ $("doallbtn").style.display=r.todos.some(t=>!t.done)?"block":"none";
  if(!r.todos.length){L.appendChild(el("div","empty","Nothing to do yet. Add a task above."));return;}
  r.todos.forEach(t=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
   const row=el("div");row.style.cssText="display:flex;align-items:center;gap:8px";
@@ -2507,9 +2522,9 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   row.append(chk,txt);c.appendChild(row);
   const act=el("div","row");act.style.marginTop="8px";
   const push=el("button","btn alt","📺 Show on PC");push.onclick=async()=>{const x=await api("/api/todo/push",{id:t.id});$("saymsg").textContent=x.message;openTab("todo");};
-  const dob=el("button","btn alt","🤖 BRAVO do it");dob.onclick=async()=>{if(noBrain){openTab("brain");return;}const x=await api("/api/todo/do",{id:t.id});pending=x.job;openTab("chat");refresh();};
-  const del=el("button","btn alt","🗑️");del.onclick=async()=>{await api("/api/todo/delete",{id:t.id});loadTodos();};
-  act.append(push,dob,del);c.appendChild(act);L.appendChild(c);});}catch(e){}}
+  const dob=el("button","btn alt","🤖 BRAVO do it");dob.onclick=async()=>{if(noBrain){openTab("brain");return;}const x=await api("/api/todo/do",{id:t.id});if(!x.job){$("saymsg").textContent=x.message||"";return;}pending=x.job;openTab("chat");refresh();};
+  const del=el("button","btn alt","🗑️");del.onclick=async()=>{if(!confirm("Delete “"+t.text.slice(0,60)+"”?"))return;await api("/api/todo/delete",{id:t.id});loadTodos();};
+  if(t.done)act.append(del);else act.append(push,dob,del);c.appendChild(act);L.appendChild(c);});}catch(e){}}
 async function fleetAdd(){$("fleetmsg").textContent="Checking that PC…";const r=await api("/api/fleet/add",{code:$("fleetcode").value});$("fleetmsg").textContent=r.message;if(r.message.startsWith("✓"))$("fleetcode").value="";fleetLoad();}
 async function fleetRemove(n){if(!confirm("Remove "+n.name+" from the fleet?"))return;await api("/api/fleet/remove",{url:n.url});fleetLoad();}
 async function fleetAct(n,a,arg,ask){if(ask&&!confirm(ask))return;if(a=="speak"){arg=prompt("What should "+n.name+" say?");if(!arg)return;}

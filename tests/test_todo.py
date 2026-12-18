@@ -51,7 +51,7 @@ def test_todo_roundtrip_from_phone(web):
     assert [t["text"] for t in web("/api/todos")["todos"]] == ["Pay rent"]
 
     web("/api/todo/done", {"id": tid, "done": True})
-    assert web("/api/todos")["todos"] == []                     # ticked off, gone from the list
+    assert [t for t in web("/api/todos")["todos"] if not t["done"]] == []  # ticked off (shown struck-through a day)
 
     web("/api/todo/delete", {"id": tid})
     assert web("/api/todos")["todos"] == []
@@ -90,7 +90,7 @@ def test_do_all_runs_every_open_task(web, store):
     assert r["count"] == 3 and len(r["jobs"]) == 3
     for jid in r["jobs"]:
         wait(web, jid)
-    assert web("/api/todos")["todos"] == []            # all worked and ticked off
+    assert [t for t in web("/api/todos")["todos"] if not t["done"]] == []  # all worked and ticked off
     assert web("/api/todo/do-all", {"pop": False})["count"] == 0   # nothing left to do
 
 
