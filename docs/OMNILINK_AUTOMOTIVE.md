@@ -16,7 +16,7 @@ list of commands is closed in code (`bravo/automotive.py: COMMANDS`).
 | Command router: permission → supported → confirm → de-dupe → send → verify → audit | built, tested |
 | 🚗 Car tab on the phone | built |
 | A real manufacturer adapter | **needs the owner's car + an authorized account** |
-| OBD-II read-only diagnostics (ELM327 adapter, ~$20) | next |
+| OBD-II read-only diagnostics (Wi-Fi ELM327 adapter, ~$20) | built (build 91), tested on simulated replies; Bluetooth readers not yet |
 | CarPlay app | needs a Mac, Xcode, a paid Apple Developer account and Apple's CarPlay entitlement |
 
 ## Ways to connect a real car (all official, owner's own account)

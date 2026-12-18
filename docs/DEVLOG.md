@@ -768,3 +768,15 @@ as "lesson" memories so the agents learn from them.
   it's still closing. Not finished yet" (ok/verified False). ENTITY_RE validates entity ids in
   run() and authorize() (no path tricks in /api/states/<id>).
 - Tests +3 (locking→locked verified, jammed door not done, bad ids refused).
+
+## Build 91: OMNILINK Automotive stage F — read-only OBD-II (Wi-Fi ELM327)
+- Loop probe first: headless run of a fresh install tapping every tab — no page errors, no failed
+  API calls. Startup-at-login already exists in the installer.
+- bravo/obd.py: Elm (TCP, private address only) sends ONLY ALLOWED = ELM setup + mode 01 PIDs
+  (0C rpm, 0D speed→mph, 05 coolant→°F, 2F fuel %, 42 module voltage, 01 MIL bit) + 03 stored /
+  07 pending codes. Mode 04 (clear) and VIN (09) refused before sending. parse_live/parse_codes
+  (CAN count byte, multi-ECU lines, 0000 padding) + decode_dtc + small SAE generic meaning table.
+  check() never raises; "UNABLE TO CONNECT" → ignition hint.
+- Route POST /api/automotive/obd (audited auto.obd); Car tab card. docs/OMNILINK_AUTOMOTIVE.md
+  stage F now built (UI says read-only). Not verified with a real adapter/car.
+- Tests: test_obd.py +7.

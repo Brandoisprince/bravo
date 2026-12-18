@@ -1303,6 +1303,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     au.revoke(store, vid)
                     store.audit(None, "owner", "auto.revoke", str(vid))
                     return self._json({"ok": True})
+                if path == "/api/automotive/obd":  # read-only engine check via a plug-in ELM327 (Wi-Fi)
+                    from . import obd
+                    host = str(data.get("host") or obd.DEFAULT_HOST).strip()[:64]
+                    r = obd.check(host)
+                    store.audit(None, "owner", "auto.obd", f"{host} -> {r.get('message', '')[:80]}")
+                    return self._json(r)
                 if path == "/api/automotive/command":
                     cmd = str(data.get("command", ""))
                     r = au.run_command(store, vid, cmd, bool(data.get("confirm")))
@@ -2071,6 +2077,10 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div id="carmsg" class="meta" style="margin-top:6px"></div>
 <p class="meta" style="margin-top:8px">💬 Tip: ask in Chat — “is my car locked?”, “car battery?”, “how's my car?”. Chat only looks; changes happen here, with a confirm.</p></div>
 <div id="carview"></div>
+<div class="card"><b>🔧 Engine check (plug-in reader)</b>
+<p class="meta">Reads the check-engine codes and live engine data — read-only, it can't change or clear anything. Needs a Wi-Fi “ELM327” OBD-II reader (~$20) plugged in under the dashboard, the ignition ON, and the PC joined to the reader's Wi-Fi.</p>
+<div style="display:flex;gap:6px;margin-top:6px"><input id="obdhost" value="192.168.0.10" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="obdCheck()" style="padding:10px 14px">Check engine</button></div>
+<div id="obdout" class="meta" style="margin-top:8px"></div></div>
 </section>
 <section id="todo">
 <div class="card"><b>💬 Pop a message on the PC screen</b>
@@ -2160,6 +2170,13 @@ async function carShow(v){const V=$("carview");V.innerHTML="";const c=el("div","
   const t=document.createElement("input");t.type="checkbox";t.checked=on;t.onchange=async()=>{await api("/api/automotive/permission",{id:v.id,perm:k,on:t.checked?1:0});carLoad();};
   row.appendChild(t);row.appendChild(document.createTextNode(CARPERM[k]));p.appendChild(row);});
  const rm=el("button","btn alt","Remove this car");rm.style.marginTop="8px";rm.onclick=async()=>{if(!confirm("Remove "+v.name+" and its permissions?"))return;await api("/api/automotive/revoke",{id:v.id});carSel=0;carLoad();};p.appendChild(rm);}
+async function obdCheck(){const o=$("obdout");o.textContent="Talking to the car… (about 10 seconds)";
+ const r=await api("/api/automotive/obd",{host:$("obdhost").value});o.textContent="";
+ o.appendChild(el("div",null,(r.ok?"":"⚠️ ")+(r.message||"")));if(!r.ok)return;
+ (r.codes||[]).forEach(c=>{const d=el("div",null,"• "+c.code+(c.pending?" (pending)":"")+" — "+c.meaning);d.style.marginTop="4px";o.appendChild(d);});
+ const L=r.live||{},bits=[];if(L.check_engine_on!=null)bits.push("Check-engine light: "+(L.check_engine_on?"ON":"off"));
+ if(L.rpm!=null)bits.push("RPM "+L.rpm);if(L.coolant_f!=null)bits.push("Coolant "+L.coolant_f+"°F");if(L.battery_v!=null)bits.push("Battery "+L.battery_v+" V");if(L.fuel_pct!=null)bits.push("Fuel "+L.fuel_pct+"%");
+ if(bits.length){const d=el("div",null,bits.join(" · "));d.style.marginTop="6px";o.appendChild(d);}}
 async function carEnroll(){const r=await api("/api/automotive/enroll",{name:$("carname").value||"Test car",adapter:"simulated"});
  $("carmsg").textContent=r.ok?"✓ Added. Tap it to look around.":(r.message||"Couldn't add it.");if(r.ok){carSel=r.vehicle.id;$("carname").value="";carLoad();}}
 function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;

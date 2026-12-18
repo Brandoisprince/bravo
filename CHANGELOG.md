@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 91 — 🔧 Engine check (read your check-engine codes)
+Car tab → Engine check: with a ~$20 Wi-Fi OBD-II reader plugged in under the dashboard, BRAVO
+reads the check-engine codes in plain English (e.g. "P0442 — small EVAP leak, often a loose gas
+cap"), whether the light is on, RPM, coolant, battery voltage and fuel. Read-only: it can't clear
+codes or change anything on the car.
+
 ## 90 — Locks and doors: ✓ only when really finished
 Home Assistant: a lock that said "locking" or a door that said "closing" was already reported as
 ✓ Done — even though a door can jam halfway. Now BRAVO keeps checking (up to ~20 seconds) and only
