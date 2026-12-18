@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 99 — The QR code always shows the PC's current address
+The phone link / QR code on the PC was worked out once when BRAVO started. If BRAVO started
+before Wi-Fi connected, or the router later gave the PC a new number, the QR pointed to the wrong
+place — a white page on the phone. Now it uses the PC's address at the moment you open the page.
+bravo.local also works when BRAVO starts before Wi-Fi.
+
 ## 98 — The PC's QR page never hangs on Tailscale
 The BRAVO page on the PC (with the QR codes) asks Tailscale how it's doing; if Tailscale was slow
 that could take up to 40 seconds and look broken. Now it waits at most 3 seconds and remembers

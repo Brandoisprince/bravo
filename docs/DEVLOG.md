@@ -821,3 +821,10 @@ as "lesson" memories so the agents learn from them.
 - _away_html called tailnet.status() (2 subprocess calls × 20 s timeout) on every /connect render.
   tailnet.status(timeout=) added; web._quick_tailnet_status(): 3 s timeout, 20 s cache, cleared
   after /securelink. Test +1.
+
+## Build 99: live phone address on /connect
+- phone_url (QR) and the short address were computed once in run_web: a start-at-login before
+  Wi-Fi → 127.0.0.1 in the QR; a later DHCP change → stale IP (likely part of the owner's
+  "white page"). REACH["live"] (home-network mode): /connect rebuilds the link from lan_ip() per
+  render (skips 127.x); short address computed live. mdns joins the group on 0.0.0.0 when the IP is
+  still loopback at start. Test +1. Not verified on Windows hardware.

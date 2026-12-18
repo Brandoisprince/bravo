@@ -86,8 +86,10 @@ def start(get_ip: Callable[[], str]) -> bool:
                 pass
         s.bind(("", PORT))
         ip = get_ip()
+        # Wi-Fi may not be up yet at start-up (127.0.0.1): then join on the default interface
+        iface = ip if ip and not ip.startswith("127.") else "0.0.0.0"
         s.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP,
-                     socket.inet_aton(GROUP) + socket.inet_aton(ip))
+                     socket.inet_aton(GROUP) + socket.inet_aton(iface))
         s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 255)
     except OSError:
         return False

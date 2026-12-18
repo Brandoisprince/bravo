@@ -171,3 +171,16 @@ def test_tailscale_status_is_quick_and_cached(monkeypatch):
     w._quick_tailnet_status(); w._quick_tailnet_status()
     assert calls == [3]  # short timeout, and the second call came from the cache
     w._TS_CACHE.update(at=0.0, st=None)
+
+
+def test_connect_page_uses_the_current_address(web, monkeypatch):
+    """BRAVO started before Wi-Fi was up (or the router changed the PC's number): the QR must
+    show the address the PC has NOW."""
+    import urllib.request
+    from bravo import web as w
+    from tests.test_web import BASE
+    monkeypatch.setitem(w.REACH, "live", True)
+    monkeypatch.setitem(w.REACH, "short", "live")
+    monkeypatch.setattr(w, "lan_ip", lambda: "192.168.0.233")
+    page = urllib.request.urlopen(BASE[0] + "/connect", timeout=5).read().decode()
+    assert "http://192.168.0.233:" in page and "Short address (home Wi-Fi only): <code>http://192.168.0.233<" in page

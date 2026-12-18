@@ -141,7 +141,8 @@ def _reach_html() -> str:
     from .reach import PHONE_TIPS
     probs = "".join(f"<li><b>⚠️ {html.escape(p['problem'])}</b><br>Fix: {html.escape(p['fix'])}</li>"
                     for p in REACH["problems"])
-    short = (f"<p>Short address (home Wi-Fi only): <code>{html.escape(REACH['short'])}</code></p>"
+    addr = f"http://{lan_ip()}" if REACH["short"] == "live" else REACH["short"]
+    short = (f"<p>Short address (home Wi-Fi only): <code>{html.escape(addr)}</code></p>"
              if REACH["short"] else "")
     tips = "".join(f"<li>{html.escape(t)}</li>" for t in PHONE_TIPS)
     if REACH["stable"]:
@@ -1026,6 +1027,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
 
         def _connect(self, msg: str = "") -> str:
             url = phone_url or f"http://127.0.0.1:{self.server.server_port}/#key={token}"
+            if REACH.get("live"):  # home-network mode: use the PC's address NOW, not at start-up
+                ip = lan_ip()      # (Wi-Fi may not have been up yet; the router may have changed it)
+                if not ip.startswith("127."):
+                    url = f"http://{ip}:{self.server.server_port}/#key={token}"
             return connect_page(url, need_key=not has_credentials(), token=token, msg=msg)
 
         def _securelink(self) -> None:
@@ -1812,8 +1817,9 @@ def run_web(settings: Settings, local: bool = False, port: int = 8765, open_brow
     print("\n  BRAVO is running.\n")
     if not local:
         from . import reach
+        REACH["live"] = True
         if reach.front_door(port):  # http://<pc-address> with no :8765 now works too
-            REACH["short"] = f"http://{where}"
+            REACH["short"] = "live"
         from . import mdns
         if mdns.start(lan_ip):  # http://bravo.local:8765 survives the router changing the PC's number
             REACH["stable"] = f"http://{mdns.NAME}:{port}/#key={token}"
