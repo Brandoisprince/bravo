@@ -1,6 +1,6 @@
 {
-  "build": 73,
-  "installer": "BRAVO-install-73.py",
-  "sha256": "2211fcd9934aeeed599feb80bfb9d0d163426da8c4c307104b03ed1f12f64a83",
-  "notes": "Build 73: \ud83d\udcfa Open apps on the TV \u2014 type 'open Netflix on the TV' or 'switch the TV to HDMI 1', or tap \ud83d\udcf1 Apps on the remote. BRAVO checks the TV really switched."
+  "build": 74,
+  "installer": "BRAVO-install-74.py",
+  "sha256": "b2f1f590580ecb880e73e26487a2a7856f692b627529a72a6693388d752ada56",
+  "notes": "Car tab: test car, status with timestamps, permissions (location and controls off by default), confirm-and-verify commands. Never drives the car."
 }
