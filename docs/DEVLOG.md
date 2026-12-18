@@ -802,3 +802,8 @@ as "lesson" memories so the agents learn from them.
 - next_invoice_number only counted saved files; a second invoice requested before the first job
   finished got the same INV number. Jobs.pending_saves(kind) (queued/running jobs with save=kind)
   is added. Tests +2 (pending_saves; two back-to-back route calls with the worker held).
+
+## Build 96: date/time for every agent
+- now_line moved to bravo/clock.py (director re-exports it). agents.run_agent prepends it to any
+  string prompt that doesn't already carry clock.MARK — planner/worker/reviewer etc. now know the
+  date too; the Director's prompt isn't double-dated. Test +1 (prepended once, not twice).

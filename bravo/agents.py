@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from .clock import MARK, now_line
 from . import tools as toolbox
 from .llm import LLM, text_of
 
@@ -120,6 +121,8 @@ def run_agent(llm: LLM, ctx: toolbox.ToolContext, role_name: str, prompt: str | 
     if inbox and isinstance(prompt, str):
         prompt += "\n\nMessages for you from other agents:\n" + "\n".join(
             f"- from {m['sender']}: {m['body']}" for m in inbox)
+    if isinstance(prompt, str) and MARK not in prompt:  # every agent knows the real date/time
+        prompt = now_line() + "\n\n" + prompt
     messages: list[dict[str, Any]] = list(history or []) + [{"role": "user", "content": prompt}]
     calls: list[str] = []
     limit = max_turns or ctx.settings.max_agent_turns

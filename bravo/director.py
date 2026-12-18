@@ -4,6 +4,7 @@ from __future__ import annotations
 import time
 
 from .agents import run_agent
+from .clock import now_line  # noqa: F401  (re-exported)
 from .briefing import briefing
 from .orchestrator import Orchestrator
 from .store import Store
@@ -44,16 +45,6 @@ def owner_profile(store: Store) -> list[str]:
 def _security_text(orch: Orchestrator) -> str:
     from . import security
     return security.text(security.run_checks(orch.settings.home))
-
-
-def now_line(now: float | None = None) -> str:
-    """The real date and time (this PC's clock) — the model can't know it on its own."""
-    from .morning import spoken_date
-    lt = time.localtime(now if now is not None else time.time())
-    hour = lt.tm_hour % 12 or 12
-    return (f"Right now it is {spoken_date(lt)}, {lt.tm_year}, {hour}:{lt.tm_min:02d} "
-            f"{'AM' if lt.tm_hour < 12 else 'PM'} (the owner's local time). Use this for any date, "
-            "deadline or 'today/tomorrow' — never guess the date.")
 
 
 def director_turn(orch: Orchestrator, line: str) -> str:

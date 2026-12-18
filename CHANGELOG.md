@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 96 — BRAVO's whole team knows the date
+Build 94 gave Chat the real date; the team that does bigger jobs (Work tab, "BRAVO do it") still
+didn't have it. Now every helper gets today's date and time.
+
 ## 95 — Two invoices in a row get different numbers
 Making two invoices back-to-back could give both the same number (the first wasn't saved yet).
 Invoices still being written now count too.

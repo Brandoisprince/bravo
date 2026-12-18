@@ -28,3 +28,23 @@ def test_director_prompt_carries_the_date(monkeypatch):
     monkeypatch.setattr(director, "_history", lambda store: [])
     director.director_turn(orch, "what day is it?")
     assert "Right now it is" in seen["prompt"] and "what day is it?" in seen["prompt"]
+
+
+def test_every_agent_gets_the_date_once(settings, store):
+    from bravo import agents
+    from bravo.clock import MARK
+    seen = []
+
+    class LLM:
+        def respond(self, **kw):
+            seen.append(kw["messages"][-1]["content"])
+            raise StopIteration  # we only need the first request
+
+    import pytest
+    for p in ("plan the job", director.now_line() + "\n\nalready dated"):
+        with pytest.raises(StopIteration):
+            from bravo import tools as toolbox
+            agents.run_agent(LLM(), toolbox.ToolContext(settings, store, None, "director", None),
+                             "director", p)
+    assert seen[0].startswith(MARK) and seen[0].endswith("plan the job")
+    assert seen[1].count(MARK) == 1
