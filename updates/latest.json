@@ -1,6 +1,6 @@
 {
-  "build": 91,
-  "installer": "BRAVO-install-91.py",
-  "sha256": "40c0287e8864d702c3f6404e0c564d2af5d322ea8b914d6420bd23f75808786e",
-  "notes": "Engine check in the Car tab: read check-engine codes in plain English with a Wi-Fi OBD-II reader. Read-only."
+  "build": 92,
+  "installer": "BRAVO-install-92.py",
+  "sha256": "43bfe4bcf8de3a778d593f11389ba4bc010a5af56e58d048ad3d134decc156b0",
+  "notes": "Weekly pipeline recap: lost leads no longer count as progress; wording fits contracting work."
 }
