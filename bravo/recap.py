@@ -33,8 +33,10 @@ def summarize(leads: list[dict], now: float) -> dict:
     replied = [d for d in leads if d.get("status") == "replied"]
     new_this_week = [d for d in leads if recent(d, "created")]
     # advanced = moved past 'new' and touched this week (a pitch sent, a reply logged, a win closed)
+    # (a lead marked LOST is not progress — counted separately)
     advanced_this_week = [d for d in leads
-                          if d.get("status") != "new" and recent(d, "updated")]
+                          if d.get("status") not in ("new", "lost") and recent(d, "updated")]
+    lost_this_week = [d for d in leads if d.get("status") == "lost" and recent(d, "updated")]
     won_total = [d for d in leads if d.get("status") == "won"]
     won_this_week = [d for d in won_total if recent(d, "updated")]
 
@@ -43,6 +45,8 @@ def summarize(leads: list[dict], now: float) -> dict:
         lines.append(f"🏆 You closed {_plural(len(won_this_week), 'deal')} this week. Nice.")
     lines.append(f"📥 {_plural(len(new_this_week), 'new lead')} added in the last 7 days.")
     lines.append(f"🚀 {_plural(len(advanced_this_week), 'lead')} moved forward this week.")
+    if lost_this_week:
+        lines.append(f"✗ {_plural(len(lost_this_week), 'lead')} said no this week — on to the next.")
     if replied:
         names = ", ".join(d.get("name", "?") for d in replied[:3])
         extra = "" if len(replied) <= 3 else f" (+{len(replied) - 3} more)"
@@ -58,7 +62,7 @@ def summarize(leads: list[dict], now: float) -> dict:
     elif open_leads:
         focus = "Your pitched leads are waiting — give the quiet ones a nudge."
     else:
-        focus = "Pipeline's empty. Add a few businesses that need a website to pitch."
+        focus = "Pipeline's empty. Add a few people or businesses who could use your work."
 
     headline = (f"{_plural(len(open_leads), 'open lead')}"
                 f" · {_plural(len(won_total), 'win')} all-time")

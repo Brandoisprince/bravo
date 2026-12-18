@@ -73,3 +73,13 @@ def test_recap_route(web):
     r = web("/api/recap")  # GET route — no body
     assert r["ok"] and r["open"] >= 1
     assert isinstance(r["lines"], list) and r["focus"]
+
+
+def test_lost_is_not_progress():
+    from bravo import recap
+    now = 1_000_000.0
+    leads = [{"name": "A", "status": "lost", "created": now - 30 * 86400, "updated": now - 3600},
+             {"name": "B", "status": "contacted", "created": now - 30 * 86400, "updated": now - 3600}]
+    r = recap.summarize(leads, now)
+    assert any("1 lead moved forward" in x for x in r["lines"])
+    assert any("said no this week" in x for x in r["lines"])

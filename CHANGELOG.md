@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 92 — Weekly recap tells the truth about lost leads
+Money tab → This week's pipeline: a lead you marked "lost" was counted as "moved forward".
+Now it's shown on its own line ("said no this week"). Wording fits contracting work, not websites.
+
 ## 91 — 🔧 Engine check (read your check-engine codes)
 Car tab → Engine check: with a ~$20 Wi-Fi OBD-II reader plugged in under the dashboard, BRAVO
 reads the check-engine codes in plain English (e.g. "P0442 — small EVAP leak, often a loose gas

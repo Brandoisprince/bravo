@@ -2107,7 +2107,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <button class="btn" onclick="saveBiz()" style="width:100%;padding:12px;margin-top:8px">Save my business info</button>
 <div id="bizmsg" class="meta" style="margin-top:6px"></div></div>
 <div class="card"><b>📇 Leads &amp; pipeline</b>
-<p class="meta">Spotted a business that needs a website (or your trade)? Add it. BRAVO writes the pitch and tracks who you've contacted and who replied.</p>
+<p class="meta">Know a homeowner, property manager or business that could use your work? Add them. BRAVO writes the pitch and tracks who you've contacted and who replied.</p>
 <input id="leadname" placeholder="Business name" style="width:100%;margin-bottom:6px">
 <div style="display:flex;gap:6px"><input id="leadnote" placeholder="What you noticed (no site, old site, slow…)" style="flex:1;min-width:0"><button class="btn" onclick="addLead()" style="padding:10px 14px">Add</button></div>
 <div id="leadlist" style="margin-top:12px"></div></div>

@@ -780,3 +780,8 @@ as "lesson" memories so the agents learn from them.
 - Route POST /api/automotive/obd (audited auto.obd); Car tab card. docs/OMNILINK_AUTOMOTIVE.md
   stage F now built (UI says read-only). Not verified with a real adapter/car.
 - Tests: test_obd.py +7.
+
+## Build 92: recap — lost ≠ progress
+- recap.summarize counted status "lost" (reachable since build 85) in advanced_this_week. Now
+  excluded, with a separate "✗ N leads said no this week" line. Empty-pipeline focus and the Leads
+  card copy no longer assume a web-design business. Test +1.
