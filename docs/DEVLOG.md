@@ -598,3 +598,18 @@ as "lesson" memories so the agents learn from them.
   used to bounce every message to the Brain tab). Tip line on the My devices card.
 - test_commands (27): 13 clear commands, 7 that must go to the AI, two-TV naming/ask, no-TV ask,
   repeat + report, read-only status, stop-on-failure, full chat route, normal chat untouched. Suite 299 green.
+
+## Build 73: open apps on the TV (chat + 📱 Apps buttons), verified
+- smarthome: roku_apps() (documented ECP GET /query/apps — channels plus TV inputs like HDMI on
+  Roku TVs), match_app() (normalized exact > starts-with > contains, shortest wins, so "youtube"
+  picks YouTube over YouTube TV), roku_launch() (POST /launch/<id>; app id must match
+  ^[\w.]{1,40}$; home-network guard; then polls /query/active-app up to 4× and only says ✓ when the
+  TV really shows that app, else "asked…, but it still shows X").
+- commands: launch intent — open/launch/start/watch/put on/go to/switch (the X) to/change to/put
+  (the X) on + app (≤3 words after removing device names and filler); "go to home" stays Home.
+  Unknown app → "Couldn't find “x”. Installed: …" (read-only, nothing sent).
+- Routes POST /api/smart/apps, /api/smart/launch (audited smart.launch). Remote card: 📱 Apps
+  toggles a grid of one-tap app buttons. Tip line updated.
+- Tests: +16 in test_commands (parse, non-app phrases, home precedence, matching, verified launch,
+  stuck launch not claimed, odd id/public host refused, unknown app lists installed and sends no
+  POST, routes + chat end to end). Suite 315 green. Not verified on a real Roku.

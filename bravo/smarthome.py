@@ -332,3 +332,65 @@ def find_playstations(_sock: Callable[[], Any] | None = None, wait: float = 2.0,
         except Exception:  # noqa: BLE001
             pass
     return {"ok": True, "consoles": list(found.values())}
+
+
+# ---------- apps on the TV (documented ECP: /query/apps, /launch/<id>) ----------
+_APP_ID_RE = re.compile(r"^[\w.]{1,40}$")
+
+
+def roku_apps(host: str, _http: Http | None = None) -> list[dict]:
+    """Installed channels/apps (and TV inputs like HDMI on Roku TVs): [{id, name, type}]."""
+    status, body = (_http or _default_http)("GET", f"http://{host}:{ROKU_PORT}/query/apps", 5)
+    if status != 200:
+        raise RuntimeError(f"TV answered {status}")
+    return [{"id": a.get("id", ""), "name": (a.text or "").strip(), "type": a.get("type", "")}
+            for a in ET.fromstring(body).findall("app") if a.get("id")]
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def match_app(query: str, apps: list[dict]) -> dict | None:
+    """Best app for what the owner said: exact name, then starts-with, then contains."""
+    q = _norm(query)
+    if not q:
+        return None
+    for test in (lambda n: n == q, lambda n: n.startswith(q), lambda n: q in n):
+        hits = [a for a in apps if test(_norm(a["name"]))]
+        if hits:
+            return min(hits, key=lambda a: len(a["name"]))
+    return None
+
+
+def roku_launch(dev: dict, app: dict, _http: Http | None = None,
+                _sleep: Callable[[float], None] | None = None, tries: int = 4) -> dict:
+    """Open an app, then VERIFY it's what the TV shows before saying it worked. Never raises."""
+    import time as _t
+    sleep = _sleep or _t.sleep
+    name, host = dev.get("name", "TV"), dev.get("host", "")
+    if not is_home_address(host):
+        return {"ok": False, "verified": False, "message": "That address isn't on your home network."}
+    if not _APP_ID_RE.match(str(app.get("id", ""))):
+        return {"ok": False, "verified": False, "message": "That app id doesn't look right."}
+    http = _http or _default_http
+    try:
+        status, _ = http("POST", f"http://{host}:{ROKU_PORT}/launch/{app['id']}", 8)
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "verified": False,
+                "message": f"Couldn't reach {name} ({type(e).__name__}). Is it on and on the same Wi-Fi?"}
+    if not 200 <= status < 300:
+        return {"ok": False, "verified": False, "message": f"{name} refused to open {app['name']} ({status})."}
+    now = ""
+    for i in range(tries):
+        if i:
+            sleep(1.0)
+        try:
+            now = roku_active_app(host, _http=_http)
+        except Exception:  # noqa: BLE001
+            now = ""
+        if _norm(now) == _norm(app["name"]):
+            return {"ok": True, "verified": True, "message": f"✓ {name} is showing {app['name']}."}
+    return {"ok": True, "verified": False,
+            "message": f"Asked {name} to open {app['name']}" + (f", but it still shows {now}." if now
+                                                                  else " — couldn't confirm it opened.")}

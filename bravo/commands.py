@@ -65,6 +65,27 @@ def _repeat(t: str) -> int:
     return 1
 
 
+_LAUNCH_RE = re.compile(r"^(?:open|launch|start|watch|put on|go to|"
+                        r"switch(?: the \w+)? to|change(?: the \w+)? to|put(?: the \w+)? on)\s+(.+)$")
+_FILLER = r"\b(?:on|the|app|channel|tv|television|roku|telly|my|up)\b"
+
+
+def _launch_query(t: str, tvs: list[dict]) -> str:
+    """'watch youtube on the tv' -> 'youtube'; '' if this isn't an open-an-app command."""
+    m = _LAUNCH_RE.match(t)
+    if not m:
+        return ""
+    q = m.group(1)
+    for d in tvs:
+        nm = _clean(d.get("name", ""))
+        if nm:
+            q = re.sub(rf"\b{re.escape(nm)}\b", " ", q)
+    q = re.sub(r"\s+", " ", re.sub(_FILLER, " ", q)).strip()
+    if q in ("", "home", "home screen", "back") or len(q.split()) > 3:
+        return ""  # app names are short; a long phrase is a sentence for the AI, not an app
+    return q
+
+
 def parse(text: str, devices: list[dict]) -> dict | None:
     """{'device', 'action', 'repeat'} / {'ask': '...'} for a clear TV command; None otherwise."""
     t = _clean(text)
@@ -74,6 +95,14 @@ def parse(text: str, devices: list[dict]) -> dict | None:
     dev, mentioned = _pick_device(t, tvs)
     if not mentioned:
         return None
+    app = _launch_query(t, tvs)
+    if app:
+        if not tvs:
+            return {"ask": "You haven't added a TV yet. PC tab → 🔎 Find my Roku automatically → ＋ Add."}
+        if dev is None:
+            names = " or ".join(f"“{d['name']}”" for d in tvs)
+            return {"ask": f"Which TV — {names}? Say its name, e.g. “open {app} on {tvs[0]['name']}”."}
+        return {"device": dev, "action": "launch", "app": app, "repeat": 1}
     hits = [a for a, pat in _ACTIONS if re.search(pat, t)]
     if "status" in hits:
         hits = ["status"]                       # "is the TV on?" is a question, not "turn on"
@@ -112,6 +141,17 @@ def run(cmd: dict, _http: Any = None) -> str:
         except Exception:  # noqa: BLE001
             app = ""
         return f"📺 {name} is on" + (f", showing {app}." if app else ".")
+    if action == "launch":
+        try:
+            apps = smarthome.roku_apps(host, _http=_http)
+        except Exception as e:  # noqa: BLE001
+            return f"📺 {name} isn't answering ({type(e).__name__}). Is it plugged in and on the Wi-Fi?"
+        app = smarthome.match_app(cmd.get("app", ""), apps)
+        if not app:
+            some = ", ".join(a["name"] for a in apps[:8])
+            return (f"📺 Couldn't find “{cmd.get('app', '')}” on {name}."
+                    + (f" Installed: {some}." if some else ""))
+        return "📺 " + smarthome.roku_launch(dev, app, _http=_http)["message"]
     done = 0
     for _ in range(cmd.get("repeat", 1)):
         r = smarthome.control(dev, action, _http=_http)

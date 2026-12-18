@@ -1187,6 +1187,21 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     return self._json({"ok": True, "message":
                                        f"✓ Found {info['name'] or 'your TV'} {info['model']} "
                                        f"— power: {info['power'] or 'unknown'}"})
+                if path in ("/api/smart/apps", "/api/smart/launch"):  # apps on the TV (documented ECP)
+                    if dev.get("protocol") != "roku":
+                        return self._json({"ok": False, "message": "Apps are for TVs."})
+                    try:
+                        apps = smarthome.roku_apps(dev["host"])
+                    except Exception as e:  # noqa: BLE001
+                        return self._json({"ok": False, "message": f"Couldn't reach {dev['name']} "
+                                           f"({type(e).__name__}). Is it on and on the same Wi-Fi?"})
+                    if path == "/api/smart/apps":
+                        return self._json({"ok": True, "apps": apps})
+                    app = next((a for a in apps if a["id"] == str(data.get("app", ""))), None)
+                    if not app:
+                        return self._json({"ok": False, "message": "That app isn't on this TV."})
+                    store.audit(None, "owner", "smart.launch", f"{dev['name']}: {app['name']}")
+                    return self._json(smarthome.roku_launch(dev, app))
                 if path == "/api/smart/wiggle":  # real control test that leaves nothing changed
                     if dev.get("protocol") != "roku":
                         return self._json({"ok": False, "message": "The wiggle test is for TVs."})
@@ -1797,7 +1812,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div id="devlist" style="margin-top:10px"></div></div>
 <div class="card" id="smartcard"><b>📺 My devices</b>
 <p class="meta">Control your own TV and smart gear from your phone. You add each device; BRAVO only talks to devices on your home network, through their own remote-control feature.</p>
-<p class="meta">Tip: in Chat you can just type <i>pause the TV</i>, <i>TV volume up 3</i>, <i>turn off the TV</i> or <i>what's on the TV?</i></p>
+<p class="meta">Tip: in Chat you can just type <i>pause the TV</i>, <i>TV volume up 3</i>, <i>open Netflix on the TV</i>, <i>switch the TV to HDMI 1</i> or <i>what's on the TV?</i></p>
 <button class="btn" onclick="smartFind()" style="width:100%;padding:14px;margin-bottom:6px">🔎 Find my Roku automatically</button>
 <button class="btn alt" onclick="devTest()" style="width:100%;padding:12px;margin-bottom:6px">🧪 Test all my devices</button>
 <div id="devtest" style="margin-bottom:10px"></div>
@@ -2222,6 +2237,10 @@ async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartl
   const msg=el("div","meta");msg.style.marginTop="6px";
   const pad=el("div");pad.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";
   if(d.protocol=="roku"){REMOTE.forEach(([a,label])=>{const b=el("button","btn alt",label);b.style.cssText="flex:1 0 22%;padding:10px 4px";b.onclick=()=>smartDo(d.id,a,msg);pad.appendChild(b);});
+   const ab=el("button","btn alt","📱 Apps");ab.style.cssText="flex:1 0 100%;padding:10px";const appbox=el("div");appbox.style.cssText="display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%";
+   ab.onclick=async()=>{if(appbox.childNodes.length){appbox.textContent="";return;}msg.textContent="Loading apps…";const x=await api("/api/smart/apps",{id:d.id});msg.textContent=x.ok?"":x.message;
+    (x.apps||[]).forEach(a=>{const b=el("button","btn alt",a.name);b.style.cssText="flex:1 0 30%;padding:10px 4px;font-size:14px";b.onclick=async()=>{msg.textContent="Opening "+a.name+"…";const y=await api("/api/smart/launch",{id:d.id,app:a.id});msg.textContent=y.message;};appbox.appendChild(b);});};
+   pad.appendChild(ab);pad.appendChild(appbox);
    const wig=el("button","btn alt","🧪 Wiggle test");wig.style.cssText="flex:1 0 100%;padding:10px";wig.onclick=async()=>{msg.textContent="Volume up, then back down…";const x=await api("/api/smart/wiggle",{id:d.id});msg.textContent=x.message;};pad.appendChild(wig);
    const chk=el("button","btn alt","🔎 Check connection");chk.style.cssText="flex:1 0 100%;padding:10px";chk.onclick=async()=>{msg.textContent="Checking…";const x=await api("/api/smart/check",{id:d.id});msg.textContent=x.message;};pad.appendChild(chk);}
   else{const b=el("button","btn","⚡ Turn it on");b.style.cssText="flex:1;padding:12px";b.onclick=()=>smartDo(d.id,"wake",msg);pad.appendChild(b);}

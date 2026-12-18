@@ -98,3 +98,103 @@ def test_normal_messages_still_go_to_the_ai(web, monkeypatch):
     assert "handled" not in web("/api/chat", {"text": "write me a pitch for a roofing company"})
     assert web("/api/command", {"text": "hello there"}) == {"handled": False}
     assert "handled" not in web("/api/do", {"text": "turn off the tv"})   # 'do' is never intercepted
+
+
+# ---- opening apps on the TV (documented ECP /query/apps + /launch/<id>), verified ----
+APPS = ('<apps><app id="12" type="appl">Netflix</app><app id="837" type="appl">YouTube</app>'
+        '<app id="13" type="appl">Prime Video</app><app id="195316" type="appl">YouTube TV</app>'
+        '<app id="tvinput.hdmi1" type="tvin">HDMI 1</app></apps>')
+
+
+class FakeRoku:
+    """Shows whatever app was last launched (or never changes, if stuck)."""
+
+    def __init__(self, stuck=False):
+        self.showing, self.stuck, self.calls = "Home", stuck, []
+
+    def __call__(self, method, url, timeout):
+        tail = url.split(":8060", 1)[1]
+        self.calls.append((method, tail))
+        if tail == "/query/apps":
+            return 200, APPS
+        if tail == "/query/active-app":
+            return 200, f"<active-app><app>{self.showing}</app></active-app>"
+        if tail.startswith("/launch/") and not self.stuck:
+            ids = {"12": "Netflix", "837": "YouTube", "13": "Prime Video", "195316": "YouTube TV",
+                   "tvinput.hdmi1": "HDMI 1"}
+            self.showing = ids[tail.rsplit("/", 1)[1]]
+        return 200, ""
+
+
+@pytest.mark.parametrize("msg,app", [
+    ("open netflix on the tv", "netflix"), ("watch youtube on the tv", "youtube"),
+    ("switch the tv to hdmi 1", "hdmi 1"), ("put the tv on hulu", "hulu"),
+    ("launch prime video on living room tv", "prime video"),
+])
+def test_parse_open_app(msg, app):
+    r = commands.parse(msg, [TV])
+    assert r["action"] == "launch" and r["app"] == app
+
+
+@pytest.mark.parametrize("msg", ["open netflix", "start the tv",
+                                 "open the big quarterly report on my tv screen"])
+def test_not_app_commands(msg):
+    r = commands.parse(msg, [TV])
+    assert r is None or r.get("action") != "launch"
+
+
+def test_odd_open_request_never_launches_anything():
+    roku = FakeRoku()
+    r = commands.parse("open the document on my tv screen please now", [TV])
+    out = commands.run(r, _http=roku)
+    assert "Couldn't find" in out and not any(m == "POST" for m, _ in roku.calls)
+
+
+def test_go_home_is_still_home():
+    assert commands.parse("go to home on the tv", [TV])["action"] == "home"
+
+
+def test_match_app():
+    apps = smarthome.roku_apps("192.168.1.20", _http=FakeRoku())
+    assert smarthome.match_app("youtube", apps)["id"] == "837"          # exact beats "YouTube TV"
+    assert smarthome.match_app("prime", apps)["name"] == "Prime Video"
+    assert smarthome.match_app("hdmi1", apps)["id"] == "tvinput.hdmi1"
+    assert smarthome.match_app("disney", apps) is None
+
+
+def test_launch_is_verified():
+    roku = FakeRoku()
+    out = commands.run({"device": TV, "action": "launch", "app": "netflix"}, _http=roku)
+    assert out == "📺 ✓ Living room TV is showing Netflix." and ("POST", "/launch/12") in roku.calls
+
+
+def test_launch_that_never_opens_is_not_claimed():
+    r = smarthome.roku_launch(TV, {"id": "12", "name": "Netflix"}, _http=FakeRoku(stuck=True),
+                              _sleep=lambda s: None)
+    assert r["ok"] and not r["verified"] and "still shows Home" in r["message"]
+
+
+def test_launch_refuses_odd_ids_and_public_hosts():
+    assert not smarthome.roku_launch(TV, {"id": "12/../x", "name": "x"}, _http=FakeRoku())["ok"]
+    assert not smarthome.roku_launch(dict(TV, host="8.8.8.8"), {"id": "12", "name": "Netflix"},
+                                     _http=FakeRoku())["ok"]
+
+
+def test_unknown_app_lists_whats_installed():
+    out = commands.run({"device": TV, "action": "launch", "app": "disney"}, _http=FakeRoku())
+    assert "Couldn't find “disney”" in out and "Netflix" in out
+
+
+def test_apps_routes(web, monkeypatch):
+    did = web("/api/smart/add", {"name": "Living room TV", "protocol": "roku",
+                                 "host": "192.168.1.20"})["device"]["id"]
+    roku = FakeRoku()
+    monkeypatch.setattr(smarthome, "_default_http", roku)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    apps = web("/api/smart/apps", {"id": did})["apps"]
+    assert [a["name"] for a in apps][:2] == ["Netflix", "YouTube"]
+    r = web("/api/smart/launch", {"id": did, "app": "837"})
+    assert r["verified"] and roku.showing == "YouTube"
+    assert web("/api/smart/launch", {"id": did, "app": "999"})["ok"] is False
+    r = web("/api/chat", {"text": "open netflix on the tv"})
+    assert r["handled"] and roku.showing == "Netflix"

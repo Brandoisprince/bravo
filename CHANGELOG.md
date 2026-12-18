@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 73 — Open apps on the TV
+"open Netflix on the TV", "watch YouTube on the TV", "switch the TV to HDMI 1" in Chat — or tap
+📱 Apps on the TV remote for one-tap buttons for every installed app. BRAVO checks the TV really
+switched before saying ✓.
+
 ## 72 — Talk to your TV in chat
 Type "pause the TV", "TV volume up 3", "turn off the TV" or "what's on the TV?" in Chat and it just
 happens — no AI in between, so it's instant, works even without a brain set up, and nothing the AI
