@@ -1,6 +1,6 @@
 {
-  "build": 85,
-  "installer": "BRAVO-install-85.py",
-  "sha256": "bed377a89c1f0c95e933bd522699cbeeb54c3b2f42442a185fc7f51e37bfafb4",
-  "notes": "Leads: delete now asks first, a back button undoes a stage, and you can mark a lead lost."
+  "build": 86,
+  "installer": "BRAVO-install-86.py",
+  "sha256": "690fab6aea526d24bb638926da0f92a03cd25f961a18ee1efba8bd7f2338afb4",
+  "notes": "To-do: ticked tasks stay crossed out for a day so you can untick; delete asks first; do-all twice no longer doubles the work."
 }
