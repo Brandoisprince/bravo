@@ -48,11 +48,11 @@ def _run(args: list[str], run: Runner = subprocess.run, timeout: float = 20) -> 
         return 1, f"{type(e).__name__}: {e}"
 
 
-def status(run: Runner = subprocess.run) -> dict[str, Any]:
+def status(run: Runner = subprocess.run, timeout: float = 20) -> dict[str, Any]:
     st: dict[str, Any] = {"installed": bool(exe()), "running": False, "ip": "", "dns": "", "serving": False}
     if not st["installed"]:
         return st
-    code, out = _run(["status", "--json"], run)
+    code, out = _run(["status", "--json"], run, timeout=timeout)
     try:
         d = json.loads(out)
     except json.JSONDecodeError:
@@ -61,7 +61,7 @@ def status(run: Runner = subprocess.run) -> dict[str, Any]:
     st["running"] = d.get("BackendState") == "Running"
     st["ip"] = next((ip for ip in me.get("TailscaleIPs") or [] if ip.count(".") == 3), "")
     st["dns"] = (me.get("DNSName") or "").rstrip(".")
-    code, out = _run(["serve", "status", "--json"], run)
+    code, out = _run(["serve", "status", "--json"], run, timeout=timeout)
     try:
         sv = json.loads(out or "{}")
         st["serving"] = bool(sv.get("Web") or sv.get("TCP"))

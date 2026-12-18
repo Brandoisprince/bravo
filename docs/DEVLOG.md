@@ -815,3 +815,9 @@ as "lesson" memories so the agents learn from them.
 - Background threads iterated self.jobs.values() while the HTTP threads inserted → possible
   "dictionary changed size during iteration" (Updates idle check, scheduler, mind, /api/state).
   All iterations now snapshot with list(). Tests: test_jobs_memory.py +2 (prune, concurrent).
+
+## Build 98: /connect can't hang on a slow Tailscale
+- Probe: Store under 24 concurrent writer threads — 0 errors, 0.7 s (no change needed).
+- _away_html called tailnet.status() (2 subprocess calls × 20 s timeout) on every /connect render.
+  tailnet.status(timeout=) added; web._quick_tailnet_status(): 3 s timeout, 20 s cache, cleared
+  after /securelink. Test +1.

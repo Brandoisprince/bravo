@@ -161,3 +161,13 @@ def test_secure_link_button(web, settings, store, monkeypatch):
         BASE[0] + "/securelink", data=("k=" + w.get_token(settings)).encode()), timeout=5).read().decode()
     assert calls and '<a href="https://login.tailscale.com/f/serve?node=x"' in good
     assert any(a["event"] == "tailnet.secure_on" for a in store.audit_log())
+
+
+def test_tailscale_status_is_quick_and_cached(monkeypatch):
+    from bravo import tailnet, web as w
+    calls = []
+    monkeypatch.setattr(tailnet, "status", lambda timeout=20: calls.append(timeout) or {"installed": False})
+    w._TS_CACHE.update(at=0.0, st=None)
+    w._quick_tailnet_status(); w._quick_tailnet_status()
+    assert calls == [3]  # short timeout, and the second call came from the cache
+    w._TS_CACHE.update(at=0.0, st=None)

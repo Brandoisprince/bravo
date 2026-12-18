@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 98 — The PC's QR page never hangs on Tailscale
+The BRAVO page on the PC (with the QR codes) asks Tailscale how it's doing; if Tailscale was slow
+that could take up to 40 seconds and look broken. Now it waits at most 3 seconds and remembers
+the answer briefly.
+
 ## 97 — Steadier when left running for weeks
 BRAVO kept every finished chat/command/task in memory forever, so an always-on PC slowly used
 more and more memory; and some background parts could trip over the list while it was changing.

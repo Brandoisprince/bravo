@@ -155,6 +155,20 @@ def _reach_html() -> str:
             f"<ol>{probs}{tips}</ol></div>")
 
 
+_TS_CACHE: dict = {"at": 0.0, "st": None}
+
+
+def _quick_tailnet_status() -> dict:
+    """Tailscale status for the PC page: short timeout, cached 20 s — a slow Tailscale must never
+    make the QR page hang (it used to wait up to 2 × 20 s)."""
+    from . import tailnet
+    if _TS_CACHE["st"] is not None and time.time() - _TS_CACHE["at"] < 20:
+        return _TS_CACHE["st"]
+    st = tailnet.status(timeout=3)
+    _TS_CACHE.update(at=time.time(), st=st)
+    return st
+
+
 def _away_html(phone_url: str, _status: Callable | None = None) -> str:
     """Away from home: set up Tailscale right here on the PC (the phone can't reach BRAVO yet)."""
     import html
@@ -163,7 +177,7 @@ def _away_html(phone_url: str, _status: Callable | None = None) -> str:
     try:
         u = urllib.parse.urlparse(phone_url)
         port, key = u.port or 8765, urllib.parse.parse_qs(u.fragment).get("key", [""])[0]
-        st = (_status or tailnet.status)()
+        st = (_status or _quick_tailnet_status)()
     except Exception:  # noqa: BLE001
         return ""
     box = ("<div style='text-align:left;max-width:640px;margin:30px auto;background:#0f2a1a;"
@@ -1027,6 +1041,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             import html as _h
             try:
                 out = tailnet.secure_link_on(self.server.server_address[1])
+                _TS_CACHE["st"] = None  # show the new secure-link QR right away
             except Exception as e:  # noqa: BLE001
                 out = f"Couldn't turn on the secure link: {type(e).__name__}"
             Store(settings.db_path).audit(None, "owner", "tailnet.secure_on", out[:120])
