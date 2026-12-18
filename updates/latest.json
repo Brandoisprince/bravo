@@ -1,6 +1,6 @@
 {
-  "build": 77,
-  "installer": "BRAVO-install-77.py",
-  "sha256": "e9d70aed608d4c6c0c168434173e000a8b59164ff067636370ef657a86ffcc9c",
-  "notes": "Fixed: turn off the TV in 5 minutes no longer turns it off right away. Also: turn the TV back on, put Netflix on the TV."
+  "build": 78,
+  "installer": "BRAVO-install-78.py",
+  "sha256": "88b86ff55ca6d5ccb913530a0f94bc6451737b0f831e8a180768085cf48077cd",
+  "notes": "A link that doesn't break: BRAVO now also answers at bravo.local on your home Wi-Fi. The PC page shows a new QR code for the home-screen icon."
 }
