@@ -1,6 +1,6 @@
 {
-  "build": 88,
-  "installer": "BRAVO-install-88.py",
-  "sha256": "720cb53a899fb81cf220eb60fb6324e68e20e0ca46dd75099f878f681dd53551",
-  "notes": "The PC now says the date naturally: Friday, December 18th."
+  "build": 89,
+  "installer": "BRAVO-install-89.py",
+  "sha256": "ffe4ab874ff9d71f58cbf7f2908590cc840d8b90687c13ab056228c4e671c84e",
+  "notes": "The TV keeps working when the router changes its address: BRAVO finds the same TV again and updates it."
 }
