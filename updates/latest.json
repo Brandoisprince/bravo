@@ -1,6 +1,6 @@
 {
-  "build": 86,
-  "installer": "BRAVO-install-86.py",
-  "sha256": "690fab6aea526d24bb638926da0f92a03cd25f961a18ee1efba8bd7f2338afb4",
-  "notes": "To-do: ticked tasks stay crossed out for a day so you can untick; delete asks first; do-all twice no longer doubles the work."
+  "build": 87,
+  "installer": "BRAVO-install-87.py",
+  "sha256": "338cfe36fac53388e2c14ccb45be00bc23d3b6a27d162208641f0ac7aad98105",
+  "notes": "Estimates and invoices print clean: headings, bold, lists and price tables instead of raw symbols."
 }
