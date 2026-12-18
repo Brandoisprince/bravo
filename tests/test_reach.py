@@ -2,6 +2,7 @@
 import http.client
 
 from bravo import reach
+from tests.test_web import web  # noqa: F401  (live-server fixture)
 
 PROFILE = """
 Name            : HomeWiFi-5G
@@ -103,3 +104,26 @@ def test_away_from_home_box_on_pc_page():
     assert "https://pc.tail1.ts.net/?k=abc123" in secure
     assert web._away_html(url, _status=lambda: 1 / 0) == ""
     assert "funnel" not in ready
+
+
+def test_pc_only_pages_refuse_proxied_requests(web):
+    """Tailscale's secure link connects from 127.0.0.1 too — it must not count as 'this PC'."""
+    import urllib.error
+    import urllib.request
+    from tests.test_web import BASE
+    ok = urllib.request.urlopen(BASE[0] + "/connect", timeout=5)
+    assert ok.status == 200 and b"key=" in ok.read()
+    for h in ("X-Forwarded-For", "Tailscale-User-Login", "Forwarded"):
+        req = urllib.request.Request(BASE[0] + "/connect", headers={h: "100.64.0.9"})
+        try:
+            urllib.request.urlopen(req, timeout=5)
+            raise AssertionError("proxied /connect was served")
+        except urllib.error.HTTPError as e:
+            assert e.code == 403
+    req = urllib.request.Request(BASE[0] + "/setkey", data=b"k=x&api_key=sk-ant-x",
+                                 headers={"X-Forwarded-For": "100.64.0.9"})
+    try:
+        urllib.request.urlopen(req, timeout=5)
+        raise AssertionError("proxied /setkey accepted")
+    except urllib.error.HTTPError as e:
+        assert e.code == 403

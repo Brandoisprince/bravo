@@ -706,3 +706,11 @@ as "lesson" memories so the agents learn from them.
   Safari's localStorage, so the icon asked for the key. Location now = http://<validated host>:8765
   + request path (must start with "/", control chars stripped, ≤2048). http.server already collapses
   a leading "//", so the redirect can't leave the host. Test updated (+query kept, same-host check).
+
+## Build 83: "this PC only" checks ignore proxied loopback requests
+- tailscale serve (the Secure link) proxies phone requests to 127.0.0.1:8765, so /connect (shows
+  the key), /setkey and /api/shutdown would have treated tailnet devices as "this computer".
+  New Handler._from_this_pc(): loopback AND none of PROXY_HEADERS (X-Forwarded-For, Forwarded,
+  X-Real-IP, Tailscale-User-Login/Name, X-Forwarded-Host/Proto). All 3 sites switched.
+  private_channel() unchanged (tailnet is encrypted; recovery codes may travel it by design).
+- Test +1 (live server: plain /connect 200; with each proxy header 403; proxied /setkey 403).

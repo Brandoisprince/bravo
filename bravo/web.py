@@ -46,6 +46,10 @@ def get_token(settings: Settings) -> str:
     return f.read_text(encoding="utf-8").strip()
 
 
+PROXY_HEADERS = ("X-Forwarded-For", "Forwarded", "X-Real-IP", "Tailscale-User-Login",
+                 "Tailscale-User-Name", "X-Forwarded-Host", "X-Forwarded-Proto")
+
+
 def private_channel(addr: str) -> bool:
     """True for this PC itself or a Tailscale device (encrypted). Recovery codes only travel these ways."""
     import ipaddress
@@ -847,7 +851,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/icon.png":  # home-screen icon (no key needed: it's just a picture)
                 return self._send(200, icon_png(), "image/png")
             if path == "/connect":  # contains the key: this computer only
-                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                if not self._from_this_pc():
                     return self._send(403, b"open /connect on the computer running BRAVO", "text/plain")
                 return self._send(200, self._connect().encode(), "text/html; charset=utf-8")
             if not path.startswith("/api/") or not self._authed():
@@ -983,7 +987,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
         def _setkey(self) -> None:
             """Save the API key from the form on /connect (this computer only)."""
             from urllib.parse import parse_qs
-            if self.client_address[0] not in ("127.0.0.1", "::1"):
+            if not self._from_this_pc():
                 return self._send(403, b"forbidden", "text/plain")
             n = int(self.headers.get("Content-Length") or 0)
             form = parse_qs(self.rfile.read(min(n, MAX_BODY)).decode("utf-8", "replace"))
@@ -1026,6 +1030,13 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 for line in r:  # stream through, line by line (pull progress, streamed replies)
                     self.wfile.write(line)
                     self.wfile.flush()
+
+        def _from_this_pc(self) -> bool:
+            """Really typed on this computer. Tailscale's secure link (tailscale serve) and any other
+            local proxy also connect from 127.0.0.1 but add forwarding headers — those are remote."""
+            if self.client_address[0] not in ("127.0.0.1", "::1"):
+                return False
+            return not any(self.headers.get(h) for h in PROXY_HEADERS)
 
         def _private_channel(self) -> bool:
             return private_channel(self.client_address[0])
@@ -1573,7 +1584,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 n = jobs.stop(int(jid) if jid else None)
                 return self._json({"message": f"Stopped {n} job{'s' * (n != 1)}." if n else "Nothing was running."})
             if path == "/api/shutdown":
-                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                if not self._from_this_pc():
                     return self._json({"error": "only from this computer"}, 403)
                 self._json({"message": "BRAVO is stopping."})
                 threading.Thread(target=self.server.shutdown, daemon=True).start()
