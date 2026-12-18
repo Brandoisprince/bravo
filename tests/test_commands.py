@@ -84,7 +84,8 @@ def test_chat_route_runs_tv_command_without_the_ai(web, store, monkeypatch):
     calls = []
     monkeypatch.setattr(smarthome, "_default_http", _http(calls))
     r = web("/api/chat", {"text": "TV volume up 2"})
-    assert r["handled"] and calls == [("POST", "VolumeUp")] * 2
+    assert r["handled"] and [c for c in calls if c[0] == "POST"] == [("POST", "VolumeUp")] * 2
+    assert all(c[0] == "GET" for c in calls if c[0] != "POST")  # only a read-only "are you there?" first
     job = web(f"/api/job/{r['job']}")
     assert job["status"] == "done" and "volume up ×2" in job["result"]
     hist = store.chat_history(5)

@@ -750,3 +750,14 @@ as "lesson" memories so the agents learn from them.
 - morning.compose used strftime('%A %d %B') → "08" read as "zero eight" by some voices, and
   localized names on non-English Windows. spoken_date(): fixed English names + US ordinal
   ("Tuesday, December 8th"). Test +1 (ordinals incl. 11–13th).
+
+## Build 89: Roku self-heal when DHCP moves the TV
+- roku_info gains serial (documented device-info serial-number); find_rokus carries it; add saves
+  it (best-effort device-info at add time); ensure_reachable() learns it on first contact.
+- ensure_reachable(store, dev): read-only device-info GET; on failure relocate(): SSDP find
+  (2 s), match by serial, or — no serial — only if exactly one Roku is registered AND exactly one
+  answers; new host must pass is_home_address; registry updated; note appended to the reply.
+  Wired before /api/smart/{do,wiggle,apps,launch} and the chat TV router. Never raises/sends.
+- Tests: test_roku_relocate.py +6 (learn serial, moved by serial, different TV never adopted,
+  ambiguous no-serial refused, non-home address refused, search failure). Two tests updated for the
+  extra read-only GET / serial field. Not verified on a real Roku or router.

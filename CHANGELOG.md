@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 89 — The TV keeps working when its address changes
+Your router can give the TV a new address (it happened to the PC's link too) — then every TV
+command failed with "Couldn't reach". Now BRAVO notices, finds the same TV again on your Wi-Fi
+(by its serial number), saves the new address and carries on. It never switches to a different TV.
+
 ## 88 — The PC says the date properly
 The morning brief now says "Friday, December 18th" instead of "Friday 18 December" (which some
 PC voices read as "zero eight" on single-digit days).

@@ -104,7 +104,7 @@ def test_roku_info_parses_device_info():
     xml = ("<device-info><friendly-device-name>Living Room</friendly-device-name>"
            "<model-name>TCL 55S</model-name><power-mode>PowerOn</power-mode></device-info>")
     info = smarthome.roku_info("192.168.1.20", _http=lambda m, u, t: (200, xml))
-    assert info == {"name": "Living Room", "model": "TCL 55S", "power": "PowerOn"}
+    assert info == {"name": "Living Room", "model": "TCL 55S", "power": "PowerOn", "serial": ""}
 
 
 # ---- the registry ----

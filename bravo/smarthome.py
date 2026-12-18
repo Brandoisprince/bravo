@@ -115,7 +115,7 @@ def roku_info(host: str, _http: Http | None = None) -> dict:
         return (el.text or "").strip() if el is not None else ""
 
     return {"name": g("friendly-device-name") or g("user-device-name") or g("model-name"),
-            "model": g("model-name"), "power": g("power-mode")}
+            "model": g("model-name"), "power": g("power-mode"), "serial": g("serial-number")}
 
 
 # ---------- the registry (the owner's own devices) ----------
@@ -131,7 +131,8 @@ def _save(store: Any, devs: list[dict]) -> None:
     store.set_setting(_SETTING, json.dumps(devs))
 
 
-def add_device(store: Any, name: str, protocol: str, host: str = "", mac: str = "") -> dict:
+def add_device(store: Any, name: str, protocol: str, host: str = "", mac: str = "",
+               serial: str = "") -> dict:
     name = (name or "").strip()[:60]
     if not name:
         raise ValueError("Give the device a name, like 'Living room TV'.")
@@ -143,6 +144,8 @@ def add_device(store: Any, name: str, protocol: str, host: str = "", mac: str = 
             raise ValueError("Use the TV's home-network address (like 192.168.1.20) — "
                              "BRAVO only controls devices on your own network.")
         dev["host"] = host.strip()
+        if serial:
+            dev["serial"] = re.sub(r"[^A-Za-z0-9]", "", serial)[:40]
     if protocol == "wol":
         dev["mac"] = normalize_mac(mac)
     devs = list_devices(store)
@@ -150,6 +153,55 @@ def add_device(store: Any, name: str, protocol: str, host: str = "", mac: str = 
     devs.append(dev)
     _save(store, devs)
     return dev
+
+
+def _update_device(store: Any, dev: dict) -> None:
+    _save(store, [dev if d.get("id") == dev.get("id") else d for d in list_devices(store)])
+
+
+def relocate(store: Any, dev: dict, _find: Callable[..., dict] | None = None) -> dict | None:
+    """The TV moved to a new address (the router hands out new numbers). Find the SAME TV again
+    — by serial number, or if it's the only Roku you have and the only one on the Wi-Fi — save
+    its new address and return the updated device. None if it can't be identified for sure."""
+    if dev.get("protocol") != "roku":
+        return None
+    found = (_find or find_rokus)(wait=2.0).get("rokus") or []
+    match = None
+    if dev.get("serial"):
+        match = next((r for r in found if r.get("serial") == dev["serial"]), None)
+    elif len(found) == 1 and sum(d.get("protocol") == "roku" for d in list_devices(store)) == 1:
+        match = found[0]
+    if not match or not is_home_address(match.get("host", "")):
+        return None
+    new = dict(dev, host=match["host"])
+    if match.get("serial"):
+        new["serial"] = match["serial"]
+    if new != dev:
+        _update_device(store, new)
+    return new
+
+
+def ensure_reachable(store: Any, dev: dict, _http: Http | None = None,
+                     _find: Callable[..., dict] | None = None) -> tuple[dict, str]:
+    """(device, note). Read-only check that the TV answers at its saved address; if not, try to
+    find it at a new one (relocate). Never raises; never sends a command."""
+    if dev.get("protocol") != "roku":
+        return dev, ""
+    try:
+        info = roku_info(dev.get("host", ""), _http=_http)
+        if info.get("serial") and not dev.get("serial"):  # learn the serial for next time
+            dev = dict(dev, serial=info["serial"])
+            _update_device(store, dev)
+        return dev, ""
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        new = relocate(store, dev, _find=_find)
+    except Exception:  # noqa: BLE001
+        new = None
+    if new and new.get("host") != dev.get("host"):
+        return new, f" (Your TV had moved to {new['host']} — found it and updated it.)"
+    return dev, ""
 
 
 def remove_device(store: Any, did: int) -> None:
@@ -245,9 +297,9 @@ def find_rokus(_sock: Callable[[], Any] | None = None, _http: Http | None = None
         try:
             info = roku_info(h, _http=_http)
         except Exception:  # noqa: BLE001 — still list it; the name is just unknown
-            info = {"name": "", "model": "", "power": ""}
+            info = {"name": "", "model": "", "power": "", "serial": ""}
         rokus.append({"host": h, "name": info["name"] or "Roku", "model": info["model"],
-                      "power": info["power"]})
+                      "power": info["power"], "serial": info.get("serial", "")})
     return {"ok": True, "rokus": rokus}
 
 

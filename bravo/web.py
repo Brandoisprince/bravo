@@ -1112,7 +1112,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
                 cmd = commands.parse(text, smarthome.list_devices(store)) if path != "/api/do" else None
                 if cmd:
-                    reply = commands.run(cmd)
+                    note = ""
+                    if cmd.get("device"):
+                        cmd["device"], note = smarthome.ensure_reachable(store, cmd["device"])
+                    reply = commands.run(cmd) + note
                     store.chat_append("user", text)
                     store.chat_append("assistant", reply)
                     store.audit(None, "owner", "chat.device",
@@ -1312,9 +1315,16 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 from . import smarthome
                 if path == "/api/smart/add":
                     try:
+                        serial = ""
+                        if data.get("protocol") == "roku" and smarthome.is_home_address(str(data.get("host", ""))):
+                            try:  # remember which TV this is, so it can be found again if its address changes
+                                serial = smarthome.roku_info(str(data.get("host"))).get("serial", "")
+                            except Exception:  # noqa: BLE001
+                                serial = ""
                         dev = smarthome.add_device(store, str(data.get("name", "")),
                                                    str(data.get("protocol", "")),
-                                                   str(data.get("host", "")), str(data.get("mac", "")))
+                                                   str(data.get("host", "")), str(data.get("mac", "")),
+                                                   serial=serial)
                     except ValueError as e:
                         return self._json({"ok": False, "message": str(e)})
                     store.audit(None, "owner", "smart.add", f"{dev['name']} ({dev['protocol']})")
@@ -1348,6 +1358,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if path in ("/api/smart/apps", "/api/smart/launch"):  # apps on the TV (documented ECP)
                     if dev.get("protocol") != "roku":
                         return self._json({"ok": False, "message": "Apps are for TVs."})
+                    dev, note = smarthome.ensure_reachable(store, dev)
                     try:
                         apps = smarthome.roku_apps(dev["host"])
                     except Exception as e:  # noqa: BLE001
@@ -1359,16 +1370,21 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     if not app:
                         return self._json({"ok": False, "message": "That app isn't on this TV."})
                     store.audit(None, "owner", "smart.launch", f"{dev['name']}: {app['name']}")
-                    return self._json(smarthome.roku_launch(dev, app))
+                    r = smarthome.roku_launch(dev, app)
+                    return self._json(dict(r, message=r.get("message", "") + note))
                 if path == "/api/smart/wiggle":  # real control test that leaves nothing changed
                     if dev.get("protocol") != "roku":
                         return self._json({"ok": False, "message": "The wiggle test is for TVs."})
                     store.audit(None, "owner", "smart.wiggle", dev["name"])
-                    return self._json(smarthome.roku_wiggle(dev))
+                    dev, note = smarthome.ensure_reachable(store, dev)
+                    r = smarthome.roku_wiggle(dev)
+                    return self._json(dict(r, message=r.get("message", "") + note))
                 if path == "/api/smart/do":
                     action = str(data.get("action", ""))
                     store.audit(None, "owner", "smart.do", f"{dev['name']}: {action}")
-                    return self._json(smarthome.control(dev, action))
+                    dev, note = smarthome.ensure_reachable(store, dev)
+                    r = smarthome.control(dev, action)
+                    return self._json(dict(r, message=r.get("message", "") + note))
                 return self._json({"error": "not found"}, 404)
             if path.startswith("/api/lead"):  # sales pipeline: businesses the owner wants to pitch
                 from . import earn
