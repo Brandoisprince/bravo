@@ -1,6 +1,6 @@
 {
-  "build": 98,
-  "installer": "BRAVO-install-98.py",
-  "sha256": "83ae01d14062ce8d22d74bf718b12fbcd40560c4ba83b0003bb3a596826e4fe8",
-  "notes": "The PC's QR page can't hang on a slow Tailscale anymore (3-second limit)."
+  "build": 99,
+  "installer": "BRAVO-install-99.py",
+  "sha256": "19ab62a0dec0f4ab27155563995a536969e76b691c09fe1517dd4b8a951de180",
+  "notes": "The QR code on the PC now always shows the PC's current address, even if Wi-Fi came up late or the router changed it."
 }
