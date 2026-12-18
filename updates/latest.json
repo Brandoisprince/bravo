@@ -1,6 +1,6 @@
 {
-  "build": 72,
-  "installer": "BRAVO-install-72.py",
-  "sha256": "f015cb9a6182a08a7565f09ae98897d5e1c0896711768fb21713ddefcb1ec761",
-  "notes": "Build 72: \ud83d\udcfa Talk to your TV in chat \u2014 type 'pause the TV', 'TV volume up 3', 'turn off the TV' or 'what's on the TV?' and it just happens. Instant, works without a brain set up."
+  "build": 73,
+  "installer": "BRAVO-install-73.py",
+  "sha256": "2211fcd9934aeeed599feb80bfb9d0d163426da8c4c307104b03ed1f12f64a83",
+  "notes": "Build 73: \ud83d\udcfa Open apps on the TV \u2014 type 'open Netflix on the TV' or 'switch the TV to HDMI 1', or tap \ud83d\udcf1 Apps on the remote. BRAVO checks the TV really switched."
 }
