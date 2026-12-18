@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 72 — Talk to your TV in chat
+Type "pause the TV", "TV volume up 3", "turn off the TV" or "what's on the TV?" in Chat and it just
+happens — no AI in between, so it's instant, works even without a brain set up, and nothing the AI
+reads can ever touch your devices. Longer or unclear messages go to BRAVO as normal.
+
 ## 71 — BRAVO tests your devices itself (Roku + PlayStation)
 "🧪 Test all my devices" on the PC tab checks every device: is your Roku answering, is it on, what's
 it showing, is there a Roku you haven't added, is your PlayStation on or resting and what's

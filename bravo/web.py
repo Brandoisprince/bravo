@@ -445,6 +445,14 @@ class Jobs:
         self.q.put(jid)
         return jid
 
+    def add_done(self, kind: str, text: str, result: str) -> int:
+        """Record work that finished instantly (e.g. a TV command) as a done job the page can show."""
+        jid = next(self.ids)
+        self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "done", "log": [],
+                          "result": result, "error": None, "created": time.time(), "notify": False,
+                          "todo": None, "ready": None, "save": None}
+        return jid
+
     def _save_document(self, job: dict) -> None:
         """If this job should be kept (e.g. an estimate), write it to the owner's Documents folder."""
         if not job.get("save") or job.get("status") != "done" or not job.get("result"):
@@ -981,10 +989,23 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"error": str(e)}, 400)
             path = self.path.split("?", 1)[0]
             store = Store(settings.db_path)
-            if path in ("/api/chat", "/api/do"):
+            if path in ("/api/chat", "/api/do", "/api/command"):
                 text = str(data.get("text", "")).strip()
                 if not text:
                     return self._json({"error": "empty message"}, 400)
+                # A short, clear TV command in the owner's own words runs directly — no AI in the
+                # loop, so nothing the AI reads can trigger a device. Everything else: the AI.
+                from . import commands, smarthome
+                cmd = commands.parse(text, smarthome.list_devices(store)) if path != "/api/do" else None
+                if cmd:
+                    reply = commands.run(cmd)
+                    store.chat_append("user", text)
+                    store.chat_append("assistant", reply)
+                    store.audit(None, "owner", "chat.device",
+                                f"{text[:80]} -> {cmd.get('action', 'ask')}")
+                    return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
+                if path == "/api/command":
+                    return self._json({"handled": False})
                 return self._json({"job": jobs.submit("chat" if path == "/api/chat" else "do", text)})
             if path == "/api/key":  # paste a key from the phone (needs the phone's BRAVO link)
                 key = "".join(str(data.get("key", "")).split())
@@ -1776,6 +1797,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div id="devlist" style="margin-top:10px"></div></div>
 <div class="card" id="smartcard"><b>📺 My devices</b>
 <p class="meta">Control your own TV and smart gear from your phone. You add each device; BRAVO only talks to devices on your home network, through their own remote-control feature.</p>
+<p class="meta">Tip: in Chat you can just type <i>pause the TV</i>, <i>TV volume up 3</i>, <i>turn off the TV</i> or <i>what's on the TV?</i></p>
 <button class="btn" onclick="smartFind()" style="width:100%;padding:14px;margin-bottom:6px">🔎 Find my Roku automatically</button>
 <button class="btn alt" onclick="devTest()" style="width:100%;padding:12px;margin-bottom:6px">🧪 Test all my devices</button>
 <div id="devtest" style="margin-bottom:10px"></div>
@@ -2272,7 +2294,7 @@ async function copyCode(){const t=$("mycode");try{await navigator.clipboard.writ
 async function remoteBrain(off){$("remotemsg").textContent=off?"Switching back…":"Connecting to that PC's brain…";
  const r=await api("/api/brain/remote",off?{off:true}:{code:$("remotecode").value});$("remotemsg").textContent=r.message;if(r.message.startsWith("✓"))$("remotecode").value="";refresh();}
 async function send(kind){const t=$("box").value.trim();if(!t)return;
- if(noBrain){openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}$("box").value="";
+ if(noBrain){const c=await api("/api/command",{text:t});if(c.handled){$("box").value="";pending=c.job;lastJob=null;refresh();return;}openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}$("box").value="";
  const r=await api(kind=="do"?"/api/do":kind=="council"?"/api/council":"/api/chat",{text:t});pending=r.job;lastJob=null;refresh();}
 $("box").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send("chat");}});
 if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,1200);setInterval(checkUpdate,5000);checkUpdate();

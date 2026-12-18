@@ -1,0 +1,122 @@
+"""Device commands typed in chat — "pause the TV", "TV volume up 3", "what's on the TV?".
+
+OMNILINK command router (step 1). Deliberately NO AI in this path:
+  * a fixed parser reads only the owner's own typed message, so nothing the AI reads (web pages,
+    emails, files) can ever trigger a device;
+  * it only fires on SHORT messages that clearly name the TV and one action — anything longer or
+    ambiguous returns None and goes to the AI as a normal chat message;
+  * it works even when no AI brain is set up.
+Execution reuses smarthome.control (home-network guard, documented Roku ECP) and is audited.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from . import smarthome
+
+MAX_WORDS = 9
+MAX_REPEAT = 10
+_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+        "nine": 9, "ten": 10, "a couple": 2, "couple": 2, "a few": 3, "few": 3}
+_GENERIC = ("tv", "television", "roku", "telly")
+
+# (action, pattern) — checked on the cleaned message; exactly one action must match.
+_ACTIONS = [
+    ("status", r"\bwhat(?:'?s| is) (?:on|playing)\b|\bstatus\b|\bis (?:the )?\w* ?on\b\??$"),
+    ("volume_up", r"\bvolume up\b|\bturn (?:it |the volume )?up\b|\bup the volume\b|\blouder\b|\bvol up\b"),
+    ("volume_down", r"\bvolume down\b|\bturn (?:it |the volume )?down\b|\bquieter\b|\bsofter\b|\bvol down\b"),
+    ("mute", r"\b(?:un)?mute\b"),
+    ("play", r"\bpause\b|\bplay\b|\bresume\b|\bunpause\b"),
+    ("home", r"\bhome\b|\bhome screen\b"),
+    ("back", r"\bgo back\b|\bback\b"),
+    ("power_on", r"\b(?:turn|switch|power) (?:\w+ ){0,2}on\b|\bon$"),
+    ("power_off", r"\b(?:turn|switch|power) (?:\w+ ){0,2}off\b|\boff$"),
+]
+
+
+def _clean(text: str) -> str:
+    t = (text or "").lower().replace("’", "'")
+    t = re.sub(r"^(?:hey |ok |okay )?bravo[,:]?\s*", "", t.strip())
+    t = re.sub(r"\b(?:please|pls|can you|could you|now)\b", " ", t)
+    t = re.sub(r"[^\w' ]", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _pick_device(t: str, tvs: list[dict]) -> tuple[dict | None, bool]:
+    """(device, mentioned): the TV the message refers to. A device's own name wins."""
+    for d in sorted(tvs, key=lambda d: -len(d.get("name", ""))):
+        nm = _clean(d.get("name", ""))
+        if nm and re.search(rf"\b{re.escape(nm)}\b", t):
+            return d, True
+    mentioned = any(re.search(rf"\b{w}\b", t) for w in _GENERIC)
+    if not mentioned:
+        return None, False
+    return (tvs[0] if len(tvs) == 1 else None), True
+
+
+def _repeat(t: str) -> int:
+    m = re.search(r"\b(\d{1,2})\b", t)
+    if m:
+        return max(1, min(MAX_REPEAT, int(m.group(1))))
+    for w, n in _NUM.items():
+        if re.search(rf"\b{w}\b", t):
+            return n
+    return 1
+
+
+def parse(text: str, devices: list[dict]) -> dict | None:
+    """{'device', 'action', 'repeat'} / {'ask': '...'} for a clear TV command; None otherwise."""
+    t = _clean(text)
+    if not t or len(t.split()) > MAX_WORDS:
+        return None
+    tvs = [d for d in devices if d.get("protocol") == "roku"]
+    dev, mentioned = _pick_device(t, tvs)
+    if not mentioned:
+        return None
+    hits = [a for a, pat in _ACTIONS if re.search(pat, t)]
+    if "status" in hits:
+        hits = ["status"]                       # "is the TV on?" is a question, not "turn on"
+    if len(hits) != 1:
+        return None                              # nothing clear → let the AI handle it
+    if not tvs:
+        return {"ask": "You haven't added a TV yet. PC tab → 🔎 Find my Roku automatically → ＋ Add."}
+    if dev is None:
+        names = " or ".join(f"“{d['name']}”" for d in tvs)
+        return {"ask": f"Which TV — {names}? Say its name, e.g. “{tvs[0]['name']} volume up”."}
+    action = hits[0]
+    rep = _repeat(t) if action in ("volume_up", "volume_down") else 1
+    return {"device": dev, "action": action, "repeat": rep}
+
+
+_SAID = {"power_on": "turned on", "power_off": "turned off", "home": "went to the home screen",
+         "back": "went back", "play": "play/pause pressed", "mute": "mute toggled",
+         "volume_up": "volume up", "volume_down": "volume down"}
+
+
+def run(cmd: dict, _http: Any = None) -> str:
+    """Carry out a parsed command and say plainly what happened. Never raises."""
+    if "ask" in cmd:
+        return cmd["ask"]
+    dev, action = cmd["device"], cmd["action"]
+    name, host = dev.get("name", "TV"), dev.get("host", "")
+    if action == "status":
+        try:
+            info = smarthome.roku_info(host, _http=_http)
+        except Exception as e:  # noqa: BLE001
+            return f"📺 {name} isn't answering ({type(e).__name__}). Is it plugged in and on the Wi-Fi?"
+        if info.get("power") != "PowerOn":
+            return f"📺 {name} is in standby (screen off)."
+        try:
+            app = smarthome.roku_active_app(host, _http=_http)
+        except Exception:  # noqa: BLE001
+            app = ""
+        return f"📺 {name} is on" + (f", showing {app}." if app else ".")
+    done = 0
+    for _ in range(cmd.get("repeat", 1)):
+        r = smarthome.control(dev, action, _http=_http)
+        if not r["ok"]:
+            return f"📺 {name}: {r['message']}" + (f" ({done} sent before that.)" if done else "")
+        done += 1
+    times = f" ×{done}" if done > 1 else ""
+    return f"📺 {name}: {_SAID.get(action, action)}{times}. ✓"

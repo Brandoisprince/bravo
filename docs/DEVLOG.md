@@ -579,3 +579,22 @@ as "lesson" memories so the agents learn from them.
 - test_devicecheck (9, simulated network; asserts the self-test sends only GETs). Real broadcast
   path run once on the build box: {'ok': True, 'consoles': []}. Suite 272 green. Not verified
   against a real Roku or PS5.
+
+## Build 72: OMNILINK command router — TV commands typed in chat (no AI in the loop)
+- New bravo/commands.py. parse(text, devices) cleans the owner's message (drops "hey bravo",
+  "please", punctuation), requires it to be ≤9 words, to name the TV (a device's own name, or
+  tv/television/roku/telly) and to match exactly ONE action: status, volume_up/down (with a count:
+  digits or words, capped at 10), mute, play/pause, home, back, power_on/off. "is the TV on?" is
+  a status question, not "turn on". Two TVs and no name → asks which; none added → says how.
+  Anything else returns None and goes to the AI unchanged.
+- Security property: the parser reads only the owner's own typed message — the AI never decides
+  to touch a device, so prompt injection from web/email/file content can't reach devices.
+- run(): reuses smarthome.control (home-network guard, ECP); status is GET-only (device-info +
+  active-app: "on, showing Netflix" / "standby"); stops on the first failure and says how many
+  went through. Never raises.
+- web: /api/chat intercepts commands (chat rows appended, audited "chat.device", returned as an
+  already-done job via Jobs.add_done so the page shows it instantly); /api/do is never
+  intercepted; new /api/command lets the page run TV commands when NO brain is set up (the page
+  used to bounce every message to the Brain tab). Tip line on the My devices card.
+- test_commands (27): 13 clear commands, 7 that must go to the AI, two-TV naming/ask, no-TV ask,
+  repeat + report, read-only status, stop-on-failure, full chat route, normal chat untouched. Suite 299 green.
