@@ -1,6 +1,6 @@
 {
-  "build": 74,
-  "installer": "BRAVO-install-74.py",
-  "sha256": "b2f1f590580ecb880e73e26487a2a7856f692b627529a72a6693388d752ada56",
-  "notes": "Car tab: test car, status with timestamps, permissions (location and controls off by default), confirm-and-verify commands. Never drives the car."
+  "build": 75,
+  "installer": "BRAVO-install-75.py",
+  "sha256": "015cb5f5b2740203bed7a59ec9947680763bcc08d310954c56739c49e9529e46",
+  "notes": "Phone can't connect? Short address without :8765 now works on home Wi-Fi; PC page explains white page causes and checks Windows Public-network / firewall blocks."
 }
