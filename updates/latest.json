@@ -1,6 +1,6 @@
 {
-  "build": 93,
-  "installer": "BRAVO-install-93.py",
-  "sha256": "7add0f4d83e9b109dda26526a5b0f0f3ae1ceee37cc763a4a52d4aa6b210a993",
-  "notes": "Invoices and estimates get today's real date, invoices count up (INV-001, INV-002...), pitches fit contracting work."
+  "build": 94,
+  "installer": "BRAVO-install-94.py",
+  "sha256": "03a9eb193ac9beb88f13c236a3c299c77ef6c4671c03ecee34906c6994967155",
+  "notes": "BRAVO now knows today's date and time in chat - no more guessing for today, tomorrow or deadlines."
 }
