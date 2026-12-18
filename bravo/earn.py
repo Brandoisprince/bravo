@@ -6,6 +6,8 @@ Deliberately general so it fits construction, real estate, reselling, and sellin
 """
 from __future__ import annotations
 
+import time
+
 # kind -> (button label, what the Director is told to produce)
 EARN_KINDS: dict[str, tuple[str, str]] = {
     "estimate": ("🧾 Price estimate / quote",
@@ -16,8 +18,8 @@ EARN_KINDS: dict[str, tuple[str, str]] = {
                  "them; otherwise mark them [your price] so nothing is invented. End with a polite "
                  "call to action to approve the work."),
     "invoice": ("💵 Invoice",
-                "Write a professional invoice. Include an invoice number placeholder (INV-001), "
-                "today's date, bill-to, an itemized table of work/items with line totals, subtotal, "
+                "Write a professional invoice. Include the invoice number and today's date exactly "
+                "as given below, bill-to, an itemized table of work/items with line totals, subtotal, "
                 "tax if given, and a bold amount due. Add payment terms (due date, how to pay). "
                 "Use the owner's real numbers; mark anything missing as [fill in]."),
     "ad": ("📣 Listing / ad",
@@ -37,8 +39,9 @@ EARN_KINDS: dict[str, tuple[str, str]] = {
                  "version and an email version."),
     "outreach": ("🤝 Pitch a client",
                  "Write a short, warm outreach message to a specific prospect the owner names — a "
-                 "local business that could use a new or better website (or the owner's trade "
-                 "services). One or two lines on a real improvement the owner noticed, what the "
+                 "homeowner, property manager, landlord or local business that could use the "
+                 "owner's work (construction, repairs, renovations, or whatever the owner's "
+                 "profile says). One or two lines on a real improvement the owner noticed, what the "
                  "owner offers, and a low-pressure ask to chat. Honest and specific; no spammy "
                  "hype, no fake urgency. Give a short text/DM version and a slightly longer email "
                  "version. If the owner gave no prospect, ask who it is and what they do first."),
@@ -58,7 +61,8 @@ EARN_KINDS: dict[str, tuple[str, str]] = {
 }
 
 
-def build_prompt(kind: str, details: str, business: str = "") -> str:
+def build_prompt(kind: str, details: str, business: str = "", now: float | None = None,
+                 invoice_no: int | None = None) -> str:
     """Return the Director instruction for a money task. Raises KeyError on an unknown kind.
 
     `business` is the owner's saved profile (company, name, phone, rate, license...) so the
@@ -72,8 +76,12 @@ def build_prompt(kind: str, details: str, business: str = "") -> str:
     given = f"\n\nDetails for this specific job:\n{details}" if details else (
         "\n\nThe owner gave no job details yet — ask for the 3-4 most important specifics you need, "
         "then show a filled-in example using clearly-marked placeholders.")
+    lt = time.localtime(now if now is not None else time.time())
+    facts = f"\n\nToday's date is {time.strftime('%B', lt)} {lt.tm_mday}, {lt.tm_year} (use it; never invent a date)."
+    if kind == "invoice":
+        facts += f" Invoice number: INV-{int(invoice_no or 1):03d}."
     return (
-        "You are helping the business owner make money. " + instruction + profile + given +
+        "You are helping the business owner make money. " + instruction + profile + given + facts +
         "\n\nWrite the finished text, ready to copy and send. No preamble, no 'here is' — just the "
         "deliverable. Fill in every detail you were given; only use a [placeholder] for something "
         "genuinely missing. Keep it tight and professional, in plain text that pastes cleanly.")

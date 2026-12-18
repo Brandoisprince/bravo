@@ -126,3 +126,11 @@ def list_documents(settings: Settings, limit: int = 50) -> list[dict]:
         st = p.stat()
         out.append({"name": p.name, "when": st.st_mtime, "size": st.st_size, "path": str(p)})
     return out
+
+
+def next_invoice_number(settings: Settings) -> int:
+    """1 + how many invoices are already saved — so invoices count up instead of all being INV-001."""
+    folder = settings.documents
+    if not folder.exists():
+        return 1
+    return 1 + sum(1 for p in folder.glob("*_invoice*.html"))

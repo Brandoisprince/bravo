@@ -785,3 +785,9 @@ as "lesson" memories so the agents learn from them.
 - recap.summarize counted status "lost" (reachable since build 85) in advanced_this_week. Now
   excluded, with a separate "✗ N leads said no this week" line. Empty-pipeline focus and the Leads
   card copy no longer assume a web-design business. Test +1.
+
+## Build 93: money documents get real facts
+- earn.build_prompt told the model to write "today's date" (it can't know it → invented dates) and
+  always "INV-001". Now the prompt states today's date (local, "December 8, 2026") for every kind
+  and, for invoices, INV-<n> from docs.next_invoice_number() (saved *_invoice*.html + 1).
+  Outreach instruction rewritten for contracting prospects. Tests: test_earn_facts.py +3.

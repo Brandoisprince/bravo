@@ -1195,8 +1195,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 kind = str(data.get("kind", ""))
                 if kind not in earn.EARN_KINDS:
                     return self._json({"error": "unknown kind"}, 400)
+                from . import docs as docs_
                 prompt = earn.build_prompt(kind, str(data.get("details", "")),
-                                           store.get_setting("business"))
+                                           store.get_setting("business"),
+                                           invoice_no=docs_.next_invoice_number(settings) if kind == "invoice" else None)
                 pop = data.get("pop", True)
                 label = dict((k["kind"], k["label"]) for k in earn.kinds()).get(kind, "Your document")
                 return self._json({"job": jobs.submit(
