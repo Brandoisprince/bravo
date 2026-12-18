@@ -1,6 +1,6 @@
 {
-  "build": 83,
-  "installer": "BRAVO-install-83.py",
-  "sha256": "13062ea58d17049c890e7224857151c8153febb298327a09590201fb1eafe947",
-  "notes": "Safety fix before Tailscale setup: PC-only pages stay PC-only even through the secure away-from-home link."
+  "build": 84,
+  "installer": "BRAVO-install-84.py",
+  "sha256": "7bbb05cfdd164a9053c0fd831130f8f7a039ea98521b86584f81113f1f92425d",
+  "notes": "Away from home: one-click Turn on secure link button on the PC's BRAVO page (private, goes around the Windows firewall)."
 }
