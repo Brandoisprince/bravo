@@ -198,3 +198,41 @@ def test_apps_routes(web, monkeypatch):
     assert web("/api/smart/launch", {"id": did, "app": "999"})["ok"] is False
     r = web("/api/chat", {"text": "open netflix on the tv"})
     assert r["handled"] and roku.showing == "Netflix"
+
+
+# Build 76: questions and stories must NEVER switch the TV (they used to: "is the TV off?" → off)
+TV1 = [{"id": 1, "name": "Living Room", "protocol": "roku", "host": "192.168.0.5"}]
+
+
+def _act(text):
+    r = commands.parse(text, TV1)
+    return None if r is None else (r.get("action"), r.get("app"), r.get("repeat"))
+
+
+@pytest.mark.parametrize("text", [
+    "how do i turn off the tv?", "did you turn the tv off?", "what happens if i turn the tv off",
+    "i watched the tv yesterday and it was off", "turn on the tv and open netflix",
+    "why does the tv turn on by itself",
+])
+def test_questions_and_sentences_never_switch(text):
+    a = _act(text)
+    assert a is None or a[0] == "status"
+
+
+@pytest.mark.parametrize("text,want", [
+    ("is the tv off?", ("status", None, 1)),
+    ("is the tv on", ("status", None, 1)),
+    ("what is on the tv", ("status", None, 1)),
+    ("tv off", ("power_off", None, 1)),
+    ("living room tv on", ("power_on", None, 1)),
+    ("turn the tv off", ("power_off", None, 1)),
+    ("turn the living room tv off", ("power_off", None, 1)),
+    ("can you turn on the tv?", ("power_on", None, 1)),
+    ("turn the volume on the tv up", ("volume_up", None, 1)),
+    ("turn the tv up", ("volume_up", None, 1)),
+    ("turn the tv down 3", ("volume_down", None, 3)),
+    ("put the tv on mute", ("mute", None, 1)),
+    ("turn on netflix on the tv", ("launch", "netflix", 1)),
+])
+def test_commands_still_work(text, want):
+    assert _act(text) == want

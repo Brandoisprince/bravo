@@ -24,21 +24,22 @@ _GENERIC = ("tv", "television", "roku", "telly")
 # (action, pattern) — checked on the cleaned message; exactly one action must match.
 _ACTIONS = [
     ("status", r"\bwhat(?:'?s| is) (?:on|playing)\b|\bstatus\b|\bis (?:the )?\w* ?on\b\??$"),
-    ("volume_up", r"\bvolume up\b|\bturn (?:it |the volume )?up\b|\bup the volume\b|\blouder\b|\bvol up\b"),
-    ("volume_down", r"\bvolume down\b|\bturn (?:it |the volume )?down\b|\bquieter\b|\bsofter\b|\bvol down\b"),
+    ("volume_up", r"\bvolume up\b|\bturn (?:it |the volume )?up\b|\bturn (?:\w+ ){1,5}up(?: by)?(?: \w+)?$|\bup the volume\b|\blouder\b|\bvol up\b"),
+    ("volume_down", r"\bvolume down\b|\bturn (?:it |the volume )?down\b|\bturn (?:\w+ ){1,5}down(?: by)?(?: \w+)?$|\bquieter\b|\bsofter\b|\bvol down\b"),
     ("mute", r"\b(?:un)?mute\b"),
     ("play", r"\bpause\b|\bplay\b|\bresume\b|\bunpause\b"),
     ("home", r"\bhome\b|\bhome screen\b"),
     ("back", r"\bgo back\b|\bback\b"),
-    ("power_on", r"\b(?:turn|switch|power) (?:\w+ ){0,2}on\b|\bon$"),
-    ("power_off", r"\b(?:turn|switch|power) (?:\w+ ){0,2}off\b|\boff$"),
+    # "turn on …" / "turn the TV on" (must END with on) — never "turn the volume on the TV up"
+    ("power_on", r"\b(?:turn|switch|power) on\b|\b(?:turn|switch|power) (?:\w+ ){1,4}on$|^ztvz on$"),
+    ("power_off", r"\b(?:turn|switch|power) off\b|\b(?:turn|switch|power) (?:\w+ ){1,4}off$|^ztvz off$"),
 ]
 
 
 def _clean(text: str) -> str:
     t = (text or "").lower().replace("’", "'")
     t = re.sub(r"^(?:hey |ok |okay )?bravo[,:]?\s*", "", t.strip())
-    t = re.sub(r"\b(?:please|pls|can you|could you|now)\b", " ", t)
+    t = re.sub(r"\b(?:please|pls|can you|could you|would you|will you|now)\b", " ", t)
     t = re.sub(r"[^\w' ]", " ", t)
     return re.sub(r"\s+", " ", t).strip()
 
@@ -65,7 +66,7 @@ def _repeat(t: str) -> int:
     return 1
 
 
-_LAUNCH_RE = re.compile(r"^(?:open|launch|start|watch|put on|go to|"
+_LAUNCH_RE = re.compile(r"^(?:open|launch|start|watch|put on|go to|turn on|"
                         r"switch(?: the \w+)? to|change(?: the \w+)? to|put(?: the \w+)? on)\s+(.+)$")
 _FILLER = r"\b(?:on|the|app|channel|tv|television|roku|telly|my|up)\b"
 
@@ -81,9 +82,26 @@ def _launch_query(t: str, tvs: list[dict]) -> str:
         if nm:
             q = re.sub(rf"\b{re.escape(nm)}\b", " ", q)
     q = re.sub(r"\s+", " ", re.sub(_FILLER, " ", q)).strip()
-    if q in ("", "home", "home screen", "back") or len(q.split()) > 3:
+    if (q in ("", "home", "home screen", "back", "mute", "unmute", "pause", "play", "off")
+            or len(q.split()) > 3 or re.search(r"\b(?:and|then|also)\b", q)):
         return ""  # app names are short; a long phrase is a sentence for the AI, not an app
     return q
+
+
+# a message that ASKS something must never switch the TV
+_QUESTION = re.compile(r"^(?:is|are|was|were|did|does|do|how|why|when|where|who|which|has|have|"
+                       r"should|shall|what|whats|what's)\b")
+
+
+def _tv_token(t: str, tvs: list[dict]) -> str:
+    """Replace the TV's name / 'the tv' with ztvz so 'tv off' style commands can be exact."""
+    for d in sorted(tvs, key=lambda d: -len(d.get("name", ""))):
+        nm = _clean(d.get("name", ""))
+        if nm:
+            t = re.sub(rf"\b{re.escape(nm)}\b", "ztvz", t)
+    t = re.sub(r"\b(?:the |my )?(?:tv|television|roku|telly)\b", "ztvz", t)
+    t = re.sub(r"\b(?:the |my )ztvz\b", "ztvz", t)
+    return re.sub(r"(?:\bztvz\b ?)+", "ztvz ", t).strip()
 
 
 def parse(text: str, devices: list[dict]) -> dict | None:
@@ -103,9 +121,20 @@ def parse(text: str, devices: list[dict]) -> dict | None:
             names = " or ".join(f"“{d['name']}”" for d in tvs)
             return {"ask": f"Which TV — {names}? Say its name, e.g. “open {app} on {tvs[0]['name']}”."}
         return {"device": dev, "action": "launch", "app": app, "repeat": 1}
-    hits = [a for a, pat in _ACTIONS if re.search(pat, t)]
-    if "status" in hits:
-        hits = ["status"]                       # "is the TV on?" is a question, not "turn on"
+    if re.search(r"\b(?:and|then|also)\b", t) and not _QUESTION.match(t):
+        return None  # two things at once ("turn on the TV and open Netflix") → let the AI ask
+    if _QUESTION.match(t):
+        # "is the TV on/off?", "what's on the TV?" → look only. Any other question → the AI.
+        if (not re.search(r"\b(?:turn|switch|power|change|open|put)\b", t)
+                and (re.search(r"\b(?:on|off|playing|status)$", t) or re.search(_ACTIONS[0][1], t))):
+            hits = ["status"]
+        else:
+            return None
+    else:
+        tt = _tv_token(t, tvs)
+        hits = [a for a, pat in _ACTIONS if re.search(pat, tt if a.startswith("power") else t)]
+        if "status" in hits:
+            hits = ["status"]
     if len(hits) != 1:
         return None                              # nothing clear → let the AI handle it
     if not tvs:

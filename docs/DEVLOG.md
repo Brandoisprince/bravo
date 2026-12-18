@@ -643,3 +643,14 @@ as "lesson" memories so the agents learn from them.
   checklist with any detected problems; diagnostics report gains a "phone reach" line.
 - Tests: test_reach.py +6 (parsers, both problems found, non-Windows, never raises, redirect +
   bad Host refused, busy port, connect page). Windows paths not verified on hardware.
+
+## Build 76: chat TV router — questions/sentences can no longer switch the TV
+- Found by the first hourly loop run (its push was refused: no repo access in that session; redone
+  here). "is the TV off?", "how do I turn off the TV?", "did you turn the TV off?" and "I watched
+  the TV yesterday and it was off" all sent power_off; "turn the volume on the TV up" sent power_on.
+- commands.parse: interrogative opening (is/are/did/does/how/why/what…) → status only when it asks
+  about on/off/playing and has no turn/switch/open verb, else None (AI). Bare on/off only when the
+  whole message is the TV + on/off (_tv_token placeholder). Power verbs must be "turn on …" or
+  END with on/off. "and/then/also" (two things) → None. Volume: "turn the TV up/down [N]".
+  Launch: "turn on X" opens X; mute/pause/play/off are never app names.
+- Tests +19 in test_commands. Not verified on a real Roku.

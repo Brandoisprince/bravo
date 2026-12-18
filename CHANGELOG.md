@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## 76 — Asking about the TV no longer switches it
+Fixed a real bug: typing "is the TV off?" or "how do I turn off the TV?" in Chat could turn the TV
+off. Questions now only look; stories go to BRAVO as normal chat. Also new: "turn the TV up",
+"turn the TV down 3", "put the TV on mute", "turn on Netflix on the TV", "living room TV on".
+
 ## 75 — Phone can't connect? BRAVO now tells you why
 Typing just the PC address (http://192.168.x.y, without :8765) now opens BRAVO on home Wi-Fi.
 The PC's BRAVO page lists the reasons a phone gets a white page — phone on 5G instead of home
