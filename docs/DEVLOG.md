@@ -675,3 +675,8 @@ as "lesson" memories so the agents learn from them.
   "Best link for the home-screen icon" (falls back to the numeric QR above it).
 - Tests: test_mdns.py +3; live query/answer round trip checked on the Linux build box. Not
   verified on Windows hardware or from an iPhone.
+
+## Build 79: automotive duplicate guard only counts accepted sends
+- run_command recorded _LAST_SENT before sending, so an offline/refused send blocked the retry
+  for 15 s with "Already sent a moment ago". Now recorded only after the adapter accepts; revoke
+  clears the vehicle's entries. Test +1 (offline → retry ok; refused → retry not "twice").

@@ -210,6 +210,8 @@ def set_permission(store: Any, vid: int, perm: str, on: bool) -> None:
 
 def revoke(store: Any, vid: int) -> None:
     _LIVE.pop(vid, None)
+    for k in [k for k in _LAST_SENT if k[0] == vid]:
+        _LAST_SENT.pop(k, None)
     _save(store, [v for v in vehicles(store) if v.get("id") != vid])
 
 
@@ -256,11 +258,11 @@ def run_command(store: Any, vid: int, cmd: str, confirm: bool,
     key = (vid, cmd)
     if clock() - _LAST_SENT.get(key, 0) < DEDUP_SECONDS:
         return {"ok": False, "message": "Already sent a moment ago — not sending it twice."}
-    _LAST_SENT[key] = clock()
     try:
         r = ad.command(cmd)
         if not r.get("ok"):
             return {"ok": False, "message": f"{v['name']} refused: {r.get('status', 'no reason given')}."}
+        _LAST_SENT[key] = clock()  # only an ACCEPTED send blocks a repeat; failures can be retried
         field, want = spec["expect"]
         got = ad.read().get(field)
     except AdapterError as e:

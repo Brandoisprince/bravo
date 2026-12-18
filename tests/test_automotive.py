@@ -163,3 +163,18 @@ def test_routes_end_to_end(web, store):
     assert web("/api/automotive/revoke", {"id": v["id"]})["ok"]
     assert web("/api/automotive/vehicles")["vehicles"] == []
     assert not web("/api/automotive/status", {"id": "junk"})["ok"]
+
+
+def test_failed_send_can_be_retried_right_away(store):
+    v = _car(store, CONTROL_SUPPORTED_LOCKS=True)
+    ad = au.adapter_for(au.vehicle(store, v["id"]))
+    clk = Clock()
+    ad.offline = True
+    assert "Nothing confirmed" in au.run_command(store, v["id"], "lock", True, clock=clk)["message"]
+    ad.offline = False  # car woke up: the retry must go through, not "Already sent"
+    r = au.run_command(store, v["id"], "lock", True, clock=clk)
+    assert r["ok"] and r["verified"]
+    ad.command = lambda cmd: {"ok": False, "status": "rate limited"}
+    clk.t += au.DEDUP_SECONDS + 1
+    assert "refused" in au.run_command(store, v["id"], "unlock", True, clock=clk)["message"]
+    assert "twice" not in au.run_command(store, v["id"], "unlock", True, clock=clk)["message"]
