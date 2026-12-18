@@ -1,6 +1,6 @@
 {
-  "build": 78,
-  "installer": "BRAVO-install-78.py",
-  "sha256": "88b86ff55ca6d5ccb913530a0f94bc6451737b0f831e8a180768085cf48077cd",
-  "notes": "A link that doesn't break: BRAVO now also answers at bravo.local on your home Wi-Fi. The PC page shows a new QR code for the home-screen icon."
+  "build": 79,
+  "installer": "BRAVO-install-79.py",
+  "sha256": "9b03dea3928b61145c04997ba82cd69acdadf546f4d3522780ab0def1e23deb7",
+  "notes": "Car tab: if the car didn't answer, you can tap again right away (no more false Already sent)."
 }
