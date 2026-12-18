@@ -1,6 +1,6 @@
 {
-  "build": 95,
-  "installer": "BRAVO-install-95.py",
-  "sha256": "d382291e579223e47477f44901964895e76003652930ede90753580a625d15cd",
-  "notes": "Two invoices made back-to-back now get different numbers."
+  "build": 96,
+  "installer": "BRAVO-install-96.py",
+  "sha256": "37bc02713c7df4d8896a092a9d3445483657c8538e1147569c02b62466595bb6",
+  "notes": "BRAVO's whole team now knows today's date and time, not just Chat."
 }
