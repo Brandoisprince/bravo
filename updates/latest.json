@@ -1,6 +1,6 @@
 {
-  "build": 70,
-  "installer": "BRAVO-install-70.py",
-  "sha256": "feafb77b5f2b365f73be54af7fa4b0e5f0ae26156187e2338e85833085a975c6",
-  "notes": "Build 70: BRAVO may talk any time (your call \u2014 a 'mornings only' switch is in the Brief tab). A pop-up shows first, and when it asks you today's question it tells you where to answer."
+  "build": 71,
+  "installer": "BRAVO-install-71.py",
+  "sha256": "ab0a3c1276311710491be14bd8a18f01597c734cb4a0d3fbf3354271677091de",
+  "notes": "Build 71: \ud83e\uddea BRAVO tests your devices itself \u2014 tap 'Test all my devices' to check your Roku and PlayStation (on? what's playing?), plus a Wiggle test that proves the TV remote works. It also checks by itself every 6 hours."
 }
