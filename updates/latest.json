@@ -1,6 +1,6 @@
 {
-  "build": 100,
-  "installer": "BRAVO-install-100.py",
-  "sha256": "331de9ab3d96eb1d12f8305d8c07d29c4ae30b8273deba09e566cc4a4f86279b",
-  "notes": "Build 100: the PC page now shows whether your phone has reached BRAVO and when"
+  "build": 101,
+  "installer": "BRAVO-install-101.py",
+  "sha256": "5548c726d232ab4a8a860eb38d2ad09a18cc09dbb4dc474831d3c9fe597daa53",
+  "notes": "Build 101: TV chat understands shut off, turn it down a bit, turn the TV to HDMI 2"
 }
