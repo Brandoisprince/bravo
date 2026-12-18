@@ -1,6 +1,6 @@
 {
-  "build": 101,
-  "installer": "BRAVO-install-101.py",
-  "sha256": "5548c726d232ab4a8a860eb38d2ad09a18cc09dbb4dc474831d3c9fe597daa53",
-  "notes": "Build 101: TV chat understands shut off, turn it down a bit, turn the TV to HDMI 2"
+  "build": 102,
+  "installer": "BRAVO-install-102.py",
+  "sha256": "eef4decb90e59a7705c8ec21110a14f3edc0b50b8cb10e35db60d3073b588b12",
+  "notes": "Build 102: car chat answers where did I park, is it charged, is it OK; honest no for remote start"
 }
