@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 105
+Owner still gets white pages. Added a read-only lid check to `reach.windows_checks`: `powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION`, `lid_actions()` reads the two hex Current indexes (language-independent). AC sleep/hibernate/shutdown → problem + fix; battery-only → note. 2 tests.
+
 ## Build 104
 `morning.money_nudge(store, now)` adds stale contacted leads (updated ≤ now − FOLLOW_UP_DAYS=3) first in the “To chase today” line; one name, or “X and N more”. compose passes `now` through. 1 test.
 

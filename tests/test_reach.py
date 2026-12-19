@@ -211,3 +211,36 @@ def test_pc_own_requests_are_not_phone_visits(web):
     w.REACH["visit"] = None
     web("/api/state")
     assert w.REACH["visit"] is None
+
+
+LID = """
+Power Setting GUID: 5ca83367-6e45-459f-a27b-476b1d01c936  (Lid close action)
+  Possible Setting Index: 000
+  Possible Setting Friendly Name: Do nothing
+  Possible Setting Index: 001
+  Possible Setting Friendly Name: Sleep
+Current AC Power Setting Index: 0x00000001
+Current DC Power Setting Index: 0x00000001
+"""
+
+
+class RunLid(Run):
+    def __call__(self, argv, **kw):
+        if "LIDACTION" in argv[-1]:
+            return type("R", (), {"stdout": self.outs[2]})()
+        return super().__call__(argv, **kw)
+
+
+def test_lid_sleep_is_flagged():
+    assert reach.lid_actions(LID) == (1, 1)
+    assert reach.lid_actions("") == (None, None)
+    found = reach.windows_checks(_run=RunLid(["", "", LID]), _os="nt")
+    assert len(found) == 1 and "lid" in found[0]["problem"] and "Do nothing" in found[0]["fix"]
+
+
+def test_lid_do_nothing_plugged_in_is_fine_or_battery_only_note():
+    ok = LID.replace("AC Power Setting Index: 0x00000001", "AC Power Setting Index: 0x00000000")
+    found = reach.windows_checks(_run=RunLid(["", "", ok]), _os="nt")
+    assert len(found) == 1 and "On battery" in found[0]["problem"]
+    both = ok.replace("DC Power Setting Index: 0x00000001", "DC Power Setting Index: 0x00000000")
+    assert reach.windows_checks(_run=RunLid(["", "", both]), _os="nt") == []

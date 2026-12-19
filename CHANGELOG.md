@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 104
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 105
+- Phone white page: the PC's BRAVO page now checks whether closing the laptop lid puts the PC to sleep (the phone then can't reach BRAVO) and shows the exact fix: Change what closing the lid does → When plugged in: Do nothing.
+
+## Build 104
 - Morning brief: names leads you contacted 3+ days ago with no reply — “no reply yet from Ace Plumbing after 3+ days — send a follow-up” (same rule as the Leads list reminder).
 
 ## Build 103

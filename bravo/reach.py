@@ -95,6 +95,16 @@ def blocked_python(text: str) -> bool:
     return False
 
 
+_LID = {1: "sleep", 2: "hibernate", 3: "shut down"}
+
+
+def lid_actions(text: str) -> tuple[int | None, int | None]:
+    """(plugged-in, on-battery) lid action from `powercfg /query … LIDACTION`: 0 nothing, 1 sleep,
+    2 hibernate, 3 shut down. Only the two 'Current … Index: 0x…' values are hex, any PC language."""
+    vals = [int(h, 16) for h in re.findall(r"0x([0-9a-fA-F]{8})\b", text)]
+    return (vals[0], vals[1]) if len(vals) >= 2 else (None, None)
+
+
 def windows_checks(_run: Callable | None = None, _os: str | None = None) -> list[dict]:
     """Read-only. [{problem, fix}] — empty when nothing is wrong or not on Windows."""
     if (_os or os.name) != "nt":
@@ -110,4 +120,13 @@ def windows_checks(_run: Callable | None = None, _os: str | None = None) -> list
         found.append({"problem": "A Windows Firewall rule blocks Python (BRAVO) from your phone — "
                                  "probably “Cancel” was pressed on the network question once.",
                       "fix": "PC: Start → “Allow an app through Windows Firewall” → tick Python, Private."})
+    ac, dc = lid_actions(_ps("powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION", _run))
+    if ac in _LID:
+        found.append({"problem": f"Closing the laptop lid makes the PC {_LID[ac]} — then your phone gets a "
+                                 "white page / “can't connect” until you open it again.",
+                      "fix": "PC: Start → type “lid” → Change what closing the lid does → "
+                             "When plugged in: Do nothing → Save. Keep the laptop plugged in."})
+    elif dc in _LID:
+        found.append({"problem": f"On battery, closing the lid makes the PC {_LID[dc]} (plugged in is fine).",
+                      "fix": "Keep the laptop plugged in when you want BRAVO from your phone."})
     return found
