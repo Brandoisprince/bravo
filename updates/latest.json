@@ -1,6 +1,6 @@
 {
-  "build": 124,
-  "installer": "BRAVO-install-124.py",
-  "sha256": "7ee986df04ebd024f34c196aeb4a9c9fe277c4001ee9ddb869bb2a516a404e96",
-  "notes": "Build 124: Chat shows buttons that work without AI; type help for the list"
+  "build": 125,
+  "installer": "BRAVO-install-125.py",
+  "sha256": "7c20ac38a994ce6c083ad18c0c7f33599dbc8d2a00ec173a0c55de022915ea88",
+  "notes": "Build 125: tick off to-dos from Chat"
 }
