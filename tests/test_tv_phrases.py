@@ -36,3 +36,26 @@ def test_renamed_input_still_found():
     assert smarthome.match_app("hdmi 1", apps)["id"] == "tvinput.hdmi1"
     assert smarthome.match_app("hdmi 3", apps) is None
     assert smarthome.match_app("netflix", apps)["id"] == "12"
+
+
+@pytest.mark.parametrize("text,action,extra", [
+    ("play youtube on the tv", "launch", {"app": "youtube"}),
+    ("play netflix on living room tv", "launch", {"app": "netflix"}),
+    ("play the tv", "play", {}),
+    ("play the movie on the tv", "play", {}),
+    ("lower the tv", "volume_down", {}),
+    ("raise the tv volume", "volume_up", {}),
+    ("tv up", "volume_up", {}),
+    ("tv down", "volume_down", {}),
+    ("the tv is too loud", "volume_down", {"repeat": 3}),
+    ("i cant hear the tv", "volume_up", {"repeat": 3}),
+])
+def test_build_114_phrases(text, action, extra):
+    r = commands.parse(text, TVS)
+    assert r["action"] == action
+    for k, v in extra.items():
+        assert r[k] == v
+
+
+def test_question_about_loudness_does_nothing():
+    assert commands.parse("is the tv too loud?", TVS) is None

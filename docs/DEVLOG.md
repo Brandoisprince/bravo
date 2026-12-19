@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 114
+Misfire: `play X on the tv` matched the play/pause action. `play` added to `_LAUNCH_RE`; launch query rejects it/show/movie/something/music so plain play still toggles. Volume: raise/lower, too loud/quiet, can't hear (repeat 3), `^ztvz up|down$` (volume patterns also tested on the ztvz-tokenized text). 11 tests.
+
 ## Build 113
 Car tab race: `carShow` cleared the view before `await status`, so overlapping calls (permission toggles re-run carLoad) appended a second permissions card. Now a `carGen` token drops stale replies and the view is cleared after the await. Command buttons are disabled while one is in flight (verify loop can take ~8 s). Reproduced in headless Chromium: old code 2 cards, new code 1. 1 test.
 

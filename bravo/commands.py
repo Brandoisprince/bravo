@@ -24,8 +24,8 @@ _GENERIC = ("tv", "television", "roku", "telly")
 # (action, pattern) — checked on the cleaned message; exactly one action must match.
 _ACTIONS = [
     ("status", r"\bwhat(?:'?s| is) (?:on|playing)\b|\bstatus\b|\bis (?:the )?\w* ?on\b\??$"),
-    ("volume_up", r"\bvolume up\b|\bturn (?:it |the volume )?up\b|\bturn (?:\w+ ){1,5}up(?: by)?(?: \w+)?$|\bturn (?:\w+ ){1,5}up (?:a bit|a little(?: bit)?|a lot|some)$|\bup the volume\b|\blouder\b|\bvol up\b"),
-    ("volume_down", r"\bvolume down\b|\bturn (?:it |the volume )?down\b|\bturn (?:\w+ ){1,5}down(?: by)?(?: \w+)?$|\bturn (?:\w+ ){1,5}down (?:a bit|a little(?: bit)?|a lot|some)$|\bquieter\b|\bsofter\b|\bvol down\b"),
+    ("volume_up", r"\bvolume up\b|\bturn (?:it |the volume )?up\b|\bturn (?:\w+ ){1,5}up(?: by)?(?: \w+)?$|\bturn (?:\w+ ){1,5}up (?:a bit|a little(?: bit)?|a lot|some)$|\bup the volume\b|\blouder\b|\bvol up\b|\braise (?:the )?(?:\w+ )?volume\b|\btoo quiet\b|\bcan'?t hear\b|^ztvz up$"),
+    ("volume_down", r"\bvolume down\b|\bturn (?:it |the volume )?down\b|\bturn (?:\w+ ){1,5}down(?: by)?(?: \w+)?$|\bturn (?:\w+ ){1,5}down (?:a bit|a little(?: bit)?|a lot|some)$|\bquieter\b|\bsofter\b|\bvol down\b|\blower (?:the )?(?:\w+ )?(?:volume|ztvz)\b|\btoo loud\b|^ztvz down$"),
     ("mute", r"\b(?:un)?mute\b"),
     ("play", r"\bpause\b|\bplay\b|\bresume\b|\bunpause\b"),
     ("home", r"\bhome\b|\bhome screen\b"),
@@ -66,7 +66,7 @@ def _repeat(t: str) -> int:
     return 1
 
 
-_LAUNCH_RE = re.compile(r"^(?:open|launch|start|watch|put on|go to|turn on|put|"
+_LAUNCH_RE = re.compile(r"^(?:open|launch|start|watch|play|put on|go to|turn on|put|"
                         r"(?:switch|change|turn|set|flip)(?: the \w+)? to|put(?: the \w+)? on)\s+(.+)$")
 _FILLER = r"\b(?:on|the|app|channel|tv|television|roku|telly|my|up)\b"
 
@@ -82,7 +82,8 @@ def _launch_query(t: str, tvs: list[dict]) -> str:
         if nm:
             q = re.sub(rf"\b{re.escape(nm)}\b", " ", q)
     q = re.sub(r"\s+", " ", re.sub(_FILLER, " ", q)).strip()
-    if (q in ("", "home", "home screen", "back", "mute", "unmute", "pause", "play", "off")
+    if (q in ("", "home", "home screen", "back", "mute", "unmute", "pause", "play", "off", "it",
+              "the show", "the movie", "show", "movie", "something", "music")
             or len(q.split()) > 3 or re.search(r"\b(?:and|then|also)\b", q)):
         return ""  # app names are short; a long phrase is a sentence for the AI, not an app
     return q
@@ -141,7 +142,9 @@ def parse(text: str, devices: list[dict]) -> dict | None:
             return None
     else:
         tt = _tv_token(t, tvs)
-        hits = [a for a, pat in _ACTIONS if re.search(pat, tt if a.startswith("power") else t)]
+        hits = [a for a, pat in _ACTIONS
+                if re.search(pat, tt if a.startswith("power") else t)
+                or (a.startswith("volume") and re.search(pat, tt))]
         if "back" in hits and re.search(r"\bback (?:on|off)$", t):
             hits.remove("back")             # "turn the TV back on" = power, not the Back button
         if "status" in hits:
@@ -155,6 +158,8 @@ def parse(text: str, devices: list[dict]) -> dict | None:
         return {"ask": f"Which TV — {names}? Say its name, e.g. “{tvs[0]['name']} volume up”."}
     action = hits[0]
     rep = _repeat(t) if action in ("volume_up", "volume_down") else 1
+    if rep == 1 and re.search(r"\btoo (?:loud|quiet)\b|\bcan'?t hear\b", t):
+        rep = 3  # "too loud" needs more than one click
     return {"device": dev, "action": action, "repeat": rep}
 
 

@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 113
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 114
+- TV chat fix: “play YouTube on the TV” now opens YouTube (it used to just press play/pause). “Play the TV” / “play the movie” still press play.
+- More volume phrases: “lower the TV”, “raise the TV volume”, “TV up / TV down”, and “the TV is too loud” / “I can't hear the TV” (3 steps). Asking “is the TV too loud?” does nothing.
+
+## Build 113
 - Car tab: switching permissions or cars quickly no longer shows the “What BRAVO may do” card twice. While a car command is being sent and checked, the other car buttons wait, so you can't fire two at once.
 
 ## Build 112
