@@ -1,6 +1,6 @@
 {
-  "build": 111,
-  "installer": "BRAVO-install-111.py",
-  "sha256": "9cd628919cf69ee5a9dbae8878fe3ffd2e15c1fb99337b207b040aba9cd3cc33",
-  "notes": "Build 111: phone remote power buttons are checked before showing success"
+  "build": 112,
+  "installer": "BRAVO-install-112.py",
+  "sha256": "0dace9119d138ae96d9698b59346d78c381c282fb6c8fe3f29dbf0d7f59a50ec",
+  "notes": "Build 112: car commands re-check the car for ~8 s and report honestly if it stops answering"
 }
