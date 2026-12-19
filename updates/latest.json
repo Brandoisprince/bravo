@@ -1,6 +1,6 @@
 {
-  "build": 112,
-  "installer": "BRAVO-install-112.py",
-  "sha256": "0dace9119d138ae96d9698b59346d78c381c282fb6c8fe3f29dbf0d7f59a50ec",
-  "notes": "Build 112: car commands re-check the car for ~8 s and report honestly if it stops answering"
+  "build": 113,
+  "installer": "BRAVO-install-113.py",
+  "sha256": "3fb7d0dc12add522e856453aceab5bea08eedea81d395bb95703f0a1eebba8bc",
+  "notes": "Build 113: Car tab no longer shows duplicate cards; one car command at a time"
 }
