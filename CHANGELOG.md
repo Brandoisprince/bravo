@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 109
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 110
+- TV on/off from chat is now CHECKED: BRAVO asks the TV whether the screen really changed before saying “✓”. If it didn't, BRAVO says so (and that Roku sticks/boxes can't switch a TV off). If the TV doesn't report power, BRAVO says it sent it but can't confirm.
+
+## Build 109
 - Home Assistant safety: if your Wi-Fi blinks right after BRAVO sends a lock/door/light command, BRAVO no longer says “couldn't reach Home Assistant” (which sounded like nothing happened). It now says the command was sent, it may have worked, and to check the device. The activity log records “sent, not checked”.
 
 ## Build 108

@@ -163,7 +163,7 @@ _SAID = {"power_on": "turned on", "power_off": "turned off", "home": "went to th
          "volume_up": "volume up", "volume_down": "volume down"}
 
 
-def run(cmd: dict, _http: Any = None) -> str:
+def run(cmd: dict, _http: Any = None, _sleep: Any = None) -> str:
     """Carry out a parsed command and say plainly what happened. Never raises."""
     if "ask" in cmd:
         return cmd["ask"]
@@ -199,4 +199,13 @@ def run(cmd: dict, _http: Any = None) -> str:
             return f"📺 {name}: {r['message']}" + (f" ({done} sent before that.)" if done else "")
         done += 1
     times = f" ×{done}" if done > 1 else ""
+    if action in ("power_on", "power_off"):  # never claim the screen changed without reading it back
+        seen = smarthome.check_power(host, action == "power_on", _http=_http, _sleep=_sleep)
+        if seen == "yes":
+            return f"📺 {name}: {_SAID[action]}. ✓ (checked)"
+        if seen == "no":
+            return (f"📺 {name}: I pressed power, but it still reports "
+                    f"{'standby' if action == 'power_on' else 'on'}. Try again in a moment"
+                    + (" — Roku sticks and boxes can't switch the TV itself off." if action == "power_off" else "."))
+        return f"📺 {name}: power {'on' if action == 'power_on' else 'off'} sent — this one doesn't report power, so I can't confirm."
     return f"📺 {name}: {_SAID.get(action, action)}{times}. ✓"

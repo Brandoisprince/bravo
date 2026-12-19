@@ -118,6 +118,27 @@ def roku_info(host: str, _http: Http | None = None) -> dict:
             "model": g("model-name"), "power": g("power-mode"), "serial": g("serial-number")}
 
 
+def check_power(host: str, want_on: bool, _http: Http | None = None,
+                _sleep: Callable[[float], None] | None = None, tries: int = 6) -> str:
+    """After a power press, read the TV back: 'yes' it changed, 'no' it didn't, '' can't tell.
+    Roku TVs report power-mode PowerOn / DisplayOff / Ready…; sticks and boxes don't really switch."""
+    import time as _t
+    sleep = _sleep or _t.sleep
+    seen = ""
+    for i in range(tries):
+        if i:
+            sleep(0.8)
+        try:
+            seen = roku_info(host, _http=_http).get("power", "")
+        except Exception:  # noqa: BLE001 — a TV going to standby may stop answering for a moment
+            continue
+        if not seen:
+            return ""
+        if (seen == "PowerOn") == want_on:
+            return "yes"
+    return "no" if seen else ""
+
+
 # ---------- the registry (the owner's own devices) ----------
 def list_devices(store: Any) -> list[dict]:
     try:

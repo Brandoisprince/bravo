@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 110
+Rule fix: chat power commands said “turned off ✓” after the keypress alone. `smarthome.check_power(host, want_on)` polls `/query/device-info` power-mode (≤6 reads, 0.8 s; read errors during standby are retried) → yes/no/''. `commands.run` reports checked / still-on / can't-confirm. 4 tests. Not verified on a real Roku.
+
 ## Build 109
 HA probe: an exception while reading state back AFTER the service POST bubbled to web.py's catch-all → “Couldn't reach Home Assistant”, though an unlock may have happened. `HA.run` now catches read-back errors post-send and returns `{sent: True, ok: False, verified: False}` with an honest message; pre-send failures still raise (nothing sent). Audit says “sent, not checked”. 2 tests.
 
