@@ -1,6 +1,6 @@
 {
-  "build": 114,
-  "installer": "BRAVO-install-114.py",
-  "sha256": "140b362c6e2e6ccc6a8133b7241274fd4832274be9c4b0d801f586a2f2549e09",
-  "notes": "Build 114: play YouTube on the TV opens YouTube; more volume phrases"
+  "build": 115,
+  "installer": "BRAVO-install-115.py",
+  "sha256": "10ccdcd0a40156be674747fa27225a6d274ae29b633aa525ddcefe9a2923511f",
+  "notes": "Build 115: BRAVO double-checks estimate/invoice math and warns you before you send"
 }
