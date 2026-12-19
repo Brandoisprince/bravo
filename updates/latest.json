@@ -1,6 +1,6 @@
 {
-  "build": 104,
-  "installer": "BRAVO-install-104.py",
-  "sha256": "cdd8849397ab383b570efe0a247b38b69443b1fe3845d500b3533d82aa98b643",
-  "notes": "Build 104: morning brief reminds you which leads need a follow-up"
+  "build": 105,
+  "installer": "BRAVO-install-105.py",
+  "sha256": "1ef4cce565d27b62c8d77c84d7f647bf1e04dd63d7990a56a5770e9075e33c68",
+  "notes": "Build 105: PC page warns if closing the laptop lid puts it to sleep (phone white page)"
 }
