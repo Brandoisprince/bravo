@@ -1,6 +1,6 @@
 {
-  "build": 102,
-  "installer": "BRAVO-install-102.py",
-  "sha256": "eef4decb90e59a7705c8ec21110a14f3edc0b50b8cb10e35db60d3073b588b12",
-  "notes": "Build 102: car chat answers where did I park, is it charged, is it OK; honest no for remote start"
+  "build": 103,
+  "installer": "BRAVO-install-103.py",
+  "sha256": "e765bf93a0167d43b9f5757dcfaecf446bfeed923d502ae1c6335fd913d18fb9",
+  "notes": "Build 103: no duplicate leads; follow-up reminders on leads waiting 3+ days"
 }
