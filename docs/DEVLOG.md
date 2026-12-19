@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 125
+`todochat` gains done: `done:/finished:/completed:`, `mark|tick|check off|cross off X (as) done`, `tick/cross off X (from my list)`, `remove X from my list` (ticks, never deletes). `find()` = exact → contains → all-words over open to-dos; 0 hits → not found, >1 → asks, 1 → complete_todo. Chatter like “I'm done for today” isn't matched. Help text updated. 9 tests.
+
 ## Build 124
 Discoverability of the no-AI chat paths (builds 120–123). `renderChat` picks no-AI starter chips when `noBrain`; `clock.help_answer` (exact help/commands/what can I say) returns HELP_TEXT before the TV/AI path. Checked in headless Chromium on a no-key server: 5 no-AI chips, tapping the first returns the help list, no page errors. 6 tests.
 

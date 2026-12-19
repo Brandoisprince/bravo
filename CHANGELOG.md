@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 124
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 125
+- Tick off to-dos from Chat: “done: call the supplier”, “mark order drywall as done”, “cross off permits from my list”. If more than one task matches, BRAVO asks which; nothing is deleted, and a mis-tick can be undone in the To-do tab the same day.
+
+## Build 124
 - Chat with no brain set up now starts with buttons that WORK without AI (what can I say, my to-do list, who to follow up with, the time, is the TV on) instead of ones that fail.
 - Type “help” any time for the list of things that work instantly without AI.
 

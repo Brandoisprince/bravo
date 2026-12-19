@@ -27,14 +27,40 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", t).rstrip(" .!")
 
 
+_DONE = [
+    re.compile(r"^(?:done|finished|completed)[:,] (.+)$"),
+    re.compile(r"^(?:mark|tick|check off|cross off) (.+?)(?: as)? (?:done|complete|completed|finished|off)$"),
+    re.compile(rf"^(?:tick|check|cross) off (.+?)(?: (?:on|from) (?:my|the) (?:{_LIST}))?$"),
+    re.compile(rf"^(?:remove|take) (.+?) (?:from|off) (?:my|the) (?:{_LIST})$"),
+]
+
+
+def _words(s: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9']+", s.lower()) if w not in ("the", "a", "an", "to", "my")}
+
+
+def find(store: Any, query: str) -> list[dict]:
+    """Open to-dos matching what the owner typed: exact, then contains, then all its words."""
+    todos, q = store.todos(), query.strip().lower()
+    for test in (lambda t: t == q, lambda t: q in t, lambda t: _words(q) <= _words(t)):
+        hits = [x for x in todos if test(x["text"].strip().lower())]
+        if hits:
+            return hits
+    return []
+
+
 def parse(text: str) -> dict | None:
-    """{'add': text} / {'show': True} / None (not a to-do message → the AI)."""
+    """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
     if not t or len(t.split()) > MAX_WORDS:
         return None
     if _SHOW.match(low):
         return {"show": True}
+    for rx in _DONE:
+        m = rx.match(low)
+        if m and 2 <= len(m.group(1).strip()) <= 300:
+            return {"done": m.group(1).strip(" :,-\"'")}
     for rx in _ADD:
         m = rx.match(low)
         if m:
@@ -46,6 +72,15 @@ def parse(text: str) -> dict | None:
 
 
 def run(cmd: dict, store: Any) -> str:
+    if cmd.get("done"):
+        hits = find(store, cmd["done"])
+        if not hits:
+            return f"✅ I couldn't find “{cmd['done']}” on your list. Say “what's on my to-do list?” to see it."
+        if len(hits) > 1:
+            opts = "; ".join(f"“{h['text']}”" for h in hits[:4])
+            return f"✅ Which one? {opts}. Say it a bit more exactly."
+        store.complete_todo(int(hits[0]["id"]))
+        return f"✅ Ticked off: “{hits[0]['text']}”. (Mis-tap? Untick it in the ✅ To-do tab today.)"
     if cmd.get("show"):
         todos = store.todos()
         if not todos:

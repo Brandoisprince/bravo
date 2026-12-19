@@ -56,3 +56,33 @@ def test_todo_wins_over_car_and_tv(web, store, monkeypatch, text, item):
     r = web("/api/chat", {"text": text})
     assert r["handled"] and item in [t["text"] for t in store.todos()]
     assert sent == []                                # the TV was NOT touched
+
+
+@pytest.mark.parametrize("text,q", [
+    ("done: call the supplier", "call the supplier"),
+    ("mark call the supplier as done", "call the supplier"),
+    ("tick off order drywall", "order drywall"),
+    ("cross off permits from my list", "permits"),
+    ("remove buy screws from my to-do list", "buy screws"),
+])
+def test_done_phrases(text, q):
+    assert todochat.parse(text) == {"done": q}
+
+
+@pytest.mark.parametrize("text", ["I'm done for today", "done", "the job is done"])
+def test_done_chatter_is_not_a_command(text):
+    assert todochat.parse(text) is None
+
+
+def test_tick_off_by_chat(web, store):
+    store.add_todo("Call the supplier about drywall")
+    store.add_todo("Pick up permits")
+    store.add_todo("Pick up screws")
+    r = web("/api/chat", {"text": "done: call the supplier"})
+    assert r["handled"]
+    assert [t["text"] for t in store.todos()] == ["Pick up screws", "Pick up permits"]
+    out = todochat.run({"done": "pick up"}, store)
+    assert out.startswith("✅ Which one?") and len(store.todos()) == 2      # ambiguous → nothing ticked
+    assert "couldn't find" in todochat.run({"done": "walk the dog"}, store)
+    assert "Ticked off" in todochat.run({"done": "permits"}, store)
+    assert [t["text"] for t in store.todos()] == ["Pick up screws"]

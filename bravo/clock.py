@@ -43,7 +43,7 @@ _HELP = _re.compile(r"^(?:help|commands|what can i say(?: without a brain)?|what
 HELP_TEXT = (
     "Things you can type that work right away — no AI needed:\n"
     "• “what time is it?” / “what's the date?”\n"
-    "• “remind me to call the supplier” · “what's on my to-do list?”\n"
+    "• “remind me to call the supplier” · “what's on my to-do list?” · “done: call the supplier”\n"
     "• “new lead: Ace Plumbing — no website” · “who do I need to follow up with?”\n"
     "• “turn off the TV” · “TV volume up 3” · “open YouTube on the TV” · “is the TV on?”\n"
     "• “is my truck locked?” · “where did I park my truck?” (once your car is added)\n"
