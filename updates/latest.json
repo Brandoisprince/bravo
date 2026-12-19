@@ -1,6 +1,6 @@
 {
-  "build": 105,
-  "installer": "BRAVO-install-105.py",
-  "sha256": "1ef4cce565d27b62c8d77c84d7f647bf1e04dd63d7990a56a5770e9075e33c68",
-  "notes": "Build 105: PC page warns if closing the laptop lid puts it to sleep (phone white page)"
+  "build": 106,
+  "installer": "BRAVO-install-106.py",
+  "sha256": "a23e35c5c9a57c800f6cdc9943bd8308a385cc6d38dd84462f2d237285cb7251",
+  "notes": "Build 106: iPhone icon opens in Safari (shows the real reason instead of a white page)"
 }
