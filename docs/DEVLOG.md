@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 119
+`/api/documents/view {name}` → `docs.read_document` (strict name regex, no `..`, resolved parent must equal the Documents folder — symlinks out are refused; 404 otherwise). Phone: doc rows open an overlay with a `sandbox=""` iframe (srcdoc). Headless Chromium at iPhone 13 width found the Money tab at scrollWidth 792 (earn kind buttons in a non-wrapping `.row`) → `.row` gets `flex-wrap:wrap`; re-measured all 10 tabs with a lead/to-do/car present: all 390. 12 tests.
+
 ## Build 118
 `Jobs.submit(..., title=)` → `_save_document` passes it to `docs.save_document(title=)`; `/api/earn` invoice jobs get title `invoice INV-nnn` (`earn.invoice_label`) and the ready note includes the number. File still matches `*_invoice*.html` for counting. 2 tests.
 

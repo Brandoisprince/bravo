@@ -1549,6 +1549,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         "chat", prompt, notify=True, save="outreach",
                         ready=f"Pitch for {ld['name']} is ready and saved to your Documents folder.")})
                 return self._json({"error": "unknown"}, 400)
+            if path == "/api/documents/view":  # read a saved estimate/invoice on the phone
+                from . import docs
+                page = docs.read_document(settings, str(data.get("name", "")))
+                if page is None:
+                    return self._json({"ok": False, "message": "That document isn't there any more."}, 404)
+                return self._json({"ok": True, "html": page})
             if path == "/api/documents/open":  # open the Documents folder on the PC (owner's tap)
                 from . import pc
                 store.audit(None, "owner", "documents.open", "")
@@ -2016,7 +2022,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0
 .card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);
 border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
 .card b{font-size:15px}
-.card .meta{color:var(--dim);font-size:13px;line-height:1.5}.row{display:flex;gap:8px;margin-top:12px}.row .btn{flex:1;padding:13px}
+.card .meta{color:var(--dim);font-size:13px;line-height:1.5}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row .btn{flex:1;padding:13px}
 .ok{background:var(--ok)!important;color:#04210f!important}.no{background:var(--bad)!important;color:#fff!important}
 pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,monospace;margin:0}
 .empty{color:var(--dim);text-align:center;margin-top:48px;font-size:15px}
@@ -2226,7 +2232,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div class="card"><b>💰 Make money faster</b>
 <p class="meta">Type a few details, pick what you need, and BRAVO writes it — ready to copy and send. The answer also pops on the PC screen.</p>
 <textarea id="earndetails" placeholder="Details: e.g. 'Replace 200 sq ft of drywall in a kitchen, my rate $55/hr, ~16 hours, materials ~$400, customer is Dave on Oak St.'  (Or leave blank and BRAVO will ask what it needs.)" style="width:100%;min-height:90px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></textarea>
-<div id="earnkinds" class="row" style="margin-top:8px"></div>
+<div id="earnkinds" class="row" style="margin-top:8px;flex-wrap:wrap"></div>
 <div id="earnmsg" class="meta" style="margin-top:8px"></div></div>
 <div class="card"><b>🏢 Your business info</b>
 <p class="meta">Save this once and every estimate, invoice and proposal fills in with your real details instead of blanks.</p>
@@ -2239,7 +2245,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div style="display:flex;gap:6px"><input id="leadnote" placeholder="What you noticed (no site, old site, slow…)" style="flex:1;min-width:0"><button class="btn" onclick="addLead()" style="padding:10px 14px">Add</button></div>
 <div id="leadlist" style="margin-top:12px"></div></div>
 <div class="card"><b>📂 Saved documents</b>
-<p class="meta">Every estimate, invoice and ad is saved as a file on the PC so you can open, print and keep it.</p>
+<p class="meta">Every estimate, invoice and ad is saved as a file on the PC so you can open, print and keep it. <b>Tap one below to read it on your phone.</b></p>
 <button class="btn alt" onclick="openDocs()" style="width:100%;padding:12px">Open my documents folder on the PC</button>
 <div id="doclist" style="margin-top:10px"></div></div>
 </section>
@@ -2675,7 +2681,14 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
   c.appendChild(row);L.appendChild(c);});}catch(e){}}
 async function loadDocs(){try{const r=await api("/api/documents");const L=$("doclist");L.textContent="";
  if(!r.documents.length){L.appendChild(el("div","empty","No saved documents yet. Make an estimate or invoice above."));return;}
- r.documents.forEach(d=>{const row=el("div","meta",d.name);row.style.cssText="padding:6px 0;border-top:1px solid var(--line)";L.appendChild(row);});}catch(e){}}
+ r.documents.forEach(d=>{const row=el("div","meta","📄 "+d.name);row.style.cssText="padding:8px 0;border-top:1px solid var(--line);cursor:pointer;color:var(--acc)";row.onclick=()=>viewDoc(d.name);L.appendChild(row);});}catch(e){}}
+async function viewDoc(name){let r;try{r=await api("/api/documents/view",{name:name});}catch(e){r={};}
+ if(!r.ok){alert(r.message||"Couldn't open it.");return;}
+ const ov=el("div");ov.style.cssText="position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-direction:column";
+ const bar=el("div");bar.style.cssText="display:flex;gap:8px;align-items:center;padding:10px;padding-top:max(10px,env(safe-area-inset-top));background:#0d1117;color:#fff";
+ const x=el("button","btn","✕ Close");x.onclick=()=>ov.remove();bar.append(x,el("div","meta",name));
+ const f=document.createElement("iframe");f.setAttribute("sandbox","");f.srcdoc=r.html;f.style.cssText="flex:1;border:0;width:100%;background:#fff";
+ ov.append(bar,f);document.body.appendChild(ov);}
 async function earnDo(kind,btn){if(noBrain){openTab("brain");return;}const d=$("earndetails").value.trim();
  $("earnmsg").textContent="BRAVO is writing it… the answer will pop on the PC and show in Chat.";
  const r=await api("/api/earn",{kind:kind,details:d});pending=r.job;openTab("chat");refresh();}

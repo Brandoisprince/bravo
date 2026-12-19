@@ -219,3 +219,17 @@ def check_math(text: str) -> str:
         return ""
     return ("⚠️ Check the math before you send this: " + "; ".join(problems)
             + ". (BRAVO added it up itself — the AI's numbers don't match.)")
+
+
+_DOC_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,120}\.html$")
+
+
+def read_document(settings: Settings, name: str) -> str | None:
+    """A saved document's page, by its plain file name — only from the Documents folder, nothing else."""
+    if not _DOC_NAME.match(name or "") or ".." in name:
+        return None
+    folder = settings.documents.resolve()
+    path = (folder / name).resolve()
+    if path.parent != folder or not path.is_file():
+        return None
+    return path.read_text(encoding="utf-8", errors="replace")[:2_000_000]

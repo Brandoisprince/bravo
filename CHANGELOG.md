@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 118
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 119
+- Read your estimates and invoices on your phone: Money tab → Saved documents → tap one. It opens full-screen with a ✕ Close button. Only files in your BRAVO Documents folder can be opened.
+- Phone layout fix: the Money tab was twice as wide as an iPhone screen (the row of money buttons didn't wrap), so the page shrank or scrolled sideways. All button rows now wrap; every tab checked at iPhone width.
+
+## Build 118
 - Saved invoices are named with their number — e.g. `…_invoice-inv-007.html`, and the page title is “invoice INV-007” — so you can find the right one in your Documents folder. The “ready” pop-up says the number too.
 
 ## Build 117
