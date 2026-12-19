@@ -2267,8 +2267,10 @@ async function carLoad(){const r=await api("/api/automotive/vehicles");const L=$
  if(!(r.vehicles||[]).length){L.appendChild(el("div","meta","No car yet. Add the test car to try it out."));$("carview").innerHTML="";return;}
  if(!(r.vehicles||[]).some(v=>v.id==carSel))carSel=r.vehicles[0].id;
  carShow((r.vehicles||[]).find(v=>v.id==carSel));}
-async function carShow(v){const V=$("carview");V.innerHTML="";const c=el("div","card");V.appendChild(c);c.appendChild(el("b","",v.name));
- const s=await api("/api/automotive/status",{id:v.id});
+let carGen=0;
+async function carShow(v){const g=++carGen;const s=await api("/api/automotive/status",{id:v.id});
+ if(g!==carGen)return; // a newer carShow started while this one waited — don't draw a second copy
+ const V=$("carview");V.innerHTML="";const c=el("div","card");V.appendChild(c);c.appendChild(el("b","",v.name));
  if(!s.ok){c.appendChild(el("div","meta","⚠️ "+(s.message||"Couldn't reach it.")));}
  else{if(s.simulated)c.appendChild(el("div","meta","🧪 Pretend car — none of this is a real vehicle."));
   Object.keys(CARLBL).forEach(k=>{const x=s.readings[k];if(!x)return;const row=el("div","meta");let t;
@@ -2278,9 +2280,10 @@ async function carShow(v){const V=$("carview");V.innerHTML="";const c=el("div","
  const cm=el("div","");cm.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";c.appendChild(cm);
  const msg=el("div","meta");msg.style.marginTop="6px";
  Object.keys(CARCMD).forEach(k=>{const caps=(s.capabilities||{}).commands||{};const b=el("button","btn alt",CARCMD[k]+(caps[k]===false?" ✗":""));b.style.padding="8px 10px";
-  b.onclick=async()=>{let r=await api("/api/automotive/command",{id:v.id,command:k});
-   if(r.confirm){if(!confirm(r.message))return;msg.textContent="Sending… waiting for the car to confirm.";r=await api("/api/automotive/command",{id:v.id,command:k,confirm:1});}
-   msg.textContent=r.message||"";if(r.ok)setTimeout(()=>carShow(v),600);};cm.appendChild(b);});
+  b.onclick=async()=>{const all=[...cm.querySelectorAll("button")];if(all.some(x=>x.disabled))return;
+   all.forEach(x=>x.disabled=true);try{let r=await api("/api/automotive/command",{id:v.id,command:k});
+   if(r.confirm){if(!confirm(r.message))return;msg.textContent="Sending… checking with the car (up to ~10 seconds).";r=await api("/api/automotive/command",{id:v.id,command:k,confirm:1});}
+   msg.textContent=r.message||"";if(r.ok)setTimeout(()=>carShow(v),600);}finally{all.forEach(x=>x.disabled=false);}};cm.appendChild(b);});
  c.appendChild(msg);
  const p=el("div","card");V.appendChild(p);p.appendChild(el("b","","What BRAVO may do with "+v.name));
  Object.keys(CARPERM).forEach(k=>{const on=!!(v.permissions||{})[k];const row=el("label","meta");row.style.cssText="display:flex;gap:8px;align-items:center;margin:6px 0";

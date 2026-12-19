@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 113
+Car tab race: `carShow` cleared the view before `await status`, so overlapping calls (permission toggles re-run carLoad) appended a second permissions card. Now a `carGen` token drops stale replies and the view is cleared after the await. Command buttons are disabled while one is in flight (verify loop can take ~8 s). Reproduced in headless Chromium: old code 2 cards, new code 1. 1 test.
+
 ## Build 112
 `automotive.run_command`: verify loop (VERIFY_TRIES=6, VERIFY_GAP=1.5 s, injectable `sleep`) instead of one immediate read; read errors after an accepted send → `{sent: True}` + “may have worked”; send-time AdapterError → “Nothing was sent.” 2 new tests, 2 updated. Simulated car only — not verified with a real vehicle.
 

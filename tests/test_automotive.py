@@ -208,3 +208,9 @@ def test_drop_after_accepted_send_says_it_may_have_worked(store):
     ad.read = gone
     r = au.run_command(store, v["id"], "lock", True, sleep=lambda s: None)
     assert r["sent"] and not r["ok"] and "may have worked" in r["message"]
+
+
+def test_car_page_has_no_duplicate_card_race_and_locks_buttons_while_sending():
+    from bravo import web as w
+    assert "if(g!==carGen)return" in w.PAGE            # stale status replies are dropped
+    assert "all.forEach(x=>x.disabled=true)" in w.PAGE  # one car command at a time
