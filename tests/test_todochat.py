@@ -1,0 +1,41 @@
+"""Build 121: add/read to-dos from Chat with no AI (works with no brain set up)."""
+import pytest
+
+from bravo import todochat
+from tests.test_web import web  # noqa: F401
+
+
+@pytest.mark.parametrize("text,item", [
+    ("add call the supplier to my to-do list", "Call the supplier"),
+    ("Add Call Joe about the Elm St roof to my todo list", "Call Joe about the Elm St roof"),
+    ("remind me to order drywall", "Order drywall"),
+    ("todo: pick up permits", "Pick up permits"),
+    ("put buy screws on my list", "Buy screws"),
+    ("add to my list: get gas", "Get gas"),
+    ("don't let me forget to invoice Ace", "Invoice Ace"),
+])
+def test_add_phrases(text, item):
+    assert todochat.parse(text) == {"add": item}
+
+
+@pytest.mark.parametrize("text", ["what's on my to-do list?", "what do I have to do today", "show my tasks", "my todos"])
+def test_show_phrases(text):
+    assert todochat.parse(text) == {"show": True}
+
+
+@pytest.mark.parametrize("text", ["remind me", "what's the best way to add drywall to a list of materials",
+                                  "add a lead to my pipeline", "I need to add insulation to the attic",
+                                  "write me an estimate"])
+def test_everything_else_goes_to_the_ai(text):
+    assert todochat.parse(text) is None
+
+
+def test_chat_round_trip_no_duplicates_and_timed_note(web, store):
+    r = web("/api/chat", {"text": "add call the supplier to my to-do list"})
+    assert r["handled"]
+    web("/api/chat", {"text": "add call the supplier to my to-do list"})
+    assert [t["text"] for t in store.todos()].count("Call the supplier") == 1
+    out = todochat.run(todochat.parse("remind me to order drywall tomorrow"), store)
+    assert "can't remind you at a set time yet" in out
+    listing = todochat.run({"show": True}, store)
+    assert "2 on your list" in listing and "• Call the supplier" in listing

@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 120
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 121
+- To-dos from Chat, no AI needed (works even with no brain set up): “add call the supplier to my to-do list”, “remind me to order drywall”, “todo: pick up permits”, “what's on my to-do list?”. No duplicates. Timed reminders aren't supported yet — BRAVO says so and puts it on your list.
+
+## Build 120
 - “What time is it?” / “What's the date?” in Chat are answered instantly by the PC's clock — no AI needed, works even with no brain set up.
 - With no brain set up, Chat no longer says “the API key was rejected or the account has no credit” (there was no key). It now says BRAVO has no brain yet, how to add one, and what still works without one.
 

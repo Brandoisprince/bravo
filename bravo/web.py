@@ -1222,6 +1222,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if path != "/api/do":  # "what time is it?" — the PC's clock knows; no AI needed
                     from . import clock
                     said = clock.answer(text)
+                    if not said:  # "add call the supplier to my to-do list" — no AI needed either
+                        from . import todochat
+                        td = todochat.parse(text)
+                        if td:
+                            said = todochat.run(td, store)
+                            store.audit(None, "owner", "chat.todo", text[:80])
                     if said:
                         store.chat_append("user", text)
                         store.chat_append("assistant", said)

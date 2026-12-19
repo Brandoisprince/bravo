@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 121
+`bravo/todochat.py`: fixed-pattern add (add/put…to my list, remind me to, todo:, don't let me forget) and show (what's on my list, what do I have to do, my todos); ≤40 words; keeps the owner's capitals; dedup against open to-dos; timed phrases get an honest “can't remind at a set time yet” note. Wired into /api/chat after the clock answer, audited `chat.todo`. Only adds/reads — never deletes. 17 tests.
+
 ## Build 120
 No-key probe: every chat returned the rejected-key/no-credit error (wrong diagnosis; is_claude_account_problem also matches “could not resolve authentication”). Error path now checks `has_credentials()` first → “no brain set up yet” message (key_bad not set). `clock.answer(text)`: whole-message time/date questions only (not “in Tokyo”, “my meeting”), intercepted in /api/chat before the TV router. Verified live on a no-key server. 12 tests.
 
