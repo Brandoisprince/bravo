@@ -1,6 +1,6 @@
 {
-  "build": 121,
-  "installer": "BRAVO-install-121.py",
-  "sha256": "cc5c51df319329a1b1647abbcd2107b11096c492287089d61606443985053499",
-  "notes": "Build 121: add and read to-dos from Chat without AI"
+  "build": 122,
+  "installer": "BRAVO-install-122.py",
+  "sha256": "e5ac728ecadeabbe5aa0a3419b0db4c8e937a4160887d472abb569093b6fee94",
+  "notes": "Build 122: to-dos that mention your car go on the list instead of reading the car"
 }
