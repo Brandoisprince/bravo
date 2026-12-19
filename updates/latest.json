@@ -1,6 +1,6 @@
 {
-  "build": 103,
-  "installer": "BRAVO-install-103.py",
-  "sha256": "e765bf93a0167d43b9f5757dcfaecf446bfeed923d502ae1c6335fd913d18fb9",
-  "notes": "Build 103: no duplicate leads; follow-up reminders on leads waiting 3+ days"
+  "build": 104,
+  "installer": "BRAVO-install-104.py",
+  "sha256": "cdd8849397ab383b570efe0a247b38b69443b1fe3845d500b3533d82aa98b643",
+  "notes": "Build 104: morning brief reminds you which leads need a follow-up"
 }
