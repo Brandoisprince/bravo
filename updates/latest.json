@@ -1,6 +1,6 @@
 {
-  "build": 107,
-  "installer": "BRAVO-install-107.py",
-  "sha256": "490c7657aa3c61b2f6a6e0db333a1e0543733b8656b529aace14d6cce6f411a6",
-  "notes": "Build 107: PC page names the device that reached BRAVO and ignores the PC itself"
+  "build": 108,
+  "installer": "BRAVO-install-108.py",
+  "sha256": "553b60fd8705ec18120cdfde5caaebedd37ea0a0b238387d83960c8354b589e4",
+  "notes": "Build 108: spoken brief says security, approvals and money first; long lines no longer cut it off"
 }
