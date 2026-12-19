@@ -1,6 +1,6 @@
 {
-  "build": 113,
-  "installer": "BRAVO-install-113.py",
-  "sha256": "3fb7d0dc12add522e856453aceab5bea08eedea81d395bb95703f0a1eebba8bc",
-  "notes": "Build 113: Car tab no longer shows duplicate cards; one car command at a time"
+  "build": 114,
+  "installer": "BRAVO-install-114.py",
+  "sha256": "140b362c6e2e6ccc6a8133b7241274fd4832274be9c4b0d801f586a2f2549e09",
+  "notes": "Build 114: play YouTube on the TV opens YouTube; more volume phrases"
 }
