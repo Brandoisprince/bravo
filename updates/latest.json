@@ -1,6 +1,6 @@
 {
-  "build": 109,
-  "installer": "BRAVO-install-109.py",
-  "sha256": "ff2d300b2a983cf01d521448deaaf56538f16997ed649c671f4cecbc96e2f4e3",
-  "notes": "Build 109: Home Assistant tells the truth if the network drops right after a command is sent"
+  "build": 110,
+  "installer": "BRAVO-install-110.py",
+  "sha256": "d33e7004c7788c1ffb55fc5e362d047942916bdb9f23793e7901e5c72d8b5ad1",
+  "notes": "Build 110: TV on/off from chat is checked before BRAVO says it worked"
 }
