@@ -39,3 +39,20 @@ def test_chat_round_trip_no_duplicates_and_timed_note(web, store):
     assert "can't remind you at a set time yet" in out
     listing = todochat.run({"show": True}, store)
     assert "2 on your list" in listing and "• Call the supplier" in listing
+
+
+@pytest.mark.parametrize("text,item", [
+    ("remind me to check the tire pressure on my truck", "Check the tire pressure on my truck"),
+    ("add lock my car to my list", "Lock my car"),
+    ("remind me to turn off the tv", "Turn off the tv"),
+    ("add pause the tv to my list", "Pause the tv"),
+])
+def test_todo_wins_over_car_and_tv(web, store, monkeypatch, text, item):
+    from bravo import automotive as au, smarthome
+    au.enroll(store, "My truck", "simulated")
+    sent = []
+    monkeypatch.setattr(smarthome, "control", lambda *a, **k: sent.append(a) or {"ok": True, "message": ""})
+    web("/api/smart/add", {"name": "Living Room TV", "protocol": "roku", "host": "192.168.1.20"})
+    r = web("/api/chat", {"text": text})
+    assert r["handled"] and item in [t["text"] for t in store.todos()]
+    assert sent == []                                # the TV was NOT touched

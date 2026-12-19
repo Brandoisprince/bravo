@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 122
+Router-order bug from build 121: carchat ran before todochat, so to-dos mentioning the car were read as car questions. `/api/chat` now parses todochat first and skips carchat when it matches (TV was already after). 4 tests; the 2 car cases fail on build 121 (checked by stashing the fix).
+
 ## Build 121
 `bravo/todochat.py`: fixed-pattern add (add/put…to my list, remind me to, todo:, don't let me forget) and show (what's on my list, what do I have to do, my todos); ≤40 words; keeps the owner's capitals; dedup against open to-dos; timed phrases get an honest “can't remind at a set time yet” note. Wired into /api/chat after the clock answer, audited `chat.todo`. Only adds/reads — never deletes. 17 tests.
 
