@@ -1,6 +1,6 @@
 {
-  "build": 110,
-  "installer": "BRAVO-install-110.py",
-  "sha256": "d33e7004c7788c1ffb55fc5e362d047942916bdb9f23793e7901e5c72d8b5ad1",
-  "notes": "Build 110: TV on/off from chat is checked before BRAVO says it worked"
+  "build": 111,
+  "installer": "BRAVO-install-111.py",
+  "sha256": "9cd628919cf69ee5a9dbae8878fe3ffd2e15c1fb99337b207b040aba9cd3cc33",
+  "notes": "Build 111: phone remote power buttons are checked before showing success"
 }
