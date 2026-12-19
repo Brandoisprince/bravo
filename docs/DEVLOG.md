@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 104
+`morning.money_nudge(store, now)` adds stale contacted leads (updated ≤ now − FOLLOW_UP_DAYS=3) first in the “To chase today” line; one name, or “X and N more”. compose passes `now` through. 1 test.
+
 ## Build 103
 Leads probe: no duplicate guard (double tap → two rows). `Store.find_open_lead` (case/space-insensitive, open leads only); `/api/lead/add` returns `{id, already}`; JS `leadBusy` guard + alert. Follow-up nudge from `updated` (contacted ≥3 d, new ≥7 d). 3 tests.
 

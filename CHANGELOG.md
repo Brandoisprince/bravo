@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 103
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 104
+- Morning brief: names leads you contacted 3+ days ago with no reply — “no reply yet from Ace Plumbing after 3+ days — send a follow-up” (same rule as the Leads list reminder).
+
+## Build 103
 - Leads: tapping Add twice (or re-adding the same business) no longer makes a duplicate — BRAVO says it's already there. A lead you marked lost can be added fresh.
 - Leads waiting 3+ days after you contacted them show “⏰ Waiting N days — time to follow up.” New leads untouched for a week say so.
 

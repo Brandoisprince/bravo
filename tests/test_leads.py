@@ -102,3 +102,18 @@ def test_morning_money_nudge(store):
     assert "1 lead replied — follow up" in msg and "1 new lead to pitch" in msg and "1 to-do" in msg
     # and it rides along in the full brief, without disturbing the quiet-night logic
     assert msg in morning.compose(store)
+
+
+def test_morning_names_leads_waiting_for_a_reply(store):
+    import time
+    from bravo import morning
+    a = store.add_lead("Ace Plumbing")
+    store.set_lead_status(a, "contacted")
+    now = time.time()
+    assert "no reply yet" not in morning.money_nudge(store, now)           # contacted today: not yet
+    later = now + 4 * 86400
+    assert "no reply yet from Ace Plumbing after 3+ days" in morning.money_nudge(store, later)
+    b = store.add_lead("Bay Builders")
+    store.set_lead_status(b, "contacted")
+    assert "Bay Builders" not in morning.money_nudge(store, now + 86400)
+    assert "and 1 more" in morning.money_nudge(store, now + 5 * 86400)

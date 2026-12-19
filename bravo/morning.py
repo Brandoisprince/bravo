@@ -87,7 +87,7 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         parts.append(f"{n} thing{'s' * (n > 1)} waiting for your OK in Approvals.")
     if not (thoughts or found or done or running or waiting or alerts):
         parts.append("Quiet night: nothing new. Turn on free thinking in the Mind tab and I'll have something for you tomorrow.")
-    money = money_nudge(store)
+    money = money_nudge(store, now)
     if money:
         parts.append(money)
     if pc_line:
@@ -96,14 +96,22 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
     return "\n\n".join(parts)
 
 
-def money_nudge(store: Store) -> str:
+FOLLOW_UP_DAYS = 3  # same rule as the Leads list's "⏰ time to follow up"
+
+
+def money_nudge(store: Store, now: float | None = None) -> str:
     """A short money-to-chase line for today: leads to follow up and open tasks. '' if nothing."""
     try:
         counts = store.lead_counts()
         todos = len(store.todos())
+        cutoff = (now or time.time()) - FOLLOW_UP_DAYS * 86400
+        stale = [r["name"] for r in store.leads() if r["status"] == "contacted" and (r["updated"] or 0) <= cutoff]
     except Exception:  # noqa: BLE001  — a brief must never fail on an optional line
         return ""
     bits = []
+    if stale:
+        who = stale[0] if len(stale) == 1 else f"{stale[0]} and {len(stale) - 1} more"
+        bits.append(f"no reply yet from {who} after {FOLLOW_UP_DAYS}+ days — send a follow-up")
     if counts.get("replied"):
         n = counts["replied"]
         bits.append(f"{n} lead{'s' * (n > 1)} replied — follow up")
