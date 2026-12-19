@@ -1,6 +1,6 @@
 {
-  "build": 117,
-  "installer": "BRAVO-install-117.py",
-  "sha256": "bfa3fc98a02bec8f96cfc6cf1dcb7c4304be3d7a65091e5dc831eef37e65f147",
-  "notes": "Build 117: invoice numbers are never reused, even if you delete an old invoice"
+  "build": 118,
+  "installer": "BRAVO-install-118.py",
+  "sha256": "91406a70c58cddc40ce08bacdc801d8b6402e73878955baec3930eb190a6d54b",
+  "notes": "Build 118: saved invoices are named with their invoice number"
 }
