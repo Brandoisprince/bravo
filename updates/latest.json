@@ -1,6 +1,6 @@
 {
-  "build": 118,
-  "installer": "BRAVO-install-118.py",
-  "sha256": "91406a70c58cddc40ce08bacdc801d8b6402e73878955baec3930eb190a6d54b",
-  "notes": "Build 118: saved invoices are named with their invoice number"
+  "build": 119,
+  "installer": "BRAVO-install-119.py",
+  "sha256": "f506d53a00057693fcbea171d8fe2303da81b69c1af4f2dbe92d764047343536",
+  "notes": "Build 119: read estimates/invoices on your phone; Money tab fits the iPhone screen"
 }
