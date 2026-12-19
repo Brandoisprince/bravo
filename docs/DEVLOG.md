@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 108
+Bug: `morning.spoken` used `break` on the first paragraph that overflowed the 380-char limit, so a long thoughts line silenced security/approvals/money. Now sorted by `_speak_rank` (greeting, Security, approvals, To chase, rest) and overflowing paragraphs are skipped with `continue`. `_say` turns `N+ word` into `N word or more`. 1 test.
+
 ## Build 107
 Build-100 visit tracker false positive: the PC browsing its own LAN address was counted as a phone. `counts_as_visit(ip, headers, from_pc)` excludes the PC's own IP (`_own_ip()`, 30 s cache of `lan_ip()`) unless proxy headers show the secure link. `device_name(UA)` → iPhone/iPad/Android phone/computer. 2 tests.
 

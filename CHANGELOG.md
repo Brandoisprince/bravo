@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 107
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 108
+- Spoken morning brief: one long paragraph (like overnight thoughts) no longer cuts off everything after it. BRAVO now says the important parts first — security alerts, things waiting for your OK, money to chase — and skips whatever doesn't fit. “3+ days” is read as “3 days or more”.
+
+## Build 107
 - PC page phone check is more accurate: opening BRAVO in the PC's own browser by its 192.168… address no longer counts as “your phone reached BRAVO”, and it names the device: “✓ Your iPhone reached BRAVO 2 min ago”.
 
 ## Build 106

@@ -111,3 +111,15 @@ def test_spoken_date_reads_naturally():
     for d, want in ((1, "1st"), (2, "2nd"), (3, "3rd"), (11, "11th"), (12, "12th"), (13, "13th"),
                     (21, "21st"), (22, "22nd"), (23, "23rd"), (31, "31st")):
         assert m._ordinal(d) == want
+
+
+def test_long_line_does_not_silence_security_approvals_or_money():
+    long = "Overnight I had 3 thoughts. The latest: " + "; ".join(["a long musing about drywall estimates"] * 8) + "."
+    t = ("Good morning. It's Saturday, December 19th.\n\n" + long +
+         "\n\nSecurity: odd login. Details in PC, Security watch.\n\n2 things waiting for your OK in Approvals."
+         "\n\nTo chase today: no reply yet from Ace Plumbing after 3+ days — send a follow-up.\n\nQuestion for you: Q?")
+    s = morning.spoken(t)
+    assert len(s) <= 380
+    assert s.index("Good morning") < s.index("Security") < s.index("waiting for your OK") < s.index("To chase")
+    assert "after 3 days or more" in s and "3+" not in s
+    assert "drywall" not in s          # the long line is the one left out

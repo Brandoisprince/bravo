@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import random
+import re
 import time
 
 from .store import Store
@@ -205,8 +206,22 @@ def spoken(text: str, limit: int = 380) -> str:
            "or just think about it.") if q and len(q) < 160 else ""
     tail = ask + " The full brief is in the Brief tab."
     out = ""
-    for p in keep:
+    for p in sorted(keep, key=_speak_rank):   # what you must act on first; a long line is skipped,
+        p = _say(p)                           # not allowed to silence everything after it
         if len(out) + len(p) + 1 + len(tail) > limit:
-            break
+            continue
         out = (out + " " + p).strip()
     return (out + tail).strip()
+
+
+# Read-aloud order: greeting, security, approvals, money, then the rest in their written order.
+_RANK = (("Good ", 0), ("Security:", 1), ("waiting for your OK", 2), ("To chase today", 3))
+
+
+def _speak_rank(p: str) -> int:
+    return next((r for k, r in _RANK if k in p), 9)
+
+
+def _say(p: str) -> str:
+    """Text that sounds right aloud: '3+ days' → '3 days or more'."""
+    return re.sub(r"(\d+)\+ (\w+)", r"\1 \2 or more", p)
