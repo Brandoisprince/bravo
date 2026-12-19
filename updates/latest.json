@@ -1,6 +1,6 @@
 {
-  "build": 106,
-  "installer": "BRAVO-install-106.py",
-  "sha256": "a23e35c5c9a57c800f6cdc9943bd8308a385cc6d38dd84462f2d237285cb7251",
-  "notes": "Build 106: iPhone icon opens in Safari (shows the real reason instead of a white page)"
+  "build": 107,
+  "installer": "BRAVO-install-107.py",
+  "sha256": "490c7657aa3c61b2f6a6e0db333a1e0543733b8656b529aace14d6cce6f411a6",
+  "notes": "Build 107: PC page names the device that reached BRAVO and ignores the PC itself"
 }
