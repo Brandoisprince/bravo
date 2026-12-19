@@ -1,6 +1,6 @@
 {
-  "build": 116,
-  "installer": "BRAVO-install-116.py",
-  "sha256": "3404f213851bd3cc4ccf2dc85fdd74a9e7369e0caf5f35616c071c672aef9635",
-  "notes": "Build 116: money math check no longer false-alarms on percent tax, optional add-ons or price ranges"
+  "build": 117,
+  "installer": "BRAVO-install-117.py",
+  "sha256": "bfa3fc98a02bec8f96cfc6cf1dcb7c4304be3d7a65091e5dc831eef37e65f147",
+  "notes": "Build 117: invoice numbers are never reused, even if you delete an old invoice"
 }
