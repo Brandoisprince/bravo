@@ -1,6 +1,6 @@
 {
-  "build": 108,
-  "installer": "BRAVO-install-108.py",
-  "sha256": "553b60fd8705ec18120cdfde5caaebedd37ea0a0b238387d83960c8354b589e4",
-  "notes": "Build 108: spoken brief says security, approvals and money first; long lines no longer cut it off"
+  "build": 109,
+  "installer": "BRAVO-install-109.py",
+  "sha256": "ff2d300b2a983cf01d521448deaaf56538f16997ed649c671f4cecbc96e2f4e3",
+  "notes": "Build 109: Home Assistant tells the truth if the network drops right after a command is sent"
 }
