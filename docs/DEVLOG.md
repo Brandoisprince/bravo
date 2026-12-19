@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 109
+HA probe: an exception while reading state back AFTER the service POST bubbled to web.py's catch-all → “Couldn't reach Home Assistant”, though an unlock may have happened. `HA.run` now catches read-back errors post-send and returns `{sent: True, ok: False, verified: False}` with an honest message; pre-send failures still raise (nothing sent). Audit says “sent, not checked”. 2 tests.
+
 ## Build 108
 Bug: `morning.spoken` used `break` on the first paragraph that overflowed the 380-char limit, so a long thoughts line silenced security/approvals/money. Now sorted by `_speak_rank` (greeting, Security, approvals, To chase, rest) and overflowing paragraphs are skipped with `continue`. `_say` turns `N+ word` into `N word or more`. 1 test.
 

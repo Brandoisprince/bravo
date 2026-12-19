@@ -254,3 +254,26 @@ def test_bad_entity_ids_refused(store):
     h = ha.HA("192.168.1.50", TOKEN, _http=SlowLock(["on"]), _sleep=lambda s: None)
     assert "isn't a Home Assistant device" in h.run("light.../../config", "turn_on")["message"]
     assert "isn't a Home Assistant device" in ha.authorize(store, "../api/config", "turn_on", True)
+
+
+def test_network_drop_after_sending_is_not_reported_as_not_sent():
+    fake = FakeHA()
+    sent = []
+
+    def flaky(method, url, token, body):
+        if method == "POST":
+            sent.append(url)
+        if sent and method == "GET":
+            raise OSError("network dropped")   # the unlock went out, then the Wi-Fi blinked
+        return fake(method, url, token, body)
+
+    r = ha.HA("192.168.1.50", TOKEN, _http=flaky, _sleep=lambda s: None).run("lock.front_door", "unlock")
+    assert sent and r["sent"] and not r["ok"] and not r["verified"]
+    assert "It may have worked" in r["message"] and "couldn't reach" not in r["message"].lower()
+
+
+def test_unreachable_before_sending_still_raises_so_nothing_is_claimed():
+    def down(method, url, token, body):
+        raise OSError("no route")
+    with pytest.raises(OSError):
+        ha.HA("192.168.1.50", TOKEN, _http=down, _sleep=lambda s: None).run("lock.front_door", "unlock")

@@ -1370,7 +1370,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         r = {"ok": False, "verified": False,
                              "message": f"Couldn't reach Home Assistant ({type(e).__name__})."}
                     store.audit(None, "owner", "ha.do",
-                                f"{eid} {service} -> {'verified' if r.get('verified') else r.get('ok')}")
+                                f"{eid} {service} -> {'verified' if r.get('verified') else 'sent, not checked' if r.get('sent') else r.get('ok')}")
                     return self._json(r)
                 return self._json({"error": "not found"}, 404)
             if path.startswith("/api/automotive/"):  # owner tap only; every command audited

@@ -154,7 +154,12 @@ class HA:
         for i in range(tries):
             if i:
                 self.sleep(0.7)
-            now = self.state(entity_id)
+            try:
+                now = self.state(entity_id)
+            except Exception:  # noqa: BLE001 — the command WAS sent; never say "couldn't reach"
+                return {"ok": False, "verified": False, "state": "", "sent": True,
+                        "message": "Sent — but Home Assistant stopped answering before BRAVO could check. "
+                                   "It may have worked: look at the device (or Home Assistant) to be sure."}
             if good(now):
                 return {"ok": True, "verified": True, "state": now, "message": f"✓ Done — it's now {now}."}
         if _MOVING.get(service) and now == _MOVING[service]:
