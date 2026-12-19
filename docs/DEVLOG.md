@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 126
+`leadchat.parse(text, leads)`: stage patterns (mark X as …, X replied/got back to me, X said no/passed, won/landed the X job, pitched/emailed/contacted X) fire only when `match_lead` (exact, then contains) finds an existing lead; >1 → asks; same status → says so. /api/chat passes `store.leads()`. Help text updated. 11 tests.
+
 ## Build 125
 `todochat` gains done: `done:/finished:/completed:`, `mark|tick|check off|cross off X (as) done`, `tick/cross off X (from my list)`, `remove X from my list` (ticks, never deletes). `find()` = exact → contains → all-words over open to-dos; 0 hits → not found, >1 → asks, 1 → complete_todo. Chatter like “I'm done for today” isn't matched. Help text updated. 9 tests.
 

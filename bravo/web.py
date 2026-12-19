@@ -1211,7 +1211,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 # loop, so nothing the AI reads can trigger a device. Everything else: the AI.
                 from . import commands, smarthome
                 from . import leadchat, todochat
-                lead_msg = leadchat.parse(text) if path != "/api/do" else None
+                lead_msg = leadchat.parse(text, store.leads()) if path != "/api/do" else None
                 todo_msg = (todochat.parse(text) if path != "/api/do" else None) or (
                     {"lead": lead_msg} if lead_msg else None)
                 if path != "/api/do" and not todo_msg:  # "is my car locked?" — read-only, no AI

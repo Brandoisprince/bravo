@@ -25,13 +25,39 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", t).rstrip(" .!)")
 
 
-def parse(text: str) -> dict | None:
+_STAGE = {"contacted": "contacted", "pitched": "contacted", "replied": "replied", "won": "won", "lost": "lost"}
+_MOVE = [
+    (re.compile(r"^mark (.+?) (?:as )?(contacted|pitched|replied|won|lost)$"), None),
+    (re.compile(r"^(.+?) (?:replied|got back to me|wrote back|called (?:me )?back|answered)$"), "replied"),
+    (re.compile(r"^(.+?) (?:said no|passed|went with someone else|isn'?t interested|not interested)$"), "lost"),
+    (re.compile(r"^(?:i |we )?(?:won|landed|closed|got) (?:the )?(.+?)(?: job| deal| contract)$"), "won"),
+    (re.compile(r"^(?:i |we )?(?:pitched|contacted|emailed|messaged|reached out to) (.+)$"), "contacted"),
+]
+
+
+def match_lead(leads: list[dict], name: str) -> list[dict]:
+    """Open-or-closed leads whose name is (or contains) what was typed — exact first."""
+    q = " ".join(name.lower().split()).strip(" '\"")
+    if len(q) < 2:
+        return []
+    exact = [d for d in leads if " ".join(str(d["name"]).lower().split()) == q]
+    return exact or [d for d in leads if q in " ".join(str(d["name"]).lower().split())]
+
+
+def parse(text: str, leads: list[dict] | None = None) -> dict | None:
     t = _clean(text)
     low = t.lower()
     if not t or len(t.split()) > 40:
         return None
     if _SHOW.match(low):
         return {"show": True}
+    for rx, stage in _MOVE:  # only for a lead the owner already has — else it's just a sentence
+        m = rx.match(low)
+        if m and leads:
+            hits = match_lead(leads, m.group(1))
+            if hits:
+                st = stage or _STAGE[m.group(2)]
+                return {"move": [h["id"] for h in hits], "status": st}
     for rx in _ADD:
         m = rx.match(low)
         if m:
@@ -47,7 +73,24 @@ def parse(text: str) -> dict | None:
     return None
 
 
+_SAY = {"contacted": "contacted (waiting on them)", "replied": "replied 🔥 — follow up now",
+        "won": "WON 🏆", "lost": "lost — on to the next"}
+
+
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
+    if cmd.get("move"):
+        ids = cmd["move"]
+        if len(ids) > 1:
+            names = "; ".join(f"“{store.lead(i)['name']}”" for i in ids[:4] if store.lead(i))
+            return f"📇 Which lead? {names}. Say the full name."
+        ld = store.lead(ids[0])
+        if not ld:
+            return "📇 That lead is gone."
+        if ld["status"] == cmd["status"]:
+            return f"📇 “{ld['name']}” is already marked {cmd['status']}."
+        store.set_lead_status(ids[0], cmd["status"])
+        return (f"📇 “{ld['name']}” → {_SAY[cmd['status']]}. "
+                f"(Wrong? Tap ↩ on it in 💰 Money → Leads.)")
     if cmd.get("show"):
         now = now or time.time()
         leads = store.leads()

@@ -50,3 +50,39 @@ def test_chat_round_trip_and_car_word_does_not_hijack(web, store):
     web("/api/chat", {"text": "new lead: The Car Wash on Main"})
     names = [x["name"] for x in store.leads()]
     assert names == ["the car wash on Main"]                 # no duplicate, not read as a car question
+
+
+L = [{"id": 1, "name": "Ace Plumbing", "status": "contacted"}, {"id": 2, "name": "Bay Builders", "status": "new"},
+     {"id": 3, "name": "Bay Area Roofing", "status": "new"}]
+
+
+@pytest.mark.parametrize("text,ids,status", [
+    ("Ace Plumbing replied", [1], "replied"),
+    ("ace plumbing got back to me", [1], "replied"),
+    ("mark Bay Builders as contacted", [2], "contacted"),
+    ("Bay Builders said no", [2], "lost"),
+    ("we won the Ace Plumbing job", [1], "won"),
+    ("I pitched Bay Builders", [2], "contacted"),
+    ("bay replied", [2, 3], "replied"),
+])
+def test_stage_moves(text, ids, status):
+    assert leadchat.parse(text, L) == {"move": ids, "status": status}
+
+
+@pytest.mark.parametrize("text", ["my wife replied", "I emailed the supplier", "Joe replied"])
+def test_no_matching_lead_goes_to_the_ai(text):
+    assert leadchat.parse(text, L) is None
+    assert leadchat.parse(text) is None
+
+
+def test_move_by_chat(web, store):
+    a = store.add_lead("Ace Plumbing")
+    store.add_lead("Bay Builders")
+    store.add_lead("Bay Area Roofing")
+    assert web("/api/chat", {"text": "I pitched Ace Plumbing"})["handled"]
+    assert store.lead(a)["status"] == "contacted"
+    web("/api/chat", {"text": "Ace Plumbing replied"})
+    assert store.lead(a)["status"] == "replied"
+    out = leadchat.run(leadchat.parse("bay replied", store.leads()), store)
+    assert out.startswith("📇 Which lead?")
+    assert all(x["status"] == "new" for x in store.leads() if x["name"].startswith("Bay"))
