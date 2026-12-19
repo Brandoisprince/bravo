@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 107
+Build-100 visit tracker false positive: the PC browsing its own LAN address was counted as a phone. `counts_as_visit(ip, headers, from_pc)` excludes the PC's own IP (`_own_ip()`, 30 s cache of `lan_ip()`) unless proxy headers show the secure link. `device_name(UA)` → iPhone/iPad/Android phone/computer. 2 tests.
+
 ## Build 106
 Rendered the phone page in headless Chromium (iPhone 13 profile) with no key / wrong key / right key: all render, no page errors — so the owner's white page is the standalone home-screen web app failing to reach the PC (iOS shows blank white, no error). Removed `apple-mobile-web-app-capable`/`mobile-web-app-capable`; kept the touch icon. New first PHONE_TIP. 1 test. Not verified on a real iPhone.
 

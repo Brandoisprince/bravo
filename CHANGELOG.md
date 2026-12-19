@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 106
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 107
+- PC page phone check is more accurate: opening BRAVO in the PC's own browser by its 192.168… address no longer counts as “your phone reached BRAVO”, and it names the device: “✓ Your iPhone reached BRAVO 2 min ago”.
+
+## Build 106
 - iPhone white page: the BRAVO home-screen icon now opens in Safari instead of a full-screen app. A full-screen app goes blank white when it can't reach the PC; Safari shows the real reason and a Reload button. Delete the old icon and add it again to get this.
 
 ## Build 105

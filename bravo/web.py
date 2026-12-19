@@ -136,6 +136,37 @@ KEY_FORM = """<div style="background:#161b22;border:1px solid #f0883e;border-rad
 REACH: dict = {"problems": [], "short": "", "stable": "", "visit": None}  # filled at start by run_web (reach.windows_checks)
 
 
+_OWN_IP: list = [0.0, ""]
+
+
+def _own_ip() -> str:
+    """This PC's LAN address, re-read at most every 30 s (opening BRAVO by its 192.168… address
+    in the PC's own browser must not count as 'your phone reached BRAVO')."""
+    if time.time() - _OWN_IP[0] > 30:
+        _OWN_IP[:] = [time.time(), lan_ip()]
+    return _OWN_IP[1]
+
+
+def counts_as_visit(ip: str, headers, from_pc: bool) -> bool:
+    """A request from another device (or through the secure link) — not the PC itself, whether it
+    used 127.0.0.1 or its own 192.168… address."""
+    if from_pc:
+        return False
+    return not (ip == _own_ip() and not any(headers.get(h) for h in PROXY_HEADERS))
+
+
+def device_name(ua: str) -> str:
+    """'iPhone' / 'iPad' / 'Android phone' / 'computer' from a browser's User-Agent."""
+    u = ua or ""
+    if "iPhone" in u:
+        return "iPhone"
+    if "iPad" in u:
+        return "iPad"
+    if "Android" in u:
+        return "Android phone"
+    return "phone" if not u else "computer" if re.search(r"Windows NT|Macintosh|X11|CrOS", u) else "phone"
+
+
 def visit_html(now: float | None = None) -> str:
     """Has a phone actually reached BRAVO? Tells network problems apart from app problems."""
     import html
@@ -147,8 +178,9 @@ def visit_html(now: float | None = None) -> str:
     mins = max(0, round(((now or time.time()) - v["at"]) / 60))
     ago = "just now" if mins < 1 else f"{mins} min ago"
     if v["ok"]:
-        return (f"<p style='background:#0f2a1a;padding:10px 14px;border-radius:10px'>📱 ✓ Your phone "
-                f"reached BRAVO {ago} (over {html.escape(v['via'])}).</p>")
+        return (f"<p style='background:#0f2a1a;padding:10px 14px;border-radius:10px'>📱 ✓ Your "
+                f"{html.escape(v.get('device') or 'phone')} reached BRAVO {ago} "
+                f"(over {html.escape(v['via'])}).</p>")
     return (f"<p style='background:#3a1d1d;padding:10px 14px;border-radius:10px'>📱 A phone reached "
             f"BRAVO {ago}, but with an old or missing key — scan the QR code above again and make a "
             f"new home-screen icon.</p>")
@@ -890,11 +922,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
         def _authed(self) -> bool:
             given = self.headers.get("X-Bravo-Key", "")
             ok = hmac.compare_digest(given.encode(), token.encode())
-            if not self._from_this_pc():  # remember the last phone visit (shown on the PC page)
-                ip = self.client_address[0]
+            ip = self.client_address[0]
+            if counts_as_visit(ip, self.headers, self._from_this_pc()):  # last phone visit, shown on the PC page
                 away = bool(self.headers.get("Tailscale-User-Login")) or ip.startswith("100.") \
                     or ip.startswith("127.")  # 127.x without the PC check = came through the secure link
-                REACH["visit"] = {"at": time.time(), "ip": ip, "ok": ok,
+                REACH["visit"] = {"at": time.time(), "ip": ip, "ok": ok, "device": device_name(
+                                      self.headers.get("User-Agent", "")),
                                   "via": "Tailscale" if away else "home Wi-Fi"}
             if ok:
                 return True

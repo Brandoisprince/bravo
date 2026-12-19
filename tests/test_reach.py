@@ -253,3 +253,26 @@ def test_home_screen_icon_opens_in_safari_not_blank_fullscreen():
     assert 'name="mobile-web-app-capable"' not in head
     assert 'rel="apple-touch-icon"' in head        # still a proper BRAVO icon
     assert any("WHITE page" in t for t in reach.PHONE_TIPS)
+
+
+def test_device_names():
+    from bravo import web as w
+    assert w.device_name("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari") == "iPhone"
+    assert w.device_name("Mozilla/5.0 (Linux; Android 14; Pixel 8)") == "Android phone"
+    assert w.device_name("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131") == "computer"
+    assert w.device_name("") == "phone"
+
+
+def test_iphone_visit_named_and_pc_own_lan_address_ignored(monkeypatch):
+    import time
+    from bravo import web as w
+    w.REACH["visit"] = {"at": time.time(), "ip": "192.168.0.40", "ok": True, "via": "home Wi-Fi",
+                        "device": "iPhone"}
+    assert "Your iPhone reached BRAVO just now" in w.visit_html()
+    w.REACH["visit"] = None
+    # the PC opening BRAVO by its own LAN address is not a phone visit; a phone, or the secure link, is
+    monkeypatch.setattr(w, "_own_ip", lambda: "192.168.0.219")
+    assert not w.counts_as_visit("192.168.0.219", {}, False)
+    assert w.counts_as_visit("192.168.0.40", {}, False)
+    assert w.counts_as_visit("192.168.0.219", {"X-Forwarded-For": "100.64.0.2"}, False)
+    assert not w.counts_as_visit("127.0.0.1", {}, True)
