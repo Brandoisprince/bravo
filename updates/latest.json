@@ -1,6 +1,6 @@
 {
-  "build": 123,
-  "installer": "BRAVO-install-123.py",
-  "sha256": "39d441e044789212d2a4379a330ed484b79c8b1d289635104e866ef27f08d371",
-  "notes": "Build 123: add leads and see who to follow up with from Chat"
+  "build": 124,
+  "installer": "BRAVO-install-124.py",
+  "sha256": "7ee986df04ebd024f34c196aeb4a9c9fe277c4001ee9ddb869bb2a516a404e96",
+  "notes": "Build 124: Chat shows buttons that work without AI; type help for the list"
 }
