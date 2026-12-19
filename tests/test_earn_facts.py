@@ -46,3 +46,29 @@ def test_pending_saves_counts_only_unfinished():
     j.jobs = {1: {"save": "invoice", "status": "queued"}, 2: {"save": "invoice", "status": "running"},
               3: {"save": "invoice", "status": "done"}, 4: {"save": "estimate", "status": "queued"}}
     assert j.pending_saves("invoice") == 2
+
+
+def test_deleting_an_old_invoice_never_reuses_its_number(settings, store):
+    a = docs.claim_invoice_number(settings, store)
+    p = docs.save_document(settings, "invoice", "Amount due $500")
+    b = docs.claim_invoice_number(settings, store)
+    docs.save_document(settings, "invoice", "Amount due $600")
+    p.unlink()                                   # owner deletes the first invoice file
+    c = docs.claim_invoice_number(settings, store)
+    assert (a, b, c) == (1, 2, 3)
+
+
+def test_claims_are_unique_under_concurrency(settings, store):
+    import threading
+    got = []
+    ts = [threading.Thread(target=lambda: got.append(docs.claim_invoice_number(settings, store)))
+          for _ in range(12)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert sorted(got) == list(range(1, 13))
+
+
+def test_existing_files_from_before_this_build_are_respected(settings, store):
+    for _ in range(4):
+        docs.save_document(settings, "invoice", "old")
+    assert docs.claim_invoice_number(settings, store) == 5

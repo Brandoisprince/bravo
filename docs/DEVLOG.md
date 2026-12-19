@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 117
+Invoice numbering was `1 + count(*_invoice*.html) + pending jobs` → a deleted file made numbers repeat. `docs.claim_invoice_number(settings, store)`: under a lock, n = max(stored last + 1, file-count + 1), persisted in setting `invoice_last_number`; `/api/earn` claims at submit (so concurrent invoices differ without `pending_saves`). 3 tests incl. 12-thread uniqueness.
+
 ## Build 116
 Probed check_math with 9 realistic shapes: false positives on `Tax (8%)` without $ and an optional add-on between subtotal and total; ranges only passed by coincidence. Now: range line → skip entirely; optional/add-on/upgrade/alternate/excluded/allowance lines and $-less tax/fee/discount lines set `unsure` → total check skipped (item→subtotal still checked). 2 tests.
 

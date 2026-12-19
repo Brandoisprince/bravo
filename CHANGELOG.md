@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 116
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 117
+- Invoice numbers are never reused: BRAVO now remembers the last number it handed out. Before, deleting an old invoice file made the next invoice repeat an existing number (bad for bookkeeping and taxes). Existing invoices are respected, so numbering continues where you are.
+
+## Build 116
 - Fewer false alarms from the money math check (build 115): a tax line given only as a percent, optional add-ons/upgrades/allowances, and price ranges ($500–$800) no longer trigger “Check the math”. Real mistakes are still caught.
 
 ## Build 115

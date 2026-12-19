@@ -136,6 +136,23 @@ def next_invoice_number(settings: Settings) -> int:
     return 1 + sum(1 for p in folder.glob("*_invoice*.html"))
 
 
+_INV_LOCK = __import__("threading").Lock()
+INV_SETTING = "invoice_last_number"
+
+
+def claim_invoice_number(settings: Settings, store) -> int:
+    """Hand out the next invoice number and REMEMBER it, so a number is never reused — even if an
+    old invoice file is deleted, or two invoices are written at the same time."""
+    with _INV_LOCK:
+        try:
+            last = int(store.get_setting(INV_SETTING, "0") or 0)
+        except (TypeError, ValueError):
+            last = 0
+        n = max(last + 1, next_invoice_number(settings))
+        store.set_setting(INV_SETTING, str(n))
+        return n
+
+
 # ---------- money math check: an AI can add up wrong; a customer must never get a bad total ----------
 _AMT = re.compile(r"(-)?\$\s?(-)?([\d,]+(?:\.\d{1,2})?)")
 _RATE = re.compile(r"/\s?(?:hr|hour|h|sq|ft|day|week|month|unit|ea)\b|\bper\b|\beach\b|\bx\s?\$|×", re.I)
