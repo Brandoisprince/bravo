@@ -1,4 +1,5 @@
 """Build 110: chat power on/off is read back from the TV before BRAVO says it worked."""
+from tests.test_web import web  # noqa: F401,E402
 from bravo import commands
 
 DEV = {"id": "d1", "protocol": "roku", "name": "Living Room TV", "host": "192.168.0.50"}
@@ -39,3 +40,26 @@ def test_still_on_is_reported_not_claimed():
 def test_no_power_report_means_cannot_confirm():
     out = run("power_on", tv("PowerOn", report=False))
     assert "can't confirm" in out and "✓" not in out
+
+
+def test_phone_remote_power_is_checked_and_bad_ids_are_400(web, monkeypatch):
+    import urllib.error
+
+    import pytest
+
+    from bravo import smarthome
+    did = web("/api/smart/add", {"name": "Den TV", "protocol": "roku", "host": "192.168.1.21"})["device"]["id"]
+    monkeypatch.setattr(smarthome, "ensure_reachable", lambda store, dev, *a, **k: (dev, ""))
+    real = smarthome.check_power
+    monkeypatch.setattr(smarthome, "check_power",
+                        lambda host, want_on, **k: real(host, want_on, _sleep=lambda s: None, **k))
+    monkeypatch.setattr(smarthome, "_default_http", tv("DisplayOff"))
+    r = web("/api/smart/do", {"id": did, "action": "power_off"})
+    assert r["ok"] and r["verified"] and "off (checked)" in r["message"]
+    monkeypatch.setattr(smarthome, "_default_http", tv("PowerOn"))
+    r = web("/api/smart/do", {"id": did, "action": "power_off"})
+    assert not r["ok"] and "still reports on" in r["message"]
+    for path in ("/api/smart/do", "/api/smart/remove", "/api/smart/check"):
+        with pytest.raises(urllib.error.HTTPError) as e:
+            web(path, {"id": "abc", "action": "home"})
+        assert e.value.code == 400

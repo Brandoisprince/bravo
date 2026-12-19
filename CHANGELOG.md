@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 110
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 111
+- Phone remote (PC tab → TV): the power buttons now check the TV really switched before showing ✓ — same as chat in build 110. If it didn't, BRAVO says so.
+- A bad device id sent to the TV controls now gets a clean error instead of a crash.
+
+## Build 110
 - TV on/off from chat is now CHECKED: BRAVO asks the TV whether the screen really changed before saying “✓”. If it didn't, BRAVO says so (and that Roku sticks/boxes can't switch a TV off). If the TV doesn't report power, BRAVO says it sent it but can't confirm.
 
 ## Build 109

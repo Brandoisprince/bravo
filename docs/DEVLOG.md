@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 111
+`/api/smart/do` power_on/power_off on Roku now runs `check_power` → `verified` + checked / still-on / can't-confirm message. `/api/smart/*` (except add/find) validate `id` → 400 on junk (was an uncaught ValueError). 1 test.
+
 ## Build 110
 Rule fix: chat power commands said “turned off ✓” after the keypress alone. `smarthome.check_power(host, want_on)` polls `/query/device-info` power-mode (≤6 reads, 0.8 s; read errors during standby are retried) → yes/no/''. `commands.run` reports checked / still-on / can't-confirm. 4 tests. Not verified on a real Roku.
 

@@ -1417,6 +1417,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"error": "not found"}, 404)
             if path.startswith("/api/smart/"):  # control the owner's OWN devices — owner tap, audited
                 from . import smarthome
+                if path not in ("/api/smart/add", "/api/smart/find"):
+                    try:
+                        data["id"] = int(data.get("id"))
+                    except (TypeError, ValueError):
+                        return self._json({"error": "missing or bad device id"}, 400)
                 if path == "/api/smart/add":
                     try:
                         serial = ""
@@ -1488,6 +1493,16 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     store.audit(None, "owner", "smart.do", f"{dev['name']}: {action}")
                     dev, note = smarthome.ensure_reachable(store, dev)
                     r = smarthome.control(dev, action)
+                    if r.get("ok") and dev.get("protocol") == "roku" and action in ("power_on", "power_off"):
+                        seen = smarthome.check_power(dev["host"], action == "power_on")  # read it back
+                        r["verified"] = seen == "yes"
+                        if seen == "yes":
+                            r["message"] = f"✓ {dev['name']} is {'on' if action == 'power_on' else 'off'} (checked)."
+                        elif seen == "no":
+                            r["ok"], r["message"] = False, (f"Pressed power, but {dev['name']} still reports "
+                                                            f"{'standby' if action == 'power_on' else 'on'}.")
+                        else:
+                            r["message"] += " (This one doesn't report power, so I can't confirm.)"
                     return self._json(dict(r, message=r.get("message", "") + note))
                 return self._json({"error": "not found"}, 404)
             if path.startswith("/api/lead"):  # sales pipeline: businesses the owner wants to pitch
