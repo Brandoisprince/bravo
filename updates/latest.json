@@ -1,6 +1,6 @@
 {
-  "build": 122,
-  "installer": "BRAVO-install-122.py",
-  "sha256": "e5ac728ecadeabbe5aa0a3419b0db4c8e937a4160887d472abb569093b6fee94",
-  "notes": "Build 122: to-dos that mention your car go on the list instead of reading the car"
+  "build": 123,
+  "installer": "BRAVO-install-123.py",
+  "sha256": "39d441e044789212d2a4379a330ed484b79c8b1d289635104e866ef27f08d371",
+  "notes": "Build 123: add leads and see who to follow up with from Chat"
 }
