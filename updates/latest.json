@@ -1,6 +1,6 @@
 {
-  "build": 125,
-  "installer": "BRAVO-install-125.py",
-  "sha256": "7c20ac38a994ce6c083ad18c0c7f33599dbc8d2a00ec173a0c55de022915ea88",
-  "notes": "Build 125: tick off to-dos from Chat"
+  "build": 126,
+  "installer": "BRAVO-install-126.py",
+  "sha256": "5766595325d2ee57ab0faac514a5c831ed167bde7c9215128e30566d78bcf555",
+  "notes": "Build 126: move leads along from Chat (pitched, replied, won, said no)"
 }
