@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 123
+`bravo/leadchat.py`: add (`new lead:`, `add lead`, `add X to my leads/pipeline`; name/note split on dash, colon, paren, “because”; generic names like “a lead” refused) and show (follow up / replied / my pipeline). Parsed with todochat before carchat so “the car wash” isn't a car question; audited `chat.lead`. 16 tests.
+
 ## Build 122
 Router-order bug from build 121: carchat ran before todochat, so to-dos mentioning the car were read as car questions. `/api/chat` now parses todochat first and skips carchat when it matches (TV was already after). 4 tests; the 2 car cases fail on build 121 (checked by stashing the fix).
 

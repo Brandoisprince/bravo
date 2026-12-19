@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 122
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 123
+- Leads from Chat, no AI needed: “new lead: Ace Plumbing — no website” adds the lead with its note; “who do I need to follow up with?” lists who replied, who's waiting 3+ days, and who hasn't been pitched. No duplicates. It never contacts anyone or changes a lead.
+
+## Build 122
 - Chat fix: a to-do that mentions your car is now added to your list. “Remind me to check the tire pressure on my truck” used to answer with the tire readings, and “add lock my car to my list” got the Car-tab redirect. To-do phrases now win over car and TV shortcuts.
 
 ## Build 121

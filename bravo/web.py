@@ -1210,8 +1210,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 # A short, clear TV command in the owner's own words runs directly — no AI in the
                 # loop, so nothing the AI reads can trigger a device. Everything else: the AI.
                 from . import commands, smarthome
-                from . import todochat
-                todo_msg = todochat.parse(text) if path != "/api/do" else None
+                from . import leadchat, todochat
+                lead_msg = leadchat.parse(text) if path != "/api/do" else None
+                todo_msg = (todochat.parse(text) if path != "/api/do" else None) or (
+                    {"lead": lead_msg} if lead_msg else None)
                 if path != "/api/do" and not todo_msg:  # "is my car locked?" — read-only, no AI
                     from . import automotive as au_, carchat
                     car = carchat.parse(text, au_.vehicles(store))
@@ -1224,9 +1226,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if path != "/api/do":  # "what time is it?" — the PC's clock knows; no AI needed
                     from . import clock
                     said = clock.answer(text)
-                    if not said and todo_msg:  # "add call the supplier to my to-do list" — no AI either
-                        said = todochat.run(todo_msg, store)
-                        if said:
+                    if not said and todo_msg:  # to-dos and leads by chat — no AI either
+                        if "lead" in todo_msg:
+                            said = leadchat.run(todo_msg["lead"], store)
+                            store.audit(None, "owner", "chat.lead", text[:80])
+                        else:
+                            said = todochat.run(todo_msg, store)
                             store.audit(None, "owner", "chat.todo", text[:80])
                     if said:
                         store.chat_append("user", text)
