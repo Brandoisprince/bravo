@@ -1,6 +1,6 @@
 {
-  "build": 126,
-  "installer": "BRAVO-install-126.py",
-  "sha256": "5766595325d2ee57ab0faac514a5c831ed167bde7c9215128e30566d78bcf555",
-  "notes": "Build 126: move leads along from Chat (pitched, replied, won, said no)"
+  "build": 127,
+  "installer": "BRAVO-install-127.py",
+  "sha256": "1b5fd0663956aa5791ba327f03d583bbf0e35cbe9fdbd15a674f26a8095b6b7c",
+  "notes": "Build 127: short words in chat can no longer move the wrong lead"
 }
