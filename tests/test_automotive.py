@@ -113,14 +113,14 @@ def test_offline_car_reports_honestly(store):
     ad.offline = True
     assert not au.status(store, v["id"])["ok"]
     r = au.run_command(store, v["id"], "lock", True)
-    assert not r["ok"] and "Nothing confirmed" in r["message"]
+    assert not r["ok"] and "Nothing was sent" in r["message"]
 
 
 def test_car_that_ignores_command_is_not_reported_done(store):
     v = _car(store, CONTROL_SUPPORTED_CHARGING=True)
     ad = au.adapter_for(au.vehicle(store, v["id"]))
     ad.command = lambda cmd: {"ok": True, "status": "accepted"}  # accepted but nothing changes
-    r = au.run_command(store, v["id"], "charge_start", True)
+    r = au.run_command(store, v["id"], "charge_start", True, sleep=lambda s: None)
     assert not r["ok"] and r["verified"] is False and "still reports" in r["message"]
 
 
@@ -170,7 +170,7 @@ def test_failed_send_can_be_retried_right_away(store):
     ad = au.adapter_for(au.vehicle(store, v["id"]))
     clk = Clock()
     ad.offline = True
-    assert "Nothing confirmed" in au.run_command(store, v["id"], "lock", True, clock=clk)["message"]
+    assert "Nothing was sent" in au.run_command(store, v["id"], "lock", True, clock=clk)["message"]
     ad.offline = False  # car woke up: the retry must go through, not "Already sent"
     r = au.run_command(store, v["id"], "lock", True, clock=clk)
     assert r["ok"] and r["verified"]
@@ -178,3 +178,33 @@ def test_failed_send_can_be_retried_right_away(store):
     clk.t += au.DEDUP_SECONDS + 1
     assert "refused" in au.run_command(store, v["id"], "unlock", True, clock=clk)["message"]
     assert "twice" not in au.run_command(store, v["id"], "unlock", True, clock=clk)["message"]
+
+
+def test_slow_car_is_re_read_until_it_reports_done(store):
+    v = _car(store, CONTROL_SUPPORTED_LOCKS=True)
+    ad = au.adapter_for(au.vehicle(store, v["id"]))
+    ad.state["lock_state"] = "unlocked"
+    reads = []
+    real_read = ad.read
+
+    def slow_read():
+        reads.append(1)
+        out = real_read()
+        if len(reads) < 3:
+            out["lock_state"] = "unlocked"   # the car takes a few seconds to report the lock
+        return out
+    ad.read = slow_read
+    gaps = []
+    r = au.run_command(store, v["id"], "lock", True, sleep=gaps.append)
+    assert r["ok"] and r["verified"] and len(reads) == 3 and gaps == [au.VERIFY_GAP] * 2
+
+
+def test_drop_after_accepted_send_says_it_may_have_worked(store):
+    v = _car(store, CONTROL_SUPPORTED_LOCKS=True)
+    ad = au.adapter_for(au.vehicle(store, v["id"]))
+
+    def gone():
+        raise au.AdapterError("out of coverage")
+    ad.read = gone
+    r = au.run_command(store, v["id"], "lock", True, sleep=lambda s: None)
+    assert r["sent"] and not r["ok"] and "may have worked" in r["message"]

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 112
+`automotive.run_command`: verify loop (VERIFY_TRIES=6, VERIFY_GAP=1.5 s, injectable `sleep`) instead of one immediate read; read errors after an accepted send → `{sent: True}` + “may have worked”; send-time AdapterError → “Nothing was sent.” 2 new tests, 2 updated. Simulated car only — not verified with a real vehicle.
+
 ## Build 111
 `/api/smart/do` power_on/power_off on Roku now runs `check_power` → `verified` + checked / still-on / can't-confirm message. `/api/smart/*` (except add/find) validate `id` → 400 on junk (was an uncaught ValueError). 1 test.
 

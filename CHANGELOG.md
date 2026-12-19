@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 111
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 112
+- Car commands: BRAVO now re-checks the car for about 8 seconds after a lock / climate / charging command (cars report slowly), so a lock that worked isn't reported as “still unlocked”. If the car accepted the command but then stopped answering, BRAVO says it was sent and may have worked — not “nothing happened”. If the car was unreachable before sending, it says nothing was sent.
+
+## Build 111
 - Phone remote (PC tab → TV): the power buttons now check the TV really switched before showing ✓ — same as chat in build 110. If it didn't, BRAVO says so.
 - A bad device id sent to the TV controls now gets a clean error instead of a crash.
 

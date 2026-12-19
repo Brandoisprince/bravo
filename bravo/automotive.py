@@ -237,8 +237,12 @@ def status(store: Any, vid: int, now: float | None = None) -> dict:
 _LAST_SENT: dict[tuple[int, str], float] = {}
 
 
+VERIFY_TRIES, VERIFY_GAP = 6, 1.5  # cars answer slowly: re-read for ~8 s before saying "still"
+
+
 def run_command(store: Any, vid: int, cmd: str, confirm: bool,
-                clock: Callable[[], float] = time.time) -> dict:
+                clock: Callable[[], float] = time.time,
+                sleep: Callable[[float], None] = time.sleep) -> dict:
     """Identify → permission → supported → confirm → de-dup → send → VERIFY → report. Never raises."""
     v = vehicle(store, vid)
     if not v:
@@ -263,10 +267,23 @@ def run_command(store: Any, vid: int, cmd: str, confirm: bool,
         if not r.get("ok"):
             return {"ok": False, "message": f"{v['name']} refused: {r.get('status', 'no reason given')}."}
         _LAST_SENT[key] = clock()  # only an ACCEPTED send blocks a repeat; failures can be retried
-        field, want = spec["expect"]
-        got = ad.read().get(field)
     except AdapterError as e:
-        return {"ok": False, "message": f"Couldn't reach {v['name']}: {e}. Nothing confirmed."}
+        return {"ok": False, "message": f"Couldn't reach {v['name']}: {e}. Nothing was sent."}
+    field, want = spec["expect"]
+    got, read_ok = None, False
+    for i in range(VERIFY_TRIES):
+        if i:
+            sleep(VERIFY_GAP)
+        try:
+            got, read_ok = ad.read().get(field), True
+        except AdapterError:
+            continue
+        if got == want:
+            break
+    if not read_ok:
+        return {"ok": False, "verified": False, "sent": True,
+                "message": f"Sent — {v['name']} accepted it, but stopped answering before BRAVO could "
+                           "check. It may have worked; check again in a minute."}
     if got == want:
         return {"ok": True, "verified": True, "message": f"✓ Done — {v['name']}: {field.replace('_', ' ')} is {got}."}
     return {"ok": False, "verified": False,
