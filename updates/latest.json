@@ -1,6 +1,6 @@
 {
-  "build": 120,
-  "installer": "BRAVO-install-120.py",
-  "sha256": "c3a4ebc8046bd3c462c38ca5bbb2c6ad4fd3b9c531a99f85b2fae6af3c33cb48",
-  "notes": "Build 120: time/date answered without AI; honest message when no brain is set up"
+  "build": 121,
+  "installer": "BRAVO-install-121.py",
+  "sha256": "cc5c51df319329a1b1647abbcd2107b11096c492287089d61606443985053499",
+  "notes": "Build 121: add and read to-dos from Chat without AI"
 }
