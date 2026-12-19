@@ -28,3 +28,18 @@ def test_other_questions_go_to_the_ai(text):
 def test_chat_answers_time_without_a_brain(web):
     r = web("/api/chat", {"text": "what time is it?"})
     assert r["handled"]
+
+
+@pytest.mark.parametrize("text", ["help", "Help!", "commands", "what can I say without a brain?"])
+def test_help_lists_no_ai_commands(text):
+    out = clock.help_answer(text)
+    assert "no AI needed" in out and "remind me to" in out and "new lead:" in out
+
+
+def test_help_does_not_catch_real_questions():
+    assert clock.help_answer("help me write an estimate") == ""
+
+
+def test_no_brain_starter_chips_are_no_ai_commands():
+    from bravo import web as w
+    assert '(noBrain?[["What can I say without a brain?","chat"]' in w.PAGE

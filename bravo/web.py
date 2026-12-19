@@ -1225,7 +1225,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
                 if path != "/api/do":  # "what time is it?" — the PC's clock knows; no AI needed
                     from . import clock
-                    said = clock.answer(text)
+                    said = clock.answer(text) or clock.help_answer(text)
                     if not said and todo_msg:  # to-dos and leads by chat — no AI either
                         if "lead" in todo_msg:
                             said = leadchat.run(todo_msg["lead"], store)
@@ -2346,8 +2346,10 @@ function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/
  e.appendChild(document.createTextNode(text.slice(last)));return e;}
 function renderChat(chat,job){const m=$("msgs");m.textContent="";
  if(!chat.length&&!job){m.appendChild(el("div","empty","Tap one to start, or type below.\nSend = talk to BRAVO · Team = the whole team works on it"));
-  [["Hi BRAVO, introduce your team","chat"],["What can you do for me?","chat"],["Research something interesting today and tell me about it","do"],
-   ["Research the best free duplicate-file finders, then build me a simple one","do"]].forEach(([t,k])=>{
+  (noBrain?[["What can I say without a brain?","chat"],["What's on my to-do list?","chat"],["Who do I need to follow up with?","chat"],
+    ["What time is it?","chat"],["Is the TV on?","chat"]]
+   :[["Hi BRAVO, introduce your team","chat"],["What can you do for me?","chat"],["Research something interesting today and tell me about it","do"],
+   ["Research the best free duplicate-file finders, then build me a simple one","do"]]).forEach(([t,k])=>{
    const b=el("button","btn alt",(k=="do"?"👥 ":"💬 ")+t);b.style.cssText="display:block;width:100%;text-align:left;padding:14px;margin:10px 0;font-weight:500";
    b.onclick=()=>{$("box").value=t;send(k);};m.appendChild(b);});}
  chat.forEach(c=>m.appendChild(linked("msg "+c.role,c.content)));

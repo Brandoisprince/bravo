@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 124
+Discoverability of the no-AI chat paths (builds 120–123). `renderChat` picks no-AI starter chips when `noBrain`; `clock.help_answer` (exact help/commands/what can I say) returns HELP_TEXT before the TV/AI path. Checked in headless Chromium on a no-key server: 5 no-AI chips, tapping the first returns the help list, no page errors. 6 tests.
+
 ## Build 123
 `bravo/leadchat.py`: add (`new lead:`, `add lead`, `add X to my leads/pipeline`; name/note split on dash, colon, paren, “because”; generic names like “a lead” refused) and show (follow up / replied / my pipeline). Parsed with todochat before carchat so “the car wash” isn't a car question; audited `chat.lead`. 16 tests.
 
