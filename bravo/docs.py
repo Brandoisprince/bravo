@@ -134,3 +134,64 @@ def next_invoice_number(settings: Settings) -> int:
     if not folder.exists():
         return 1
     return 1 + sum(1 for p in folder.glob("*_invoice*.html"))
+
+
+# ---------- money math check: an AI can add up wrong; a customer must never get a bad total ----------
+_AMT = re.compile(r"(-)?\$\s?(-)?([\d,]+(?:\.\d{1,2})?)")
+_RATE = re.compile(r"/\s?(?:hr|hour|h|sq|ft|day|week|month|unit|ea)\b|\bper\b|\beach\b|\bx\s?\$|×", re.I)
+
+
+def _money(line: str) -> float | None:
+    """The line's amount = its LAST dollar figure (a table's line-total column)."""
+    hits = _AMT.findall(line)
+    if not hits:
+        return None
+    neg1, neg2, num = hits[-1]
+    try:
+        v = float(num.replace(",", ""))
+    except ValueError:
+        return None
+    return -v if (neg1 or neg2) else v
+
+
+def check_math(text: str) -> str:
+    """'' when the numbers add up (or can't be checked safely); else a plain warning for the OWNER.
+
+    Checks: line items → subtotal, and subtotal ± tax/fees/discount → total. Skips the item check
+    when any item line is a rate ('$65/hr', 'per sq ft') — that can't be summed without guessing."""
+    items: list[float] = []
+    sub = total = None
+    adj: list[float] = []
+    rate_seen = False
+    for raw in (text or "").splitlines():
+        line = raw.strip().strip("|").strip()
+        label = re.sub(r"[*_#|`]", " ", line).lower()
+        amt = _money(line)
+        if amt is None:
+            continue
+        if total is not None:
+            break                                  # deposits / payment terms after the total
+        if re.search(r"\bsub ?-?total\b", label):
+            sub = amt
+        elif re.search(r"\b(?:grand )?total\b|\bamount due\b|\bbalance due\b|\btotal due\b", label):
+            total = amt
+        elif re.search(r"\b(?:tax|discount|fee|fees|surcharge)\b", label):
+            adj.append(-abs(amt) if "discount" in label else amt)
+        elif sub is None:
+            if _RATE.search(line) and len(_AMT.findall(line)) == 1:
+                rate_seen = True
+            items.append(amt)
+        else:
+            adj.append(-abs(amt) if "discount" in label else amt)
+    problems = []
+    if sub is not None and len(items) >= 2 and not rate_seen and abs(sum(items) - sub) > 0.01:
+        problems.append(f"the line items add up to ${sum(items):,.2f} but the subtotal says ${sub:,.2f}")
+    base = sub if sub is not None else (sum(items) if len(items) >= 2 and not rate_seen else None)
+    if base is not None and total is not None and abs(base + sum(adj) - total) > 0.01:
+        problems.append(f"{'subtotal' if sub is not None else 'the items'} ${base:,.2f}"
+                        + (f" plus tax/fees ${sum(adj):,.2f}" if adj else "")
+                        + f" = ${base + sum(adj):,.2f}, but the total says ${total:,.2f}")
+    if not problems:
+        return ""
+    return ("⚠️ Check the math before you send this: " + "; ".join(problems)
+            + ". (BRAVO added it up itself — the AI's numbers don't match.)")

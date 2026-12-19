@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 115
+`docs.check_math(text)`: last $ figure per line; subtotal/total/amount-due labels; tax/fee/discount as adjustments (discount negative); stops at the total (deposits ignored); item-sum check skipped when an item line is a rate ($65/hr, per sq ft). `Jobs._save_document` attaches the warning to the job result + ready note AFTER saving the clean document (estimate/invoice/proposal). 6 tests.
+
 ## Build 114
 Misfire: `play X on the tv` matched the play/pause action. `play` added to `_LAUNCH_RE`; launch query rejects it/show/movie/something/music so plain play still toggles. Volume: raise/lower, too loud/quiet, can't hear (repeat 3), `^ztvz up|down$` (volume patterns also tested on the ztvz-tokenized text). 11 tests.
 

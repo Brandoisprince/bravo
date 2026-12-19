@@ -612,6 +612,13 @@ class Jobs:
             from . import docs
             path = docs.save_document(self.settings, str(job["save"]), str(job["result"]))
             job["doc"] = path.name
+            if job["save"] in ("estimate", "invoice", "proposal"):  # warn the OWNER, never in the doc
+                warn = docs.check_math(str(job["result"]))
+                if warn:
+                    job["math_warning"] = warn
+                    job["result"] = warn + "\n\n" + str(job["result"])
+                    if job.get("ready"):
+                        job["ready"] = str(job["ready"]) + " ⚠️ Check the math first — details in Chat."
         except Exception:  # noqa: BLE001  — saving a copy must never break the job
             pass
 
