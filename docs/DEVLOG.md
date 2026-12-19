@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 103
+Leads probe: no duplicate guard (double tap → two rows). `Store.find_open_lead` (case/space-insensitive, open leads only); `/api/lead/add` returns `{id, already}`; JS `leadBusy` guard + alert. Follow-up nudge from `updated` (contacted ≥3 d, new ≥7 d). 3 tests.
+
 ## Build 102
 Probed ~40 car phrases in carchat. Added topics: `charged` → battery+charging; `where did I/we park|leave` → location; `is my car ok/okay/fine` → status. Engine/movement verbs (remote start, start, drive, move, park) now get a specific safety message instead of the generic Car-tab redirect (the Car tab has no start button). 10 tests.
 

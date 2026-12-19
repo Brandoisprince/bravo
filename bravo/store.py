@@ -309,6 +309,14 @@ class Store:
         return self._insert("INSERT INTO leads(name, note, status, created, updated) "
                             "VALUES (?,?, 'new', ?, ?)", name.strip()[:200], note.strip()[:1000], t, t)
 
+    def find_open_lead(self, name: str) -> dict | None:
+        """An open (not won/lost) lead with this name, ignoring case and extra spaces."""
+        key = " ".join(name.split()).lower()
+        for r in self._all("SELECT * FROM leads WHERE status NOT IN ('won','lost')"):
+            if " ".join(str(r["name"]).split()).lower() == key:
+                return r
+        return None
+
     def leads(self, limit: int = 200) -> list[dict]:
         # open leads first (not won/lost), then newest first
         return self._all(

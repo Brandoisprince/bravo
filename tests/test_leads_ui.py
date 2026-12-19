@@ -26,3 +26,21 @@ def test_bad_lead_id_is_a_clean_400(web, path):
     with pytest.raises(urllib.error.HTTPError) as e:
         web(path, {"id": "abc", "status": "won"})
     assert e.value.code == 400
+
+
+def test_double_add_does_not_duplicate(web, store):
+    a = web("/api/lead/add", {"name": "Ace Plumbing"})
+    b = web("/api/lead/add", {"name": "  ace   plumbing "})
+    assert b["already"] and b["id"] == a["id"]
+    assert sum(1 for x in store.leads() if x["name"].lower() == "ace plumbing") == 1
+
+
+def test_lost_lead_can_be_added_again(web, store):
+    a = web("/api/lead/add", {"name": "Bay Builders"})["id"]
+    web("/api/lead/status", {"id": a, "status": "lost"})
+    b = web("/api/lead/add", {"name": "Bay Builders"})
+    assert not b.get("already") and b["id"] != a
+
+
+def test_page_nudges_stale_contacted_leads():
+    assert "time to follow up" in w.PAGE and "leadBusy" in w.PAGE

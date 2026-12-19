@@ -1468,6 +1468,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     name = str(data.get("name", "")).strip()
                     if not name:
                         return self._json({"error": "empty"}, 400)
+                    same = store.find_open_lead(name)  # a double tap or re-add must not make a copy
+                    if same:
+                        return self._json({"id": same["id"], "already": True})
                     return self._json({"id": store.add_lead(name, str(data.get("note", "")))})
                 if path == "/api/lead/status":
                     try:
@@ -2580,7 +2583,9 @@ async function loadRecap(){const O=$("recapout");O.textContent="Adding it up…"
   (r.lines||[]).forEach(t=>{const d=el("div","meta",t);d.style.marginTop="4px";O.appendChild(d);});
   if(r.focus){const f=el("div",null,"👉 "+r.focus);f.style.cssText="margin-top:10px;padding:10px;border-radius:10px;background:rgba(79,140,255,.12);border:1px solid var(--acc);font-weight:600";O.appendChild(f);}
  }catch(e){O.textContent="";O.appendChild(el("div","meta","Couldn't build the recap right now."));}}
-async function addLead(){const n=$("leadname").value.trim();if(!n)return;await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";loadLeads();}
+let leadBusy=false;
+async function addLead(){const n=$("leadname").value.trim();if(!n||leadBusy)return;leadBusy=true;try{const r=await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";if(r.already)alert("“"+n+"” is already in your leads.");loadLeads();}finally{leadBusy=false;}}
+function leadAge(d){const days=Math.floor((Date.now()/1000-(d.updated||0))/86400);return days;}
 async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadlist");L.textContent="";
  if(!r.leads.length){L.appendChild(el("div","empty","No leads yet. Add a business above."));return;}
  const cc=r.counts||{};const parts=[];
@@ -2594,6 +2599,9 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
   const nm=el("div",null,d.name);nm.style.cssText="flex:1;font-weight:600"+(done?";opacity:.55":"");
   head.append(nm,tag);c.appendChild(head);
   if(d.note)c.appendChild(el("div","meta",d.note));
+  const age=leadAge(d);
+  if(d.status=="contacted"&&age>=3){const n=el("div","meta","⏰ Waiting "+age+" days — time to follow up.");n.style.cssText="color:var(--acc);font-weight:600";c.appendChild(n);}
+  else if(d.status=="new"&&age>=7){c.appendChild(el("div","meta","Added "+age+" days ago — not contacted yet."));}
   const row=el("div","row");row.style.marginTop="8px";
   const pitch=el("button","btn","✍️ Write pitch");pitch.onclick=async()=>{if(noBrain){openTab("brain");return;}const x=await api("/api/lead/pitch",{id:d.id});pending=x.job;openTab("chat");refresh();};
   row.appendChild(pitch);

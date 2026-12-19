@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 102
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 103
+- Leads: tapping Add twice (or re-adding the same business) no longer makes a duplicate — BRAVO says it's already there. A lead you marked lost can be added fresh.
+- Leads waiting 3+ days after you contacted them show “⏰ Waiting N days — time to follow up.” New leads untouched for a week say so.
+
+## Build 102
 - Car questions in chat: “where did I park my truck?”, “is the car charged?”, “is my truck OK?” now get real answers. “Remote start my truck” / “start my car” gets an honest no: BRAVO never starts the engine or moves the car (use Climate on in the Car tab instead).
 
 ## Build 101
