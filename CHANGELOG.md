@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 119
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 120
+- “What time is it?” / “What's the date?” in Chat are answered instantly by the PC's clock — no AI needed, works even with no brain set up.
+- With no brain set up, Chat no longer says “the API key was rejected or the account has no credit” (there was no key). It now says BRAVO has no brain yet, how to add one, and what still works without one.
+
+## Build 119
 - Read your estimates and invoices on your phone: Money tab → Saved documents → tap one. It opens full-screen with a ✕ Close button. Only files in your BRAVO Documents folder can be opened.
 - Phone layout fix: the Money tab was twice as wide as an iPhone screen (the row of money buttons didn't wrap), so the page shrank or scrolled sideways. All button rows now wrap; every tab checked at iPhone width.
 

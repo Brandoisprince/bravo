@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 120
+No-key probe: every chat returned the rejected-key/no-credit error (wrong diagnosis; is_claude_account_problem also matches “could not resolve authentication”). Error path now checks `has_credentials()` first → “no brain set up yet” message (key_bad not set). `clock.answer(text)`: whole-message time/date questions only (not “in Tokyo”, “my meeting”), intercepted in /api/chat before the TV router. Verified live on a no-key server. 12 tests.
+
 ## Build 119
 `/api/documents/view {name}` → `docs.read_document` (strict name regex, no `..`, resolved parent must equal the Documents folder — symlinks out are refused; 404 otherwise). Phone: doc rows open an overlay with a `sandbox=""` iframe (srcdoc). Headless Chromium at iPhone 13 width found the Money tab at scrollWidth 792 (earn kind buttons in a non-wrapping `.row`) → `.row` gets `flex-wrap:wrap`; re-measured all 10 tabs with a lead/to-do/car present: all 390. 12 tests.
 

@@ -804,7 +804,13 @@ class Jobs:
             except Exception as e:  # reported to the page
                 if job.get("cancel"):
                     return  # already marked stopped
-                if local.is_claude_account_problem(e):
+                from .config import has_credentials as _has_key
+                if local.is_claude_account_problem(e) and not _has_key():
+                    msg = ("BRAVO has no brain set up yet, so it can't answer that. Fix it in the orange "
+                           "bar at the top: tap \"Set up free local brain\" (runs on your PC's graphics "
+                           "card, free) or paste a Claude key. Simple things still work without one — "
+                           "the time and date, TV commands, car questions, to-dos and leads.")
+                elif local.is_claude_account_problem(e):
                     self.key_bad = True
                     msg = ("Claude can't answer: the API key was rejected or the account has no credit. "
                            "Fix it in the orange bar at the top: paste a key, or tap "
@@ -1213,6 +1219,13 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         store.chat_append("assistant", reply)
                         store.audit(None, "owner", "chat.car", text[:80])
                         return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
+                if path != "/api/do":  # "what time is it?" — the PC's clock knows; no AI needed
+                    from . import clock
+                    said = clock.answer(text)
+                    if said:
+                        store.chat_append("user", text)
+                        store.chat_append("assistant", said)
+                        return self._json({"job": jobs.add_done("chat", text, said), "handled": True})
                 cmd = commands.parse(text, smarthome.list_devices(store)) if path != "/api/do" else None
                 if cmd:
                     note = ""
