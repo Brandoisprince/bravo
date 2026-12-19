@@ -244,3 +244,12 @@ def test_lid_do_nothing_plugged_in_is_fine_or_battery_only_note():
     assert len(found) == 1 and "On battery" in found[0]["problem"]
     both = ok.replace("DC Power Setting Index: 0x00000001", "DC Power Setting Index: 0x00000000")
     assert reach.windows_checks(_run=RunLid(["", "", both]), _os="nt") == []
+
+
+def test_home_screen_icon_opens_in_safari_not_blank_fullscreen():
+    from bravo import web as w
+    head = w.PAGE.split("</head>")[0]
+    assert 'name="apple-mobile-web-app-capable"' not in head
+    assert 'name="mobile-web-app-capable"' not in head
+    assert 'rel="apple-touch-icon"' in head        # still a proper BRAVO icon
+    assert any("WHITE page" in t for t in reach.PHONE_TIPS)

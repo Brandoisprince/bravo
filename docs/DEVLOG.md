@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 106
+Rendered the phone page in headless Chromium (iPhone 13 profile) with no key / wrong key / right key: all render, no page errors — so the owner's white page is the standalone home-screen web app failing to reach the PC (iOS shows blank white, no error). Removed `apple-mobile-web-app-capable`/`mobile-web-app-capable`; kept the touch icon. New first PHONE_TIP. 1 test. Not verified on a real iPhone.
+
 ## Build 105
 Owner still gets white pages. Added a read-only lid check to `reach.windows_checks`: `powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION`, `lid_actions()` reads the two hex Current indexes (language-independent). AC sleep/hibernate/shutdown → problem + fix; battery-only → note. 2 tests.
 

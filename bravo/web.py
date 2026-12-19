@@ -1913,8 +1913,8 @@ PAGE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
+<!-- No "web-app-capable" on purpose (build 106): a full-screen iPhone home-screen app shows a BLANK
+     WHITE page when it can't reach the PC. Opening in Safari instead shows a real reason + Reload. -->
 <meta name="apple-mobile-web-app-title" content="BRAVO">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="/icon.png"><link rel="icon" href="/icon.png">

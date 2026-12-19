@@ -17,6 +17,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable
 
 PHONE_TIPS = (
+    "Old BRAVO icon shows a blank WHITE page? Delete it, open the link in Safari, then Share → "
+    "Add to Home Screen again. New icons open in Safari, which says what's wrong instead of going white.",
     "Your phone must be on your HOME Wi-Fi (Settings → Wi-Fi). On 5G/LTE the 192.168… address "
     "can't work. For away-from-home use, set up the Secure link (Tailscale) in the PC tab.",
     "Type the whole link including :8765 — e.g. http://192.168.0.219:8765 — or scan the QR code "
