@@ -162,15 +162,22 @@ def check_math(text: str) -> str:
     items: list[float] = []
     sub = total = None
     adj: list[float] = []
-    rate_seen = False
+    rate_seen = unsure = False
     for raw in (text or "").splitlines():
         line = raw.strip().strip("|").strip()
         label = re.sub(r"[*_#|`]", " ", line).lower()
-        amt = _money(line)
-        if amt is None:
-            continue
         if total is not None:
             break                                  # deposits / payment terms after the total
+        if re.search(r"\$\s?[\d,.]+\s*(?:[-–—]|to)\s*\$", line):
+            return ""                              # a price RANGE can't be added up — don't guess
+        if re.search(r"\b(?:optional|add-?on|upgrade|alternate|not included|excluded|allowance)\b", label):
+            unsure = True                          # extras the customer may or may not take
+            continue
+        amt = _money(line)
+        if amt is None:
+            if re.search(r"\b(?:tax|discount|fee|fees|surcharge)\b", label):
+                unsure = True                      # "Tax (8%)" with no dollar figure: can't check
+            continue
         if re.search(r"\bsub ?-?total\b", label):
             sub = amt
         elif re.search(r"\b(?:grand )?total\b|\bamount due\b|\bbalance due\b|\btotal due\b", label):
@@ -187,7 +194,7 @@ def check_math(text: str) -> str:
     if sub is not None and len(items) >= 2 and not rate_seen and abs(sum(items) - sub) > 0.01:
         problems.append(f"the line items add up to ${sum(items):,.2f} but the subtotal says ${sub:,.2f}")
     base = sub if sub is not None else (sum(items) if len(items) >= 2 and not rate_seen else None)
-    if base is not None and total is not None and abs(base + sum(adj) - total) > 0.01:
+    if base is not None and total is not None and not unsure and abs(base + sum(adj) - total) > 0.01:
         problems.append(f"{'subtotal' if sub is not None else 'the items'} ${base:,.2f}"
                         + (f" plus tax/fees ${sum(adj):,.2f}" if adj else "")
                         + f" = ${base + sum(adj):,.2f}, but the total says ${total:,.2f}")
