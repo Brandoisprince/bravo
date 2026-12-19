@@ -72,3 +72,26 @@ def test_existing_files_from_before_this_build_are_respected(settings, store):
     for _ in range(4):
         docs.save_document(settings, "invoice", "old")
     assert docs.claim_invoice_number(settings, store) == 5
+
+
+def test_invoice_file_is_named_with_its_number(settings):
+    from bravo.web import Jobs
+    j = Jobs.__new__(Jobs)
+    j.settings = settings
+    job = {"save": "invoice", "status": "done", "result": "Amount due $500", "title": "invoice INV-007"}
+    Jobs._save_document(j, job)
+    assert job["doc"].endswith("_invoice-inv-007.html")
+    page = (settings.documents / job["doc"]).read_text()
+    assert "<title>invoice INV-007</title>" in page
+    assert docs.next_invoice_number(settings) == 2      # still counted as an invoice file
+
+
+def test_earn_route_passes_the_invoice_label(web, monkeypatch):
+    import bravo.web as w
+    seen = []
+    real = w.Jobs.submit
+    monkeypatch.setattr(w.Jobs, "submit", lambda self, *a, **k: seen.append(k) or real(self, *a, **k))
+    web("/api/earn", {"kind": "invoice", "details": "gutters $800"})
+    web("/api/earn", {"kind": "estimate", "details": "gutters $800"})
+    assert seen[0]["title"] == "invoice INV-001" and "INV-001 is ready" in seen[0]["ready"]
+    assert seen[1]["title"] is None

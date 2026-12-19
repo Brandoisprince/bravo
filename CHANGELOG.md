@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 117
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 118
+- Saved invoices are named with their number — e.g. `…_invoice-inv-007.html`, and the page title is “invoice INV-007” — so you can find the right one in your Documents folder. The “ready” pop-up says the number too.
+
+## Build 117
 - Invoice numbers are never reused: BRAVO now remembers the last number it handed out. Before, deleting an old invoice file made the next invoice repeat an existing number (bad for bookkeeping and taxes). Existing invoices are respected, so numbering continues where you are.
 
 ## Build 116

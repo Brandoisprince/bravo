@@ -567,12 +567,12 @@ class Jobs:
         self._marathon_save(m)
 
     def submit(self, kind: str, text: str, notify: bool = False, todo: int | None = None,
-               ready: str | None = None, save: str | None = None) -> int:
+               ready: str | None = None, save: str | None = None, title: str | None = None) -> int:
         self._prune()
         jid = next(self.ids)
         self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "queued",
                           "log": [], "result": None, "error": None, "created": time.time(),
-                          "notify": notify, "todo": todo, "ready": ready, "save": save}
+                          "notify": notify, "todo": todo, "ready": ready, "save": save, "title": title}
         self.q.put(jid)
         return jid
 
@@ -610,7 +610,8 @@ class Jobs:
             return
         try:
             from . import docs
-            path = docs.save_document(self.settings, str(job["save"]), str(job["result"]))
+            path = docs.save_document(self.settings, str(job["save"]), str(job["result"]),
+                                      title=str(job.get("title") or ""))
             job["doc"] = path.name
             if job["save"] in ("estimate", "invoice", "proposal"):  # warn the OWNER, never in the doc
                 warn = docs.check_math(str(job["result"]))
@@ -1298,14 +1299,16 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if kind not in earn.EARN_KINDS:
                     return self._json({"error": "unknown kind"}, 400)
                 from . import docs as docs_
+                inv = docs_.claim_invoice_number(settings, store) if kind == "invoice" else None
                 prompt = earn.build_prompt(kind, str(data.get("details", "")),
-                                           store.get_setting("business"),
-                                           invoice_no=docs_.claim_invoice_number(settings, store)
-                                           if kind == "invoice" else None)
+                                           store.get_setting("business"), invoice_no=inv)
                 pop = data.get("pop", True)
                 label = dict((k["kind"], k["label"]) for k in earn.kinds()).get(kind, "Your document")
+                if inv:
+                    label += " " + earn.invoice_label(inv)
                 return self._json({"job": jobs.submit(
                     "chat", prompt, notify=bool(pop), save=kind,
+                    title=f"invoice {earn.invoice_label(inv)}" if inv else None,
                     ready=label + " is ready and saved to your BRAVO Documents folder.")})
             if path == "/api/devicetest":  # look-only self-test of the owner's devices, on tap
                 store.audit(None, "owner", "devices.selftest", "")

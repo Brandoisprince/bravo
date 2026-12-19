@@ -61,6 +61,10 @@ EARN_KINDS: dict[str, tuple[str, str]] = {
 }
 
 
+def invoice_label(n: int | None) -> str:
+    return f"INV-{int(n or 1):03d}"
+
+
 def build_prompt(kind: str, details: str, business: str = "", now: float | None = None,
                  invoice_no: int | None = None) -> str:
     """Return the Director instruction for a money task. Raises KeyError on an unknown kind.
@@ -79,7 +83,7 @@ def build_prompt(kind: str, details: str, business: str = "", now: float | None 
     lt = time.localtime(now if now is not None else time.time())
     facts = f"\n\nToday's date is {time.strftime('%B', lt)} {lt.tm_mday}, {lt.tm_year} (use it; never invent a date)."
     if kind == "invoice":
-        facts += f" Invoice number: INV-{int(invoice_no or 1):03d}."
+        facts += f" Invoice number: {invoice_label(invoice_no)}."
     return (
         "You are helping the business owner make money. " + instruction + profile + given + facts +
         "\n\nWrite the finished text, ready to copy and send. No preamble, no 'here is' — just the "

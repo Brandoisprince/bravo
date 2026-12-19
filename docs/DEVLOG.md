@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 118
+`Jobs.submit(..., title=)` → `_save_document` passes it to `docs.save_document(title=)`; `/api/earn` invoice jobs get title `invoice INV-nnn` (`earn.invoice_label`) and the ready note includes the number. File still matches `*_invoice*.html` for counting. 2 tests.
+
 ## Build 117
 Invoice numbering was `1 + count(*_invoice*.html) + pending jobs` → a deleted file made numbers repeat. `docs.claim_invoice_number(settings, store)`: under a lock, n = max(stored last + 1, file-count + 1), persisted in setting `invoice_last_number`; `/api/earn` claims at submit (so concurrent invoices differ without `pending_saves`). 3 tests incl. 12-thread uniqueness.
 
