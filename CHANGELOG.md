@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 126
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 127
+- Safety fix for build 126: a short word could move the wrong lead — “I contacted mom” marked “Mom's Bakery” contacted, “mom said no” marked it lost. Now the name you type has to be the lead's name (or most of it, from the start). Everyday sentences go to the AI as normal.
+
+## Build 126
 - Move leads along from Chat: “I pitched Ace Plumbing”, “Ace Plumbing replied”, “we won the Ace Plumbing job”, “Bay Builders said no”, “mark Bay Builders as contacted”. Only works for leads you already have (anything else goes to the AI). If two leads match, BRAVO asks which. Undo with ↩ in Money → Leads.
 
 ## Build 125

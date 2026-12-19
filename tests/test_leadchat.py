@@ -63,7 +63,6 @@ L = [{"id": 1, "name": "Ace Plumbing", "status": "contacted"}, {"id": 2, "name":
     ("Bay Builders said no", [2], "lost"),
     ("we won the Ace Plumbing job", [1], "won"),
     ("I pitched Bay Builders", [2], "contacted"),
-    ("bay replied", [2, 3], "replied"),
 ])
 def test_stage_moves(text, ids, status):
     assert leadchat.parse(text, L) == {"move": ids, "status": status}
@@ -77,12 +76,24 @@ def test_no_matching_lead_goes_to_the_ai(text):
 
 def test_move_by_chat(web, store):
     a = store.add_lead("Ace Plumbing")
-    store.add_lead("Bay Builders")
-    store.add_lead("Bay Area Roofing")
+    store.add_lead("Bay Builders East")
+    store.add_lead("Bay Builders West")
     assert web("/api/chat", {"text": "I pitched Ace Plumbing"})["handled"]
     assert store.lead(a)["status"] == "contacted"
     web("/api/chat", {"text": "Ace Plumbing replied"})
     assert store.lead(a)["status"] == "replied"
-    out = leadchat.run(leadchat.parse("bay replied", store.leads()), store)
+    out = leadchat.run(leadchat.parse("bay builders replied", store.leads()), store)
     assert out.startswith("📇 Which lead?")
     assert all(x["status"] == "new" for x in store.leads() if x["name"].startswith("Bay"))
+
+
+@pytest.mark.parametrize("text", ["I emailed home", "I contacted mom", "mom said no", "I messaged ace"])
+def test_short_words_never_move_a_lead(text):
+    leads = [{"id": 1, "name": "Home Depot", "status": "new"}, {"id": 2, "name": "Mom's Bakery", "status": "new"},
+             {"id": 3, "name": "Ace Plumbing", "status": "new"}]
+    assert leadchat.parse(text, leads) is None
+
+
+def test_close_full_name_still_matches():
+    leads = [{"id": 4, "name": "Ace Plumbing Co", "status": "new"}]
+    assert leadchat.parse("Ace Plumbing replied", leads) == {"move": [4], "status": "replied"}

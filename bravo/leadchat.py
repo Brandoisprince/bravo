@@ -40,8 +40,14 @@ def match_lead(leads: list[dict], name: str) -> list[dict]:
     q = " ".join(name.lower().split()).strip(" '\"")
     if len(q) < 2:
         return []
-    exact = [d for d in leads if " ".join(str(d["name"]).lower().split()) == q]
-    return exact or [d for d in leads if q in " ".join(str(d["name"]).lower().split())]
+    def norm(d: dict) -> str:
+        return " ".join(str(d["name"]).lower().split())
+    exact = [d for d in leads if norm(d) == q]
+    if exact:
+        return exact
+    # a SHORT form only counts when it's most of the name and starts it on a word boundary:
+    # "ace plumbing" → "Ace Plumbing Co" yes; "mom" → "Mom's Bakery" / "home" → "Home Depot" NO
+    return [d for d in leads if re.match(rf"{re.escape(q)}\b", norm(d)) and len(q) >= 0.6 * len(norm(d))]
 
 
 def parse(text: str, leads: list[dict] | None = None) -> dict | None:

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 127
+`leadchat.match_lead` was a plain substring match. Now: exact, else word-boundary prefix covering ≥60% of the normalized lead name. Reproduced before fixing (home→Home Depot, mom→Mom's Bakery, ace→Ace Plumbing). Ambiguity test moved to “Bay Builders East/West”. 5 tests.
+
 ## Build 126
 `leadchat.parse(text, leads)`: stage patterns (mark X as …, X replied/got back to me, X said no/passed, won/landed the X job, pitched/emailed/contacted X) fire only when `match_lead` (exact, then contains) finds an existing lead; >1 → asks; same status → says so. /api/chat passes `store.leads()`. Help text updated. 11 tests.
 
