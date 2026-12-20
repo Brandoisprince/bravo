@@ -1,6 +1,6 @@
 {
-  "build": 145,
-  "installer": "BRAVO-install-145.py",
-  "sha256": "56031003631a6d21f6380849a9432e88555f80f1d939463564efb0e0ae409774",
-  "notes": "Leads list: tap to set what each job is worth; won dollars total"
+  "build": 146,
+  "installer": "BRAVO-install-146.py",
+  "sha256": "a7af6be014652fc4c805842a9653f02fee7e0b732a248362c1bcf77e3f13a0b9",
+  "notes": "Failed update downloads no longer cancel jobs; old installers cleaned up"
 }
