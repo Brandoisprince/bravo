@@ -1,6 +1,6 @@
 {
-  "build": 130,
-  "installer": "BRAVO-install-130.py",
-  "sha256": "d7332689a58b3fe4eacc2b35385745c89647bdf63315ccbd2d9c63b189591200",
-  "notes": "Phone tests the lasting link and offers one-tap switch; /connect shows the result"
+  "build": 131,
+  "installer": "BRAVO-install-131.py",
+  "sha256": "748c4ee7229c7eb45c2b227cd2b2eadda37ee790c680f84af1b96272fb5cb1f2",
+  "notes": "Fixed: 'don't turn off the TV' no longer turns it off; negated sentences never press buttons"
 }
