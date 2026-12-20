@@ -1,6 +1,6 @@
 {
-  "build": 131,
-  "installer": "BRAVO-install-131.py",
-  "sha256": "748c4ee7229c7eb45c2b227cd2b2eadda37ee790c680f84af1b96272fb5cb1f2",
-  "notes": "Fixed: 'don't turn off the TV' no longer turns it off; negated sentences never press buttons"
+  "build": 132,
+  "installer": "BRAVO-install-132.py",
+  "sha256": "154adc91ff4a9ed6fb23092c09db594a51ed5c3075c6e4839dca6225fe31b8fe",
+  "notes": "Car chat answers tire pressure / gas / check engine without saying 'my truck'"
 }
