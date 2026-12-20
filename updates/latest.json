@@ -1,6 +1,6 @@
 {
-  "build": 143,
-  "installer": "BRAVO-install-143.py",
-  "sha256": "c5109ec66af8e20fc783915f021c02a8825b77b5a6c2b0b714734c025b376ae8",
-  "notes": "Steadier self-checks (no behaviour change)"
+  "build": 144,
+  "installer": "BRAVO-install-144.py",
+  "sha256": "6e6c342874dc3601c875b80412bb2a3abf7f2da3f340d961643bc88286ef7429",
+  "notes": "Leads carry a dollar value; weekly recap shows money won and in play"
 }
