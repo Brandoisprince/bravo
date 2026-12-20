@@ -1,6 +1,6 @@
 {
-  "build": 135,
-  "installer": "BRAVO-install-135.py",
-  "sha256": "c412a122542743f1357058b738571ff3ecec834f37a84c06c5b997b4778268b7",
-  "notes": "Won/lost leads no longer reopened by a follow-up; more win/loss phrases"
+  "build": 136,
+  "installer": "BRAVO-install-136.py",
+  "sha256": "4da53708c336d4fe519b158d8824e8b913d80e1a4a208f91001f880fe2190d12",
+  "notes": "To-do list shows for 'what's my to do list' and similar; delete/erase from list"
 }
