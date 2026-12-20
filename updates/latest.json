@@ -1,6 +1,6 @@
 {
-  "build": 137,
-  "installer": "BRAVO-install-137.py",
-  "sha256": "0c613776aa3a7052223f99f943935612307a3da3146023e97933ff1924fb8a15",
-  "notes": "Morning brief names who replied; spoken brief skips emoji/markdown"
+  "build": 138,
+  "installer": "BRAVO-install-138.py",
+  "sha256": "a8b3dfad426b4339d2170aa4650d0d8079ada9e543935dd47b3548c90408f9cc",
+  "notes": "Home Assistant: no fake toggle success; jammed locks reported at once"
 }
