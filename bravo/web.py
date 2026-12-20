@@ -133,7 +133,7 @@ KEY_FORM = """<div style="background:#161b22;border:1px solid #f0883e;border-rad
 @@MSG@@<p style="color:#8b949e;font-size:14px">It's saved only on this computer, in the .env file.</p></div>"""
 
 
-REACH: dict = {"problems": [], "short": "", "stable": "", "visit": None}  # filled at start by run_web (reach.windows_checks)
+REACH: dict = {"problems": [], "short": "", "stable": "", "visit": None, "lasting": None}  # filled at start by run_web (reach.windows_checks)
 
 
 _OWN_IP: list = [0.0, ""]
@@ -165,6 +165,26 @@ def device_name(ua: str) -> str:
     if "Android" in u:
         return "Android phone"
     return "phone" if not u else "computer" if re.search(r"Windows NT|Macintosh|X11|CrOS", u) else "phone"
+
+
+def lasting_host() -> str:
+    """'bravo.local:8765' when the lasting link is running, else ''. The phone tests it."""
+    m = re.match(r"http://([^/#?]+)", REACH.get("stable") or "")
+    return m.group(1) if m else ""
+
+
+def lasting_html() -> str:
+    """One line on /connect: did the phone manage to open the lasting link?"""
+    import html
+    t = REACH.get("lasting")
+    if not t:
+        return ("<p style='color:#8b949e'>Phone hasn't tested the lasting link yet "
+                "(it checks by itself next time BRAVO is opened on the phone).</p>")
+    who = html.escape(t.get("device") or "phone")
+    if t.get("ok"):
+        return f"<p style='color:#3fb950'>✓ Your {who} can open the lasting link.</p>"
+    return (f"<p style='color:#d29922'>⚠ Your {who} couldn't open the lasting link — "
+            f"keep using the number link above.</p>")
 
 
 def visit_html(now: float | None = None) -> str:
@@ -201,7 +221,8 @@ def _reach_html() -> str:
         short = (f"<h2>Best link for the home-screen icon</h2><p>Keeps working even when your router "
                  f"changes the PC's number. Scan this one, then Share → Add to Home Screen:</p>"
                  f"<div class='qr'>{qr_svg(REACH['stable'])}</div><p><code>{st}</code></p>"
-                 f"<p style='color:#8b949e'>If that one doesn't open, use the code above instead.</p>") + short
+                 f"<p style='color:#8b949e'>If that one doesn't open, use the code above instead.</p>"
+                 f"{lasting_html()}") + short
     return (f"{short}<div style='text-align:left;max-width:640px;margin:20px auto;background:#161b22;"
             f"padding:14px 20px;border-radius:12px'><b>Phone shows a white page or “can't connect”?</b>"
             f"<ol>{probs}{tips}</ol></div>")
@@ -986,6 +1007,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     "brain": _brain_state(jobs),
                     "mind": _mind_state(store, jobs),
                     "morning": _morning_state(store),
+                    "lasting": lasting_host(),
                     "build": BUILD,
                 })
             if path == "/api/update":
@@ -1573,6 +1595,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         "chat", prompt, notify=True, save="outreach",
                         ready=f"Pitch for {ld['name']} is ready and saved to your Documents folder.")})
                 return self._json({"error": "unknown"}, 400)
+            if path == "/api/reach/lasting":  # the phone tried the lasting (bravo.local) link
+                REACH["lasting"] = {"at": time.time(), "ok": data.get("ok") is True,
+                                    "device": device_name(self.headers.get("User-Agent", ""))}
+                return self._json({"ok": True})
             if path == "/api/documents/view":  # read a saved estimate/invoice on the phone
                 from . import docs
                 page = docs.read_document(settings, str(data.get("name", "")))
@@ -2059,6 +2085,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <p class="meta">Or scan the QR code on the PC's BRAVO page, or paste the key here:</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
 <div id="upd" style="display:none;background:#12324d;color:#cfe6ff;padding:10px 14px;font-size:14px"></div>
+<div id="lasting" style="display:none;background:#1b2a12;color:#d6f5c0;padding:10px 14px;font-size:14px"></div>
 <div id="nokey" onclick="openTab('brain')" style="display:none;background:#4a1d1d;color:#ffb4b4;padding:12px 14px;font-size:15px;cursor:pointer"><b>⚠ BRAVO can't think yet.</b> Tap here to give it a brain →</div>
 <main>
 <section id="chat" class="on"><div id="msgs"></div></section>
@@ -2361,8 +2388,21 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
   if(job.status=="done"&&job.kind!="chat")m.appendChild(linked("msg assistant",job.result));
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
+let lastingTried=false;
+function isNumberHost(h){return /^\d{1,3}(\.\d{1,3}){3}$/.test(h);}
+function tryLasting(host){  // on a number link (192.168.x.x)? see if the lasting bravo.local link works from this phone
+ if(lastingTried||!host||!isNumberHost(location.hostname))return;lastingTried=true;
+ const img=new Image();let done=false;
+ const fin=ok=>{if(done)return;done=true;api("/api/reach/lasting",{ok:ok}).catch(()=>{});
+  if(!ok||localStorage.getItem("lastingNo"))return;
+  const b=$("lasting");b.textContent="";b.appendChild(document.createTextNode("📌 Your phone can use the lasting link — it keeps working when the router changes the PC's number. "));
+  const a=el("a","","Switch to it");a.href="http://"+host+"/?k="+encodeURIComponent(key);a.style.cssText="color:#fff;font-weight:bold";
+  const x=el("a","","Not now");x.href="#";x.style.cssText="color:#9fb3c8;margin-left:12px";x.onclick=e=>{e.preventDefault();localStorage.setItem("lastingNo","1");b.style.display="none";};
+  b.appendChild(a);b.appendChild(document.createTextNode(" (then Share → Add to Home Screen again)"));b.appendChild(x);b.style.display="block";};
+ img.onload=()=>fin(true);img.onerror=()=>fin(false);setTimeout(()=>fin(false),6000);
+ img.src="http://"+host+"/icon.png?t="+Date.now();}
 async function refresh(){try{const s=await api("/api/state");
- $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});renderMind(s.mind);renderMorning(s.morning);
+ $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});renderMind(s.mind);renderMorning(s.morning);tryLasting(s.lasting);
  if(PAGE_BUILD&&s.build!=PAGE_BUILD){location.reload();return;}  // BRAVO updated: load the new screen
  const was=+(localStorage.getItem("bravoBuild")||0);localStorage.setItem("bravoBuild",s.build);
  if(was&&s.build>was){const u=$("upd");u.style.display="block";u.style.background="#12391f";u.style.color="#aff5b4";

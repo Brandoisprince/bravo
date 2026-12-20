@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 129
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 130
+- Phone checks by itself whether the lasting link (bravo.local) works. If it does, a one-tap banner offers to switch, so the home-screen icon survives the router changing the PC's number.
+- The PC's /connect page now says whether your phone could open the lasting link.
+
+## Build 129
 - Three more chat mix-ups fixed: “lead paint rules for old houses” no longer adds a lead, “todo apps you recommend” no longer adds a to-do, and “the TV in the waiting room should play what” no longer presses play — they go to the AI. (A bare “lead” or “todo” now needs a colon: “lead: Bay Builders”, “todo: pick up permits”.)
 - New permanent guard: 54 everyday questions are checked on every build so a chat shortcut can never grab them again.
 
