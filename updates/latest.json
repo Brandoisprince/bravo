@@ -1,6 +1,6 @@
 {
-  "build": 128,
-  "installer": "BRAVO-install-128.py",
-  "sha256": "590b16ef976e6f5a0db58deba358ebfda63013349878eee382f40d73689e7e12",
-  "notes": "Build 128: chat shortcuts step aside for real questions"
+  "build": 129,
+  "installer": "BRAVO-install-129.py",
+  "sha256": "0a85085bb63ddd301e2606957cd8825213e053410b42b49927842a61d602bebd",
+  "notes": "Build 129: more chat shortcut mix-ups fixed; permanent 54-sentence guard"
 }
