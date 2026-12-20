@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 151
+- release/check_js.py: acorn (cached in ~/.cache/bravo-acorn) parses the PAGE script at ecmaVersion 2017; wired into `make release` (so publish). Manual scan for ?. ?? ||= .at replaceAll etc. found none. tests/test_js_compat.py (skips without node/npm) incl. 4 must-fail samples.
+
 ## Build 150
 - `linked()` adds tel: links (US formats, +1) without regex lookbehind (Safari < 16.4 can't parse it → whole script dead). Browser-checked 10 strings incl. negatives. Test bans (?<= / (?<! in the page script.
 

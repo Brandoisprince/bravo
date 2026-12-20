@@ -63,6 +63,7 @@ status: venv
 	@$(BIN)/bravo status
 
 release: test
+	$(BIN)/python release/check_js.py
 	$(BIN)/python release/build.py --notes "$(NOTES)"
 
 # release + push: every BRAVO picks the new build up from GitHub within 6 hours

@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 150
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 151
+- Every new build is now checked before it goes out: the phone page must run on older iPhones (iOS 11 and up). Code that older Safari can't read blanks the whole page white — this gate stops that from ever shipping. (Today's page passes.)
+
+## Build 150
 - Phone numbers in BRAVO's chat replies are now tappable — tap (555) 123-4567 to call. Dates, invoice numbers, zip codes and dollar amounts are left alone.
 - Safety guard: a permanent check makes sure the phone page never uses code that older iPhones can't read (that would show a blank white page).
 
