@@ -16,6 +16,10 @@ from .commands import _clean
 
 MAX_WORDS = 10
 _CAR = r"\b(?:my|the|our) (?:car|truck|vehicle|van|suv|ride)\b|^(?:car|truck|vehicle)\b"
+# phrases that can only mean the car, so "what's my tire pressure?" works without saying "my truck"
+_CAR_ONLY = (r"\btire pressures?\b|\btyre pressures?\b|\bcheck engine(?: light)?\b|\bodometer\b|"
+             r"\bhow much (?:gas|fuel) (?:do i|is|have i|left|in)\b|\bfuel level\b|\bgas tank\b|"
+             r"\bhow full is (?:my|the) tank\b")
 _CONTROL = re.compile(r"^(?:remote ?start|lock|unlock|start|stop|turn|warm|cool|heat|charge|open|close|honk|flash|"
                       r"drive|move|park|pre ?heat|precondition|set)\b")
 _OFFTOPIC = re.compile(r"^(?:where should|how much (?:does|is|would|will)|how do|should i|why|when should)\b")
@@ -74,7 +78,7 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
         return None
     named = next((v for v in sorted(vehicles, key=lambda v: -len(v.get("name", "")))
                   if _clean(v.get("name", "")) and re.search(rf"\b{re.escape(_clean(v['name']))}\b", t)), None)
-    if not named and not re.search(_CAR, t):
+    if not named and not re.search(_CAR, t) and not (vehicles and re.search(_CAR_ONLY, t)):
         return None
     if _OFFTOPIC.match(t) or _ADVICE.search(t):
         return None  # "where should I take my car for service?" is a chat question, not a reading

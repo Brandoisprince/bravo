@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 132
+- `carchat._CAR_ONLY` implies the car for unmistakable phrases when ≥1 vehicle exists. 13 tests in tests/test_carchat_implied.py incl. gas-price/bill negatives. Read-only readings; no command path touched.
+
 ## Build 131
 - `commands._NEGATED` guard right after device detection (before launch/power), with `_NEGATED_OK` carve-out for “can't hear”. Probe found the misfire; 19 new tests in tests/test_tv_negation.py.
 
