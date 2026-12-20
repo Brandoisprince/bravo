@@ -1,0 +1,25 @@
+"""Build 139: the phone remote is laid out like a real remote, and every button maps to a real Roku key."""
+import json
+import re
+
+from bravo import smarthome, web
+
+
+def _js_array(name):
+    m = re.search(rf"const {name}=(\[.*?\]\]);", web.PAGE, re.S)
+    return json.loads(m.group(1))
+
+
+def test_every_row_key_is_a_button_and_a_roku_key():
+    buttons = {a for a, _ in _js_array("REMOTE")}
+    rows = _js_array("REMOTE_ROWS")
+    keys = [k for r in rows for k in r if k]
+    assert set(keys) == buttons                       # nothing dropped, nothing extra
+    assert all(k in smarthome.ROKU_KEYS for k in keys)
+
+
+def test_arrows_form_a_cross_around_ok():
+    rows = _js_array("REMOTE_ROWS")
+    i = next(n for n, r in enumerate(rows) if "select" in r)
+    assert rows[i] == ["left", "select", "right"]
+    assert rows[i - 1] == [None, "up", None] and rows[i + 1] == [None, "down", None]

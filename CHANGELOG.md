@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 138
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 139
+- TV remote on the phone now looks like a real remote: the ▲ ◀ OK ▶ ▼ arrows form a cross around OK (they used to be jumbled in rows of four, with ▼ wrapping onto the volume row). Power/Home/Back on top, Play/volume/mute below, channel buttons at the bottom.
+
+## Build 138
 - Home Assistant honesty: a Toggle on a device BRAVO couldn't read first is no longer reported “✓ Done” — it says it can't tell and asks you to look.
 - A lock that reports JAMMED is now told to you immediately (“⚠ The lock says it's JAMMED… go check it”) instead of waiting 20 seconds and saying “may be offline”.
 

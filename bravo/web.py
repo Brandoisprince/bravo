@@ -2682,6 +2682,9 @@ async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname"
  if(r.ok){$("smartname").value=$("smarthost").value=$("smartmac").value="";smartLoad();}}
 async function smartDo(id,action,msg){msg.textContent="Sending…";const r=await api("/api/smart/do",{id:id,action:action});msg.textContent=r.message||"";}
 const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["play","⏯ Play"],["volume_down","🔉"],["volume_up","🔊"],["mute","🔇"],["channel_down","CH ▼"],["channel_up","CH ▲"]];
+// laid out like a real remote: the arrows make a cross around OK (null = empty space)
+const REMOTE_ROWS=[["power_on","power_off","home","back"],[null,"up",null],["left","select","right"],[null,"down",null],
+ ["play","volume_down","volume_up","mute"],["channel_down","channel_up"]];
 async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartlist");L.textContent="";
  if(!r.devices.length){L.appendChild(el("div","empty","No devices yet. Add your TV above — or tap “Show devices on my network” and use ＋ Add."));return;}
  r.devices.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
@@ -2691,7 +2694,9 @@ async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartl
   head.append(nm,del);c.appendChild(head);c.appendChild(el("div","meta",d.host||d.mac||""));
   const msg=el("div","meta");msg.style.marginTop="6px";
   const pad=el("div");pad.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";
-  if(d.protocol=="roku"){REMOTE.forEach(([a,label])=>{const b=el("button","btn alt",label);b.style.cssText="flex:1 0 22%;padding:10px 4px";b.onclick=()=>smartDo(d.id,a,msg);pad.appendChild(b);});
+  if(d.protocol=="roku"){REMOTE_ROWS.forEach(row=>{const r=el("div");r.style.cssText="display:flex;gap:6px;flex:1 0 100%";
+    row.forEach(k=>{if(!k){const sp=el("div");sp.style.flex="1";r.appendChild(sp);return;}const [a,label]=REMOTE.find(x=>x[0]==k);
+     const b=el("button","btn alt",label);b.style.cssText="flex:1;padding:10px 4px;min-width:0";b.onclick=()=>smartDo(d.id,a,msg);r.appendChild(b);});pad.appendChild(r);});
    const ab=el("button","btn alt","📱 Apps");ab.style.cssText="flex:1 0 100%;padding:10px";const appbox=el("div");appbox.style.cssText="display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%";
    ab.onclick=async()=>{if(appbox.childNodes.length){appbox.textContent="";return;}msg.textContent="Loading apps…";const x=await api("/api/smart/apps",{id:d.id});msg.textContent=x.ok?"":x.message;
     (x.apps||[]).forEach(a=>{const b=el("button","btn alt",a.name);b.style.cssText="flex:1 0 30%;padding:10px 4px;font-size:14px";b.onclick=async()=>{msg.textContent="Opening "+a.name+"…";const y=await api("/api/smart/launch",{id:d.id,app:a.id});msg.textContent=y.message;};appbox.appendChild(b);});};

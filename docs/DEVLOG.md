@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 139
+- `REMOTE_ROWS` layout (null = spacer) rendered as flex rows; checked at iPhone SE width (320 px, no overflow, no page errors). Tests assert every row key is a REMOTE button and a ROKU_KEYS entry, and the d-pad cross shape.
+
 ## Build 138
 - HA.run: toggle with unknown/unavailable `before` → unverified; `jammed` state short-circuits the verify loop. 3 tests in tests/test_ha_honest.py against the simulated HA. Not verified on real hardware.
 
