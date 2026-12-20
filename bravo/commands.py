@@ -36,6 +36,12 @@ _ACTIONS = [
 ]
 
 
+_NEGATED = re.compile(r"\b(?:don'?t|do not|never|won'?t|will not|can'?t|cannot|can not|doesn'?t|does not|"
+                      r"didn'?t|did not|isn'?t|wasn'?t|shouldn'?t|wouldn'?t|not|no longer|"
+                      r"stop (?:turning|changing|opening|switching|muting))\b")
+_NEGATED_OK = re.compile(r"\bcan'?t hear\b|\bcannot hear\b|\bcan not hear\b")  # "can't hear the TV" = louder
+
+
 def _clean(text: str) -> str:
     t = (text or "").lower().replace("’", "'")
     t = re.sub(r"^(?:hey |ok |okay )?bravo[,:]?\s*", "", t.strip())
@@ -120,6 +126,8 @@ def parse(text: str, devices: list[dict]) -> dict | None:
     dev, mentioned = _pick_device(t, tvs)
     if not mentioned:
         return None
+    if _NEGATED.search(_NEGATED_OK.sub(" ", t)):
+        return None  # "don't turn off the TV", "my TV won't turn on" → never press a button
     app = _launch_query(t, tvs)
     if app:
         if not tvs:

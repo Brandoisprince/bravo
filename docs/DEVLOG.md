@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 131
+- `commands._NEGATED` guard right after device detection (before launch/power), with `_NEGATED_OK` carve-out for “can't hear”. Probe found the misfire; 19 new tests in tests/test_tv_negation.py.
+
 ## Build 130
 - New `/api/reach/lasting` endpoint; `/api/state` carries `lasting` host. Phone JS loads `http://bravo.local:8765/icon.png` via Image (no CORS) only when on a numeric-IP link, reports the result, and shows a switch banner on success. `lasting_html()` on /connect. Test caught a missing `html` import. Browser-checked on iPhone 13 emulation; not verified on real hardware/mDNS.
 
