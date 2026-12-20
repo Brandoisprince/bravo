@@ -57,16 +57,19 @@ def parse(text: str) -> dict | None:
         return None
     if _SHOW.match(low):
         return {"show": True}
-    for rx in _DONE:
+    for i, rx in enumerate(_DONE):
         m = rx.match(low)
         if m and 2 <= len(m.group(1).strip()) <= 300:
-            return {"done": m.group(1).strip(" :,-\"'")}
+            # "done: X" is clearly about the list; "tick off the boxes in this checklist" may not be —
+            # if nothing on the list matches, the loose forms go to the AI instead of "couldn't find"
+            loose = i in (1, 2) and not re.search(rf"\b(?:my|the) (?:{_LIST})\b", low)
+            return {"done": m.group(1).strip(" :,-\"'"), "loose": loose}
     for rx in _ADD:
         m = rx.match(low)
         if m:
             start = m.start(1)
             item = t[start:start + len(m.group(1))].strip(" :,-\"'")   # keep the owner's own capitals
-            if 2 <= len(item) <= 300:
+            if 2 <= len(item) <= 300 and not re.match(r"remind you\b", item.lower()):
                 return {"add": item[0].upper() + item[1:]}
     return None
 
@@ -74,6 +77,8 @@ def parse(text: str) -> dict | None:
 def run(cmd: dict, store: Any) -> str:
     if cmd.get("done"):
         hits = find(store, cmd["done"])
+        if not hits and cmd.get("loose"):
+            return ""  # not about the to-do list after all → the AI answers
         if not hits:
             return f"✅ I couldn't find “{cmd['done']}” on your list. Say “what's on my to-do list?” to see it."
         if len(hits) > 1:

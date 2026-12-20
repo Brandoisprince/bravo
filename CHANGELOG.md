@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 127
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 128
+- Chat shortcuts now step aside for real questions: “my truck needs new tires, what brand should I get?” goes to the AI (it used to read your tire pressure), “new lead ideas for my business” no longer adds a lead called “ideas for my business”, and “tick off the boxes in this checklist” goes to the AI when nothing on your list matches.
+
+## Build 127
 - Safety fix for build 126: a short word could move the wrong lead — “I contacted mom” marked “Mom's Bakery” contacted, “mom said no” marked it lost. Now the name you type has to be the lead's name (or most of it, from the start). Everyday sentences go to the AI as normal.
 
 ## Build 126

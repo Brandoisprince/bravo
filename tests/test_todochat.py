@@ -66,7 +66,7 @@ def test_todo_wins_over_car_and_tv(web, store, monkeypatch, text, item):
     ("remove buy screws from my to-do list", "buy screws"),
 ])
 def test_done_phrases(text, q):
-    assert todochat.parse(text) == {"done": q}
+    assert todochat.parse(text)["done"] == q
 
 
 @pytest.mark.parametrize("text", ["I'm done for today", "done", "the job is done"])
@@ -86,3 +86,19 @@ def test_tick_off_by_chat(web, store):
     assert "couldn't find" in todochat.run({"done": "walk the dog"}, store)
     assert "Ticked off" in todochat.run({"done": "permits"}, store)
     assert [t["text"] for t in store.todos()] == ["Pick up screws"]
+
+
+def test_build_128_misfires_go_to_the_ai(store):
+    from bravo import carchat, leadchat
+    v = [{"id": 1, "name": "Truck"}]
+    assert carchat.parse("my truck needs new tires what brand should I get", v) is None
+    assert carchat.parse("is it worth buying a new truck", v) is None
+    assert carchat.parse("what's my truck's tire pressure", v)["readings"] == ["tire_pressure_kpa"]
+    assert leadchat.parse("new lead ideas for my business") is None
+    assert leadchat.parse("new lead: Ace Plumbing")["add"] == "Ace Plumbing"
+    assert todochat.parse("remind me to remind you") is None
+    loose = todochat.parse("tick off the boxes in this checklist")
+    assert loose["loose"] and todochat.run(loose, store) == ""          # nothing matches → AI
+    assert "couldn't find" in todochat.run(todochat.parse("done: walk the dog"), store)
+    store.add_todo("Order drywall")
+    assert "Ticked off" in todochat.run(todochat.parse("tick off order drywall"), store)

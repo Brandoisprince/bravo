@@ -20,6 +20,10 @@ _CONTROL = re.compile(r"^(?:remote ?start|lock|unlock|start|stop|turn|warm|cool|
                       r"drive|move|park|pre ?heat|precondition|set)\b")
 _OFFTOPIC = re.compile(r"^(?:where should|how much (?:does|is|would|will)|how do|should i|why|when should)\b")
 
+# advice / shopping questions about the car are for the AI, not a sensor reading
+_ADVICE = re.compile(r"\b(?:should i|what brand|which (?:brand|one|kind|type)|recommend|worth|best|cheapest|"
+                     r"resale|price of|cost to|how much (?:does|is|would|will|to|for)|needs? new|buy|sell)\b")
+
 TOPICS = [  # (pattern, readings) — first match order is the reply order
     (r"\b(?:locked|unlocked|locks?)\b", ("lock_state",)),
     (r"\bbattery\b|\bcharge level\b|\bhow much charge\b", ("battery_level", "estimated_range")),
@@ -72,7 +76,7 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
                   if _clean(v.get("name", "")) and re.search(rf"\b{re.escape(_clean(v['name']))}\b", t)), None)
     if not named and not re.search(_CAR, t):
         return None
-    if _OFFTOPIC.match(t):
+    if _OFFTOPIC.match(t) or _ADVICE.search(t):
         return None  # "where should I take my car for service?" is a chat question, not a reading
     if re.match(r"^(?:remote ?start|start|drive|move|park)\b", t):
         return {"ask": "BRAVO never starts the engine or moves the car — that's on purpose, for safety. "

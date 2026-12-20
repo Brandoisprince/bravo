@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 128
+Ran 40 everyday AI-bound sentences through every chat shortcut: 4 misfires. carchat `_ADVICE` (should I, brand, recommend, worth, best, resale, buy/sell, needs new…) → None; leadchat refuses names starting ideas/tips/generation/sources/strategies/lists/ways/help; todochat refuses “remind you…”, and loose tick/cross-off forms (no “my list”) return '' when nothing matches so /api/chat falls through to the AI. 1 test (several asserts).
+
 ## Build 127
 `leadchat.match_lead` was a plain substring match. Now: exact, else word-boundary prefix covering ≥60% of the normalized lead name. Reproduced before fixing (home→Home Depot, mom→Mom's Bakery, ace→Ace Plumbing). Ambiguity test moved to “Bay Builders East/West”. 5 tests.
 

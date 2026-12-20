@@ -73,6 +73,8 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
             note = parts[1].strip(" ,-\"'") if len(parts) > 1 else ""
             if (2 <= len(name) <= 120 and len(name.split()) <= 8
                     and not re.match(r"(?:to|for|from|in|on|my) ", name.lower() + " ")
+                    and not re.match(r"(?:ideas?|tips?|generation|sources?|strateg\w*|lists?|ways?|help)\b",
+                                     name.lower())
                     and name.lower() not in ("a lead", "lead", "leads", "a new lead", "someone",
                                              "a client", "a customer", "a business")):
                 return {"add": name, "note": note}
