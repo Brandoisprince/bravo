@@ -2573,7 +2573,7 @@ function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!R||!window.isSecureContext){$("box").focus();$("box").placeholder="Tap the 🎤 on your keyboard and talk…";return;}
  if(rec){rec.stop();return;}rec=new R();rec.lang=navigator.language||"en-US";rec.interimResults=true;
  const before=$("box").value;$("micbtn").textContent="⏺";
- rec.onresult=e=>{$("box").value=(before?before+" ":"")+[...e.results].map(r=>r[0].transcript).join("");};
+ rec.onresult=e=>{$("box").value=(before?before+" ":"")+[...e.results].map(r=>r[0].transcript).join("");saveDraft();};
  rec.onend=()=>{rec=null;$("micbtn").textContent="🎤";if($("box").value.trim())send("chat");};
  rec.onerror=()=>{rec=null;$("micbtn").textContent="🎤";$("box").focus();};rec.start();}
 // ---- morning brief ----
@@ -2843,11 +2843,15 @@ function sendFail(e){const u=$("upd");u.style.display="block";u.style.background
  setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},10000);}
 async function send(kind){const t=$("box").value.trim();if(!t||sending)return;sending=true;  // one tap = one message
  try{
- if(noBrain){const c=await api("/api/command",{text:t},45000);if(c.handled){if($("box").value.trim()==t)$("box").value="";pending=c.job;lastJob=null;refresh();return;}openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}
+ if(noBrain){const c=await api("/api/command",{text:t},45000);if(c.handled){if($("box").value.trim()==t){$("box").value="";saveDraft();}pending=c.job;lastJob=null;refresh();return;}openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}
  const r=await api(kind=="do"?"/api/do":kind=="council"?"/api/council":"/api/chat",{text:t},45000);
- if($("box").value.trim()==t)$("box").value="";  // only clear once the PC has it (and only if you didn't start typing again)
+ if($("box").value.trim()==t){$("box").value="";saveDraft();}  // only clear once the PC has it (and only if you didn't start typing again)
  pending=r.job;lastJob=null;refresh();
  }catch(e){if(e.message!="key")sendFail(e);}finally{sending=false;}}
+// a half-typed message survives BRAVO updating (the page reloads itself) or Safari dropping the tab
+function saveDraft(){try{const v=$("box").value;if(v.trim())localStorage.setItem("bravoDraft",v);else localStorage.removeItem("bravoDraft");}catch(e){}}
+$("box").addEventListener("input",saveDraft);
+try{const d=localStorage.getItem("bravoDraft");if(d&&!$("box").value)$("box").value=d;}catch(e){}
 $("box").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send("chat");}});
 if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,1200);setInterval(checkUpdate,5000);checkUpdate();
 </script></body></html>"""

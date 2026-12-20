@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 147
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 148
+- Fixed: if BRAVO updated itself while you were typing, the phone page reloaded and wiped your half-written message. Now whatever's in the box is kept (also if Safari closes the tab) and comes back when the page opens. It's cleared only once a message is actually sent.
+
+## Build 147
 - Auto-update waits while you're using BRAVO: if your phone talked to BRAVO in the last 5 minutes, it holds off and tries again in 15 minutes (instead of restarting under your thumb, or waiting 6 hours). Same 15-minute retry when BRAVO is busy with a job.
 
 ## Build 146

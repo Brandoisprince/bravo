@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 148
+- `saveDraft()` → localStorage on input/voice; restored at load if box empty; removed after an accepted send. Browser-checked: type → reload keeps text; send → reload empty. 1 test.
+
 ## Build 147
 - Updates.auto_tick() extracted from start_auto loop; owner_active() = REACH visit with ok key < 300 s; busy/active → RETRY_SECS 900. 4 tests.
 
