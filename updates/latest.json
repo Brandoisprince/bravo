@@ -1,6 +1,6 @@
 {
-  "build": 134,
-  "installer": "BRAVO-install-134.py",
-  "sha256": "7066e2a4aead13604de800a4b938737fe7295d29ff25e95c646b94500dc09ae4",
-  "notes": "TV channel up/down by chat and remote buttons"
+  "build": 135,
+  "installer": "BRAVO-install-135.py",
+  "sha256": "c412a122542743f1357058b738571ff3ecec834f37a84c06c5b997b4778268b7",
+  "notes": "Won/lost leads no longer reopened by a follow-up; more win/loss phrases"
 }
