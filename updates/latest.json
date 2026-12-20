@@ -1,6 +1,6 @@
 {
-  "build": 132,
-  "installer": "BRAVO-install-132.py",
-  "sha256": "154adc91ff4a9ed6fb23092c09db594a51ed5c3075c6e4839dca6225fe31b8fe",
-  "notes": "Car chat answers tire pressure / gas / check engine without saying 'my truck'"
+  "build": 133,
+  "installer": "BRAVO-install-133.py",
+  "sha256": "e928671872d765d45d92b4a93a17219573c521676ef6780e3d4e2c29cb418e5d",
+  "notes": "TV chat explains exact volume numbers instead of ignoring them"
 }
