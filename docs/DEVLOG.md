@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 140
+- `api()` AbortController timeout (8 s GET, 120 s POST); `refresh()` re-entry guard; `#offline` banner after 4 s of failures, cleared on success or a key error (PC answered). Browser-checked: killing the server shows the banner within 7 s, no page errors.
+
 ## Build 139
 - `REMOTE_ROWS` layout (null = spacer) rendered as flex rows; checked at iPhone SE width (320 px, no overflow, no page errors). Tests assert every row key is a REMOTE button and a ROKU_KEYS entry, and the d-pad cross shape.
 

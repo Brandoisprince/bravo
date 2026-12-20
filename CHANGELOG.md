@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 139
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 140
+- Phone: when it can't reach your PC, an orange banner now says so plainly — “⚠ Can't reach your PC” — and what to check (PC awake, BRAVO running, phone on home Wi-Fi not 5G). It disappears by itself when the PC answers again.
+- Phone no longer hangs or piles up requests while the PC is asleep: each check gives up after 8 seconds and only one runs at a time.
+
+## Build 139
 - TV remote on the phone now looks like a real remote: the ▲ ◀ OK ▶ ▼ arrows form a cross around OK (they used to be jumbled in rows of four, with ▼ wrapping onto the volume row). Power/Home/Back on top, Play/volume/mute below, channel buttons at the bottom.
 
 ## Build 138

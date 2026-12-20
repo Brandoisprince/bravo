@@ -2085,6 +2085,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <p class="meta">Or scan the QR code on the PC's BRAVO page, or paste the key here:</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
 <div id="upd" style="display:none;background:#12324d;color:#cfe6ff;padding:10px 14px;font-size:14px"></div>
+<div id="offline" style="display:none;background:#3d1d0a;color:#ffd8a8;padding:10px 14px;font-size:14px"></div>
 <div id="lasting" style="display:none;background:#1b2a12;color:#d6f5c0;padding:10px 14px;font-size:14px"></div>
 <div id="nokey" onclick="openTab('brain')" style="display:none;background:#4a1d1d;color:#ffb4b4;padding:12px 14px;font-size:15px;cursor:pointer"><b>⚠ BRAVO can't think yet.</b> Tap here to give it a brain →</div>
 <main>
@@ -2314,7 +2315,9 @@ if(key&&new URLSearchParams(location.search).get("k")!==key)history.replaceState
 if(location.hash.includes("key=")){localStorage.setItem("bravoKey",key);history.replaceState(null,"",location.pathname);}
 let pending=null,lastJob=null;
 function saveKey(){key=$("keyin").value.trim();localStorage.setItem("bravoKey",key);$("keybox").style.display="none";refresh();}
-async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Bravo-Key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+async function api(path,body,ms){const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),ms||(body?120000:8000));  // a sleeping PC must not hang the phone forever
+ let r;try{r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Bravo-Key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,signal:ac.signal});}
+ catch(e){throw new Error(e.name=="AbortError"?"timeout":"network");}finally{clearTimeout(tm);}
  if(r.status==401){$("keybox").style.display="block";throw new Error("key");}return r.json();}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
@@ -2401,7 +2404,14 @@ function tryLasting(host){  // on a number link (192.168.x.x)? see if the lastin
   b.appendChild(a);b.appendChild(document.createTextNode(" (then Share → Add to Home Screen again)"));b.appendChild(x);b.style.display="block";};
  img.onload=()=>fin(true);img.onerror=()=>fin(false);setTimeout(()=>fin(false),6000);
  img.src="http://"+host+"/icon.png?t="+Date.now();}
-async function refresh(){try{const s=await api("/api/state");
+let refreshing=false,offSince=0;
+function offlineShow(on){const b=$("offline");if(!on){offSince=0;b.style.display="none";return;}
+ if(!offSince)offSince=Date.now();const secs=Math.round((Date.now()-offSince)/1000);if(secs<4)return;  // one blip isn't worth a banner
+ b.textContent="";b.appendChild(el("b","","⚠ Can't reach your PC"+(secs>=60?" for "+Math.round(secs/60)+" min":"")+"."));
+ b.appendChild(el("div","","Check: the PC is on and awake (not asleep / lid closed), BRAVO is running on it, and this phone is on your home Wi-Fi"+(isNumberHost(location.hostname)?" (not 5G)":"")+". This page reconnects by itself."));
+ b.style.display="block";}
+async function refresh(){if(refreshing)return;refreshing=true;try{await refresh1();}finally{refreshing=false;}}
+async function refresh1(){try{const s=await api("/api/state");offlineShow(false);
  $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});renderMind(s.mind);renderMorning(s.morning);tryLasting(s.lasting);
  if(PAGE_BUILD&&s.build!=PAGE_BUILD){location.reload();return;}  // BRAVO updated: load the new screen
  const was=+(localStorage.getItem("bravoBuild")||0);localStorage.setItem("bravoBuild",s.build);
@@ -2423,7 +2433,7 @@ async function refresh(){try{const s=await api("/api/state");
   if(job.status=="done"||job.status=="error"){pending=null;lastJob=(job.kind=="chat"&&job.status=="done")?null:job;}
   else lastJob=job;}
  renderChat(s.chat,lastJob);speakNew(s.chat);
-}catch(e){$("state").textContent=e.message=="key"?"needs key":"offline — is bravo web running?";}}
+}catch(e){$("state").textContent=e.message=="key"?"needs key":"offline — is bravo web running?";offlineShow(e.message!="key");}}  // a key problem means the PC DID answer
 async function diag(){const r=await api("/api/diagnostics");const t=$("diagtext");$("diagbox").style.display="block";
  t.value=r.text;t.focus();t.select();t.setSelectionRange(0,t.value.length);let ok=false;
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(r.text);ok=true;}}catch(e){}
