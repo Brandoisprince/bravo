@@ -1,6 +1,6 @@
 {
-  "build": 142,
-  "installer": "BRAVO-install-142.py",
-  "sha256": "56f11aa2f99a49275b4df7812326c6304e4a5724d0debe4609adae24a397954a",
-  "notes": "Invoice math check understands 2k; clearer warning"
+  "build": 143,
+  "installer": "BRAVO-install-143.py",
+  "sha256": "c5109ec66af8e20fc783915f021c02a8825b77b5a6c2b0b714734c025b376ae8",
+  "notes": "Steadier self-checks (no behaviour change)"
 }
