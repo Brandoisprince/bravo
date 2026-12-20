@@ -1,6 +1,6 @@
 {
-  "build": 148,
-  "installer": "BRAVO-install-148.py",
-  "sha256": "3ed3296dde56a103bdd4c8374e21a0ec7f324c0ab8da41658a4250f5dc093d90",
-  "notes": "Half-typed messages survive updates and page reloads"
+  "build": 149,
+  "installer": "BRAVO-install-149.py",
+  "sha256": "951cbfefbab5f967e9ddd97c54a929bee733dd0531136cc48ae84ca88c9336f9",
+  "notes": "Buttons tapped while the PC is unreachable now say so"
 }
