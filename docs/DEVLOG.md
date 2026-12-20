@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 144
+- leads.value column (ALTER TABLE migration for old DBs), Store.set_lead_value; leadchat `_VALUE_SET` / `_VALUE_TAIL`; recap won_week_usd / won_all_usd / open_usd. 10 tests incl. old-database migration.
+
 ## Build 143
 - Flaky-test hunt after build 142's one-off failure: 4 clean reruns didn't reproduce it. Widened fixed polling windows (test_web wait + scheduler, test_local ×3, test_cyberlab ×2, test_stuck.wait_for) to ~20 s. Full suite passes with all 4 CPUs pegged by busy loops (113 s). Cause of the 142 failure not proven — likely a short poll window under load.
 

@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 143
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 144
+- Leads now carry what the job is worth. In chat: “we won Ace Plumbing for $4,500”, “Ace Plumbing signed for $12k”, or “Ace Plumbing is worth $4,500”.
+- The weekly recap (💰 Money) shows the money: “💵 $4,500 in jobs won this week”, “💼 $2,000 still in play”, and all-time wins in dollars.
+
+## Build 143
 - Behind the scenes: BRAVO's self-checks are steadier. Some checks only waited 2–5 seconds for background work and could fail on a busy machine even when nothing was wrong; they now wait up to 20 seconds. No change to how BRAVO behaves.
 
 ## Build 142

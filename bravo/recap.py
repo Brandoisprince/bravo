@@ -40,7 +40,21 @@ def summarize(leads: list[dict], now: float) -> dict:
     won_total = [d for d in leads if d.get("status") == "won"]
     won_this_week = [d for d in won_total if recent(d, "updated")]
 
+    def worth(rows: list[dict]) -> float:
+        total = 0.0
+        for d in rows:
+            try:
+                total += max(0.0, float(d.get("value") or 0))
+            except (TypeError, ValueError):
+                pass
+        return total
+
+    won_week_usd, won_all_usd, open_usd = worth(won_this_week), worth(won_total), worth(open_leads)
     lines: list[str] = []
+    if won_week_usd:
+        lines.append(f"💵 ${won_week_usd:,.0f} in jobs won this week.")
+    if open_usd:
+        lines.append(f"💼 ${open_usd:,.0f} still in play (open leads with a price).")
     if won_this_week:
         lines.append(f"🏆 You closed {_plural(len(won_this_week), 'deal')} this week. Nice.")
     lines.append(f"📥 {_plural(len(new_this_week), 'new lead')} added in the last 7 days.")
@@ -65,7 +79,8 @@ def summarize(leads: list[dict], now: float) -> dict:
         focus = "Pipeline's empty. Add a few people or businesses who could use your work."
 
     headline = (f"{_plural(len(open_leads), 'open lead')}"
-                f" · {_plural(len(won_total), 'win')} all-time")
+                f" · {_plural(len(won_total), 'win')} all-time"
+                + (f" (${won_all_usd:,.0f})" if won_all_usd else ""))
     return {
         "ok": True,
         "headline": headline,
@@ -73,6 +88,7 @@ def summarize(leads: list[dict], now: float) -> dict:
         "focus": focus,
         "open": len(open_leads),
         "won_total": len(won_total),
+        "won_week_usd": won_week_usd, "won_all_usd": won_all_usd, "open_usd": open_usd,
     }
 
 

@@ -105,6 +105,9 @@ class Store:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript(SCHEMA)
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(leads)").fetchall()}
+        if "value" not in cols:  # build 144: what the job is worth (older databases get the column added)
+            self.db.execute("ALTER TABLE leads ADD COLUMN value REAL NOT NULL DEFAULT 0")
 
     # ---- generic helpers -------------------------------------------------------
     def _one(self, sql: str, *args: Any) -> dict | None:
@@ -329,6 +332,13 @@ class Store:
         if status not in LEAD_STATUSES:
             raise ValueError(f"status must be one of {LEAD_STATUSES}")
         self.db.execute("UPDATE leads SET status=?, updated=? WHERE id=?", (status, _now(), lid))
+
+    def set_lead_value(self, lid: int, value: float) -> None:
+        """What the job is worth in dollars (0 = not known). Doesn't count as moving the lead."""
+        v = float(value)
+        if not (0 <= v < 1e9):
+            raise ValueError("value must be between 0 and a billion")
+        self.db.execute("UPDATE leads SET value=? WHERE id=?", (round(v, 2), lid))
 
     def delete_lead(self, lid: int) -> None:
         self.db.execute("DELETE FROM leads WHERE id=?", (lid,))
