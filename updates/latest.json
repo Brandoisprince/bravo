@@ -1,6 +1,6 @@
 {
-  "build": 127,
-  "installer": "BRAVO-install-127.py",
-  "sha256": "1b5fd0663956aa5791ba327f03d583bbf0e35cbe9fdbd15a674f26a8095b6b7c",
-  "notes": "Build 127: short words in chat can no longer move the wrong lead"
+  "build": 128,
+  "installer": "BRAVO-install-128.py",
+  "sha256": "590b16ef976e6f5a0db58deba358ebfda63013349878eee382f40d73689e7e12",
+  "notes": "Build 128: chat shortcuts step aside for real questions"
 }
