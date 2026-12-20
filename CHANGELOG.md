@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 145
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 146
+- Fixed: when you tapped Update, BRAVO stopped your running jobs BEFORE downloading. If the download then failed (no internet, bad file), your work was cancelled for nothing. Now it downloads and checks the file first, and only then stops jobs to install.
+- Hourly updates no longer pile up on the PC: only the newest installer is kept, and the update log is kept short (about 1 MB max).
+
+## Build 145
 - 💰 Money → Leads: each lead has a price button. Tap “＋ $”, type 4500 or 4.5k, done — it shows on the lead (“$4,500”) and the top line adds up your wins (“💵 $4,500 won”). Blank clears it.
 
 ## Build 144

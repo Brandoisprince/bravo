@@ -384,10 +384,10 @@ class Updates:
             return self.error or f"You're on the newest build ({BUILD})."
         if self.busy() and not force:
             return "BRAVO is in the middle of a job. Tap Update anyway to stop it and update now."
-        self.jobs.stop()
         self.status = "updating"
         try:
-            path = updater.download(self.info, self.settings)
+            path = updater.download(self.info, self.settings)  # FIRST: a failed download must not cost you your jobs
+            self.jobs.stop()
             self._mark_pending(int(self.info["build"]))  # so we can tell if it never lands
             updater.launch_installer(path, self.settings)
         except Exception as e:  # noqa: BLE001

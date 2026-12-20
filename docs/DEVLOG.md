@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 146
+- Updates.apply: download → jobs.stop → mark pending → launch. updater.prune() deletes older BRAVO-install-*.py and trims update.log >1 MB to its last half. 3 tests (the first fails on the old order).
+
 ## Build 145
 - `/api/lead/value` + `lead_value()` parser ($, commas, k; ''→0; rejects junk/negatives); value chip in loadLeads + won-$ total. Browser-checked at iPhone SE (320 px, no overflow/errors). 15 tests.
 

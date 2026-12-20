@@ -74,7 +74,25 @@ def download(info: dict, settings: Settings) -> Path:
     d.mkdir(parents=True, exist_ok=True)
     path = d / f"BRAVO-install-{info['build']}.py"
     path.write_bytes(data)
+    prune(d, keep=path)
     return path
+
+
+def prune(folder: Path, keep: Path, log_max: int = 1_000_000) -> None:
+    """Hourly builds must not fill the PC: keep only the newest installer, and a short update log."""
+    for old in folder.glob("BRAVO-install-*.py"):
+        if old.resolve() != keep.resolve():
+            try:
+                old.unlink()
+            except OSError:
+                pass
+    log = folder.parent / "update.log"
+    try:
+        if log.stat().st_size > log_max:
+            tail = log.read_bytes()[-log_max // 2:]
+            log.write_bytes(b"(older lines trimmed)\n" + tail[tail.find(b"\n") + 1:])
+    except OSError:
+        pass
 
 
 def base_python() -> list[str]:
