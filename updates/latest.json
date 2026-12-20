@@ -1,6 +1,6 @@
 {
-  "build": 129,
-  "installer": "BRAVO-install-129.py",
-  "sha256": "0a85085bb63ddd301e2606957cd8825213e053410b42b49927842a61d602bebd",
-  "notes": "Build 129: more chat shortcut mix-ups fixed; permanent 54-sentence guard"
+  "build": 130,
+  "installer": "BRAVO-install-130.py",
+  "sha256": "d7332689a58b3fe4eacc2b35385745c89647bdf63315ccbd2d9c63b189591200",
+  "notes": "Phone tests the lasting link and offers one-tap switch; /connect shows the result"
 }
