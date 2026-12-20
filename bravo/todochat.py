@@ -11,7 +11,8 @@ _LIST = r"(?:to-?do|todo|to do)(?: list)?s?|list|tasks?"
 _ADD = [
     re.compile(rf"^(?:please )?(?:add|put|stick|write down) (.+?) (?:to|on|onto|in) (?:my|the) (?:{_LIST})$"),
     re.compile(rf"^(?:please )?(?:add|put) (?:to|on) (?:my|the) (?:{_LIST})[:,]? (.+)$"),
-    re.compile(r"^(?:to-?do|todo|new task|add (?:a )?task)[:,]? (.+)$"),
+    re.compile(r"^(?:to-?do|todo) ?[:\-–—] ?(.+)$"),      # "todo apps you recommend" is a question
+    re.compile(r"^(?:new task|add (?:a )?task)[:,]? (.+)$"),
     re.compile(r"^(?:please )?remind me to (.+)$"),
     re.compile(r"^(?:please )?(?:don'?t let me forget|make sure i) (?:to )?(.+)$"),
 ]

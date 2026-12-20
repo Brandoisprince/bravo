@@ -10,7 +10,8 @@ from typing import Any
 FOLLOW_UP_DAYS = 3
 _PIPE = r"(?:leads?|pipeline|prospects?|lead list)"
 _ADD = [
-    re.compile(r"^(?:add (?:a )?(?:new )?lead|new lead|lead)[:,]? (.+)$"),
+    re.compile(r"^(?:add (?:a )?(?:new )?lead|new lead)[:,]? (.+)$"),
+    re.compile(r"^lead ?[:\-–—] ?(.+)$"),          # bare "lead" needs a colon: "lead paint rules" is a question
     re.compile(rf"^(?:add|put) (.+?) (?:to|on|in) (?:my|the) {_PIPE}$"),
 ]
 _SHOW = re.compile(r"^(?:who (?:do i|should i) (?:need to )?(?:follow up with|call back|chase)|"

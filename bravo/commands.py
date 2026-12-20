@@ -131,6 +131,8 @@ def parse(text: str, devices: list[dict]) -> dict | None:
     if _LATER.search(t) and not _QUESTION.match(t):
         return {"ask": "I can't time TV commands yet, so I didn't do anything. "
                        "Say it again when you want it done (e.g. “turn off the TV”)."}
+    if re.search(r"\b(?:should|what|why|which|whether)\b", t) and not _QUESTION.match(t):
+        return None  # "the TV in the waiting room should play what" is a question, not a button
     if re.search(r"\b(?:and|then|also)\b", t) and not _QUESTION.match(t):
         return None  # two things at once ("turn on the TV and open Netflix") → let the AI ask
     if _QUESTION.match(t):

@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 128
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 129
+- Three more chat mix-ups fixed: “lead paint rules for old houses” no longer adds a lead, “todo apps you recommend” no longer adds a to-do, and “the TV in the waiting room should play what” no longer presses play — they go to the AI. (A bare “lead” or “todo” now needs a colon: “lead: Bay Builders”, “todo: pick up permits”.)
+- New permanent guard: 54 everyday questions are checked on every build so a chat shortcut can never grab them again.
+
+## Build 128
 - Chat shortcuts now step aside for real questions: “my truck needs new tires, what brand should I get?” goes to the AI (it used to read your tire pressure), “new lead ideas for my business” no longer adds a lead called “ideas for my business”, and “tick off the boxes in this checklist” goes to the AI when nothing on your list matches.
 
 ## Build 127

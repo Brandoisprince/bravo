@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 129
+Second corpus pass (40 more sentences): 3 misfires. leadchat bare `lead` and todochat bare `todo` require `:`/dash; commands.parse returns None when should/what/why/which/whether appears outside a leading question. New tests/test_chat_corpus.py: 54 AI-bound sentences × all 5 shortcut parsers must be None (todo loose-done must run to ''), plus 14 positive shortcuts. 68 tests.
+
 ## Build 128
 Ran 40 everyday AI-bound sentences through every chat shortcut: 4 misfires. carchat `_ADVICE` (should I, brand, recommend, worth, best, resale, buy/sell, needs new…) → None; leadchat refuses names starting ideas/tips/generation/sources/strategies/lists/ways/help; todochat refuses “remind you…”, and loose tick/cross-off forms (no “my list”) return '' when nothing matches so /api/chat falls through to the AI. 1 test (several asserts).
 
