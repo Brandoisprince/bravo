@@ -154,7 +154,8 @@ def claim_invoice_number(settings: Settings, store) -> int:
 
 
 # ---------- money math check: an AI can add up wrong; a customer must never get a bad total ----------
-_AMT = re.compile(r"(-)?\$\s?(-)?([\d,]+(?:\.\d{1,2})?)")
+_AMT = re.compile(r"(-)?\$\s?(-)?([\d,]+(?:\.\d{1,2})?)(?:\s?(k|m|thousand|million)\b)?", re.I)
+_SCALE = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6}
 _RATE = re.compile(r"/\s?(?:hr|hour|h|sq|ft|day|week|month|unit|ea)\b|\bper\b|\beach\b|\bx\s?\$|×", re.I)
 
 
@@ -163,9 +164,9 @@ def _money(line: str) -> float | None:
     hits = _AMT.findall(line)
     if not hits:
         return None
-    neg1, neg2, num = hits[-1]
+    neg1, neg2, num, scale = hits[-1]
     try:
-        v = float(num.replace(",", ""))
+        v = float(num.replace(",", "")) * _SCALE.get(scale.lower(), 1)  # "$12k" is 12,000, not 12
     except ValueError:
         return None
     return -v if (neg1 or neg2) else v
@@ -212,9 +213,12 @@ def check_math(text: str) -> str:
         problems.append(f"the line items add up to ${sum(items):,.2f} but the subtotal says ${sub:,.2f}")
     base = sub if sub is not None else (sum(items) if len(items) >= 2 and not rate_seen else None)
     if base is not None and total is not None and not unsure and abs(base + sum(adj) - total) > 0.01:
-        problems.append(f"{'subtotal' if sub is not None else 'the items'} ${base:,.2f}"
-                        + (f" plus tax/fees ${sum(adj):,.2f}" if adj else "")
-                        + f" = ${base + sum(adj):,.2f}, but the total says ${total:,.2f}")
+        if adj:
+            problems.append(f"{'subtotal' if sub is not None else 'the items'} ${base:,.2f} plus tax/fees "
+                            f"${sum(adj):,.2f} = ${base + sum(adj):,.2f}, but the total says ${total:,.2f}")
+        else:
+            problems.append(f"{'the subtotal is' if sub is not None else 'the items add up to'} ${base:,.2f}, "
+                            f"but the total says ${total:,.2f}")
     if not problems:
         return ""
     return ("⚠️ Check the math before you send this: " + "; ".join(problems)

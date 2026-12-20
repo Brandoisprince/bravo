@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 141
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 142
+- Fixed a false alarm on estimates/invoices: “$12k” was read as $12, so a correct quote got a “⚠️ Check the math” warning. Now $12k = $12,000, $1.5k = $1,500, $1.2 million = $1,200,000.
+- The math warning reads more plainly: “the items add up to $13,500.00, but the total says $15,000.00”.
+
+## Build 141
 - Fixed: typing a message while the PC was asleep or unreachable wiped it from the box and it was lost. Now the text stays in the box and BRAVO says “Couldn't send — your PC isn't answering”; tap send again once it's back.
 - One tap = one message: a double-tap no longer sends it twice.
 - If the PC is slow to answer, BRAVO says it MAY have got the message, so you can check before resending.

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 142
+- docs `_AMT` takes k/m/thousand/million suffix; `_money` scales. Warning wording without adjustments simplified. 6 tests. One unrelated full-suite run had a single failure that did not reproduce in two reruns — watching for flakiness.
+
 ## Build 141
 - `send()`: `sending` guard, box cleared only after the API returns (and only if unchanged), try/catch → `sendFail()` toast; 45 s timeout. Browser-checked: offline send keeps text + shows message; online send clears. 2 tests.
 
