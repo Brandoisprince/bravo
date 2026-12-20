@@ -13,7 +13,7 @@ def hanging(settings, gate):
     return lambda s, st: ScriptedLLM(settings=s, store=st, handler=handler)
 
 
-def wait_for(cond, secs=10):
+def wait_for(cond, secs=20):
     end = time.time() + secs
     while time.time() < end:
         if cond():

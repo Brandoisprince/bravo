@@ -37,7 +37,7 @@ def web(settings, store, team):
 
 
 def wait(call, jid):
-    for _ in range(100):
+    for _ in range(400):  # up to 20 s: a busy test machine can be slow
         job = call(f"/api/job/{jid}")
         if job["status"] in ("done", "error"):
             return job
@@ -130,7 +130,7 @@ def test_scheduler_runs_due_objectives_and_stop(settings, store, team, monkeypat
     jobs.start_scheduler(every_seconds=1)
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
-    for _ in range(100):
+    for _ in range(400):
         if any(j["status"] == "done" for j in jobs.jobs.values()):
             break
         time.sleep(0.05)

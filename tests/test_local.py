@@ -133,7 +133,7 @@ def test_phone_chat_falls_back_to_local_brain(ollama, settings, monkeypatch):
         return json.loads(urllib.request.urlopen(req, timeout=10).read())
 
     jid = call("/api/chat", {"text": "hello"})["job"]
-    for _ in range(100):
+    for _ in range(400):
         job = call(f"/api/job/{jid}")
         if job["status"] in ("done", "error"):
             break
@@ -289,7 +289,7 @@ def test_free_thinking_mind(ollama, settings, monkeypatch, tmp_path):
 
     assert 'data-t="mind"' in urllib.request.urlopen(base + "/", timeout=5).read().decode()
     jid = call("/api/mind/think", {"about": "what makes a good lab assistant"})["job"]
-    for _ in range(100):
+    for _ in range(400):
         if call(f"/api/job/{jid}")["status"] in ("done", "error"):
             break
         time.sleep(0.05)
@@ -308,7 +308,7 @@ def test_free_thinking_mind(ollama, settings, monkeypatch, tmp_path):
     monkeypatch.setattr(mind, "last_thought_at", lambda store: 0)
     before = len(jobs.jobs)
     jobs.start_mind(every_seconds=0.05)
-    for _ in range(100):
+    for _ in range(400):
         if len(jobs.jobs) > before:
             break
         time.sleep(0.05)

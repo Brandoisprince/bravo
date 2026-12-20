@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 142
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 143
+- Behind the scenes: BRAVO's self-checks are steadier. Some checks only waited 2–5 seconds for background work and could fail on a busy machine even when nothing was wrong; they now wait up to 20 seconds. No change to how BRAVO behaves.
+
+## Build 142
 - Fixed a false alarm on estimates/invoices: “$12k” was read as $12, so a correct quote got a “⚠️ Check the math” warning. Now $12k = $12,000, $1.5k = $1,500, $1.2 million = $1,200,000.
 - The math warning reads more plainly: “the items add up to $13,500.00, but the total says $15,000.00”.
 

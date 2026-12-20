@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 143
+- Flaky-test hunt after build 142's one-off failure: 4 clean reruns didn't reproduce it. Widened fixed polling windows (test_web wait + scheduler, test_local ×3, test_cyberlab ×2, test_stuck.wait_for) to ~20 s. Full suite passes with all 4 CPUs pegged by busy loops (113 s). Cause of the 142 failure not proven — likely a short poll window under load.
+
 ## Build 142
 - docs `_AMT` takes k/m/thousand/million suffix; `_money` scales. Warning wording without adjustments simplified. 6 tests. One unrelated full-suite run had a single failure that did not reproduce in two reruns — watching for flakiness.
 

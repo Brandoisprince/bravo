@@ -85,7 +85,7 @@ def test_marathon_works_on_its_own_then_reports(settings, store):
     assert "Marathon on for 6 hours" in jobs.start_marathon(6)
     for _ in range(3):  # lab study, self-review, free thinking
         jobs.marathon_tick(store)
-        for _ in range(200):
+        for _ in range(1000):
             if not any(j["status"] in ("queued", "running") for j in jobs.jobs.values()):
                 break
             time.sleep(0.02)
@@ -103,7 +103,7 @@ def test_marathon_works_on_its_own_then_reports(settings, store):
     m = jobs.marathon()
     m["until"] = time.time() - 1
     jobs._marathon_save(m)
-    for _ in range(100):
+    for _ in range(1000):
         if not any(j["status"] in ("queued", "running") for j in jobs.jobs.values()):
             break
         time.sleep(0.02)
