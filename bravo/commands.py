@@ -36,6 +36,9 @@ _ACTIONS = [
 ]
 
 
+_EXACT_VOL = re.compile(r"\bvolume (?:to|at|on) (?:\d+|" + "|".join(k for k in [
+    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "zero", "max", "maximum",
+    "half", "fifty", "twenty", "thirty", "forty", "fifteen", "eleven", "twelve"]) + r")\b|\bvolume \d+$")
 _NEGATED = re.compile(r"\b(?:don'?t|do not|never|won'?t|will not|can'?t|cannot|can not|doesn'?t|does not|"
                       r"didn'?t|did not|isn'?t|wasn'?t|shouldn'?t|wouldn'?t|not|no longer|"
                       r"stop (?:turning|changing|opening|switching|muting))\b")
@@ -128,6 +131,9 @@ def parse(text: str, devices: list[dict]) -> dict | None:
         return None
     if _NEGATED.search(_NEGATED_OK.sub(" ", t)):
         return None  # "don't turn off the TV", "my TV won't turn on" → never press a button
+    if _EXACT_VOL.search(t) and not _QUESTION.match(t):
+        return {"ask": "A Roku can't jump to an exact volume number — it only has up and down buttons, "
+                       "so I didn't press anything. Say “turn the TV up 5” or “turn the TV down 5” instead."}
     app = _launch_query(t, tvs)
     if app:
         if not tvs:

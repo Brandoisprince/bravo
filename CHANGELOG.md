@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 132
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 133
+- TV chat: “set the TV volume to 10” used to get no TV answer. Now BRAVO says plainly that a Roku can't jump to an exact number (it only has up/down buttons), presses nothing, and tells you to say “turn the TV up 5”.
+
+## Build 132
 - Car chat: “what's my tire pressure?”, “how much gas do I have?”, “check engine light is on”, “how full is the tank?” now answer from your car without having to say “my truck” (only once a car is added). Gas-price and gas-bill questions still go to the AI.
 
 ## Build 131

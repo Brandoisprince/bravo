@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 133
+- `commands._EXACT_VOL` → ask reply before launch parsing (Roku ECP has no absolute volume). 9 tests in tests/test_tv_exact_volume.py. Not verified on hardware.
+
 ## Build 132
 - `carchat._CAR_ONLY` implies the car for unmistakable phrases when ≥1 vehicle exists. 13 tests in tests/test_carchat_implied.py incl. gas-price/bill negatives. Read-only readings; no command path touched.
 
