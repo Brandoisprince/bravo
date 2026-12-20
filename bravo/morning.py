@@ -106,16 +106,18 @@ def money_nudge(store: Store, now: float | None = None) -> str:
         counts = store.lead_counts()
         todos = len(store.todos())
         cutoff = (now or time.time()) - FOLLOW_UP_DAYS * 86400
-        stale = [r["name"] for r in store.leads() if r["status"] == "contacted" and (r["updated"] or 0) <= cutoff]
+        leads = store.leads()
+        stale = [r["name"] for r in leads if r["status"] == "contacted" and (r["updated"] or 0) <= cutoff]
+        replied = [r["name"] for r in leads if r["status"] == "replied"]
     except Exception:  # noqa: BLE001  — a brief must never fail on an optional line
         return ""
     bits = []
     if stale:
         who = stale[0] if len(stale) == 1 else f"{stale[0]} and {len(stale) - 1} more"
         bits.append(f"no reply yet from {who} after {FOLLOW_UP_DAYS}+ days — send a follow-up")
-    if counts.get("replied"):
-        n = counts["replied"]
-        bits.append(f"{n} lead{'s' * (n > 1)} replied — follow up")
+    if replied:  # name them: "Ace Plumbing replied" is something you can act on, "1 lead" isn't
+        who = replied[0] if len(replied) == 1 else f"{replied[0]} and {len(replied) - 1} more"
+        bits.append(f"{who} replied — follow up")
     if counts.get("new"):
         n = counts["new"]
         bits.append(f"{n} new lead{'s' * (n > 1)} to pitch")
@@ -219,9 +221,14 @@ _RANK = (("Good ", 0), ("Security:", 1), ("waiting for your OK", 2), ("To chase 
 
 
 def _speak_rank(p: str) -> int:
-    return next((r for k, r in _RANK if k in p), 9)
+    if p.startswith("Good "):
+        return 0  # only the greeting — not "Finished: Good news from the supplier"
+    return next((r for k, r in _RANK[1:] if k in p), 9)
 
 
 def _say(p: str) -> str:
     """Text that sounds right aloud: '3+ days' → '3 days or more'."""
-    return re.sub(r"(\d+)\+ (\w+)", r"\1 \2 or more", p)
+    p = re.sub(r"(\d+)\+ (\w+)", r"\1 \2 or more", p)
+    p = re.sub(r"[*_`#>]+", "", p)                       # markdown marks would be read out
+    p = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", "", p)  # so would emoji names
+    return re.sub(r"  +", " ", p).strip()

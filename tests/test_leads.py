@@ -99,7 +99,7 @@ def test_morning_money_nudge(store):
     store.set_lead_status(a, "replied")
     store.add_lead("Dave's Garage")                  # stays 'new'
     msg = morning.money_nudge(store)
-    assert "1 lead replied — follow up" in msg and "1 new lead to pitch" in msg and "1 to-do" in msg
+    assert "Joe's Pizza replied — follow up" in msg and "1 new lead to pitch" in msg and "1 to-do" in msg
     # and it rides along in the full brief, without disturbing the quiet-night logic
     assert msg in morning.compose(store)
 
