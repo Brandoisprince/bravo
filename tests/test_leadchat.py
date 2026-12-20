@@ -65,7 +65,8 @@ L = [{"id": 1, "name": "Ace Plumbing", "status": "contacted"}, {"id": 2, "name":
     ("I pitched Bay Builders", [2], "contacted"),
 ])
 def test_stage_moves(text, ids, status):
-    assert leadchat.parse(text, L) == {"move": ids, "status": status}
+    r = leadchat.parse(text, L)
+    assert {k: r[k] for k in ("move", "status")} == {"move": ids, "status": status}
 
 
 @pytest.mark.parametrize("text", ["my wife replied", "I emailed the supplier", "Joe replied"])

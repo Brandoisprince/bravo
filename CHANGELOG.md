@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 134
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 135
+- Fixed: saying “emailed Ace Plumbing” after you'd WON that job quietly moved it back to “contacted”. A won or lost deal now stays put unless you say “mark Ace Plumbing contacted” on purpose.
+- Leads chat understands more ways of saying it: “we won Ace Plumbing”, “Ace Plumbing said yes / signed / hired us”, “we lost Ace Plumbing”, “Bob Smith is a no / backed out”, “I called / texted Bob Smith”. Only for leads you already have.
+
+## Build 134
 - TV: channel up/down. Say “TV channel up”, “next channel on the TV”, “TV channel down 3”, or tap the new CH ▲ / CH ▼ buttons on the remote. Works on Roku TVs when watching the antenna (Live TV) input.
 
 ## Build 133

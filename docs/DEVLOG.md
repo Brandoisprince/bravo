@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 135
+- leadchat: new `_MOVE` patterns; `explicit` flag on `mark …` moves; `run()` refuses implicit moves out of won/lost. 16 tests in tests/test_leadchat_stages.py.
+
 ## Build 134
 - ROKU_KEYS += ChannelUp/ChannelDown (documented ECP keys); `_ACTIONS` channel patterns with repeat; REMOTE buttons. 8 tests. Not verified on hardware.
 

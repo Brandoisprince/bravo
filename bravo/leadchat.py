@@ -32,6 +32,11 @@ _MOVE = [
     (re.compile(r"^(.+?) (?:replied|got back to me|wrote back|called (?:me )?back|answered)$"), "replied"),
     (re.compile(r"^(.+?) (?:said no|passed|went with someone else|isn'?t interested|not interested)$"), "lost"),
     (re.compile(r"^(?:i |we )?(?:won|landed|closed|got) (?:the )?(.+?)(?: job| deal| contract)$"), "won"),
+    (re.compile(r"^(?:i |we )(?:won|landed|closed) (.+)$"), "won"),
+    (re.compile(r"^(?:i |we )lost (.+)$"), "lost"),
+    (re.compile(r"^(.+?) (?:said yes|signed|hired us|hired me|accepted|booked us|booked me|is a go|is a yes)$"), "won"),
+    (re.compile(r"^(.+?) (?:is a no|backed out|cancell?ed|ghosted (?:me|us))$"), "lost"),
+    (re.compile(r"^(?:i |we )(?:called|texted|left a message for|left a voicemail for) (.+)$"), "contacted"),
     (re.compile(r"^(?:i |we )?(?:pitched|contacted|emailed|messaged|reached out to) (.+)$"), "contacted"),
 ]
 
@@ -64,7 +69,10 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
             hits = match_lead(leads, m.group(1))
             if hits:
                 st = stage or _STAGE[m.group(2)]
-                return {"move": [h["id"] for h in hits], "status": st}
+                cmd = {"move": [h["id"] for h in hits], "status": st}
+                if stage is None:
+                    cmd["explicit"] = True  # "mark X won" — the owner chose the stage on purpose
+                return cmd
     for rx in _ADD:
         m = rx.match(low)
         if m:
@@ -97,6 +105,10 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
             return "📇 That lead is gone."
         if ld["status"] == cmd["status"]:
             return f"📇 “{ld['name']}” is already marked {cmd['status']}."
+        if ld["status"] in ("won", "lost") and not cmd.get("explicit"):
+            # "emailed Ace Plumbing" after you WON them is a follow-up, not a reason to reopen the deal
+            return (f"📇 “{ld['name']}” is marked {ld['status']}, so I left it alone. "
+                    f"To reopen it, say “mark {ld['name']} {cmd['status']}”.")
         store.set_lead_status(ids[0], cmd["status"])
         return (f"📇 “{ld['name']}” → {_SAY[cmd['status']]}. "
                 f"(Wrong? Tap ↩ on it in 💰 Money → Leads.)")
