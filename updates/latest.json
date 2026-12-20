@@ -1,6 +1,6 @@
 {
-  "build": 150,
-  "installer": "BRAVO-install-150.py",
-  "sha256": "b7a81698c2952ca38cc49de3763b8eda9e3f0c68241d6c102b6a99095cc995ba",
-  "notes": "Tap phone numbers in chat to call; guard against blank page on older iPhones"
+  "build": 151,
+  "installer": "BRAVO-install-151.py",
+  "sha256": "5da448556f2e360eca6df5e2162e18bc44d8498317bb08af2f06b9b647e5cfd0",
+  "notes": "Release gate: phone page must run on older iPhones"
 }
