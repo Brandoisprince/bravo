@@ -217,7 +217,12 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 140
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 141
+- Fixed: typing a message while the PC was asleep or unreachable wiped it from the box and it was lost. Now the text stays in the box and BRAVO says “Couldn't send — your PC isn't answering”; tap send again once it's back.
+- One tap = one message: a double-tap no longer sends it twice.
+- If the PC is slow to answer, BRAVO says it MAY have got the message, so you can check before resending.
+
+## Build 140
 - Phone: when it can't reach your PC, an orange banner now says so plainly — “⚠ Can't reach your PC” — and what to check (PC awake, BRAVO running, phone on home Wi-Fi not 5G). It disappears by itself when the PC answers again.
 - Phone no longer hangs or piles up requests while the PC is asleep: each check gives up after 8 seconds and only one runs at a time.
 

@@ -2798,9 +2798,18 @@ async function copyCode(){const t=$("mycode");try{await navigator.clipboard.writ
  $("fleetmsg").textContent="✓ Copied. Paste it on your other PC.";}
 async function remoteBrain(off){$("remotemsg").textContent=off?"Switching back…":"Connecting to that PC's brain…";
  const r=await api("/api/brain/remote",off?{off:true}:{code:$("remotecode").value});$("remotemsg").textContent=r.message;if(r.message.startsWith("✓"))$("remotecode").value="";refresh();}
-async function send(kind){const t=$("box").value.trim();if(!t)return;
- if(noBrain){const c=await api("/api/command",{text:t});if(c.handled){$("box").value="";pending=c.job;lastJob=null;refresh();return;}openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}$("box").value="";
- const r=await api(kind=="do"?"/api/do":kind=="council"?"/api/council":"/api/chat",{text:t});pending=r.job;lastJob=null;refresh();}
+let sending=false;
+function sendFail(e){const u=$("upd");u.style.display="block";u.style.background="#3d1d0a";u.style.color="#ffd8a8";
+ u.textContent=e&&e.message=="timeout"?"⚠ Your PC didn't answer in time. It MAY have got your message — look at the chat before sending again. (Your text is still in the box.)"
+  :"⚠ Couldn't send — your PC isn't answering. Your message is still in the box; tap send again once it's back.";
+ setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},10000);}
+async function send(kind){const t=$("box").value.trim();if(!t||sending)return;sending=true;  // one tap = one message
+ try{
+ if(noBrain){const c=await api("/api/command",{text:t},45000);if(c.handled){if($("box").value.trim()==t)$("box").value="";pending=c.job;lastJob=null;refresh();return;}openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}
+ const r=await api(kind=="do"?"/api/do":kind=="council"?"/api/council":"/api/chat",{text:t},45000);
+ if($("box").value.trim()==t)$("box").value="";  // only clear once the PC has it (and only if you didn't start typing again)
+ pending=r.job;lastJob=null;refresh();
+ }catch(e){if(e.message!="key")sendFail(e);}finally{sending=false;}}
 $("box").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send("chat");}});
 if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,1200);setInterval(checkUpdate,5000);checkUpdate();
 </script></body></html>"""
