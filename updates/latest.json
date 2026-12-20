@@ -1,6 +1,6 @@
 {
-  "build": 147,
-  "installer": "BRAVO-install-147.py",
-  "sha256": "6bbd0da0a4291d9e5ca96a991065603fb124d6c21f840061d37d6c9537cf1559",
-  "notes": "Auto-update waits while you're using BRAVO; retries in 15 min"
+  "build": 148,
+  "installer": "BRAVO-install-148.py",
+  "sha256": "3ed3296dde56a103bdd4c8374e21a0ec7f324c0ab8da41658a4250f5dc093d90",
+  "notes": "Half-typed messages survive updates and page reloads"
 }
