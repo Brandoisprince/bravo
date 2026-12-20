@@ -2836,6 +2836,12 @@ async function copyCode(){const t=$("mycode");try{await navigator.clipboard.writ
  $("fleetmsg").textContent="✓ Copied. Paste it on your other PC.";}
 async function remoteBrain(off){$("remotemsg").textContent=off?"Switching back…":"Connecting to that PC's brain…";
  const r=await api("/api/brain/remote",off?{off:true}:{code:$("remotecode").value});$("remotemsg").textContent=r.message;if(r.message.startsWith("✓"))$("remotecode").value="";refresh();}
+// any button tapped while the PC is unreachable: say so, instead of silently doing nothing
+function toast(text,ms){const u=$("upd");u.style.display="block";u.style.background="#3d1d0a";u.style.color="#ffd8a8";u.textContent=text;
+ clearTimeout(toast.t);toast.t=setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},ms||8000);}
+window.addEventListener("unhandledrejection",e=>{const m=e.reason&&e.reason.message;
+ if(m=="network"){e.preventDefault();toast("⚠ That didn't go through — your PC isn't answering. Try again once it's back.");}
+ else if(m=="timeout"){e.preventDefault();toast("⚠ Your PC didn't answer in time. It MAY have done it — check before tapping again.");}});
 let sending=false;
 function sendFail(e){const u=$("upd");u.style.display="block";u.style.background="#3d1d0a";u.style.color="#ffd8a8";
  u.textContent=e&&e.message=="timeout"?"⚠ Your PC didn't answer in time. It MAY have got your message — look at the chat before sending again. (Your text is still in the box.)"

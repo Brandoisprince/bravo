@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 149
+- Global `unhandledrejection` handler maps api() 'network'/'timeout' errors to a toast (covers ~100 api call sites at once). Browser-checked: server killed → Add lead shows the toast, the name field keeps its text, no page errors. 1 test.
+
 ## Build 148
 - `saveDraft()` → localStorage on input/voice; restored at load if box empty; removed after an accepted send. Browser-checked: type → reload keeps text; send → reload empty. 1 test.
 

@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 148
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 149
+- Any button you tap while the PC can't be reached (add a lead, add a to-do, TV remote, car, …) now tells you “⚠ That didn't go through — your PC isn't answering. Try again once it's back.” Before, most buttons just silently did nothing. What you typed stays in place.
+
+## Build 148
 - Fixed: if BRAVO updated itself while you were typing, the phone page reloaded and wiped your half-written message. Now whatever's in the box is kept (also if Safari closes the tab) and comes back when the page opens. It's cleared only once a message is actually sent.
 
 ## Build 147
