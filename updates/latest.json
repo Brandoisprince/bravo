@@ -1,6 +1,6 @@
 {
-  "build": 144,
-  "installer": "BRAVO-install-144.py",
-  "sha256": "6e6c342874dc3601c875b80412bb2a3abf7f2da3f340d961643bc88286ef7429",
-  "notes": "Leads carry a dollar value; weekly recap shows money won and in play"
+  "build": 145,
+  "installer": "BRAVO-install-145.py",
+  "sha256": "56031003631a6d21f6380849a9432e88555f80f1d939463564efb0e0ae409774",
+  "notes": "Leads list: tap to set what each job is worth; won dollars total"
 }
