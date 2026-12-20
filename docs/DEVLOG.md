@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 145
+- `/api/lead/value` + `lead_value()` parser ($, commas, k; ''→0; rejects junk/negatives); value chip in loadLeads + won-$ total. Browser-checked at iPhone SE (320 px, no overflow/errors). 15 tests.
+
 ## Build 144
 - leads.value column (ALTER TABLE migration for old DBs), Store.set_lead_value; leadchat `_VALUE_SET` / `_VALUE_TAIL`; recap won_week_usd / won_all_usd / open_usd. 10 tests incl. old-database migration.
 

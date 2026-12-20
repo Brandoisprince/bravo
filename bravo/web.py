@@ -167,6 +167,18 @@ def device_name(ua: str) -> str:
     return "phone" if not u else "computer" if re.search(r"Windows NT|Macintosh|X11|CrOS", u) else "phone"
 
 
+def lead_value(raw) -> float | None:
+    """'$4,500' / '4.5k' / '12000' → dollars; '' or 0 → 0 (clears it); anything else → None."""
+    t = str(raw if raw is not None else "").strip().lower().replace("$", "").replace(",", "").replace(" ", "")
+    if t in ("", "0"):
+        return 0.0
+    m = re.fullmatch(r"(\d+(?:\.\d{1,2})?)(k)?", t)
+    if not m:
+        return None
+    v = float(m.group(1)) * (1000 if m.group(2) else 1)
+    return v if v < 1e9 else None
+
+
 def lasting_host() -> str:
     """'bravo.local:8765' when the lasting link is running, else ''. The phone tests it."""
     m = re.match(r"http://([^/#?]+)", REACH.get("stable") or "")
@@ -1582,6 +1594,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     except ValueError as e:
                         return self._json({"error": str(e)}, 400)
                     return self._json({"ok": True})
+                if path == "/api/lead/value":  # what the job is worth — typed on the phone ("4500", "$4.5k", "" = clear)
+                    v = lead_value(data.get("value"))
+                    if v is None or not store.lead(int(data["id"])):
+                        return self._json({"ok": False, "message": "Type a dollar amount, like 4500 or 4.5k."}, 400)
+                    store.set_lead_value(int(data["id"]), v)
+                    return self._json({"ok": True, "value": v})
                 if path == "/api/lead/delete":
                     store.delete_lead(int(data["id"]))
                     return self._json({"ok": True})
@@ -2739,13 +2757,18 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
  const cc=r.counts||{};const parts=[];
  if(cc.replied)parts.push("🔥 "+cc.replied+" replied — follow up!");
  if(cc.new)parts.push(cc.new+" new");if(cc.contacted)parts.push(cc.contacted+" waiting");if(cc.won)parts.push("✅ "+cc.won+" won");
+ const wonUsd=r.leads.filter(d=>d.status=="won").reduce((a,d)=>a+(+d.value||0),0);if(wonUsd)parts.push("💵 $"+Math.round(wonUsd).toLocaleString()+" won");
  if(parts.length){const sum=el("div","meta",parts.join("  ·  "));sum.style.cssText="margin-bottom:10px;font-weight:600"+(cc.replied?";color:var(--acc)":"");L.appendChild(sum);}
  r.leads.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0"+(d.status=="replied"?";border-color:var(--acc)":"");
   const done=d.status=="won"||d.status=="lost";
   const head=el("div");head.style.cssText="display:flex;align-items:center;gap:8px";
   const tag=el("span",null,d.status.toUpperCase());tag.style.cssText="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:"+(d.status=="won"?"var(--ok)":d.status=="lost"?"var(--line)":d.status=="replied"?"var(--acc)":"rgba(255,255,255,.08)")+";color:"+(d.status=="won"?"#04210f":"#fff");
   const nm=el("div",null,d.name);nm.style.cssText="flex:1;font-weight:600"+(done?";opacity:.55":"");
-  head.append(nm,tag);c.appendChild(head);
+  const val=+d.value||0;const vb=el("button","btn alt",val?"$"+Math.round(val).toLocaleString():"＋ $");
+  vb.style.cssText="padding:4px 10px;font-size:13px;flex:0 0 auto"+(val?";font-weight:700":";opacity:.7");vb.title="What's this job worth?";
+  vb.onclick=async()=>{const x=prompt("What's the "+d.name+" job worth? (e.g. 4500 or 4.5k — blank to clear)",val?String(Math.round(val)):"");if(x===null)return;
+   const y=await api("/api/lead/value",{id:d.id,value:x}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));if(!y.ok)alert(y.message||"Couldn't save that.");loadLeads();};
+  head.append(nm,vb,tag);c.appendChild(head);
   if(d.note)c.appendChild(el("div","meta",d.note));
   const age=leadAge(d);
   if(d.status=="contacted"&&age>=3){const n=el("div","meta","⏰ Waiting "+age+" days — time to follow up.");n.style.cssText="color:var(--acc);font-weight:600";c.appendChild(n);}

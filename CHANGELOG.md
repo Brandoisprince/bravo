@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 144
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 145
+- 💰 Money → Leads: each lead has a price button. Tap “＋ $”, type 4500 or 4.5k, done — it shows on the lead (“$4,500”) and the top line adds up your wins (“💵 $4,500 won”). Blank clears it.
+
+## Build 144
 - Leads now carry what the job is worth. In chat: “we won Ace Plumbing for $4,500”, “Ace Plumbing signed for $12k”, or “Ace Plumbing is worth $4,500”.
 - The weekly recap (💰 Money) shows the money: “💵 $4,500 in jobs won this week”, “💼 $2,000 still in play”, and all-time wins in dollars.
 
