@@ -1,6 +1,6 @@
 {
-  "build": 133,
-  "installer": "BRAVO-install-133.py",
-  "sha256": "e928671872d765d45d92b4a93a17219573c521676ef6780e3d4e2c29cb418e5d",
-  "notes": "TV chat explains exact volume numbers instead of ignoring them"
+  "build": 134,
+  "installer": "BRAVO-install-134.py",
+  "sha256": "7066e2a4aead13604de800a4b938737fe7295d29ff25e95c646b94500dc09ae4",
+  "notes": "TV channel up/down by chat and remote buttons"
 }
