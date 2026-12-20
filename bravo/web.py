@@ -2402,10 +2402,15 @@ async function obdCheck(){const o=$("obdout");o.textContent="Talking to the car�
  if(bits.length){const d=el("div",null,bits.join(" · "));d.style.marginTop="6px";o.appendChild(d);}}
 async function carEnroll(){const r=await api("/api/automotive/enroll",{name:$("carname").value||"Test car",adapter:"simulated"});
  $("carmsg").textContent=r.ok?"✓ Added. Tap it to look around.":(r.message||"Couldn't add it.");if(r.ok){carSel=r.vehicle.id;$("carname").value="";carLoad();}}
-function linked(cls,text){const e=el("div",cls);let last=0;const re=/https?:\/\/[^\s<>"')\]]+/g;let m;
- while((m=re.exec(text))){e.appendChild(document.createTextNode(text.slice(last,m.index)));
-  const a=document.createElement("a");a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";
-  e.appendChild(a);last=m.index+a.textContent.length;}
+function linked(cls,text){const e=el("div",cls);let last=0;let m;  // web links AND phone numbers become tappable
+ // (no regex lookbehind: older iPhones can't parse it and the whole page would go blank)
+ const re=/https?:\/\/[^\s<>"')\]]+|(^|[^\d$.,\/-])((?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4})(?![\d-])/g;
+ while((m=re.exec(text))){const isUrl=/^https?:/.test(m[0]);const start=isUrl?m.index:m.index+m[1].length;
+  e.appendChild(document.createTextNode(text.slice(last,start)));
+  const a=document.createElement("a");
+  if(isUrl){a.href=a.textContent=m[0].replace(/[.,;:!?]+$/,"");a.target="_blank";a.rel="noopener";}
+  else{a.textContent=m[2];a.href="tel:"+m[2].replace(/[^\d+]/g,"");}
+  e.appendChild(a);last=start+a.textContent.length;}
  e.appendChild(document.createTextNode(text.slice(last)));return e;}
 function renderChat(chat,job){const m=$("msgs");m.textContent="";
  if(!chat.length&&!job){m.appendChild(el("div","empty","Tap one to start, or type below.\nSend = talk to BRAVO · Team = the whole team works on it"));

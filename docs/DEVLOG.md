@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 150
+- `linked()` adds tel: links (US formats, +1) without regex lookbehind (Safari < 16.4 can't parse it → whole script dead). Browser-checked 10 strings incl. negatives. Test bans (?<= / (?<! in the page script.
+
 ## Build 149
 - Global `unhandledrejection` handler maps api() 'network'/'timeout' errors to a toast (covers ~100 api call sites at once). Browser-checked: server killed → Add lead shows the toast, the name field keeps its text, no page errors. 1 test.
 
