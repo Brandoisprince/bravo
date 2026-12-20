@@ -1,6 +1,6 @@
 {
-  "build": 139,
-  "installer": "BRAVO-install-139.py",
-  "sha256": "8d05cbd2936f8d056ad05cf3815cc2adc1d9f946c088afdd0f47c218cff87829",
-  "notes": "TV remote laid out like a real remote (arrow cross around OK)"
+  "build": 140,
+  "installer": "BRAVO-install-140.py",
+  "sha256": "8e9c7bb047404bf5fe53c0a472728b995740a4229e2fad60e75a8741601fc231",
+  "notes": "Phone shows a clear 'Can't reach your PC' banner; no hanging requests"
 }
