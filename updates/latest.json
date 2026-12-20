@@ -1,6 +1,6 @@
 {
-  "build": 140,
-  "installer": "BRAVO-install-140.py",
-  "sha256": "8e9c7bb047404bf5fe53c0a472728b995740a4229e2fad60e75a8741601fc231",
-  "notes": "Phone shows a clear 'Can't reach your PC' banner; no hanging requests"
+  "build": 141,
+  "installer": "BRAVO-install-141.py",
+  "sha256": "4728f34f979eae7d38ab9bbfae0a5052547d462f7ab89d14abf4f15c80f44100",
+  "notes": "Messages typed while the PC is offline are no longer lost; no double sends"
 }
