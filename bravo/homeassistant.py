@@ -141,6 +141,10 @@ class HA:
         status, _ = self._call("POST", f"/api/services/{domain}/{service}", {"entity_id": entity_id})
         if status not in (200, 201):
             return {"ok": False, "verified": False, "message": f"Home Assistant refused ({status})."}
+        if service == "toggle" and before in ("", "unknown", "unavailable"):
+            # nothing to compare against: any state afterwards would look like "it changed"
+            return {"ok": True, "verified": False, "state": before,
+                    "message": "Sent. BRAVO couldn't read it beforehand, so it can't tell if it flipped — look at it."}
         if service == "toggle":
             good: Callable[[str], bool] = lambda s: bool(s) and s != before  # noqa: E731
         elif domain == "media_player" and service == "turn_on":
@@ -162,6 +166,9 @@ class HA:
                                    "It may have worked: look at the device (or Home Assistant) to be sure."}
             if good(now):
                 return {"ok": True, "verified": True, "state": now, "message": f"✓ Done — it's now {now}."}
+            if now == "jammed":  # a lock reporting a jam won't fix itself in 20 s
+                return {"ok": False, "verified": False, "state": now,
+                        "message": "⚠ The lock says it's JAMMED. It is not locked/unlocked as asked — go check it."}
         if _MOVING.get(service) and now == _MOVING[service]:
             return {"ok": False, "verified": False, "state": now,
                     "message": f"Sent — it's still {now}. Not finished yet; check it again in a moment."}

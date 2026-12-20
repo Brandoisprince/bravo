@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 137
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 138
+- Home Assistant honesty: a Toggle on a device BRAVO couldn't read first is no longer reported “✓ Done” — it says it can't tell and asks you to look.
+- A lock that reports JAMMED is now told to you immediately (“⚠ The lock says it's JAMMED… go check it”) instead of waiting 20 seconds and saying “may be offline”.
+
+## Build 137
 - Morning brief names who replied: “Ace Plumbing replied — follow up” instead of “1 lead replied”.
 - Read-aloud brief no longer reads out emoji or markdown symbols (no more “fire” or “star star”), and a line that happens to start with “Good …” no longer jumps ahead of the greeting.
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 138
+- HA.run: toggle with unknown/unavailable `before` → unverified; `jammed` state short-circuits the verify loop. 3 tests in tests/test_ha_honest.py against the simulated HA. Not verified on real hardware.
+
 ## Build 137
 - morning.money_nudge names replied leads; `_say` strips markdown marks + emoji ranges; `_speak_rank` greeting by startswith. 4 tests in tests/test_morning_speech.py. Spoken voice not verified on hardware.
 
