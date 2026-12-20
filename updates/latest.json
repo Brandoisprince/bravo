@@ -1,6 +1,6 @@
 {
-  "build": 146,
-  "installer": "BRAVO-install-146.py",
-  "sha256": "a7af6be014652fc4c805842a9653f02fee7e0b732a248362c1bcf77e3f13a0b9",
-  "notes": "Failed update downloads no longer cancel jobs; old installers cleaned up"
+  "build": 147,
+  "installer": "BRAVO-install-147.py",
+  "sha256": "6bbd0da0a4291d9e5ca96a991065603fb124d6c21f840061d37d6c9537cf1559",
+  "notes": "Auto-update waits while you're using BRAVO; retries in 15 min"
 }
