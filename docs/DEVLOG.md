@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 134
+- ROKU_KEYS += ChannelUp/ChannelDown (documented ECP keys); `_ACTIONS` channel patterns with repeat; REMOTE buttons. 8 tests. Not verified on hardware.
+
 ## Build 133
 - `commands._EXACT_VOL` → ask reply before launch parsing (Roku ECP has no absolute volume). 9 tests in tests/test_tv_exact_volume.py. Not verified on hardware.
 

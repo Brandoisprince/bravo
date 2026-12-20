@@ -2681,7 +2681,7 @@ async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname"
  $("smartmsg").textContent=r.ok?"✓ Added "+r.device.name+".":(r.message||"Couldn't add that.");
  if(r.ok){$("smartname").value=$("smarthost").value=$("smartmac").value="";smartLoad();}}
 async function smartDo(id,action,msg){msg.textContent="Sending…";const r=await api("/api/smart/do",{id:id,action:action});msg.textContent=r.message||"";}
-const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["play","⏯ Play"],["volume_down","🔉"],["volume_up","🔊"],["mute","🔇"]];
+const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["play","⏯ Play"],["volume_down","🔉"],["volume_up","🔊"],["mute","🔇"],["channel_down","CH ▼"],["channel_up","CH ▲"]];
 async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartlist");L.textContent="";
  if(!r.devices.length){L.appendChild(el("div","empty","No devices yet. Add your TV above — or tap “Show devices on my network” and use ＋ Add."));return;}
  r.devices.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";

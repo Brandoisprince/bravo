@@ -27,6 +27,8 @@ _ACTIONS = [
     ("volume_up", r"\bvolume up\b|\bturn (?:it |the volume )?up\b|\bturn (?:\w+ ){1,5}up(?: by)?(?: \w+)?$|\bturn (?:\w+ ){1,5}up (?:a bit|a little(?: bit)?|a lot|some)$|\bup the volume\b|\blouder\b|\bvol up\b|\braise (?:the )?(?:\w+ )?volume\b|\btoo quiet\b|\bcan'?t hear\b|^ztvz up$"),
     ("volume_down", r"\bvolume down\b|\bturn (?:it |the volume )?down\b|\bturn (?:\w+ ){1,5}down(?: by)?(?: \w+)?$|\bturn (?:\w+ ){1,5}down (?:a bit|a little(?: bit)?|a lot|some)$|\bquieter\b|\bsofter\b|\bvol down\b|\blower (?:the )?(?:\w+ )?(?:volume|ztvz)\b|\btoo loud\b|^ztvz down$"),
     ("mute", r"\b(?:un)?mute\b"),
+    ("channel_up", r"\bchannel up\b|\bnext channel\b|\bup a channel\b|\bchannel \+$"),
+    ("channel_down", r"\bchannel down\b|\bprevious channel\b|\bprev channel\b|\bdown a channel\b|\blast channel\b"),
     ("play", r"\bpause\b|\bplay\b|\bresume\b|\bunpause\b"),
     ("home", r"\bhome\b|\bhome screen\b"),
     ("back", r"\bgo back\b|\bback\b"),
@@ -173,7 +175,7 @@ def parse(text: str, devices: list[dict]) -> dict | None:
         names = " or ".join(f"“{d['name']}”" for d in tvs)
         return {"ask": f"Which TV — {names}? Say its name, e.g. “{tvs[0]['name']} volume up”."}
     action = hits[0]
-    rep = _repeat(t) if action in ("volume_up", "volume_down") else 1
+    rep = _repeat(t) if action in ("volume_up", "volume_down", "channel_up", "channel_down") else 1
     if rep == 1 and re.search(r"\btoo (?:loud|quiet)\b|\bcan'?t hear\b", t):
         rep = 3  # "too loud" needs more than one click
     return {"device": dev, "action": action, "repeat": rep}
@@ -181,7 +183,8 @@ def parse(text: str, devices: list[dict]) -> dict | None:
 
 _SAID = {"power_on": "turned on", "power_off": "turned off", "home": "went to the home screen",
          "back": "went back", "play": "play/pause pressed", "mute": "mute toggled",
-         "volume_up": "volume up", "volume_down": "volume down"}
+         "volume_up": "volume up", "volume_down": "volume down",
+         "channel_up": "channel up (antenna/Live TV only)", "channel_down": "channel down (antenna/Live TV only)"}
 
 
 def run(cmd: dict, _http: Any = None, _sleep: Any = None) -> str:

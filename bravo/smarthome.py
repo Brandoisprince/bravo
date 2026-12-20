@@ -35,6 +35,7 @@ ROKU_KEYS: dict[str, str] = {
     "home": "Home", "back": "Back", "select": "Select",
     "up": "Up", "down": "Down", "left": "Left", "right": "Right",
     "play": "Play", "volume_up": "VolumeUp", "volume_down": "VolumeDown", "mute": "VolumeMute",
+    "channel_up": "ChannelUp", "channel_down": "ChannelDown",  # Roku TVs, antenna (Live TV) input
 }
 
 PROTOCOLS: dict[str, dict] = {

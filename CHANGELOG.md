@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 133
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 134
+- TV: channel up/down. Say “TV channel up”, “next channel on the TV”, “TV channel down 3”, or tap the new CH ▲ / CH ▼ buttons on the remote. Works on Roku TVs when watching the antenna (Live TV) input.
+
+## Build 133
 - TV chat: “set the TV volume to 10” used to get no TV answer. Now BRAVO says plainly that a Roku can't jump to an exact number (it only has up/down buttons), presses nothing, and tells you to say “turn the TV up 5”.
 
 ## Build 132
