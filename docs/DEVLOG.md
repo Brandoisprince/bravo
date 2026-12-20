@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 147
+- Updates.auto_tick() extracted from start_auto loop; owner_active() = REACH visit with ok key < 300 s; busy/active → RETRY_SECS 900. 4 tests.
+
 ## Build 146
 - Updates.apply: download → jobs.stop → mark pending → launch. updater.prune() deletes older BRAVO-install-*.py and trims update.log >1 MB to its last half. 3 tests (the first fails on the old order).
 

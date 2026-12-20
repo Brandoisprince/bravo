@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 146
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 147
+- Auto-update waits while you're using BRAVO: if your phone talked to BRAVO in the last 5 minutes, it holds off and tries again in 15 minutes (instead of restarting under your thumb, or waiting 6 hours). Same 15-minute retry when BRAVO is busy with a job.
+
+## Build 146
 - Fixed: when you tapped Update, BRAVO stopped your running jobs BEFORE downloading. If the download then failed (no internet, bad file), your work was cancelled for nothing. Now it downloads and checks the file first, and only then stops jobs to install.
 - Hourly updates no longer pile up on the PC: only the newest installer is kept, and the update log is kept short (about 1 MB max).
 

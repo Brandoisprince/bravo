@@ -398,6 +398,27 @@ class Updates:
             threading.Timer(1.5, self.server_ref[0].shutdown).start()
         return f"Updating to build {self.info['build']}. BRAVO will be back in a minute or two."
 
+    ACTIVE_SECS = 300   # phone used in the last 5 min = the owner is using BRAVO right now
+    RETRY_SECS = 900    # …so try the update again in 15 min instead of in 6 h
+
+    def owner_active(self, now: float | None = None) -> bool:
+        v = REACH.get("visit") or {}
+        return bool(v.get("ok")) and (now or time.time()) - float(v.get("at") or 0) < self.ACTIVE_SECS
+
+    def auto_tick(self, every_seconds: int = 6 * 3600, now: float | None = None) -> int:
+        """One auto-update check. Returns how long to wait before the next one."""
+        self.state(force=True)
+        auto = os.environ.get("BRAVO_AUTO_UPDATE", "on").lower() not in ("off", "0", "no", "false")
+        # if a self-update already stalled for this build, don't loop on it: wait for
+        # the owner to run the manual recovery (the page tells them how)
+        stalled_here = self.stalled and self.info and int(self.stalled.get("build", 0)) >= int(self.info["build"])
+        if not (auto and self.info and not stalled_here):
+            return every_seconds
+        if self.busy() or self.owner_active(now):
+            return self.RETRY_SECS  # never restart under the owner's thumb or mid-job — but don't wait 6 h either
+        print(self.apply())
+        return every_seconds
+
     def start_auto(self, every_seconds: int = 6 * 3600, first_after: int = 120) -> None:
         def loop() -> None:
             wait = first_after  # check soon after the PC starts, then every 6 h
@@ -405,13 +426,7 @@ class Updates:
                 time.sleep(wait)
                 wait = every_seconds
                 try:
-                    self.state(force=True)
-                    auto = os.environ.get("BRAVO_AUTO_UPDATE", "on").lower() not in ("off", "0", "no", "false")
-                    # if a self-update already stalled for this build, don't loop on it: wait for
-                    # the owner to run the manual recovery (the page tells them how)
-                    stalled_here = self.stalled and self.info and int(self.stalled.get("build", 0)) >= int(self.info["build"])
-                    if auto and self.info and not self.busy() and not stalled_here:
-                        print(self.apply())
+                    wait = self.auto_tick(every_seconds)
                 except Exception:  # noqa: BLE001
                     traceback.print_exc()
         threading.Thread(target=loop, daemon=True).start()
