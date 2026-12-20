@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 136
+- todochat `_SHOW` gains what's-my/the-to-do and bare to-do forms; `_DONE` remove verbs delete/erase/scratch. 17 tests incl. negatives (list price, to-do apps, clear my list).
+
 ## Build 135
 - leadchat: new `_MOVE` patterns; `explicit` flag on `mark …` moves; `run()` refuses implicit moves out of won/lost. 16 tests in tests/test_leadchat_stages.py.
 

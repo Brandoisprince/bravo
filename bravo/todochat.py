@@ -17,7 +17,9 @@ _ADD = [
     re.compile(r"^(?:please )?(?:don'?t let me forget|make sure i) (?:to )?(.+)$"),
 ]
 _SHOW = re.compile(rf"^(?:what(?:'?s| is) on |show(?: me)? |read(?: me)? |check )(?:my|the) (?:{_LIST})"
-                   r"(?: for today| today)?\??$|^what do i (?:have|need) to do(?: today)?\??$|^my (?:to-?dos?|todo list)\??$")
+                   r"(?: for today| today)?\??$|^what do i (?:have|need) to do(?: today)?\??$|^my (?:to-?dos?|todo list)\??$"
+                   rf"|^what(?:'?s| is| are) (?:my (?:{_LIST})|the (?:to-?do|todo|to do)(?: list)?s?)(?: for today| today)?\??$"
+                   r"|^(?:my |the )?(?:to-?do|todo|to do)(?: list)?s?\??$")
 _WHEN = re.compile(r"\b(?:tomorrow|tonight|today|later|at \d{1,2}(?::\d\d)?(?: ?[ap]m)?|in \d+ "
                    r"(?:min|minutes|hours?|days?)|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|next week)\b")
 
@@ -32,7 +34,7 @@ _DONE = [
     re.compile(r"^(?:done|finished|completed)[:,] (.+)$"),
     re.compile(r"^(?:mark|tick|check off|cross off) (.+?)(?: as)? (?:done|complete|completed|finished|off)$"),
     re.compile(rf"^(?:tick|check|cross) off (.+?)(?: (?:on|from) (?:my|the) (?:{_LIST}))?$"),
-    re.compile(rf"^(?:remove|take) (.+?) (?:from|off) (?:my|the) (?:{_LIST})$"),
+    re.compile(rf"^(?:remove|take|delete|erase|scratch) (.+?) (?:from|off) (?:my|the) (?:{_LIST})$"),
 ]
 
 

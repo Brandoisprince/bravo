@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 135
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 136
+- To-do chat: “what's my to do list?”, “my to-do list”, “to do list”, “what are my tasks?” used to go to the AI (which can't see your list). Now they show your list instantly. Also “delete / erase / scratch X from my list” works.
+
+## Build 135
 - Fixed: saying “emailed Ace Plumbing” after you'd WON that job quietly moved it back to “contacted”. A won or lost deal now stays put unless you say “mark Ace Plumbing contacted” on purpose.
 - Leads chat understands more ways of saying it: “we won Ace Plumbing”, “Ace Plumbing said yes / signed / hired us”, “we lost Ace Plumbing”, “Bob Smith is a no / backed out”, “I called / texted Bob Smith”. Only for leads you already have.
 
