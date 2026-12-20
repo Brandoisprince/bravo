@@ -1,6 +1,6 @@
 {
-  "build": 149,
-  "installer": "BRAVO-install-149.py",
-  "sha256": "951cbfefbab5f967e9ddd97c54a929bee733dd0531136cc48ae84ca88c9336f9",
-  "notes": "Buttons tapped while the PC is unreachable now say so"
+  "build": 150,
+  "installer": "BRAVO-install-150.py",
+  "sha256": "b7a81698c2952ca38cc49de3763b8eda9e3f0c68241d6c102b6a99095cc995ba",
+  "notes": "Tap phone numbers in chat to call; guard against blank page on older iPhones"
 }
