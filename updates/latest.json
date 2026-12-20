@@ -1,6 +1,6 @@
 {
-  "build": 138,
-  "installer": "BRAVO-install-138.py",
-  "sha256": "a8b3dfad426b4339d2170aa4650d0d8079ada9e543935dd47b3548c90408f9cc",
-  "notes": "Home Assistant: no fake toggle success; jammed locks reported at once"
+  "build": 139,
+  "installer": "BRAVO-install-139.py",
+  "sha256": "8d05cbd2936f8d056ad05cf3815cc2adc1d9f946c088afdd0f47c218cff87829",
+  "notes": "TV remote laid out like a real remote (arrow cross around OK)"
 }
