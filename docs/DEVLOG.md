@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 171
+- morning.compose: quiet line computed after due/money; wording depends on them; inserted right after the greeting. tests/test_morning_quiet.py.
+
 ## Build 170
 - leadchat _MOVE: quote/estimate/bid/proposal sent → contacted (both word orders); 'X signed the contract' → won; bare 'lost (the) X (job)' → lost. Invoice deliberately not mapped. Tests in test_leadchat_more.py.
 

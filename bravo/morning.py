@@ -86,8 +86,6 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
     if waiting:
         n = len(waiting)
         parts.append(f"{n} thing{'s' * (n > 1)} waiting for your OK in Approvals.")
-    if not (thoughts or found or done or running or waiting or alerts):
-        parts.append("Quiet night: nothing new. Turn on free thinking in the Mind tab and I'll have something for you tomorrow.")
     try:  # to-dos with a due time today (or overdue this week)
         lt0 = time.localtime(now)
         end = time.mktime((lt0.tm_year, lt0.tm_mon, lt0.tm_mday, 23, 59, 59, 0, 0, -1))
@@ -102,6 +100,10 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
     money = money_nudge(store, now)
     if money:
         parts.append(money)
+    if not (thoughts or found or done or running or waiting or alerts):
+        # only "quiet" about BRAVO's own overnight work — never "nothing new" above a due to-do or a hot lead
+        quiet = ("Nothing new from me overnight." if (due or money) else "Quiet night: nothing new.")
+        parts.insert(1, quiet + " Turn on free thinking in the Mind tab and I'll have something for you tomorrow.")
     if pc_line:
         parts.append(pc_line)
     parts.append("Question for you: " + random.Random(int(now // 86400)).choice(QUESTIONS))
