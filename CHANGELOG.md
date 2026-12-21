@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 153
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 154
+- The phone uses far less data and battery: it checks with the PC about once a second, and when nothing changed the PC now answers in ~40 bytes instead of re-sending the whole screen (about 4 KB, much more with a long chat). Matters most on cellular / away from home.
+
+## Build 153
 - Fixed chat mix-ups from recent builds: general car questions like “check engine light meaning P0420”, “odometer rollback laws”, “fuel level sensor replacement cost” or “tire pressure for a F-150” now go to the AI instead of reading your own truck.
 - “My TV volume is stuck at 10” / “the TV keeps turning off” are treated as a problem to talk about, not a button press.
 

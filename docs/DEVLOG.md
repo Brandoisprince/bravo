@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 154
+- /api/state returns `v` (sha256 of sorted JSON, 16 hex); `?v=` match → {same:true}; client skips re-render when same. Measured 4016 → 39 bytes/poll with 30 chat messages. Browser-checked updates still arrive (own send + outside change). Self-review flagged sha1 → sha256. 2 tests.
+
 ## Build 153
 - carchat `_GENERAL` blocks the build-132 implied-car shortcut for general questions; commands `_COMPLAINT` (stuck/keeps/broken/frozen/glitch/acting up) → None. Corpus +11 sentences. Probe of 26 new phrasings found 6 misfires, all fixed.
 

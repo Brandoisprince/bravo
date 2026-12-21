@@ -21,7 +21,9 @@ import sys
 import threading
 import time
 import traceback
+import hashlib
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -1022,7 +1024,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return None if path.startswith("/api/") else self._send(404, b"not found", "text/plain")
             store = Store(settings.db_path)
             if path == "/api/state":
-                return self._json({
+                st = {
                     "status": status_text(store),
                     "brief": briefing(store),
                     "approvals": store.approvals(),
@@ -1036,7 +1038,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     "morning": _morning_state(store),
                     "lasting": lasting_host(),
                     "build": BUILD,
-                })
+                }
+                # the phone asks every ~1 s: when nothing changed, answer in a few bytes instead of
+                # re-sending the whole chat (matters on cellular / the secure link, and for battery)
+                body = json.dumps(st, default=str, sort_keys=True)
+                ver = hashlib.sha256(body.encode()).hexdigest()[:16]
+                if urllib.parse.parse_qs(self.path.partition("?")[2]).get("v", [""])[0] == ver:
+                    return self._json({"same": True, "v": ver})
+                return self._send(200, (body[:-1] + f', "v": "{ver}"}}').encode(), "application/json")
             if path == "/api/update":
                 force = "force=1" in (self.path.split("?", 1) + [""])[1]
                 return self._json(updates.state(force=force) if updates else {"feed": False})
@@ -2465,7 +2474,9 @@ function offlineShow(on){const b=$("offline");if(!on){offSince=0;b.style.display
  b.appendChild(el("div","","Check: the PC is on and awake (not asleep / lid closed), BRAVO is running on it, and this phone is on your home Wi-Fi"+(isNumberHost(location.hostname)?" (not 5G)":"")+". This page reconnects by itself."));
  b.style.display="block";}
 async function refresh(){if(refreshing)return;refreshing=true;try{await refresh1();}finally{refreshing=false;}}
-async function refresh1(){try{const s=await api("/api/state");offlineShow(false);
+let stateV="";
+async function refresh1(){try{const s=await api("/api/state"+(stateV?"?v="+stateV:""));offlineShow(false);
+ if(s.same)return;stateV=s.v||"";  // nothing changed on the PC: keep the screen as it is
  $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});renderMind(s.mind);renderMorning(s.morning);tryLasting(s.lasting);
  if(PAGE_BUILD&&s.build!=PAGE_BUILD){location.reload();return;}  // BRAVO updated: load the new screen
  const was=+(localStorage.getItem("bravoBuild")||0);localStorage.setItem("bravoBuild",s.build);
