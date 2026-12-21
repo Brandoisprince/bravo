@@ -1,6 +1,6 @@
 {
-  "build": 158,
-  "installer": "BRAVO-install-158.py",
-  "sha256": "339658903d97e629f026e4c24c775cf3951304f1a649046a76b3d72ce4d64666",
-  "notes": "Due to-dos pop up on the PC (and spoken if PC voice is on, daytime)"
+  "build": 159,
+  "installer": "BRAVO-install-159.py",
+  "sha256": "784d3bfbf95b7641c2235dbb976c7f4a54635f742f4e8c7e929b46d32d722be4",
+  "notes": "Snooze 1 hr on due reminders, \u23f0 button to set a due time on any to-do, and '3pm' works without 'at'."
 }
