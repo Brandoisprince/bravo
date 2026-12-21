@@ -1,6 +1,6 @@
 {
-  "build": 168,
-  "installer": "BRAVO-install-168.py",
-  "sha256": "fd5216ee98ea2ba304f5570c89596c6fb5e38bfbddbbf3ff07e7a0fd7a827cae",
-  "notes": "Home Assistant setup accepts the address pasted from your browser bar."
+  "build": 169,
+  "installer": "BRAVO-install-169.py",
+  "sha256": "75280300f542ca784ea73dd82f6e0a7e1f3467082796906a6d7da2dcba641582",
+  "notes": "Leads chat: a lead that replied stays hot when you email them back; comma notes; 'worth 4500' without "
 }
