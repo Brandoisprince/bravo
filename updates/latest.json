@@ -1,6 +1,6 @@
 {
-  "build": 151,
-  "installer": "BRAVO-install-151.py",
-  "sha256": "5da448556f2e360eca6df5e2162e18bc44d8498317bb08af2f06b9b647e5cfd0",
-  "notes": "Release gate: phone page must run on older iPhones"
+  "build": 152,
+  "installer": "BRAVO-install-152.py",
+  "sha256": "c987345a32fba08b54e5619c741acb84257d1b1a6d4fe34e1d9044f2ecb73524",
+  "notes": "Phone screen shows the reason + Reload instead of a blank white page if it fails to start"
 }
