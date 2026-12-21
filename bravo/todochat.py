@@ -16,6 +16,14 @@ _ADD = [
     re.compile(r"^(?:please )?remind me to (.+)$"),
     re.compile(r"^(?:please )?(?:don'?t let me forget|make sure i) (?:to )?(.+)$"),
 ]
+# "don't forget to include tax" / "remind me of what you said" are for the AI — a to-do only when it names a time
+_ADD_TIMED = [
+    re.compile(r"^(?:please )?(?:don'?t|do not) forget to (.+)$"),
+    re.compile(r"^i (?:need|have|gotta|got|must) (?:to )?remember to (.+)$"),
+    re.compile(r"^(?:please )?remind me (?:about|of) (.+)$"),  # "remind me of the price you said" → the AI
+]
+_DUE_SHOW = re.compile(r"^(?:what(?:'?s| is)|anything|is anything|whats) due(?: today| now| soon)?\??$"
+                       r"|^what(?:'?s| is) (?:due|coming up) (?:today|on my (?:to-?do|todo|to do)(?: list)?)\??$")
 _SHOW = re.compile(rf"^(?:what(?:'?s| is) on |show(?: me)? |read(?: me)? |check )(?:my|the) (?:{_LIST})"
                    r"(?: for today| today)?\??$|^what do i (?:have|need) to do(?: today)?\??$|^my (?:to-?dos?|todo list)\??$"
                    rf"|^what(?:'?s| is| are) (?:my (?:{_LIST})|the (?:to-?do|todo|to do)(?: list)?s?)(?: for today| today)?\??$"
@@ -60,6 +68,8 @@ def parse(text: str) -> dict | None:
         return None
     if _SHOW.match(low):
         return {"show": True}
+    if _DUE_SHOW.match(low):
+        return {"show": True, "due": True}
     for i, rx in enumerate(_DONE):
         m = rx.match(low)
         if m and 2 <= len(m.group(1).strip()) <= 300:
@@ -73,6 +83,14 @@ def parse(text: str) -> dict | None:
             start = m.start(1)
             item = t[start:start + len(m.group(1))].strip(" :,-\"'")   # keep the owner's own capitals
             if 2 <= len(item) <= 300 and not re.match(r"remind you\b", item.lower()):
+                return {"add": item[0].upper() + item[1:]}
+    for rx in _ADD_TIMED:
+        m = rx.match(low)
+        if m:
+            from . import when
+            start = m.start(1)
+            item = t[start:start + len(m.group(1))].strip(" :,-\"'")
+            if 2 <= len(item) <= 300 and when.due_from(item):
                 return {"add": item[0].upper() + item[1:]}
     return None
 
@@ -89,6 +107,18 @@ def run(cmd: dict, store: Any) -> str:
             return f"✅ Which one? {opts}. Say it a bit more exactly."
         store.complete_todo(int(hits[0]["id"]))
         return f"✅ Ticked off: “{hits[0]['text']}”. (Mis-tap? Untick it in the ✅ To-do tab today.)"
+    if cmd.get("due"):
+        import time as _t
+        from . import when
+        now = _t.time()
+        lt = _t.localtime(now)
+        end = _t.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 23, 59, 59, 0, 0, -1))
+        due = store.due_todos(now=now, within=end - now)
+        if not due:
+            n = len(store.todos())
+            return "⏰ Nothing due today." + (f" {n} open on your list — say “what's on my to-do list?”." if n else "")
+        lines = [f"• {d['text']} — {'overdue' if d['due'] < now - 3600 else when.say(d['due'], now)}" for d in due[:15]]
+        return f"⏰ {len(due)} due today:\n" + "\n".join(lines)
     if cmd.get("show"):
         todos = store.todos()
         if not todos:

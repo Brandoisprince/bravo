@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 164
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 165
+- To-do chat understands more ways to say it: "don't forget to email the inspector tomorrow", "I need to remember to pay the bill Friday", "remind me about the permit Friday". (Without a time these go to the AI, so "don't forget to include tax" still shapes the AI's answer instead of landing on your list.)
+- Ask "what's due today?" to hear just the to-dos due today, with times.
+
+## Build 164
 - TV chat: "play The Office on Netflix on the TV" now opens Netflix (it used to look for an app called "office netflix"). A Roku can't search inside the app for the show, so pick it once Netflix is up.
 - New: "rewind the TV", "fast forward the TV", "TV skip ahead" (Roku's own Rev / Fwd buttons; "rewind the TV 3 times" works).
 

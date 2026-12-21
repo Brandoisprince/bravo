@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 165
+- todochat._ADD_TIMED: don't forget to / I need to remember to / remind me about|of — added only when when.due_from finds a time. _DUE_SHOW → {'show','due'} lists store.due_todos to end of day. tests/test_todochat_reminders.py.
+
 ## Build 164
 - commands._launch_query: strips trailing 'on the tv' / leftover 'on the', then 'X on APP' → APP (not when X has and/then/also).
 - New actions rewind / fast_forward (ROKU_KEYS Rev / Fwd, repeatable). tests/test_tv_show_on_app.py.
