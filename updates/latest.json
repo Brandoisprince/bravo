@@ -1,6 +1,6 @@
 {
-  "build": 164,
-  "installer": "BRAVO-install-164.py",
-  "sha256": "ac7f4a51e8b126abc6392f7f0ff7dd591be685bb166e9066f1baf8261fec8cb2",
-  "notes": "TV chat: 'play The Office on Netflix' opens Netflix; new rewind / fast forward."
+  "build": 165,
+  "installer": "BRAVO-install-165.py",
+  "sha256": "035e1f61a2d7346b6a971661883a8fff48c4f08d4ce39bfcdd0b2061b89ac74f",
+  "notes": "To-do chat: 'don't forget to \u2026 tomorrow', 'remind me about \u2026 Friday', and 'what's due today?'."
 }
