@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 161
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 162
+- Money counts honest: tapping "Won" again on a job you already won no longer re-counts it as won this week (same for Lost).
+- Weekly recap lists the replied leads biggest job first.
+
+## Build 161
 - Morning brief names the lead that matters most: the one waiting longest for a reply, and the biggest job that answered — with its dollar value ("Kitchen Remodel ($18,500) replied"). It used to name whichever was added last.
 
 ## Build 160

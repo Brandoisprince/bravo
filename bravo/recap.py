@@ -30,7 +30,8 @@ def summarize(leads: list[dict], now: float) -> dict:
 
     open_leads = [d for d in leads if d.get("status") in _OPEN]
     to_pitch = [d for d in leads if d.get("status") == "new"]
-    replied = [d for d in leads if d.get("status") == "replied"]
+    replied = sorted((d for d in leads if d.get("status") == "replied"),  # biggest job first
+                     key=lambda d: -(d.get("value") or 0) if isinstance(d.get("value"), (int, float)) else 0)
     new_this_week = [d for d in leads if recent(d, "created")]
     # advanced = moved past 'new' and touched this week (a pitch sent, a reply logged, a win closed)
     # (a lead marked LOST is not progress — counted separately)

@@ -344,6 +344,10 @@ class Store:
     def set_lead_status(self, lid: int, status: str) -> None:
         if status not in LEAD_STATUSES:
             raise ValueError(f"status must be one of {LEAD_STATUSES}")
+        if status in ("won", "lost"):  # re-marking a closed deal must not re-date it (it'd count as "won this week" again)
+            cur = self._one("SELECT status FROM leads WHERE id=?", lid)
+            if cur and cur["status"] == status:
+                return
         self.db.execute("UPDATE leads SET status=?, updated=? WHERE id=?", (status, _now(), lid))
 
     def set_lead_value(self, lid: int, value: float) -> None:

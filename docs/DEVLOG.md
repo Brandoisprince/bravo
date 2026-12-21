@@ -60,6 +60,11 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 162
+- store.set_lead_status: no-op when re-setting won→won / lost→lost (keeps original updated). contacted→contacted still re-dates (a real follow-up).
+- recap.summarize: replied sorted by value desc (non-numeric value = 0).
+- One unidentified flaky failure near test #372 (test_fileinspect/test_fleet area) in one full run; 6 targeted reruns + 2 full runs green. Watch.
+
 ## Build 161
 - morning.money_nudge: stale contacted leads sorted by oldest updated; replied sorted by value desc then recency; _tagged() adds ($N) when value>0. tests/test_morning_money_order.py.
 
