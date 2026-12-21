@@ -1,6 +1,6 @@
 {
-  "build": 153,
-  "installer": "BRAVO-install-153.py",
-  "sha256": "c3b5fe9489e13ebc0e4aca9a03620b594552d8eff8817fe2ca10a4ccd10a6cda",
-  "notes": "General car questions go to the AI; TV complaints aren't button presses"
+  "build": 154,
+  "installer": "BRAVO-install-154.py",
+  "sha256": "22f704424219ccd28c49a88bb8fa8033e40941d5844ed3bd22a06b1c548f65e8",
+  "notes": "Phone uses far less data: unchanged screen answered in ~40 bytes"
 }
