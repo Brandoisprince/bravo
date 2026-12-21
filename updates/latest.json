@@ -1,6 +1,6 @@
 {
-  "build": 154,
-  "installer": "BRAVO-install-154.py",
-  "sha256": "22f704424219ccd28c49a88bb8fa8033e40941d5844ed3bd22a06b1c548f65e8",
-  "notes": "Phone uses far less data: unchanged screen answered in ~40 bytes"
+  "build": 155,
+  "installer": "BRAVO-install-155.py",
+  "sha256": "ee068043dd96af0860e0c6eb161e4561936378fd189c54cd7bc78e6f5c4a7b68",
+  "notes": "No polling while BRAVO's page is hidden; instant catch-up when back"
 }
