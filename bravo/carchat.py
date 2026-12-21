@@ -130,12 +130,44 @@ CODES_TIP = (" For the actual check-engine codes, use 🔧 Engine check (plug-in
              "it only reads, it can't clear anything.")
 
 
+def _last_engine(store: Any, now: float | None) -> str:
+    """'🔧 Last engine check (20 min ago): coolant 201°F — normal range.' + newline, or ''."""
+    from . import obd
+    d = obd.last(store) if store is not None else None
+    c = (d or {}).get("live", {}).get("coolant_f")
+    if not isinstance(c, (int, float)):
+        return ""
+    when = obd.ago(d["at"], now)
+    if c >= obd.HOT_F:
+        verdict = f"that's HOT (most engines sit around 195–220°F)"
+    elif c < 150:
+        verdict = "the engine wasn't warmed up yet"
+    else:
+        verdict = "a normal range for a warm engine"
+    stale = " That was a while ago — run 🔧 Engine check again for now." if (now or time.time()) - d["at"] > 3600 else ""
+    return f"🔧 Last engine check ({when}): coolant {round(c)}°F — {verdict}.{stale}\n\n"
+
+
+def _last_codes(store: Any, now: float | None) -> str:
+    from . import obd
+    d = obd.last(store) if store is not None else None
+    if not d:
+        return ""
+    codes = d.get("codes") or []
+    when = obd.ago(d["at"], now)
+    if not codes:
+        return f" Last engine check ({when}): no trouble codes."
+    shown = "; ".join(f"{c.get('code')} {c.get('meaning', '')}" + (" (pending)" if c.get("pending") else "")
+                      for c in codes[:4])
+    return f" Last engine check ({when}) found: {shown}."
+
+
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
     """Read-only answer. Never raises; never sends a command to the car."""
     if "ask" in cmd:
         return cmd["ask"]
     if cmd.get("engine_hot"):
-        return ENGINE_HOT
+        return _last_engine(store, now) + ENGINE_HOT
     v = cmd["vehicle"]
     try:
         s = au.status(store, v["id"], now=now)
@@ -157,4 +189,5 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
                 stale_at = r["at"]
     head = f"🚗 {s.get('vehicle', v.get('name'))}" + (" (test car)" if s.get("simulated") else "")
     tail = f" (as of {max(1, round((now - stale_at) / 60))} min ago)" if stale_at else ""
-    return f"{head} — " + "; ".join(parts) + "." + tail + (CODES_TIP if cmd.get("codes_tip") else "")
+    return (f"{head} — " + "; ".join(parts) + "." + tail
+            + (_last_codes(store, now) + CODES_TIP if cmd.get("codes_tip") else ""))

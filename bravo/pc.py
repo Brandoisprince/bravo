@@ -13,6 +13,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import webbrowser
 from pathlib import Path
@@ -102,7 +103,8 @@ def summary() -> str:
     g = s["gpu"]
     lines = [f"CPU {s['cpu']}% of {s['cores']} cores · RAM {s['ram_used_gb']}/{s['ram_total_gb']} GB "
              f"({s['ram_pct']}%) · disk {s['disk_free_gb']} GB free of {s['disk_total_gb']} GB",
-             f"uptime {s['uptime_h']} h · temp files {s['temp_mb']} MB"]
+             f"uptime {s['uptime_h']} h · temp files "
+             + (f"{s['temp_mb']} MB" if s['temp_mb'] is not None else "still counting")]
     if g:
         lines.append(f"GPU {g['name']}: {g['util']}% busy, {g['temp']}°C, {g['mem_used_gb']}/{g['mem_total_gb']} GB")
     if s["battery"]:
@@ -119,23 +121,41 @@ def temp_dirs() -> list[Path]:
     return [d for d in dirs if d.is_dir()]
 
 
-_TEMP_CACHE: list = [0.0, 0]
+_TEMP_CACHE: list = [0.0, None]  # [when counted, MB] — None until the first count finishes
+_TEMP_BUSY = threading.Lock()
 
 
-def temp_size_mb(dirs: list[Path] | None = None) -> int:
-    if dirs is None and time.time() - _TEMP_CACHE[0] < 60:
-        return _TEMP_CACHE[1]  # walking the temp folder is slow: once a minute is enough
+def _walk_mb(dirs: list[Path]) -> int:
     total = 0
-    for d in dirs or temp_dirs():
+    for d in dirs:
         for root, _, files in os.walk(d):
             for f in files:
                 try:
                     total += os.path.getsize(os.path.join(root, f))
                 except OSError:
                     pass
-    if dirs is None:
-        _TEMP_CACHE[:] = [time.time(), int(total / 1e6)]
     return int(total / 1e6)
+
+
+def _recount() -> None:
+    try:
+        _TEMP_CACHE[:] = [time.time(), _walk_mb(temp_dirs())]
+    finally:
+        _TEMP_BUSY.release()
+
+
+def temp_size_mb(dirs: list[Path] | None = None, wait: float = 0.5) -> int | None:
+    """Temp files in MB. Counting a big Windows temp folder can take many seconds, so it runs in the
+    background and this answers at once with the last count (None = still counting the first time) —
+    the PC tab and the other PCs' fleet check never wait on it."""
+    if dirs is not None:
+        return _walk_mb(dirs)
+    if time.time() - _TEMP_CACHE[0] >= 60 and _TEMP_BUSY.acquire(blocking=False):
+        t = threading.Thread(target=_recount, daemon=True, name="temp-count")
+        t.start()
+        if _TEMP_CACHE[1] is None:
+            t.join(wait)  # first time: a small folder is counted before we answer
+    return _TEMP_CACHE[1]
 
 
 def clean_temp(dirs: list[Path] | None = None, older_than_h: float = 24) -> str:

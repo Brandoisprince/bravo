@@ -1548,6 +1548,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     from . import obd
                     host = str(data.get("host") or obd.DEFAULT_HOST).strip()[:64]
                     r = obd.check(host)
+                    obd.remember(store, r)  # so chat can say "coolant was 201°F, 20 min ago"
                     store.audit(None, "owner", "auto.obd", f"{host} -> {r.get('message', '')[:80]}")
                     return self._json(r)
                 if path == "/api/automotive/command":
@@ -2603,7 +2604,7 @@ async function pcRefresh(){if(!$("pc").classList.contains("on")||document.hidden
  B.appendChild(bar("Disk",s.disk_pct,s.disk_free_gb+" GB free of "+s.disk_total_gb));
  if(s.gpu&&s.gpu.name)B.appendChild(bar("Graphics card",s.gpu.util,s.gpu.util+"% busy · "+s.gpu.temp+"°C · "+s.gpu.mem_used_gb+"/"+s.gpu.mem_total_gb+" GB"));
  if(s.battery)B.appendChild(bar("Battery",s.battery.pct,s.battery.pct+"% · "+(s.battery.plugged?"plugged in":"on battery")));
- B.appendChild(el("div","meta","Temp files: "+s.temp_mb+" MB"));
+ B.appendChild(el("div","meta","Temp files: "+(s.temp_mb==null?"counting…":s.temp_mb+" MB")));
  const P=$("pcprocs");P.textContent="";s.top.forEach(x=>{const r=el("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;margin:6px 0";
   r.appendChild(el("span",null,x.name+" · "+x.mem_mb+" MB"));if(!x.protected){const k=el("button","btn alt","Close");k.style.cssText="padding:4px 10px";
   k.onclick=()=>pcAct("end",String(x.pid),"Close "+x.name+"? Unsaved work in it will be lost.");r.appendChild(k);}else r.appendChild(el("span","meta","🛡️"));P.appendChild(r);});}catch(e){}}

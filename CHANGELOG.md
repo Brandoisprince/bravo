@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 166
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 167
+- BRAVO remembers your last 🔧 Engine check. Ask "is the truck running hot?" and it tells you the coolant temperature and how long ago it was read (and flags it if it was hot, over 230°F). "Any codes on the truck?" lists the codes from that check.
+- PC tab is faster: counting the temp folder now happens in the background, so the PC tab, and your other PCs checking this one, never wait on it. (This was a likely reason a paired PC could look offline.)
+
+## Build 166
 - Car chat safety fix: "is the truck running hot?" used to answer with the CABIN temperature. Now it says plainly it can't see engine temperature from chat, points to 🔧 Engine check for live coolant temp, and gives the pull-over basics (gauge in the red / steam / smoke).
 - "What's wrong with my truck?" and "any codes on the truck?" now read the car's service alerts and point to the Engine check for the real codes.
 

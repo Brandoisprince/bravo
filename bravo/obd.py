@@ -147,3 +147,43 @@ def check(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, _connect: Callable
     return {"ok": True, "live": live, "codes": codes,
             "message": ("No trouble codes stored. ✓" if not codes else
                         f"{len(codes)} code{'s' * (len(codes) > 1)} found.")}
+
+
+# ---------- the last check, kept so chat can quote it ("running hot?") with its age ----------
+_LAST_KEY = "obd_last"
+HOT_F = 230  # most engines sit around 195–220 °F once warm; past this, treat it as running hot
+
+
+def remember(store: Any, result: dict, now: float | None = None) -> None:
+    """Keep the last good check (live numbers + codes). Never raises."""
+    import json as _json
+    import time as _time
+    if not result.get("ok"):
+        return
+    try:
+        store.set_setting(_LAST_KEY, _json.dumps({"at": now or _time.time(), "live": result.get("live") or {},
+                                                  "codes": result.get("codes") or []}))
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def last(store: Any) -> dict | None:
+    import json as _json
+    try:
+        d = _json.loads(store.get_setting(_LAST_KEY, "") or "null")
+        return d if isinstance(d, dict) and d.get("at") else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def ago(at: float, now: float | None = None) -> str:
+    import time as _time
+    mins = max(0, round(((now or _time.time()) - float(at)) / 60))
+    if mins < 1:
+        return "just now"
+    if mins < 60:
+        return f"{mins} min ago"
+    if mins < 48 * 60:
+        h = round(mins / 60)
+        return f"{h} hour{'s' * (h != 1)} ago"
+    return f"{round(mins / 1440)} days ago"
