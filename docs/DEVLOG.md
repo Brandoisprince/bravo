@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 157
+- when.strip() removes time words once due is parsed (count guard for 'at N <noun>', weekday only after on/this/next or at end); due_from weekday needs the same. todochat + /api/todo/add store stripped text; dedup re-checked after stripping. 13 tests.
+
 ## Build 156
 - bravo/when.py: due_from() (in N min/hours/days, at H[:MM][am/pm] with count-vs-time guard, noon/midnight, today/tonight/tomorrow/weekday/next week; bare 1–6 → PM; plain today → 5 PM) + say(). todos.due column (migration), Store.due_todos(). todochat + /api/todo/add set due; /api/todos adds due_label/due_now; /api/state `due`; #duebar banner; morning “Due today:”. Browser-checked: 1-min reminder → banner appears when due → ✓ Done clears it (iPhone SE, no overflow). 27 tests.
 

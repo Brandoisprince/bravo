@@ -1352,7 +1352,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     if not t:
                         return self._json({"error": "empty"}, 400)
                     from . import when
-                    return self._json({"id": store.add_todo(t, when.due_from(t))})
+                    due = when.due_from(t)
+                    return self._json({"id": store.add_todo(when.strip(t) if due else t, due)})
                 if path == "/api/todo/done":
                     store.complete_todo(int(data["id"]), bool(data.get("done", True)))
                     return self._json({"ok": True})

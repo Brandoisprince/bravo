@@ -102,6 +102,12 @@ def run(cmd: dict, store: Any) -> str:
         return f"✅ “{item}” is already on your to-do list."
     from . import when
     due = when.due_from(item)
+    if due:
+        item = when.strip(item)
+        item = item[:1].upper() + item[1:]
+        same = next((t for t in store.todos() if t["text"].strip().lower() == item.lower()), None)
+        if same:
+            return f"✅ “{item}” is already on your to-do list."
     store.add_todo(item, due)
     if due:
         note = (f" ⏰ Due {when.say(due)} — when it's due it shows at the top of BRAVO on your phone "

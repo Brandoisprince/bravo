@@ -84,3 +84,26 @@ def test_old_database_gets_due_column(tmp_path):
 
 def test_page_has_due_banner():
     assert 'id="duebar"' in w.PAGE and "renderDue(s.due||[])" in w.PAGE
+
+
+@pytest.mark.parametrize("text,clean", [
+    ("Call Ace tomorrow at 3pm", "Call Ace"), ("Call bank in 2 hours", "Call bank"),
+    ("Order shingles on Friday", "Order shingles"), ("Email Bob tonight", "Email Bob"),
+    ("Call 555-123-4567 at 3:30 pm", "Call 555-123-4567"), ("Meet the crew at 7 on friday", "Meet the crew"),
+    ("Check siding at 2 houses tomorrow", "Check siding at 2 houses"),
+    ("Call Joe at 4 tomorrow and bring the ladder", "Call Joe and bring the ladder"),
+    ("Pick up the Monday order tomorrow", "Pick up the Monday order"), ("Tomorrow", "Tomorrow"),
+])
+def test_strip_time_words(text, clean):
+    assert when.strip(text) == clean
+
+
+def test_weekday_inside_a_name_is_not_a_due_day():
+    assert when.due_from("pick up the monday order", _mon_1030()) is None
+    assert when.due_from("inspect roof friday", _mon_1030()) is not None
+
+
+def test_saved_text_has_no_stale_time_words(store):
+    out = todochat.run(todochat.parse("remind me to call Ace tomorrow at 3pm"), store)
+    t = store.todos()[0]
+    assert t["text"] == "Call Ace" and t["due"] and "“Call Ace”" in out and "tomorrow at 3:00 PM" in out

@@ -61,7 +61,8 @@ def due_from(text: str, now: float | None = None) -> float | None:
     elif re.search(r"\bnext week\b", t):
         day = (7 - lt.tm_wday) % 7 or 7  # next Monday
     else:
-        m3 = re.search(r"\b(?:on |this |next )?(" + "|".join(_DAYS) + r")\b", t)
+        m3 = (re.search(r"\b(?:on|this|next) (" + "|".join(_DAYS) + r")\b", t)
+              or re.search(r"\b(" + "|".join(_DAYS) + r") $", t))  # not "the Monday order"
         if m3:
             day = (_DAYS.index(m3.group(1)) - lt.tm_wday) % 7 or 7
     if day is None and hour is None:
@@ -89,3 +90,35 @@ def say(due: float, now: float | None = None) -> str:
     if 1 < days < 7:
         return f"{time.strftime('%A', d)} at {clock}"
     return f"{time.strftime('%b', d)} {d.tm_mday} at {clock}"
+
+
+_STRIP = [
+    r"\bin (?:\d{1,3}|an?|one|two|three|four|five|ten|twenty|thirty) ?(?:min|mins|minutes?|hours?|hrs?|days?)\b",
+    r"\b(?:at |by )?(?:noon|midday|midnight)\b",
+    r"\b(?:tomorrow|today|tonight|this (?:morning|afternoon|evening)|next week)\b",
+    # a weekday only when it's clearly WHEN ("on Friday", "this Friday", or the last word) — not "the Monday order"
+    r"\b(?:on|this|next) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
+    r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)$",
+]
+_AT_STRIP = re.compile(r"\b(?:at|by|around) (\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)?"
+                       r"(?: sharp| latest| o'?clock)?(?![\d:])", re.I)
+
+
+def strip(text: str) -> str:
+    """The task without its time words, once the time is stored separately:
+    'Call Ace tomorrow at 3pm' → 'Call Ace' (so it never says 'tomorrow' on the day after)."""
+    def at(m: re.Match) -> str:
+        if not m.group(2) and not m.group(3):
+            nxt = re.match(r"\s*([a-z']+)", m.string[m.end():].lower())
+            if nxt and nxt.group(1) not in _TIME_OK:
+                return m.group(0)  # "at 2 houses" is a count — keep it
+        return " "
+    out = text
+    for pat in _STRIP[:3]:
+        out = re.sub(pat, " ", out, flags=re.I)
+    out = _AT_STRIP.sub(at, out)
+    for pat in _STRIP[3:]:
+        out = re.sub(pat, " ", re.sub(r"\s+", " ", out).strip(), flags=re.I)
+    out = re.sub(r"\s+", " ", out).strip(" ,.-–—")
+    out = re.sub(r"\s+(?:and|then|,)$", "", out, flags=re.I).strip()
+    return out if len(out) >= 2 else text
