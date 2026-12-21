@@ -1,6 +1,6 @@
 {
-  "build": 172,
-  "installer": "BRAVO-install-172.py",
-  "sha256": "7c6d6538911bc743847c4f5c91c6621cea4266d5f07da20cb3cbdb52a842760d",
-  "notes": "Invoice math check: 'Total labor' no longer hides a wrong grand total; a deposit already paid comes off the balance."
+  "build": 173,
+  "installer": "BRAVO-install-173.py",
+  "sha256": "b1be42c5659e8e4b968e6fc7069e96e8dc33b119db4a13cbdce9bef6d97188b8",
+  "notes": "Invoice math warning now actually reaches your phone, and chat-made invoices are checked too."
 }
