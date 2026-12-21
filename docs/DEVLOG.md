@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 161
+- morning.money_nudge: stale contacted leads sorted by oldest updated; replied sorted by value desc then recency; _tagged() adds ($N) when value>0. tests/test_morning_money_order.py.
+
 ## Build 160
 - when.py: _PM_WORDS lifts a bare hour after tonight/evening/afternoon; a passed bare 7–11 becomes PM if still ahead today; _HALF; weeks unit; 'by <weekday>'; 'tomorrow <part of day>' stripped. tests/test_when_more.py.
 

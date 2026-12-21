@@ -111,6 +111,11 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
 FOLLOW_UP_DAYS = 3  # same rule as the Leads list's "⏰ time to follow up"
 
 
+def _tagged(lead: dict) -> str:
+    v = lead.get("value") or 0
+    return f"{lead['name']} (${v:,.0f})" if v > 0 else lead["name"]
+
+
 def money_nudge(store: Store, now: float | None = None) -> str:
     """A short money-to-chase line for today: leads to follow up and open tasks. '' if nothing."""
     try:
@@ -118,8 +123,13 @@ def money_nudge(store: Store, now: float | None = None) -> str:
         todos = len(store.todos())
         cutoff = (now or time.time()) - FOLLOW_UP_DAYS * 86400
         leads = store.leads()
-        stale = [r["name"] for r in leads if r["status"] == "contacted" and (r["updated"] or 0) <= cutoff]
-        replied = [r["name"] for r in leads if r["status"] == "replied"]
+        # lead with the one that matters most: the longest wait, the biggest job that answered
+        stale = [_tagged(r) for r in sorted(
+            (r for r in leads if r["status"] == "contacted" and (r["updated"] or 0) <= cutoff),
+            key=lambda r: (r["updated"] or 0))]
+        replied = [_tagged(r) for r in sorted(
+            (r for r in leads if r["status"] == "replied"),
+            key=lambda r: (-(r.get("value") or 0), -(r["updated"] or 0)))]
     except Exception:  # noqa: BLE001  — a brief must never fail on an optional line
         return ""
     bits = []
