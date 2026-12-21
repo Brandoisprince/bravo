@@ -19,7 +19,13 @@ _CAR = r"\b(?:my|the|our) (?:car|truck|vehicle|van|suv|ride)\b|^(?:car|truck|veh
 # phrases that can only mean the car, so "what's my tire pressure?" works without saying "my truck"
 _CAR_ONLY = (r"\btire pressures?\b|\btyre pressures?\b|\bcheck engine(?: light)?\b|\bodometer\b|"
              r"\bhow much (?:gas|fuel) (?:do i|is|have i|left|in)\b|\bfuel level\b|\bgas tank\b|"
-             r"\bhow full is (?:my|the) tank\b")
+             r"\bhow full is (?:my|the) tank\b|\bengine (?:is )?(?:running hot|overheating|temp(?:erature)?)\b")
+# the ENGINE's heat — never answer with the cabin thermometer (a comfy cabin says nothing about coolant)
+_ENGINE_HOT = re.compile(r"\brunning hot\b|\boverheat\w*|\bengine (?:temp\w*|hot|heat|is hot)\b|\bcoolant\b|"
+                         r"\btemp(?:erature)? gauge\b|\bsteam\w*\b|\bsmok\w+\b")
+# "what's wrong with my truck?", "any codes on the truck?" — the car's alerts + where the real codes are
+_CODES = re.compile(r"\bwhat'?s wrong\b|\bwhat is wrong\b|\b(?:any|trouble|engine|error|fault) codes?\b|"
+                    r"\bcodes? on\b|\bcheck engine light (?:is |came |went )?on\b")
 # …but not general car questions: "check engine light meaning P0420", "odometer rollback laws",
 # "fuel level sensor replacement cost", "tire pressure for a F-150", "fuel left in the budget"
 _GENERAL = re.compile(r"\b(?:mean|means|meaning|code|p[0-3]\d{3}|cost|costs|price|prices|laws?|legal|"
@@ -93,9 +99,14 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
     if _CONTROL.match(t):
         return {"ask": "I don't change the car from chat. Open the 🚗 Car tab and tap the button — "
                        "it asks you first and checks the car really did it."}
+    if _ENGINE_HOT.search(t):
+        return {"engine_hot": True}  # safety first, no vehicle lookup needed
     wanted: list[str] = []
+    if _CODES.search(t):
+        wanted.append("maintenance_alerts")
     for pat, keys in TOPICS:
-        if re.search(pat, t):
+        if re.search(pat, t) and not (wanted == ["maintenance_alerts"] and keys[0] != "maintenance_alerts"
+                                      and _CODES.search(t)):
             wanted += [k for k in keys if k not in wanted]
     if not wanted:
         return None
@@ -104,13 +115,27 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
     if not named and len(vehicles) > 1:
         names = " or ".join(f"“{v['name']}”" for v in vehicles)
         return {"ask": f"Which car — {names}? Say its name."}
-    return {"vehicle": named or vehicles[0], "readings": wanted}
+    out = {"vehicle": named or vehicles[0], "readings": wanted}
+    if _CODES.search(t):
+        out["codes_tip"] = True
+    return out
+
+
+ENGINE_HOT = ("🌡️ I can't see engine temperature from chat — the car's online link reports the cabin, not the engine. "
+              "For the live coolant temperature, use 🔧 Engine check (plug-in reader) in the 🚗 Car tab. "
+              "If the dash temperature gauge is in the red, a warning light is on, or you see steam: pull over when "
+              "it's safe, turn the engine off, and don't open the radiator cap while it's hot. "
+              "Smoke or a burning smell: get everyone out and away from the car.")
+CODES_TIP = (" For the actual check-engine codes, use 🔧 Engine check (plug-in reader) in the 🚗 Car tab — "
+             "it only reads, it can't clear anything.")
 
 
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
     """Read-only answer. Never raises; never sends a command to the car."""
     if "ask" in cmd:
         return cmd["ask"]
+    if cmd.get("engine_hot"):
+        return ENGINE_HOT
     v = cmd["vehicle"]
     try:
         s = au.status(store, v["id"], now=now)
@@ -132,4 +157,4 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
                 stale_at = r["at"]
     head = f"🚗 {s.get('vehicle', v.get('name'))}" + (" (test car)" if s.get("simulated") else "")
     tail = f" (as of {max(1, round((now - stale_at) / 60))} min ago)" if stale_at else ""
-    return f"{head} — " + "; ".join(parts) + "." + tail
+    return f"{head} — " + "; ".join(parts) + "." + tail + (CODES_TIP if cmd.get("codes_tip") else "")

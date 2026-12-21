@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 165
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 166
+- Car chat safety fix: "is the truck running hot?" used to answer with the CABIN temperature. Now it says plainly it can't see engine temperature from chat, points to 🔧 Engine check for live coolant temp, and gives the pull-over basics (gauge in the red / steam / smoke).
+- "What's wrong with my truck?" and "any codes on the truck?" now read the car's service alerts and point to the Engine check for the real codes.
+
+## Build 165
 - To-do chat understands more ways to say it: "don't forget to email the inspector tomorrow", "I need to remember to pay the bill Friday", "remind me about the permit Friday". (Without a time these go to the AI, so "don't forget to include tax" still shapes the AI's answer instead of landing on your list.)
 - Ask "what's due today?" to hear just the to-dos due today, with times.
 

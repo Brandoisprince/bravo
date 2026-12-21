@@ -60,6 +60,10 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 166
+- carchat: _ENGINE_HOT → {'engine_hot'} fixed safety text (no reading); _CODES → maintenance_alerts + codes_tip. 'engine running hot/temp' added to _CAR_ONLY. Cabin questions unchanged. tests/test_carchat_engine.py.
+- Backlog: keep the last OBD check (coolant_f etc.) so chat can quote it with its age.
+
 ## Build 165
 - todochat._ADD_TIMED: don't forget to / I need to remember to / remind me about|of — added only when when.due_from finds a time. _DUE_SHOW → {'show','due'} lists store.due_todos to end of day. tests/test_todochat_reminders.py.
 
