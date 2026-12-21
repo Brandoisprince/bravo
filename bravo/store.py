@@ -105,6 +105,9 @@ class Store:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript(SCHEMA)
+        tcols = {r[1] for r in self.db.execute("PRAGMA table_info(todos)").fetchall()}
+        if "due" not in tcols:  # build 156: optional due time ("tomorrow at 3pm")
+            self.db.execute("ALTER TABLE todos ADD COLUMN due REAL")
         cols = {r[1] for r in self.db.execute("PRAGMA table_info(leads)").fetchall()}
         if "value" not in cols:  # build 144: what the job is worth (older databases get the column added)
             self.db.execute("ALTER TABLE leads ADD COLUMN value REAL NOT NULL DEFAULT 0")
@@ -289,8 +292,15 @@ class Store:
         return list(reversed(rows))
 
     # ---- to-do list (things to do; the owner can tick them off or hand one to the team) ----
-    def add_todo(self, text: str) -> int:
-        return self._insert("INSERT INTO todos(text, done, created) VALUES (?,0,?)", text.strip()[:500], _now())
+    def add_todo(self, text: str, due: float | None = None) -> int:
+        return self._insert("INSERT INTO todos(text, done, created, due) VALUES (?,0,?,?)",
+                            text.strip()[:500], _now(), due)
+
+    def due_todos(self, now: float | None = None, within: float = 0, back: float = 7 * 86400) -> list[dict]:
+        """Open to-dos due by now+within (and not more than a week overdue), soonest first."""
+        n = _now() if now is None else now
+        return self._all("SELECT * FROM todos WHERE done=0 AND due IS NOT NULL AND due<=? AND due>=? "
+                         "ORDER BY due", n + within, n - back)
 
     def todos(self, include_done: bool = False, limit: int = 100) -> list[dict]:
         where = "" if include_done else " WHERE done=0"

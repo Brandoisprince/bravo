@@ -169,6 +169,16 @@ def device_name(ua: str) -> str:
     return "phone" if not u else "computer" if re.search(r"Windows NT|Macintosh|X11|CrOS", u) else "phone"
 
 
+def _todo_view(t: dict, now: float | None = None) -> dict:
+    """A to-do for the phone, with its due time in words ('tomorrow at 3:00 PM') and whether it's due."""
+    from . import when
+    d = dict(t)
+    if t.get("due"):
+        d["due_label"] = when.say(float(t["due"]), now)
+        d["due_now"] = float(t["due"]) <= (now or time.time())
+    return d
+
+
 def lead_value(raw) -> float | None:
     """'$4,500' / '4.5k' / '12000' → dollars; '' or 0 → 0 (clears it); anything else → None."""
     t = str(raw if raw is not None else "").strip().lower().replace("$", "").replace(",", "").replace(" ", "")
@@ -1037,6 +1047,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     "mind": _mind_state(store, jobs),
                     "morning": _morning_state(store),
                     "lasting": lasting_host(),
+                    "due": [_todo_view(t) for t in store.due_todos()][:5],
                     "build": BUILD,
                 }
                 # the phone asks every ~1 s: when nothing changed, answer in a few bytes instead of
@@ -1055,7 +1066,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/todos":  # open tasks + ones ticked in the last day (so a mis-tap can be unticked)
                 cut = time.time() - 86400
                 recent = [t for t in store.todos(include_done=True) if t.get("done") and (t.get("done_at") or 0) > cut]
-                return self._json({"todos": store.todos() + recent})
+                return self._json({"todos": [_todo_view(t) for t in store.todos() + recent]})
             if path == "/api/earn/kinds":
                 from . import earn
                 return self._json({"kinds": earn.kinds()})
@@ -1340,7 +1351,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     t = str(data.get("text", "")).strip()
                     if not t:
                         return self._json({"error": "empty"}, 400)
-                    return self._json({"id": store.add_todo(t)})
+                    from . import when
+                    return self._json({"id": store.add_todo(t, when.due_from(t))})
                 if path == "/api/todo/done":
                     store.complete_todo(int(data["id"]), bool(data.get("done", True)))
                     return self._json({"ok": True})
@@ -2144,6 +2156,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
 <div id="upd" style="display:none;background:#12324d;color:#cfe6ff;padding:10px 14px;font-size:14px"></div>
 <div id="offline" style="display:none;background:#3d1d0a;color:#ffd8a8;padding:10px 14px;font-size:14px"></div>
+<div id="duebar" style="display:none;background:#2b2410;color:#ffe9a8;padding:10px 14px;font-size:14px"></div>
 <div id="lasting" style="display:none;background:#1b2a12;color:#d6f5c0;padding:10px 14px;font-size:14px"></div>
 <div id="nokey" onclick="openTab('brain')" style="display:none;background:#4a1d1d;color:#ffb4b4;padding:12px 14px;font-size:15px;cursor:pointer"><b>⚠ BRAVO can't think yet.</b> Tap here to give it a brain →</div>
 <main>
@@ -2454,6 +2467,12 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
   if(job.status=="done"&&job.kind!="chat")m.appendChild(linked("msg assistant",job.result));
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
+function renderDue(list){const b=$("duebar");b.textContent="";list=list.filter(t=>t.due_now);if(!list.length){b.style.display="none";return;}
+ list.forEach(t=>{const r=el("div");r.style.cssText="display:flex;align-items:center;gap:8px;margin:2px 0";
+  r.appendChild(el("span",null,"⏰ Due: "+t.text));r.lastChild.style.flex="1";
+  const ok=el("button","btn alt","✓ Done");ok.style.cssText="padding:4px 10px;font-size:13px";
+  ok.onclick=async()=>{ok.disabled=true;await api("/api/todo/done",{id:t.id,done:true});refresh();};r.appendChild(ok);b.appendChild(r);});
+ b.style.display="block";}
 let lastingTried=false;
 function isNumberHost(h){return /^\d{1,3}(\.\d{1,3}){3}$/.test(h);}
 function tryLasting(host){  // on a number link (192.168.x.x)? see if the lasting bravo.local link works from this phone
@@ -2478,7 +2497,7 @@ async function refresh(){if(refreshing||document.hidden)return;  // hidden tab: 
 let stateV="";
 async function refresh1(){try{const s=await api("/api/state"+(stateV?"?v="+stateV:""));offlineShow(false);
  if(s.same)return;stateV=s.v||"";  // nothing changed on the PC: keep the screen as it is
- $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});renderMind(s.mind);renderMorning(s.morning);tryLasting(s.lasting);
+ $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});renderMind(s.mind);renderMorning(s.morning);tryLasting(s.lasting);renderDue(s.due||[]);
  if(PAGE_BUILD&&s.build!=PAGE_BUILD){location.reload();return;}  // BRAVO updated: load the new screen
  const was=+(localStorage.getItem("bravoBuild")||0);localStorage.setItem("bravoBuild",s.build);
  if(was&&s.build>was){const u=$("upd");u.style.display="block";u.style.background="#12391f";u.style.color="#aff5b4";
@@ -2853,6 +2872,7 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px";chk.onclick=async()=>{await api("/api/todo/done",{id:t.id,done:!t.done});loadTodos();};
   const txt=el("div",null,t.text);txt.style.cssText="flex:1"+(t.done?";opacity:.5;text-decoration:line-through":"");
   row.append(chk,txt);c.appendChild(row);
+  if(t.due_label&&!t.done){const dl=el("div","meta",(t.due_now?"⏰ Due now — ":"⏰ Due ")+t.due_label);dl.style.cssText="margin-top:4px"+(t.due_now?";color:var(--acc);font-weight:700":"");c.appendChild(dl);}
   const act=el("div","row");act.style.marginTop="8px";
   const push=el("button","btn alt","📺 Show on PC");push.onclick=async()=>{const x=await api("/api/todo/push",{id:t.id});$("saymsg").textContent=x.message;openTab("todo");};
   const dob=el("button","btn alt","🤖 BRAVO do it");dob.onclick=async()=>{if(noBrain){openTab("brain");return;}const x=await api("/api/todo/do",{id:t.id});if(!x.job){$("saymsg").textContent=x.message||"";return;}pending=x.job;openTab("chat");refresh();};

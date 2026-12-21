@@ -88,6 +88,17 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         parts.append(f"{n} thing{'s' * (n > 1)} waiting for your OK in Approvals.")
     if not (thoughts or found or done or running or waiting or alerts):
         parts.append("Quiet night: nothing new. Turn on free thinking in the Mind tab and I'll have something for you tomorrow.")
+    try:  # to-dos with a due time today (or overdue this week)
+        lt0 = time.localtime(now)
+        end = time.mktime((lt0.tm_year, lt0.tm_mon, lt0.tm_mday, 23, 59, 59, 0, 0, -1))
+        due = store.due_todos(now=now, within=end - now)
+    except Exception:  # noqa: BLE001 — optional line
+        due = []
+    if due:
+        from . import when
+        parts.append("Due today: " + "; ".join(
+            f"{d['text']} ({'overdue' if d['due'] < now - 3600 else when.say(d['due'], now).replace('today at ', '')})"
+            for d in due[:4]) + ".")
     money = money_nudge(store, now)
     if money:
         parts.append(money)
@@ -217,7 +228,7 @@ def spoken(text: str, limit: int = 380) -> str:
 
 
 # Read-aloud order: greeting, security, approvals, money, then the rest in their written order.
-_RANK = (("Good ", 0), ("Security:", 1), ("waiting for your OK", 2), ("To chase today", 3))
+_RANK = (("Good ", 0), ("Security:", 1), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3))
 
 
 def _speak_rank(p: str) -> int:

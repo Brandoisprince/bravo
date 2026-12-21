@@ -217,7 +217,12 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 155
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 156
+- To-dos can have a due time. Say “remind me to call Ace tomorrow at 3pm”, “…in 2 hours”, “…on Friday”, “…tonight”. BRAVO tells you exactly when it's due.
+- When it's due, a yellow “⏰ Due: …” bar with a ✓ Done button shows at the top of BRAVO on your phone; the ✅ To-do tab shows the due time on each task; the morning brief lists what's due today.
+- Honest limit: your phone won't buzz if BRAVO isn't open — it shows the moment you open it.
+
+## Build 155
 - BRAVO stops checking in while its page is hidden (another tab, another app, screen off) and catches up the instant you come back — less data and battery, and the screen is fresh as soon as you look at it.
 
 ## Build 154

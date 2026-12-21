@@ -100,7 +100,14 @@ def run(cmd: dict, store: Any) -> str:
     same = next((t for t in store.todos() if t["text"].strip().lower() == item.lower()), None)
     if same:
         return f"✅ “{item}” is already on your to-do list."
-    store.add_todo(item)
-    note = (" I can't remind you at a set time yet — it's on your list in the ✅ To-do tab."
-            if _WHEN.search(item.lower()) else "")
+    from . import when
+    due = when.due_from(item)
+    store.add_todo(item, due)
+    if due:
+        note = (f" ⏰ Due {when.say(due)} — when it's due it shows at the top of BRAVO on your phone "
+                f"and in the morning brief. (Your phone won't buzz if BRAVO isn't open.)")
+    elif _WHEN.search(item.lower()):
+        note = " I couldn't tell the exact time, so it has no due time — it's on your list in the ✅ To-do tab."
+    else:
+        note = ""
     return f"✅ Added to your to-do list: “{item}”.{note}"

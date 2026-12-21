@@ -1,0 +1,91 @@
+"""Turn the time words in a to-do into a due time: "tomorrow at 3pm", "in 2 hours", "on Friday".
+
+Fixed rules, no AI, local time. Returns None when there's no clear time ("later", "soon")."""
+from __future__ import annotations
+
+import re
+import time
+
+_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+_AT = re.compile(r"\b(?:at|by|around) (\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)?(?![\d:])")
+_NOON = re.compile(r"\b(?:at |by )?(noon|midday|midnight)\b")
+_IN = re.compile(r"\bin (\d{1,3}|an?|one|two|three|four|five|ten|twenty|thirty) ?(min|mins|minutes?|hours?|hrs?|days?)\b")
+_WORDNUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10, "twenty": 20, "thirty": 30}
+_TIME_OK = {"today", "tomorrow", "tonight", "on", "this", "next", "o'clock", "oclock", "and", "to", "for",
+            "with", "in", "then", "please", "monday", "tuesday", "wednesday", "thursday", "friday",
+            "saturday", "sunday", "sharp", "latest"}
+DEFAULT_HOUR = 9  # "tomorrow" / "on Friday" with no time → 9 AM
+
+
+def _at(lt: time.struct_time, day_offset: int, hour: int, minute: int) -> float:
+    return time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday + day_offset, hour, minute, 0, 0, 0, -1))
+
+
+def due_from(text: str, now: float | None = None) -> float | None:
+    t = " " + (text or "").lower().replace("’", "'") + " "
+    now = time.time() if now is None else now
+    lt = time.localtime(now)
+    m = _IN.search(t)
+    if m:
+        n = int(m.group(1)) if m.group(1).isdigit() else _WORDNUM[m.group(1)]
+        unit = m.group(2)
+        secs = 60 if unit.startswith("m") else 3600 if unit.startswith("h") else 86400
+        return now + n * secs
+    hour = minute = None
+    m = _AT.search(t)
+    if m and not m.group(3) and not m.group(2):
+        nxt = re.match(r"\s*([a-z']+)", t[m.end():])
+        if nxt and nxt.group(1) not in _TIME_OK:
+            m = None  # "at 2 houses", "around 3 sheets" is a count, not a time
+    if m:
+        hour, minute, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").replace(".", "")
+        if hour > 23 or minute > 59 or (ap and not 1 <= hour <= 12):
+            return None
+        if ap == "pm" and hour < 12:
+            hour += 12
+        elif ap == "am" and hour == 12:
+            hour = 0
+        elif not ap and 1 <= hour <= 6:
+            hour += 12  # "at 3" on a work list means 3 PM
+    m2 = _NOON.search(t)
+    if m2 and hour is None:
+        hour, minute = (0, 0) if m2.group(1) == "midnight" else (12, 0)
+    day = None
+    if re.search(r"\btomorrow\b", t):
+        day = 1
+    elif re.search(r"\b(?:today|tonight|this (?:morning|afternoon|evening))\b", t):
+        day = 0
+        if hour is None:
+            hour = 20 if "tonight" in t or "evening" in t else 15 if "afternoon" in t else \
+                9 if "morning" in t else 17  # plain "today" = by end of the work day
+    elif re.search(r"\bnext week\b", t):
+        day = (7 - lt.tm_wday) % 7 or 7  # next Monday
+    else:
+        m3 = re.search(r"\b(?:on |this |next )?(" + "|".join(_DAYS) + r")\b", t)
+        if m3:
+            day = (_DAYS.index(m3.group(1)) - lt.tm_wday) % 7 or 7
+    if day is None and hour is None:
+        return None
+    if hour is None:
+        hour, minute = DEFAULT_HOUR, 0
+    if day is None:  # just a time: today if it's still ahead, else tomorrow
+        due = _at(lt, 0, hour, minute or 0)
+        return due if due > now else _at(lt, 1, hour, minute or 0)
+    return _at(lt, day, hour, minute or 0)
+
+
+def say(due: float, now: float | None = None) -> str:
+    """'today at 3:00 PM' / 'tomorrow at 9:00 AM' / 'Friday at 9:00 AM' / 'Dec 28 at 9:00 AM'."""
+    now = time.time() if now is None else now
+    d, n = time.localtime(due), time.localtime(now)
+    clock = time.strftime("%I:%M %p", d).lstrip("0")
+    days = (time.mktime((d.tm_year, d.tm_mon, d.tm_mday, 0, 0, 0, 0, 0, -1))
+            - time.mktime((n.tm_year, n.tm_mon, n.tm_mday, 0, 0, 0, 0, 0, -1))) / 86400
+    days = round(days)
+    if days == 0:
+        return f"today at {clock}"
+    if days == 1:
+        return f"tomorrow at {clock}"
+    if 1 < days < 7:
+        return f"{time.strftime('%A', d)} at {clock}"
+    return f"{time.strftime('%b', d)} {d.tm_mday} at {clock}"

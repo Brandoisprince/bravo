@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 156
+- bravo/when.py: due_from() (in N min/hours/days, at H[:MM][am/pm] with count-vs-time guard, noon/midnight, today/tonight/tomorrow/weekday/next week; bare 1–6 → PM; plain today → 5 PM) + say(). todos.due column (migration), Store.due_todos(). todochat + /api/todo/add set due; /api/todos adds due_label/due_now; /api/state `due`; #duebar banner; morning “Due today:”. Browser-checked: 1-min reminder → banner appears when due → ✓ Done clears it (iPhone SE, no overflow). 27 tests.
+
 ## Build 155
 - refresh()/pcRefresh() return early when document.hidden; visibilitychange → refresh()+checkUpdate(). Browser-checked: 0 state requests in 6 s hidden, 1 immediately on show. 1 test (+ updated offline-banner test).
 
