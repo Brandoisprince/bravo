@@ -1,6 +1,6 @@
 {
-  "build": 170,
-  "installer": "BRAVO-install-170.py",
-  "sha256": "e4b28cb9e9dddb0c49d8470e64f56b7ad02caac93c3e762ecb469b81712b3f49",
-  "notes": "Leads chat: 'sent the quote to Ace', 'Bob signed the contract', 'lost the kitchen remodel'."
+  "build": 171,
+  "installer": "BRAVO-install-171.py",
+  "sha256": "1737cd3b3da2d73f7ca3afcde1a4b7587d435871aa7af57927ee11b2bd64e8a9",
+  "notes": "Morning brief no longer says 'nothing new' above a due to-do or a hot lead."
 }
