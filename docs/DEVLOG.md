@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 155
+- refresh()/pcRefresh() return early when document.hidden; visibilitychange → refresh()+checkUpdate(). Browser-checked: 0 state requests in 6 s hidden, 1 immediately on show. 1 test (+ updated offline-banner test).
+
 ## Build 154
 - /api/state returns `v` (sha256 of sorted JSON, 16 hex); `?v=` match → {same:true}; client skips re-render when same. Measured 4016 → 39 bytes/poll with 30 chat messages. Browser-checked updates still arrive (own send + outside change). Self-review flagged sha1 → sha256. 2 tests.
 

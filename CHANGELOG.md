@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 154
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 155
+- BRAVO stops checking in while its page is hidden (another tab, another app, screen off) and catches up the instant you come back — less data and battery, and the screen is fresh as soon as you look at it.
+
+## Build 154
 - The phone uses far less data and battery: it checks with the PC about once a second, and when nothing changed the PC now answers in ~40 bytes instead of re-sending the whole screen (about 4 KB, much more with a long chat). Matters most on cellular / away from home.
 
 ## Build 153

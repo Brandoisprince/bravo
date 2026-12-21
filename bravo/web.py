@@ -2473,7 +2473,8 @@ function offlineShow(on){const b=$("offline");if(!on){offSince=0;b.style.display
  b.textContent="";b.appendChild(el("b","","⚠ Can't reach your PC"+(secs>=60?" for "+Math.round(secs/60)+" min":"")+"."));
  b.appendChild(el("div","","Check: the PC is on and awake (not asleep / lid closed), BRAVO is running on it, and this phone is on your home Wi-Fi"+(isNumberHost(location.hostname)?" (not 5G)":"")+". This page reconnects by itself."));
  b.style.display="block";}
-async function refresh(){if(refreshing)return;refreshing=true;try{await refresh1();}finally{refreshing=false;}}
+async function refresh(){if(refreshing||document.hidden)return;  // hidden tab: don't burn data/battery
+ refreshing=true;try{await refresh1();}finally{refreshing=false;}}
 let stateV="";
 async function refresh1(){try{const s=await api("/api/state"+(stateV?"?v="+stateV:""));offlineShow(false);
  if(s.same)return;stateV=s.v||"";  // nothing changed on the PC: keep the screen as it is
@@ -2535,7 +2536,7 @@ function renderMind(m){if(!m)return;weeklyOn=m.weekly_scan;$("weeklybtn").textCo
 function bar(label,pct,txt){const w=el("div");w.style.cssText="margin:8px 0";
  const t=el("div","meta",label+" · "+txt);w.appendChild(t);const b=el("div");b.style.cssText="height:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:4px";
  const f=el("div");f.style.cssText="height:100%;width:"+Math.min(100,pct)+"%;background:"+(pct>85?"#f85149":pct>60?"#d29922":"#3fb950");b.appendChild(f);w.appendChild(b);return w;}
-async function pcRefresh(){if(!$("pc").classList.contains("on"))return;try{const s=await api("/api/pc");const B=$("pcbars");B.textContent="";
+async function pcRefresh(){if(!$("pc").classList.contains("on")||document.hidden)return;try{const s=await api("/api/pc");const B=$("pcbars");B.textContent="";
  $("pcup").textContent="on for "+s.uptime_h+" h";if(s.gpu&&s.gpu.name)$("pcname").textContent="💻 "+s.gpu.name;
  B.appendChild(bar("CPU",s.cpu,s.cpu+"% of "+s.cores+" cores"));B.appendChild(bar("Memory",s.ram_pct,s.ram_used_gb+" / "+s.ram_total_gb+" GB"));
  B.appendChild(bar("Disk",s.disk_pct,s.disk_free_gb+" GB free of "+s.disk_total_gb));
@@ -2892,5 +2893,6 @@ $("box").addEventListener("input",saveDraft);
 try{const d=localStorage.getItem("bravoDraft");if(d&&!$("box").value)$("box").value=d;}catch(e){}
 $("box").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send("chat");}});
 if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,1200);setInterval(checkUpdate,5000);checkUpdate();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();checkUpdate();}});  // back on screen: catch up at once
 window.BRAVO_STARTED=true;  // the early-warning script stays quiet
 </script></body></html>"""
