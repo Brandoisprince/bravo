@@ -1,6 +1,6 @@
 {
-  "build": 157,
-  "installer": "BRAVO-install-157.py",
-  "sha256": "dc1383935a760d0c4a0e5c45ab7b843b26ea9a810cba025373d37ec6e57dbf9f",
-  "notes": "Due to-dos saved without stale time words; weekday-in-name fix"
+  "build": 158,
+  "installer": "BRAVO-install-158.py",
+  "sha256": "339658903d97e629f026e4c24c775cf3951304f1a649046a76b3d72ce4d64666",
+  "notes": "Due to-dos pop up on the PC (and spoken if PC voice is on, daytime)"
 }
