@@ -107,3 +107,40 @@ def test_saved_text_has_no_stale_time_words(store):
     out = todochat.run(todochat.parse("remind me to call Ace tomorrow at 3pm"), store)
     t = store.todos()[0]
     assert t["text"] == "Call Ace" and t["due"] and "“Call Ace”" in out and "tomorrow at 3:00 PM" in out
+
+
+@pytest.mark.parametrize("text,said", [("tomorrow 3pm", "tomorrow at 3:00 PM"), ("3:30 pm", "today at 3:30 PM"),
+                                       ("friday 10am", "Friday at 10:00 AM")])
+def test_bare_times(text, said):
+    now = _mon_1030()
+    assert when.say(when.due_from(text, now), now) == said
+
+
+def test_set_snooze_clear_due_over_api(web, store):  # noqa: F811
+    tid = store.add_todo("Call the inspector", due=time.time() - 60)
+    r = web("/api/todo/due", {"id": tid, "when": "in 1 hour"})
+    assert r["ok"] and r["message"].startswith("⏰ Due ") and web("/api/state")["due"] == []  # snoozed off the bar
+    assert abs(store.todo(tid)["due"] - time.time() - 3600) < 60
+    assert web("/api/todo/due", {"id": tid, "when": "tomorrow 3pm"})["ok"]
+    assert web("/api/todo/due", {"id": tid, "when": ""})["ok"] and store.todo(tid)["due"] is None
+
+
+def test_unreadable_due_time_is_refused(web, store):  # noqa: F811
+    tid = store.add_todo("x")
+    import urllib.error
+    try:
+        r = web("/api/todo/due", {"id": tid, "when": "whenever"})
+    except urllib.error.HTTPError as e:
+        assert e.code == 400
+    else:
+        assert r["ok"] is False
+    assert store.todo(tid)["due"] is None
+
+
+def test_page_has_snooze_and_due_button():
+    assert "Snooze 1 hr" in w.PAGE and '"/api/todo/due"' in w.PAGE and "Set a due time" in w.PAGE
+
+
+def test_bare_time_words_leave_the_todo_text():
+    assert when.strip("call joe friday 10am").strip() == "call joe"
+    assert "3pm order" in when.strip("pick up 3pm order")  # mid-sentence it's part of the name

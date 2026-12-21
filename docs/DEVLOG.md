@@ -60,6 +60,10 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 159
+- POST /api/todo/due {id, when} (blank clears; 400 on unreadable). store.set_todo_due.
+- when.py: bare H[:MM]am/pm times; weekday right before a time counts; a bare time is stripped only as the last word.
+
 ## Build 158
 - Jobs.due_tick() in the 60 s scheduler: to-dos due within the last 15 min, not yet announced (in-memory set) → pc.act notify; speak if BRAVO_MORNING_SPEAK on and 7≤hour<22. ≤3 per tick; exceptions swallowed. 3 tests. Pop-up/voice not verified on Windows hardware.
 

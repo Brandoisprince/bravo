@@ -1378,6 +1378,20 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     from . import when
                     due = when.due_from(t)
                     return self._json({"id": store.add_todo(when.strip(t) if due else t, due)})
+                if path == "/api/todo/due":  # set / change / snooze / clear a to-do's due time
+                    from . import when
+                    if not store.todo(int(data["id"])):
+                        return self._json({"ok": False, "message": "That to-do is gone."}, 404)
+                    words = str(data.get("when", "")).strip()
+                    if not words:
+                        store.set_todo_due(int(data["id"]), None)
+                        return self._json({"ok": True, "message": "No due time."})
+                    due = when.due_from(words) or when.due_from("at " + words)
+                    if not due:
+                        return self._json({"ok": False, "message": "I couldn't read that time. Try “tomorrow 3pm”, "
+                                                                   "“in 2 hours” or “Friday”."}, 400)
+                    store.set_todo_due(int(data["id"]), due)
+                    return self._json({"ok": True, "due": due, "message": "⏰ Due " + when.say(due)})
                 if path == "/api/todo/done":
                     store.complete_todo(int(data["id"]), bool(data.get("done", True)))
                     return self._json({"ok": True})
@@ -2496,7 +2510,10 @@ function renderDue(list){const b=$("duebar");b.textContent="";list=list.filter(t
  list.forEach(t=>{const r=el("div");r.style.cssText="display:flex;align-items:center;gap:8px;margin:2px 0";
   r.appendChild(el("span",null,"⏰ Due: "+t.text));r.lastChild.style.flex="1";
   const ok=el("button","btn alt","✓ Done");ok.style.cssText="padding:4px 10px;font-size:13px";
-  ok.onclick=async()=>{ok.disabled=true;await api("/api/todo/done",{id:t.id,done:true});refresh();};r.appendChild(ok);b.appendChild(r);});
+  ok.onclick=async()=>{ok.disabled=true;await api("/api/todo/done",{id:t.id,done:true});refresh();};
+  const zz=el("button","btn alt","Snooze 1 hr");zz.style.cssText="padding:4px 10px;font-size:13px";
+  zz.onclick=async()=>{zz.disabled=true;await api("/api/todo/due",{id:t.id,when:"in 1 hour"});refresh();};
+  r.appendChild(zz);r.appendChild(ok);b.appendChild(r);});
  b.style.display="block";}
 let lastingTried=false;
 function isNumberHost(h){return /^\d{1,3}(\.\d{1,3}){3}$/.test(h);}
@@ -2896,7 +2913,10 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   const row=el("div");row.style.cssText="display:flex;align-items:center;gap:8px";
   const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px";chk.onclick=async()=>{await api("/api/todo/done",{id:t.id,done:!t.done});loadTodos();};
   const txt=el("div",null,t.text);txt.style.cssText="flex:1"+(t.done?";opacity:.5;text-decoration:line-through":"");
-  row.append(chk,txt);c.appendChild(row);
+  const db=el("button","btn alt","⏰");db.style.cssText="padding:6px 10px";db.title="Set a due time";
+  db.onclick=async()=>{const w=prompt("When is “"+t.text+"” due? e.g. tomorrow 3pm, in 2 hours, Friday — blank = no due time",t.due_label||"");if(w===null||(t.due_label&&w.trim()==t.due_label))return;  // unchanged: leave it
+   const y=await api("/api/todo/due",{id:t.id,when:w});if(!y.ok)alert(y.message);loadTodos();refresh();};
+  if(!t.done)row.append(chk,txt,db);else row.append(chk,txt);c.appendChild(row);
   if(t.due_label&&!t.done){const dl=el("div","meta",(t.due_now?"⏰ Due now — ":"⏰ Due ")+t.due_label);dl.style.cssText="margin-top:4px"+(t.due_now?";color:var(--acc);font-weight:700":"");c.appendChild(dl);}
   const act=el("div","row");act.style.marginTop="8px";
   const push=el("button","btn alt","📺 Show on PC");push.onclick=async()=>{const x=await api("/api/todo/push",{id:t.id});$("saymsg").textContent=x.message;openTab("todo");};

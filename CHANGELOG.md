@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 158
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 159
+- Due bar has a **Snooze 1 hr** button; every open to-do has a ⏰ button to set, change or clear its due time.
+- Times work without "at": "call Joe friday 10am", "tomorrow 3pm".
+
+## Build 158
 - When a to-do comes due, the PC pops up “⏰ Due now: Call Ace” — so you get it even if your phone isn't open. If you've switched on PC voice (the same setting as the spoken morning brief), BRAVO also says it out loud — daytime only (7 AM–10 PM), never at night. Each reminder once.
 
 ## Build 157

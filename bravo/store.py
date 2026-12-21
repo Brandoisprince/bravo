@@ -296,6 +296,9 @@ class Store:
         return self._insert("INSERT INTO todos(text, done, created, due) VALUES (?,0,?,?)",
                             text.strip()[:500], _now(), due)
 
+    def set_todo_due(self, tid: int, due: float | None) -> None:
+        self.db.execute("UPDATE todos SET due=? WHERE id=?", (due, tid))
+
     def due_todos(self, now: float | None = None, within: float = 0, back: float = 7 * 86400) -> list[dict]:
         """Open to-dos due by now+within (and not more than a week overdue), soonest first."""
         n = _now() if now is None else now

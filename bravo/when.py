@@ -8,6 +8,7 @@ import time
 
 _DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 _AT = re.compile(r"\b(?:at|by|around) (\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)?(?![\d:])")
+_BARE = re.compile(r"\b(\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)(?![a-z])")
 _NOON = re.compile(r"\b(?:at |by )?(noon|midday|midnight)\b")
 _IN = re.compile(r"\bin (\d{1,3}|an?|one|two|three|four|five|ten|twenty|thirty) ?(min|mins|minutes?|hours?|hrs?|days?)\b")
 _WORDNUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10, "twenty": 20, "thirty": 30}
@@ -32,7 +33,7 @@ def due_from(text: str, now: float | None = None) -> float | None:
         secs = 60 if unit.startswith("m") else 3600 if unit.startswith("h") else 86400
         return now + n * secs
     hour = minute = None
-    m = _AT.search(t)
+    m = _AT.search(t) or _BARE.search(t)  # "at 3pm", or just "3pm" / "3:30 pm"
     if m and not m.group(3) and not m.group(2):
         nxt = re.match(r"\s*([a-z']+)", t[m.end():])
         if nxt and nxt.group(1) not in _TIME_OK:
@@ -62,7 +63,8 @@ def due_from(text: str, now: float | None = None) -> float | None:
         day = (7 - lt.tm_wday) % 7 or 7  # next Monday
     else:
         m3 = (re.search(r"\b(?:on|this|next) (" + "|".join(_DAYS) + r")\b", t)
-              or re.search(r"\b(" + "|".join(_DAYS) + r") $", t))  # not "the Monday order"
+              or re.search(r"\b(" + "|".join(_DAYS) + r") $", t)  # not "the Monday order"
+              or re.search(r"\b(" + "|".join(_DAYS) + r") (?:at |by )?\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.)", t))
         if m3:
             day = (_DAYS.index(m3.group(1)) - lt.tm_wday) % 7 or 7
     if day is None and hour is None:
@@ -99,6 +101,8 @@ _STRIP = [
     # a weekday only when it's clearly WHEN ("on Friday", "this Friday", or the last word) — not "the Monday order"
     r"\b(?:on|this|next) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)$",
+    r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?= (?:at |by )?\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.))",
+    r"\b\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.)$",  # a bare "10am" only as the last word
 ]
 _AT_STRIP = re.compile(r"\b(?:at|by|around) (\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)?"
                        r"(?: sharp| latest| o'?clock)?(?![\d:])", re.I)
