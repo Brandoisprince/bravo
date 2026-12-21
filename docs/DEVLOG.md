@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 170
+- leadchat _MOVE: quote/estimate/bid/proposal sent → contacted (both word orders); 'X signed the contract' → won; bare 'lost (the) X (job)' → lost. Invoice deliberately not mapped. Tests in test_leadchat_more.py.
+
 ## Build 169
 - leadchat: implicit replied→contacted refused (explicit 'mark' still moves); _SPLIT splits on ', ' before note words (wants/needs/referred/…); _VALUE_SET second branch: money verb + number without $ (k/thousand/dollars/bucks). tests/test_leadchat_more.py.
 - Probe notes: keep_awake already runs on the main thread (fine); HA/phone offline banner fine.

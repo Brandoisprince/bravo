@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 169
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 170
+- Leads chat understands how you'd actually say it: "sent the quote to Ace Plumbing" / "emailed Ace the estimate" (→ contacted), "Bob signed the contract" (→ won), "lost the kitchen remodel" (→ lost). Sentences that aren't about a lead ("lost my keys") are left alone.
+
+## Build 169
 - Leads chat: "emailed Bob" after Bob already REPLIED no longer knocks him back to "contacted" — he stays 🔥 replied (say "mark Bob contacted" if you really mean it).
 - "new lead: Maria Lopez, wants a deck" saves the name and the note separately.
 - "Ace Plumbing is worth 4500" works without the $ sign.

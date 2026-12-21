@@ -39,6 +39,13 @@ _MOVE = [
     (re.compile(r"^(.+?) (?:is a no|backed out|cancell?ed|ghosted (?:me|us))$"), "lost"),
     (re.compile(r"^(?:i |we )(?:called|texted|left a message for|left a voicemail for) (.+)$"), "contacted"),
     (re.compile(r"^(?:i |we )?(?:pitched|contacted|emailed|messaged|reached out to) (.+)$"), "contacted"),
+    # sending a price is pitching it: "sent the quote to Bob", "emailed Bob the estimate"
+    (re.compile(r"^(?:i |we )?(?:sent|emailed|texted|gave|mailed|dropped off) (?:the |a |my |our )?"
+                r"(?:quote|estimate|bid|proposal|price|pricing) (?:to|for) (.+)$"), "contacted"),
+    (re.compile(r"^(?:i |we )?(?:sent|emailed|texted|gave) (.+?) (?:the |a |my |our )?"
+                r"(?:quote|estimate|bid|proposal|price|pricing)$"), "contacted"),
+    (re.compile(r"^(.+?) signed (?:the |our |my )?(?:contract|deal|paperwork|estimate|quote|proposal)$"), "won"),
+    (re.compile(r"^lost (?:the )?(.+?)(?: job| deal| contract| bid)?$"), "lost"),
 ]
 
 

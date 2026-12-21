@@ -43,3 +43,22 @@ def test_mark_contacted_still_moves_it_on_purpose(store):
     store.set_lead_status(lid, "replied")
     leadchat.run(leadchat.parse("mark bob smith contacted", store.leads()), store)
     assert store.lead(lid)["status"] == "contacted"
+
+
+@pytest.mark.parametrize("text,lid,status", [
+    ("sent the estimate to ace plumbing", 1, "contacted"),
+    ("I sent the quote to ace plumbing", 1, "contacted"),
+    ("emailed ace plumbing the quote", 1, "contacted"),
+    ("we gave kitchen remodel our bid", 2, "contacted"),
+    ("bob smith signed the contract", 3, "won"),
+    ("lost the kitchen remodel", 2, "lost"),
+    ("lost the kitchen remodel job", 2, "lost"),
+])
+def test_build_170_phrases(text, lid, status):
+    c = leadchat.parse(text, L)
+    assert c["move"] == [lid] and c["status"] == status
+
+
+@pytest.mark.parametrize("text", ["lost my keys", "sent the quote to the printer", "i sent the invoice to ace plumbing"])
+def test_build_170_non_lead_sentences(text):
+    assert leadchat.parse(text, L) is None
