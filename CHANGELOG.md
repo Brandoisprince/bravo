@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 163
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 164
+- TV chat: "play The Office on Netflix on the TV" now opens Netflix (it used to look for an app called "office netflix"). A Roku can't search inside the app for the show, so pick it once Netflix is up.
+- New: "rewind the TV", "fast forward the TV", "TV skip ahead" (Roku's own Rev / Fwd buttons; "rewind the TV 3 times" works).
+
+## Build 163
 - PCs tab: one Wi-Fi blip no longer shows your other PC as offline — a quick dropped connection gets one more try. A PC that's really down still shows offline, and a slow timeout isn't retried, so the page never hangs longer.
 
 ## Build 162

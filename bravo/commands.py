@@ -29,6 +29,8 @@ _ACTIONS = [
     ("mute", r"\b(?:un)?mute\b"),
     ("channel_up", r"\bchannel up\b|\bnext channel\b|\bup a channel\b|\bchannel \+$"),
     ("channel_down", r"\bchannel down\b|\bprevious channel\b|\bprev channel\b|\bdown a channel\b|\blast channel\b"),
+    ("rewind", r"\brewind\b"),
+    ("fast_forward", r"\bfast ?forward\b|\bskip ahead\b|\bskip forward\b"),
     ("play", r"\bpause\b|\bplay\b|\bresume\b|\bunpause\b"),
     ("home", r"\bhome\b|\bhome screen\b"),
     ("back", r"\bgo back\b|\bback\b"),
@@ -93,6 +95,12 @@ def _launch_query(t: str, tvs: list[dict]) -> str:
         nm = _clean(d.get("name", ""))
         if nm:
             q = re.sub(rf"\b{re.escape(nm)}\b", " ", q)
+    # "the office on netflix (on the tv)" → the app is Netflix; a Roku can't search inside it for the show
+    q = re.sub(r"\s+(?:on|in) (?:the |my )?(?:tv|television|roku|telly)\s*$", "", q.strip())
+    q = re.sub(r"\s+(?:on|in)(?: the| my)?\s*$", "", q)  # what's left once the TV's own name is cut out
+    two = re.match(r"^(.+?) (?:on|in) (\w+(?: \w+)?)$", q)
+    if two and not re.search(r"\b(?:and|then|also)\b", two.group(1)):
+        q = two.group(2)
     q = re.sub(r"\s+", " ", re.sub(_FILLER, " ", q)).strip()
     if (q in ("", "home", "home screen", "back", "mute", "unmute", "pause", "play", "off", "it",
               "the show", "the movie", "show", "movie", "something", "music")
@@ -176,7 +184,8 @@ def parse(text: str, devices: list[dict]) -> dict | None:
         names = " or ".join(f"“{d['name']}”" for d in tvs)
         return {"ask": f"Which TV — {names}? Say its name, e.g. “{tvs[0]['name']} volume up”."}
     action = hits[0]
-    rep = _repeat(t) if action in ("volume_up", "volume_down", "channel_up", "channel_down") else 1
+    rep = _repeat(t) if action in ("volume_up", "volume_down", "channel_up", "channel_down",
+                                   "rewind", "fast_forward") else 1
     if rep == 1 and re.search(r"\btoo (?:loud|quiet)\b|\bcan'?t hear\b", t):
         rep = 3  # "too loud" needs more than one click
     return {"device": dev, "action": action, "repeat": rep}
@@ -185,6 +194,7 @@ def parse(text: str, devices: list[dict]) -> dict | None:
 _SAID = {"power_on": "turned on", "power_off": "turned off", "home": "went to the home screen",
          "back": "went back", "play": "play/pause pressed", "mute": "mute toggled",
          "volume_up": "volume up", "volume_down": "volume down",
+         "rewind": "rewind pressed", "fast_forward": "fast-forward pressed",
          "channel_up": "channel up (antenna/Live TV only)", "channel_down": "channel down (antenna/Live TV only)"}
 
 

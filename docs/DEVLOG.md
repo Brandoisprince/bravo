@@ -60,6 +60,11 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 164
+- commands._launch_query: strips trailing 'on the tv' / leftover 'on the', then 'X on APP' → APP (not when X has and/then/also).
+- New actions rewind / fast_forward (ROKU_KEYS Rev / Fwd, repeatable). tests/test_tv_show_on_app.py.
+- Probe note: 'tv input hdmi 1' → None (AI); 'switch the tv to hdmi 2' already works via match_app tvinput.hdmi2.
+
 ## Build 163
 - fleet.overview: one retry (0.4 s pause) on a non-HTTP failure that happened in <2 s; HTTPError and slow timeouts not retried (stays inside the 12 s join budget). tests/test_fleet_blip.py.
 - Flaky hunt from 162: test_fleet pairing test passed 8/8 under 8-way CPU load; not reproduced. Still watching.
