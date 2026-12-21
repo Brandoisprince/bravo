@@ -1,6 +1,6 @@
 {
-  "build": 173,
-  "installer": "BRAVO-install-173.py",
-  "sha256": "b1be42c5659e8e4b968e6fc7069e96e8dc33b119db4a13cbdce9bef6d97188b8",
-  "notes": "Invoice math warning now actually reaches your phone, and chat-made invoices are checked too."
+  "build": 174,
+  "installer": "BRAVO-install-174.py",
+  "sha256": "5234cc276b7ae0a7e427b6c05152e315066909c0c9408001fc83b2a625dc7874",
+  "notes": "A failed or stopped invoice gives its number back, so invoice numbers have no gaps."
 }
