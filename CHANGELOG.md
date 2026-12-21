@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 157
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 158
+- When a to-do comes due, the PC pops up “⏰ Due now: Call Ace” — so you get it even if your phone isn't open. If you've switched on PC voice (the same setting as the spoken morning brief), BRAVO also says it out loud — daytime only (7 AM–10 PM), never at night. Each reminder once.
+
+## Build 157
 - Fixed: a to-do saved as “Call Ace tomorrow at 3pm” still said “tomorrow” the next day. Now BRAVO keeps the due time separately and saves just “Call Ace” (with “⏰ Due tomorrow at 3:00 PM” shown next to it).
 - Fixed: “pick up the Monday order” no longer becomes due on Monday, and “check siding at 2 houses” keeps its number.
 

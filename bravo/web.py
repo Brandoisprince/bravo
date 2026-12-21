@@ -490,6 +490,7 @@ class Jobs:
                         store.bump_schedule(sch["id"], sch["every_minutes"])
                         self.submit("do", sch["objective"])
                     self.morning_tick(store)
+                    self.due_tick(store)
                     self.security_tick(store)
                     self.device_tick(store)
                     self.marathon_tick(store)
@@ -533,6 +534,29 @@ class Jobs:
                            tags="devices", source="bravo")
         self.device_last = result
         return result
+
+    DUE_WINDOW = 15 * 60  # announce a to-do that came due in the last 15 min (not old ones after a restart)
+
+    def due_tick(self, store: Store, now: float | None = None, act: Callable | None = None) -> list[int]:
+        """When a to-do comes due: a pop-up on the PC screen, and — if PC voice is on and it's not
+        night — BRAVO says it out loud. Each to-do is announced once. Returns the ids announced."""
+        from . import morning, pc
+        now = time.time() if now is None else now
+        act = act or pc.act
+        seen = self.__dict__.setdefault("_due_seen", set())
+        fresh = [t for t in store.due_todos(now=now, back=self.DUE_WINDOW) if t["id"] not in seen]
+        lt = time.localtime(now)
+        out = []
+        for t in fresh[:3]:
+            seen.add(t["id"])
+            try:
+                act("notify", f"⏰ Due now: {t['text']}")
+                if morning.speak_on_pc() and 7 <= lt.tm_hour < 22:  # never wake the house up
+                    act("speak", morning._say(f"Reminder. {t['text']}."))
+            except Exception:  # noqa: BLE001 — a reminder must never break the scheduler
+                pass
+            out.append(t["id"])
+        return out
 
     def morning_tick(self, store: Store) -> None:
         """Make the day's morning brief at the chosen time (and say it out loud on the PC if asked)."""

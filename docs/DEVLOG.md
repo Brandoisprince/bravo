@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 158
+- Jobs.due_tick() in the 60 s scheduler: to-dos due within the last 15 min, not yet announced (in-memory set) → pc.act notify; speak if BRAVO_MORNING_SPEAK on and 7≤hour<22. ≤3 per tick; exceptions swallowed. 3 tests. Pop-up/voice not verified on Windows hardware.
+
 ## Build 157
 - when.strip() removes time words once due is parsed (count guard for 'at N <noun>', weekday only after on/this/next or at end); due_from weekday needs the same. todochat + /api/todo/add store stripped text; dedup re-checked after stripping. 13 tests.
 
