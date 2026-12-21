@@ -1,6 +1,6 @@
 {
-  "build": 162,
-  "installer": "BRAVO-install-162.py",
-  "sha256": "f5fc04ab3204da64e1ed1f6057bf2d083d160dd28b9012a054622498e7b24e8f",
-  "notes": "Money counts honest: re-tapping Won on an old job no longer counts it as won this week. Recap lists the biggest reply first."
+  "build": 163,
+  "installer": "BRAVO-install-163.py",
+  "sha256": "dc56e10fd8bd12acf64751ca0a744933a0ac5434b4e520809ce6e6b80c783116",
+  "notes": "PCs tab: one Wi-Fi blip no longer shows your other PC as offline."
 }
