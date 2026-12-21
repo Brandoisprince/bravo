@@ -28,6 +28,11 @@ FOR_THE_AI = [
     "I emailed the customer yesterday", "Ace Plumbing is a good client", "new lead generation ideas",
     "volume of concrete for a 10x10 slab", "turn the estimate into an invoice", "go back to the previous answer",
     "play devil's advocate on my pricing", "louder colors for the logo?",
+    # build 153: general car questions and TV complaints
+    "what's the tire pressure for a F-150", "check engine light meaning P0420", "fuel level sensor replacement cost",
+    "how much fuel is left in the budget", "odometer rollback laws", "my tv volume is stuck at 10",
+    "the tv keeps turning off by itself", "Ace Plumbing is $500 cheaper than the other guy",
+    "is Ace Plumbing worth $4,500", "what channel is the game on", "scratch that",
 ]
 
 

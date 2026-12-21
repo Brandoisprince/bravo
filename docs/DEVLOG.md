@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 153
+- carchat `_GENERAL` blocks the build-132 implied-car shortcut for general questions; commands `_COMPLAINT` (stuck/keeps/broken/frozen/glitch/acting up) → None. Corpus +11 sentences. Probe of 26 new phrasings found 6 misfires, all fixed.
+
 ## Build 152
 - `<script id="early">` (ES5, checked with acorn ecmaVersion 5) records window errors and, 4 s after load, shows #startfail if the main script never set window.BRAVO_STARTED. AbortController optional. Browser-checked: normal load no box; injected syntax error → box with error + UA. 2 tests.
 
