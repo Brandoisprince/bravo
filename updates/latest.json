@@ -1,6 +1,6 @@
 {
-  "build": 165,
-  "installer": "BRAVO-install-165.py",
-  "sha256": "035e1f61a2d7346b6a971661883a8fff48c4f08d4ce39bfcdd0b2061b89ac74f",
-  "notes": "To-do chat: 'don't forget to \u2026 tomorrow', 'remind me about \u2026 Friday', and 'what's due today?'."
+  "build": 166,
+  "installer": "BRAVO-install-166.py",
+  "sha256": "8d9d4da66d69217949aa600e7e12b241b7c86e4df5f2eaddfc48fbe6c1026c22",
+  "notes": "Car chat safety fix: 'running hot' no longer answers with cabin temp; 'what's wrong with my truck' reads alerts and points to Engine check."
 }
