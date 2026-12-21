@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 160
+- when.py: _PM_WORDS lifts a bare hour after tonight/evening/afternoon; a passed bare 7–11 becomes PM if still ahead today; _HALF; weeks unit; 'by <weekday>'; 'tomorrow <part of day>' stripped. tests/test_when_more.py.
+
 ## Build 159
 - POST /api/todo/due {id, when} (blank clears; 400 on unreadable). store.set_todo_due.
 - when.py: bare H[:MM]am/pm times; weekday right before a time counts; a bare time is stripped only as the last word.

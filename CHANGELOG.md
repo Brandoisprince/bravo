@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 159
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 160
+- Reminder times fixed: "tonight at 9" is 9 PM (was 9 AM); "call at 7" said in the morning means 7 PM today; "in half an hour" and "in 2 weeks" work; "by Friday" and "tomorrow evening" no longer leave stray words in the to-do.
+
+## Build 159
 - Due bar has a **Snooze 1 hr** button; every open to-do has a ⏰ button to set, change or clear its due time.
 - Times work without "at": "call Joe friday 10am", "tomorrow 3pm".
 

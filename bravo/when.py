@@ -10,7 +10,9 @@ _DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "su
 _AT = re.compile(r"\b(?:at|by|around) (\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)?(?![\d:])")
 _BARE = re.compile(r"\b(\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)(?![a-z])")
 _NOON = re.compile(r"\b(?:at |by )?(noon|midday|midnight)\b")
-_IN = re.compile(r"\bin (\d{1,3}|an?|one|two|three|four|five|ten|twenty|thirty) ?(min|mins|minutes?|hours?|hrs?|days?)\b")
+_IN = re.compile(r"\bin (\d{1,3}|an?|one|two|three|four|five|ten|twenty|thirty) ?(min|mins|minutes?|hours?|hrs?|days?|weeks?|wks?)\b")
+_HALF = re.compile(r"\bin (?:a )?half (?:an )?hour\b")
+_PM_WORDS = re.compile(r"\b(?:tonight|evening|afternoon|night)\b")
 _WORDNUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10, "twenty": 20, "thirty": 30}
 _TIME_OK = {"today", "tomorrow", "tonight", "on", "this", "next", "o'clock", "oclock", "and", "to", "for",
             "with", "in", "then", "please", "monday", "tuesday", "wednesday", "thursday", "friday",
@@ -30,8 +32,11 @@ def due_from(text: str, now: float | None = None) -> float | None:
     if m:
         n = int(m.group(1)) if m.group(1).isdigit() else _WORDNUM[m.group(1)]
         unit = m.group(2)
-        secs = 60 if unit.startswith("m") else 3600 if unit.startswith("h") else 86400
+        secs = 60 if unit.startswith("m") else 3600 if unit.startswith("h") else \
+            604800 if unit.startswith("w") else 86400
         return now + n * secs
+    if _HALF.search(t):
+        return now + 1800
     hour = minute = None
     m = _AT.search(t) or _BARE.search(t)  # "at 3pm", or just "3pm" / "3:30 pm"
     if m and not m.group(3) and not m.group(2):
@@ -48,6 +53,8 @@ def due_from(text: str, now: float | None = None) -> float | None:
             hour = 0
         elif not ap and 1 <= hour <= 6:
             hour += 12  # "at 3" on a work list means 3 PM
+        elif not ap and hour < 12 and _PM_WORDS.search(t):
+            hour += 12  # "tonight at 9" is 9 PM
     m2 = _NOON.search(t)
     if m2 and hour is None:
         hour, minute = (0, 0) if m2.group(1) == "midnight" else (12, 0)
@@ -62,7 +69,7 @@ def due_from(text: str, now: float | None = None) -> float | None:
     elif re.search(r"\bnext week\b", t):
         day = (7 - lt.tm_wday) % 7 or 7  # next Monday
     else:
-        m3 = (re.search(r"\b(?:on|this|next) (" + "|".join(_DAYS) + r")\b", t)
+        m3 = (re.search(r"\b(?:on|this|next|by) (" + "|".join(_DAYS) + r")\b", t)
               or re.search(r"\b(" + "|".join(_DAYS) + r") $", t)  # not "the Monday order"
               or re.search(r"\b(" + "|".join(_DAYS) + r") (?:at |by )?\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.)", t))
         if m3:
@@ -73,6 +80,8 @@ def due_from(text: str, now: float | None = None) -> float | None:
         hour, minute = DEFAULT_HOUR, 0
     if day is None:  # just a time: today if it's still ahead, else tomorrow
         due = _at(lt, 0, hour, minute or 0)
+        if due <= now and m and not m.group(3) and 7 <= hour <= 11 and _at(lt, 0, hour + 12, minute or 0) > now:
+            return _at(lt, 0, hour + 12, minute or 0)  # "call at 7" said at 10:30 AM means tonight
         return due if due > now else _at(lt, 1, hour, minute or 0)
     return _at(lt, day, hour, minute or 0)
 
@@ -95,11 +104,12 @@ def say(due: float, now: float | None = None) -> str:
 
 
 _STRIP = [
-    r"\bin (?:\d{1,3}|an?|one|two|three|four|five|ten|twenty|thirty) ?(?:min|mins|minutes?|hours?|hrs?|days?)\b",
+    r"\bin (?:\d{1,3}|an?|one|two|three|four|five|ten|twenty|thirty) ?(?:min|mins|minutes?|hours?|hrs?|days?|weeks?|wks?)\b",
     r"\b(?:at |by )?(?:noon|midday|midnight)\b",
-    r"\b(?:tomorrow|today|tonight|this (?:morning|afternoon|evening)|next week)\b",
+    r"\b(?:in (?:a )?half (?:an )?hour)\b",
+    r"\b(?:tomorrow(?: (?:morning|afternoon|evening|night))?|today|tonight|this (?:morning|afternoon|evening)|next week)\b",
     # a weekday only when it's clearly WHEN ("on Friday", "this Friday", or the last word) — not "the Monday order"
-    r"\b(?:on|this|next) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
+    r"\b(?:on|this|next|by) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)$",
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?= (?:at |by )?\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.))",
     r"\b\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.)$",  # a bare "10am" only as the last word
