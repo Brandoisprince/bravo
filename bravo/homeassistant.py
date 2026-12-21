@@ -81,12 +81,15 @@ def check_url(url: str) -> str:
     if "://" not in u:
         u = "http://" + u
     p = urllib.parse.urlparse(u)
-    if p.scheme not in ("http", "https") or not p.hostname or p.path not in ("", "/") \
-            or p.username or p.password or p.query:
+    # a pasted browser address ("…:8123/lovelace/0", "…/dashboard-home?edit=1") is fine: keep just the address
+    if p.scheme not in ("http", "https") or not p.hostname or p.username or p.password:
         raise ValueError("Use the address you open Home Assistant at, like "
                          "http://homeassistant.local:8123")
     if not is_home_address(p.hostname):
-        raise ValueError("BRAVO only connects to a Home Assistant on your own home network.")
+        hint = (" That's a Home Assistant Cloud (Nabu Casa) link — use the HOME address instead, "
+                "like http://homeassistant.local:8123.") if p.hostname.endswith(".nabu.casa") else \
+            " Use the address it has on your Wi-Fi, like http://homeassistant.local:8123 or http://192.168.x.x:8123."
+        raise ValueError("BRAVO only connects to a Home Assistant on your own home network." + hint)
     port = f":{p.port}" if p.port else (":8123" if p.scheme == "http" else "")
     return f"{p.scheme}://{p.hostname}{port}"
 

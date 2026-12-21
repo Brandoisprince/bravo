@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 167
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 168
+- Home Assistant setup: paste the address straight from your browser bar ("…:8123/lovelace/0") and BRAVO keeps just the address — it used to refuse it. A Home Assistant Cloud (Nabu Casa) link now explains to use the home address instead.
+
+## Build 167
 - BRAVO remembers your last 🔧 Engine check. Ask "is the truck running hot?" and it tells you the coolant temperature and how long ago it was read (and flags it if it was hot, over 230°F). "Any codes on the truck?" lists the codes from that check.
 - PC tab is faster: counting the temp folder now happens in the background, so the PC tab, and your other PCs checking this one, never wait on it. (This was a likely reason a paired PC could look offline.)
 

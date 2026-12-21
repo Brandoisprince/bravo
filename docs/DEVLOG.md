@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 168
+- homeassistant.check_url: path/query/fragment dropped instead of refused; credentials and non-home hosts still refused; nabu.casa hint. tests updated in test_homeassistant.py.
+
 ## Build 167
 - obd.remember/last/ago (setting obd_last); /api/automotive/obd stores good checks only. carchat _last_engine (HOT_F 230, <150 = not warm, >1 h = run again) and _last_codes. tests/test_obd_memory.py.
 - pc.temp_size_mb: background recount thread (one at a time via a lock), returns the last count at once; None until the first count (0.5 s first wait). UI shows 'counting…'. tests/test_temp_count_bg.py. Likely cause of the flaky fleet pairing test (synchronous walk of 63k temp files under load vs the 5 s fleet timeout).

@@ -70,13 +70,17 @@ def fresh_limit():
     ("homeassistant.local:8123", "http://homeassistant.local:8123"),
     ("http://192.168.1.50:8123/", "http://192.168.1.50:8123"),
     ("192.168.1.50", "http://192.168.1.50:8123"),
+    # build 168: an address copied from the browser bar keeps just the address part
+    ("http://192.168.1.5:8123/x?y=1", "http://192.168.1.5:8123"),
+    ("http://homeassistant.local:8123/lovelace/0", "http://homeassistant.local:8123"),
+    ("homeassistant.local:8123/#history", "http://homeassistant.local:8123"),
 ])
 def test_check_url_ok(url, out):
     assert ha.check_url(url) == out
 
 
 @pytest.mark.parametrize("url", ["http://8.8.8.8:8123", "https://example.com", "ftp://192.168.1.5",
-                                 "http://user:pw@192.168.1.5:8123", "http://192.168.1.5:8123/x?y=1"])
+                                 "http://user:pw@192.168.1.5:8123"])
 def test_check_url_refused(url):
     with pytest.raises(ValueError):
         ha.check_url(url)
@@ -277,3 +281,9 @@ def test_unreachable_before_sending_still_raises_so_nothing_is_claimed():
         raise OSError("no route")
     with pytest.raises(OSError):
         ha.HA("192.168.1.50", TOKEN, _http=down, _sleep=lambda s: None).run("lock.front_door", "unlock")
+
+
+def test_cloud_link_gets_a_clear_hint():
+    with pytest.raises(ValueError) as e:
+        ha.check_url("https://abc123.ui.nabu.casa/lovelace")
+    assert "Nabu Casa" in str(e.value) and "homeassistant.local:8123" in str(e.value)
