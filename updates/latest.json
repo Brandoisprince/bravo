@@ -1,6 +1,6 @@
 {
-  "build": 163,
-  "installer": "BRAVO-install-163.py",
-  "sha256": "dc56e10fd8bd12acf64751ca0a744933a0ac5434b4e520809ce6e6b80c783116",
-  "notes": "PCs tab: one Wi-Fi blip no longer shows your other PC as offline."
+  "build": 164,
+  "installer": "BRAVO-install-164.py",
+  "sha256": "ac7f4a51e8b126abc6392f7f0ff7dd591be685bb166e9066f1baf8261fec8cb2",
+  "notes": "TV chat: 'play The Office on Netflix' opens Netflix; new rewind / fast forward."
 }
