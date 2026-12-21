@@ -1,6 +1,6 @@
 {
-  "build": 152,
-  "installer": "BRAVO-install-152.py",
-  "sha256": "c987345a32fba08b54e5619c741acb84257d1b1a6d4fe34e1d9044f2ecb73524",
-  "notes": "Phone screen shows the reason + Reload instead of a blank white page if it fails to start"
+  "build": 153,
+  "installer": "BRAVO-install-153.py",
+  "sha256": "c3b5fe9489e13ebc0e4aca9a03620b594552d8eff8817fe2ca10a4ccd10a6cda",
+  "notes": "General car questions go to the AI; TV complaints aren't button presses"
 }
