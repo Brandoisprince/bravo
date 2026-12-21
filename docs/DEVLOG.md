@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 172
+- docs._is_grand_total: label words before the $ must all be total-ish (total/grand/due/estimated/usd…). Deposit/payment/credit lines: paid/received/credit/less → -abs adj; otherwise unsure. Warning wording plus/minus with category. tests/test_money_math_totals.py.
+
 ## Build 171
 - morning.compose: quiet line computed after due/money; wording depends on them; inserted right after the greeting. tests/test_morning_quiet.py.
 

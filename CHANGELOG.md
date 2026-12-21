@@ -217,7 +217,12 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 171
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 172
+- Invoice/quote math check fixed both ways:
+  - A line like "Total labor: $1,000" was taken as THE total, so a wrong grand total below it slipped through. Now it's counted as a line item and the real total is checked.
+  - "Deposit paid: $500" before "Balance due" used to raise a false alarm. Money already paid now comes off the balance. ("Deposit required" isn't guessed at.)
+
+## Build 171
 - Morning brief no longer says "Quiet night: nothing new" right above a to-do due today or a lead waiting on you. It now says "Nothing new from me overnight" — about BRAVO's own work only.
 
 ## Build 170

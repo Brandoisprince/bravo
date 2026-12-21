@@ -172,6 +172,19 @@ def _money(line: str) -> float | None:
     return -v if (neg1 or neg2) else v
 
 
+_TOTAL_WORDS = {"total", "grand", "due", "amount", "balance", "the", "estimated", "estimate", "invoice", "project",
+                "job", "cost", "price", "final", "new", "quote", "bid", "usd", "now", "today", "remaining"}
+
+
+def _is_grand_total(label: str) -> bool:
+    """'Total', 'Grand total', 'Total due', 'Balance due' — not 'Total labor' / 'Materials total' (a line item)."""
+    head = label.split("$")[0]
+    words = re.findall(r"[a-z]+", head)
+    if not re.search(r"\b(?:total|amount due|balance due)\b", head):
+        return False
+    return all(w in _TOTAL_WORDS for w in words)
+
+
 def check_math(text: str) -> str:
     """'' when the numbers add up (or can't be checked safely); else a plain warning for the OWNER.
 
@@ -198,8 +211,14 @@ def check_math(text: str) -> str:
             continue
         if re.search(r"\bsub ?-?total\b", label):
             sub = amt
-        elif re.search(r"\b(?:grand )?total\b|\bamount due\b|\bbalance due\b|\btotal due\b", label):
+        elif _is_grand_total(label):
             total = amt
+        elif re.search(r"\b(?:deposit|retainer|payment|paid|credit)\b", label):
+            if re.search(r"\b(?:paid|received|already|credit|less)\b", label):
+                adj.append(-abs(amt))              # money already in: comes OFF what's still owed
+            else:
+                unsure = True                      # "Deposit required: $500" isn't a charge or a credit
+            continue
         elif re.search(r"\b(?:tax|discount|fee|fees|surcharge)\b", label):
             adj.append(-abs(amt) if "discount" in label else amt)
         elif sub is None:
@@ -214,8 +233,12 @@ def check_math(text: str) -> str:
     base = sub if sub is not None else (sum(items) if len(items) >= 2 and not rate_seen else None)
     if base is not None and total is not None and not unsure and abs(base + sum(adj) - total) > 0.01:
         if adj:
-            problems.append(f"{'subtotal' if sub is not None else 'the items'} ${base:,.2f} plus tax/fees "
-                            f"${sum(adj):,.2f} = ${base + sum(adj):,.2f}, but the total says ${total:,.2f}")
+            a = sum(adj)
+            what = "tax/fees" if all(x >= 0 for x in adj) else "payments/discounts" if all(x <= 0 for x in adj) \
+                else "tax, fees and payments"
+            problems.append(f"{'subtotal' if sub is not None else 'the items'} ${base:,.2f} "
+                            f"{'plus' if a >= 0 else 'minus'} {what} ${abs(a):,.2f} = ${base + a:,.2f}, "
+                            f"but the total says ${total:,.2f}")
         else:
             problems.append(f"{'the subtotal is' if sub is not None else 'the items add up to'} ${base:,.2f}, "
                             f"but the total says ${total:,.2f}")
