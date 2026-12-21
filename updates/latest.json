@@ -1,6 +1,6 @@
 {
-  "build": 169,
-  "installer": "BRAVO-install-169.py",
-  "sha256": "75280300f542ca784ea73dd82f6e0a7e1f3467082796906a6d7da2dcba641582",
-  "notes": "Leads chat: a lead that replied stays hot when you email them back; comma notes; 'worth 4500' without "
+  "build": 170,
+  "installer": "BRAVO-install-170.py",
+  "sha256": "e4b28cb9e9dddb0c49d8470e64f56b7ad02caac93c3e762ecb469b81712b3f49",
+  "notes": "Leads chat: 'sent the quote to Ace', 'Bob signed the contract', 'lost the kitchen remodel'."
 }
