@@ -1,6 +1,6 @@
 {
-  "build": 159,
-  "installer": "BRAVO-install-159.py",
-  "sha256": "784d3bfbf95b7641c2235dbb976c7f4a54635f742f4e8c7e929b46d32d722be4",
-  "notes": "Snooze 1 hr on due reminders, \u23f0 button to set a due time on any to-do, and '3pm' works without 'at'."
+  "build": 160,
+  "installer": "BRAVO-install-160.py",
+  "sha256": "dbc7f3cc711dd0d7821d6826c7e99c0ff130d3a143513cf5982ae3d1fa958e5a",
+  "notes": "Reminder times fixed: 'tonight at 9' is 9 PM, 'call at 7' in the morning means tonight, 'in half an hour' and 'in 2 weeks' work."
 }
