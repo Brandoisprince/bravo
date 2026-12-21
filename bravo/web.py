@@ -707,6 +707,24 @@ class Jobs:
         except Exception:  # noqa: BLE001  — saving a copy must never break the job
             pass
 
+    _MONEY_DOC = re.compile(r"\b(?:invoice|estimate|quote|bid|proposal|receipt|bill)\b", re.I)
+
+    def _check_chat_money(self, job: dict) -> None:
+        """A plain chat reply that IS an invoice/estimate ("make an invoice for…") gets the same math check
+        as the Money buttons — the owner may send it straight from chat."""
+        if job.get("save") or job.get("math_warning") or job.get("kind") != "chat" or not job.get("result"):
+            return
+        if not (self._MONEY_DOC.search(str(job.get("input", ""))) or self._MONEY_DOC.search(str(job["result"])[:400])):
+            return
+        try:
+            from . import docs
+            warn = docs.check_math(str(job["result"]))
+        except Exception:  # noqa: BLE001
+            return
+        if warn:
+            job["math_warning"] = warn
+            job["result"] = warn + "\n\n" + str(job["result"])
+
     def _finish_todo(self, job: dict) -> None:
         """If this job came from a to-do item and it succeeded, tick that item off."""
         tid = job.get("todo")
@@ -881,8 +899,10 @@ class Jobs:
                     fin = dict(job, status="done")
                     self._finish_todo(fin)
                     self._save_document(fin)
-                    if "doc" in fin:
-                        job["doc"] = fin["doc"]
+                    self._check_chat_money(fin)
+                    for k in ("doc", "math_warning", "result", "ready"):  # the warning must reach the phone
+                        if k in fin:
+                            job[k] = fin[k]
                     job["status"] = "done"
                     self._maybe_notify(job)  # PC pop-up is a side effect; it can follow
             except Exception as e:  # reported to the page

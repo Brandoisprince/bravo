@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 172
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 173
+- Real fix: the ⚠️ "Check the math" warning on invoices/estimates never actually reached your phone — it was written onto a copy and dropped. Now it shows at the top of the reply and in the "ready" note.
+- Invoices/estimates you ask for in plain chat ("make an invoice for the fence job") now get the same math check as the 💰 Money buttons.
+
+## Build 172
 - Invoice/quote math check fixed both ways:
   - A line like "Total labor: $1,000" was taken as THE total, so a wrong grand total below it slipped through. Now it's counted as a line item and the real total is checked.
   - "Deposit paid: $500" before "Balance due" used to raise a false alarm. Money already paid now comes off the balance. ("Deposit required" isn't guessed at.)

@@ -60,6 +60,10 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 173
+- Jobs._run: copy doc/math_warning/result/ready from fin back to job (was doc only). New Jobs._check_chat_money for unsaved chat jobs whose input or reply head mentions invoice/estimate/quote/bid/proposal/receipt/bill. tests/test_math_warning_reaches_phone.py (end-to-end through the server; 2 of 3 fail on the old code).
+- Note: build 172's 'test it' step (chat) would not have shown the warning before this build.
+
 ## Build 172
 - docs._is_grand_total: label words before the $ must all be total-ish (total/grand/due/estimated/usd…). Deposit/payment/credit lines: paid/received/credit/less → -abs adj; otherwise unsure. Warning wording plus/minus with category. tests/test_money_math_totals.py.
 
