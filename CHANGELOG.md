@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 162
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 163
+- PCs tab: one Wi-Fi blip no longer shows your other PC as offline — a quick dropped connection gets one more try. A PC that's really down still shows offline, and a slow timeout isn't retried, so the page never hangs longer.
+
+## Build 162
 - Money counts honest: tapping "Won" again on a job you already won no longer re-counts it as won this week (same for Lost).
 - Weekly recap lists the replied leads biggest job first.
 

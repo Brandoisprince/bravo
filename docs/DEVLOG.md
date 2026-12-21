@@ -60,6 +60,10 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 163
+- fleet.overview: one retry (0.4 s pause) on a non-HTTP failure that happened in <2 s; HTTPError and slow timeouts not retried (stays inside the 12 s join budget). tests/test_fleet_blip.py.
+- Flaky hunt from 162: test_fleet pairing test passed 8/8 under 8-way CPU load; not reproduced. Still watching.
+
 ## Build 162
 - store.set_lead_status: no-op when re-setting won→won / lost→lost (keeps original updated). contacted→contacted still re-dates (a real follow-up).
 - recap.summarize: replied sorted by value desc (non-numeric value = 0).

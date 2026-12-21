@@ -150,12 +150,21 @@ def overview(settings: Settings) -> list[dict]:
 
     def one(n: dict) -> None:
         item = {"name": n["name"], "url": n["url"], "online": False, "last_seen": n.get("last_seen", 0)}
-        try:
-            item["pc"] = call_node(n, "/api/pc", timeout=5)
-            item["online"] = True
-            item["last_seen"] = n["last_seen"] = time.time()
-        except Exception:  # noqa: BLE001
-            pass
+        for attempt in (1, 2):
+            t0 = time.time()
+            try:
+                item["pc"] = call_node(n, "/api/pc", timeout=5)
+                item["online"] = True
+                item["last_seen"] = n["last_seen"] = time.time()
+                break
+            except urllib.error.HTTPError:
+                break  # it answered (with a no) — that's not a blip
+            except Exception:  # noqa: BLE001
+                # a quick failure (connection dropped/reset — a Wi-Fi blip, a busy PC) gets one more try;
+                # a slow timeout doesn't, so a page of PCs never hangs past its budget
+                if attempt == 2 or time.time() - t0 > 2:
+                    break
+                time.sleep(0.4)
         out.append(item)
     items = nodes(settings)
     threads = [threading.Thread(target=one, args=(n,)) for n in items]
