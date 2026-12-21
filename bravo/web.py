@@ -2111,6 +2111,22 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 .empty{color:var(--dim);text-align:center;margin-top:48px;font-size:15px}
 #keybox{display:none;padding:34px 22px;text-align:center}#keybox input{width:100%;margin:12px 0}
 </style></head><body>
+<script id="early">
+/* Plain old JavaScript on purpose: this must run on ANY phone. If the main screen script fails to
+   start (bad connection mid-load, an old iPhone, a bug), show the reason instead of a blank white page. */
+(function(){var shown=false;
+ function show(msg){if(shown||window.BRAVO_STARTED)return;shown=true;
+  var d=document.createElement("div");d.id="startfail";
+  d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:999;background:#5a1d1d;color:#fff;padding:16px;font:15px -apple-system,Segoe UI,sans-serif";
+  var b=document.createElement("b");b.textContent="BRAVO's screen didn't start properly.";d.appendChild(b);
+  var p=document.createElement("div");p.style.margin="8px 0";p.textContent="Tap Reload. If it keeps happening, send Claude a screenshot of this: "+msg;d.appendChild(p);
+  var r=document.createElement("button");r.textContent="Reload";r.style.cssText="font-size:16px;padding:10px 18px";r.onclick=function(){location.reload();};d.appendChild(r);
+  (document.body||document.documentElement).appendChild(d);}
+ window.addEventListener("error",function(e){window.BRAVO_ERR=(e&&e.message)||"script error";});
+ window.addEventListener("load",function(){setTimeout(function(){
+  if(!window.BRAVO_STARTED)show((window.BRAVO_ERR||"no error message")+" | "+navigator.userAgent.slice(0,90));},4000);});
+})();
+</script>
 <header><h1>BRAVO<small id="state">connecting…</small><button id="voicebtn" onclick="voiceToggle()" title="Read replies out loud" style="float:right;background:none;border:0;font-size:22px;cursor:pointer">🔇</button></h1>
 <nav><button data-t="chat" class="on">Chat</button><button data-t="mind">💭 Mind</button><button data-t="pc">💻 PC</button><button data-t="brief">Brief</button>
 <button data-t="brain">🧠 Brain</button><button data-t="todo">✅ To-do</button><button data-t="earn">💰 Money</button><button data-t="car">🚗 Car</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
@@ -2348,8 +2364,8 @@ if(key&&new URLSearchParams(location.search).get("k")!==key)history.replaceState
 if(location.hash.includes("key=")){localStorage.setItem("bravoKey",key);history.replaceState(null,"",location.pathname);}
 let pending=null,lastJob=null;
 function saveKey(){key=$("keyin").value.trim();localStorage.setItem("bravoKey",key);$("keybox").style.display="none";refresh();}
-async function api(path,body,ms){const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),ms||(body?120000:8000));  // a sleeping PC must not hang the phone forever
- let r;try{r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Bravo-Key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,signal:ac.signal});}
+async function api(path,body,ms){const ac=window.AbortController?new AbortController():null;const tm=setTimeout(()=>{if(ac)ac.abort();},ms||(body?120000:8000));  // a sleeping PC must not hang the phone forever
+ let r;try{r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Bravo-Key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,signal:ac?ac.signal:undefined});}
  catch(e){throw new Error(e.name=="AbortError"?"timeout":"network");}finally{clearTimeout(tm);}
  if(r.status==401){$("keybox").style.display="block";throw new Error("key");}return r.json();}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -2865,4 +2881,5 @@ $("box").addEventListener("input",saveDraft);
 try{const d=localStorage.getItem("bravoDraft");if(d&&!$("box").value)$("box").value=d;}catch(e){}
 $("box").addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();send("chat");}});
 if(!key)$("keybox").style.display="block";refresh();setInterval(refresh,1200);setInterval(checkUpdate,5000);checkUpdate();
+window.BRAVO_STARTED=true;  // the early-warning script stays quiet
 </script></body></html>"""

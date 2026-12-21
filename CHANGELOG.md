@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 151
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 152
+- No more silent white page from a broken screen: if BRAVO's phone screen ever fails to start, a red box now says so, shows the reason, and gives you a Reload button. A screenshot of it tells Claude exactly what went wrong.
+- Very old iPhones (before iOS 12.2) can load the screen too — one newer browser feature is now optional.
+
+## Build 151
 - Every new build is now checked before it goes out: the phone page must run on older iPhones (iOS 11 and up). Code that older Safari can't read blanks the whole page white — this gate stops that from ever shipping. (Today's page passes.)
 
 ## Build 150

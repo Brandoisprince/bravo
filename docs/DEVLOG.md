@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 152
+- `<script id="early">` (ES5, checked with acorn ecmaVersion 5) records window errors and, 4 s after load, shows #startfail if the main script never set window.BRAVO_STARTED. AbortController optional. Browser-checked: normal load no box; injected syntax error → box with error + UA. 2 tests.
+
 ## Build 151
 - release/check_js.py: acorn (cached in ~/.cache/bravo-acorn) parses the PAGE script at ecmaVersion 2017; wired into `make release` (so publish). Manual scan for ?. ?? ||= .at replaceAll etc. found none. tests/test_js_compat.py (skips without node/npm) incl. 4 must-fail samples.
 
