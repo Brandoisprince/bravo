@@ -17,7 +17,8 @@ _ADD = [
 _SHOW = re.compile(r"^(?:who (?:do i|should i) (?:need to )?(?:follow up with|call back|chase)|"
                    r"who(?:'?s| is| has)? (?:replied|waiting)|(?:show|check|what(?:'?s| is) in) (?:my|the) "
                    rf"{_PIPE}|my {_PIPE})(?: today)?\??$")
-_SPLIT = re.compile(r"\s+(?:[-–—]|because|since)\s+|[:;(]\s*")
+_SPLIT = re.compile(r"\s+(?:[-–—]|because|since)\s+|[:;(]\s*|,\s+(?=(?:wants?|needs?|asked|asking|looking|"
+                    r"interested|has|had|no|called|from|via|referred|said|met|saw|re|about)\b)")
 
 
 def _clean(text: str) -> str:
@@ -43,7 +44,10 @@ _MOVE = [
 
 _VALUE_TAIL = re.compile(r"\s+(?:for|at|worth)\s+\$\s?([\d,]+(?:\.\d{1,2})?)\s?(k|thousand)?$")
 _VALUE_SET = re.compile(r"^(?:the )?(.+?)(?: job| quote| deal)? (?:is worth|was worth|is quoted at|quote is|is) "
-                        r"\$\s?([\d,]+(?:\.\d{1,2})?)\s?(k|thousand)?$")
+                        r"\$\s?([\d,]+(?:\.\d{1,2})?)\s?(k|thousand)?$"
+                        # "is worth 4500" (no $) — only after a money verb, never a bare "is 4500"
+                        r"|^(?:the )?(.+?)(?: job| quote| deal)? (?:is worth|was worth|is quoted at|quote is) "
+                        r"([\d,]+(?:\.\d{1,2})?)\s?(k|thousand|dollars|bucks)?$")
 
 
 def _dollars(num: str, scale: str | None) -> float | None:
@@ -78,8 +82,10 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         return {"show": True}
     vs = _VALUE_SET.match(low)     # "Ace Plumbing is worth $4,500" / "the Ace Plumbing job is $4.5k"
     if vs and leads:
-        hits = match_lead(leads, vs.group(1))
-        v = _dollars(vs.group(2), vs.group(3))
+        who, num, scale = (vs.group(1), vs.group(2), vs.group(3)) if vs.group(1) else \
+            (vs.group(4), vs.group(5), vs.group(6) if vs.group(6) in ("k", "thousand") else None)
+        hits = match_lead(leads, who)
+        v = _dollars(num, scale)
         if hits and v is not None:
             return {"value": v, "for": [h["id"] for h in hits]}
     value = None
@@ -152,6 +158,10 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
             # "emailed Ace Plumbing" after you WON them is a follow-up, not a reason to reopen the deal
             return (f"📇 “{ld['name']}” is marked {ld['status']}, so I left it alone. "
                     f"To reopen it, say “mark {ld['name']} {cmd['status']}”.")
+        if ld["status"] == "replied" and cmd["status"] == "contacted" and not cmd.get("explicit"):
+            # "emailed Bob" after Bob REPLIED is you answering them — don't lose that they're hot
+            return (f"📇 “{ld['name']}” already replied, so it stays at replied 🔥 — the ball's in your court. "
+                    f"(To change it, say “mark {ld['name']} contacted”.)")
         store.set_lead_status(ids[0], cmd["status"])
         return (f"📇 “{ld['name']}” → {_SAY[cmd['status']]}. "
                 f"(Wrong? Tap ↩ on it in 💰 Money → Leads.)")

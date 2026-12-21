@@ -217,7 +217,12 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 168
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 169
+- Leads chat: "emailed Bob" after Bob already REPLIED no longer knocks him back to "contacted" — he stays 🔥 replied (say "mark Bob contacted" if you really mean it).
+- "new lead: Maria Lopez, wants a deck" saves the name and the note separately.
+- "Ace Plumbing is worth 4500" works without the $ sign.
+
+## Build 168
 - Home Assistant setup: paste the address straight from your browser bar ("…:8123/lovelace/0") and BRAVO keeps just the address — it used to refuse it. A Home Assistant Cloud (Nabu Casa) link now explains to use the home address instead.
 
 ## Build 167

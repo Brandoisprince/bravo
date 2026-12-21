@@ -60,6 +60,10 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 169
+- leadchat: implicit replied→contacted refused (explicit 'mark' still moves); _SPLIT splits on ', ' before note words (wants/needs/referred/…); _VALUE_SET second branch: money verb + number without $ (k/thousand/dollars/bucks). tests/test_leadchat_more.py.
+- Probe notes: keep_awake already runs on the main thread (fine); HA/phone offline banner fine.
+
 ## Build 168
 - homeassistant.check_url: path/query/fragment dropped instead of refused; credentials and non-home hosts still refused; nabu.casa hint. tests updated in test_homeassistant.py.
 
