@@ -1,6 +1,6 @@
 {
-  "build": 167,
-  "installer": "BRAVO-install-167.py",
-  "sha256": "8265ae366a1bd5bd09930eefd4f6ea3f3fb3aebecb0ae69ea5d6a0f46f076991",
-  "notes": "BRAVO remembers your last Engine check (coolant temp + codes, with age) for chat. PC tab no longer waits on counting temp files."
+  "build": 168,
+  "installer": "BRAVO-install-168.py",
+  "sha256": "fd5216ee98ea2ba304f5570c89596c6fb5e38bfbddbbf3ff07e7a0fd7a827cae",
+  "notes": "Home Assistant setup accepts the address pasted from your browser bar."
 }
