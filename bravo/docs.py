@@ -153,6 +153,20 @@ def claim_invoice_number(settings: Settings, store) -> int:
         return n
 
 
+def release_invoice_number(store, n: int) -> bool:
+    """Give back a number whose invoice was never written (the job failed or was stopped) — only if no
+    later invoice took a number since, so numbers stay in order and are never handed out twice."""
+    with _INV_LOCK:
+        try:
+            last = int(store.get_setting(INV_SETTING, "0") or 0)
+        except (TypeError, ValueError):
+            return False
+        if last != n:
+            return False
+        store.set_setting(INV_SETTING, str(n - 1))
+        return True
+
+
 # ---------- money math check: an AI can add up wrong; a customer must never get a bad total ----------
 _AMT = re.compile(r"(-)?\$\s?(-)?([\d,]+(?:\.\d{1,2})?)(?:\s?(k|m|thousand|million)\b)?", re.I)
 _SCALE = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6}

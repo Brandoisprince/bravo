@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 174
+- docs.release_invoice_number (only if stored last == n, under the lock). Jobs.submit(invoice_no=…); Jobs._release_invoice on queued-cancel and after the worker's wait (skips done/doc, once only). tests/test_invoice_number_release.py.
+
 ## Build 173
 - Jobs._run: copy doc/math_warning/result/ready from fin back to job (was doc only). New Jobs._check_chat_money for unsaved chat jobs whose input or reply head mentions invoice/estimate/quote/bid/proposal/receipt/bill. tests/test_math_warning_reaches_phone.py (end-to-end through the server; 2 of 3 fail on the old code).
 - Note: build 172's 'test it' step (chat) would not have shown the warning before this build.

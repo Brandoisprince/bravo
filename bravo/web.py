@@ -651,12 +651,14 @@ class Jobs:
         self._marathon_save(m)
 
     def submit(self, kind: str, text: str, notify: bool = False, todo: int | None = None,
-               ready: str | None = None, save: str | None = None, title: str | None = None) -> int:
+               ready: str | None = None, save: str | None = None, title: str | None = None,
+               invoice_no: int | None = None) -> int:
         self._prune()
         jid = next(self.ids)
         self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "queued",
                           "log": [], "result": None, "error": None, "created": time.time(),
-                          "notify": notify, "todo": todo, "ready": ready, "save": save, "title": title}
+                          "notify": notify, "todo": todo, "ready": ready, "save": save, "title": title,
+                          "invoice_no": invoice_no}
         self.q.put(jid)
         return jid
 
@@ -849,6 +851,7 @@ class Jobs:
         while True:
             job = self.jobs[self.q.get()]
             if job.get("cancel"):  # stopped while still waiting in line
+                self._release_invoice(job)
                 continue
             job["status"], job["started"] = "running", time.time()
             t = threading.Thread(target=self._execute, args=(job,), daemon=True)
@@ -863,6 +866,18 @@ class Jobs:
                     job["cancel"] = True  # a streaming brain stops at its next word
                     job["status"], job["error"] = "error", why
                     break
+            self._release_invoice(job)
+
+    def _release_invoice(self, job: dict) -> None:
+        """An invoice that was never written gives its number back (if it's still the latest)."""
+        n = job.get("invoice_no")
+        if not n or job.get("doc") or job.get("status") == "done" or job.get("invoice_released"):
+            return
+        try:
+            from . import docs
+            job["invoice_released"] = docs.release_invoice_number(Store(self.settings.db_path), int(n))
+        except Exception:  # noqa: BLE001
+            pass
 
     def stop(self, jid: int | None = None) -> int:
         """Stop one job, or every queued/running job. Returns how many were stopped."""
@@ -1459,10 +1474,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 label = dict((k["kind"], k["label"]) for k in earn.kinds()).get(kind, "Your document")
                 if inv:
                     label += " " + earn.invoice_label(inv)
-                return self._json({"job": jobs.submit(
+                jid = jobs.submit(
                     "chat", prompt, notify=bool(pop), save=kind,
                     title=f"invoice {earn.invoice_label(inv)}" if inv else None,
-                    ready=label + " is ready and saved to your BRAVO Documents folder.")})
+                    ready=label + " is ready and saved to your BRAVO Documents folder.",
+                    invoice_no=inv)  # a failed or stopped job gives the number back
+                return self._json({"job": jid})
             if path == "/api/devicetest":  # look-only self-test of the owner's devices, on tap
                 store.audit(None, "owner", "devices.selftest", "")
                 return self._json(jobs.device_tick(store, force=True))
