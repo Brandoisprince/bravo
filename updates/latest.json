@@ -1,6 +1,6 @@
 {
-  "build": 156,
-  "installer": "BRAVO-install-156.py",
-  "sha256": "244b6b12a3fd3eef62b4fd9fc3d60ad9597155673023233ce2fdf97af8b112e3",
-  "notes": "To-dos with due times: due bar on the phone, due today in the brief"
+  "build": 157,
+  "installer": "BRAVO-install-157.py",
+  "sha256": "dc1383935a760d0c4a0e5c45ab7b843b26ea9a810cba025373d37ec6e57dbf9f",
+  "notes": "Due to-dos saved without stale time words; weekday-in-name fix"
 }
