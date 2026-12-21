@@ -23,3 +23,10 @@ def test_arrows_form_a_cross_around_ok():
     i = next(n for n, r in enumerate(rows) if "select" in r)
     assert rows[i] == ["left", "select", "right"]
     assert rows[i - 1] == [None, "up", None] and rows[i + 1] == [None, "down", None]
+
+
+def test_build_175_every_roku_key_has_a_button():
+    """Anything chat can press, the remote can press too (build 164's rewind/fast-forward were missing)."""
+    buttons = {a for a, _ in _js_array("REMOTE")}
+    assert set(smarthome.ROKU_KEYS) - {"power"} <= buttons
+    assert ["rewind", "play", "fast_forward"] in _js_array("REMOTE_ROWS")

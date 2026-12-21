@@ -60,6 +60,10 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 175
+- REMOTE + REMOTE_ROWS: rewind/play/fast_forward row; test that every ROKU_KEYS action (except generic power) has a button. Playwright iPhone 12 check: 21 buttons, 0 overflow, no page errors.
+- test_morning_quiet: due=now-60 (now+1h crossed midnight).
+
 ## Build 174
 - docs.release_invoice_number (only if stored last == n, under the lock). Jobs.submit(invoice_no=…); Jobs._release_invoice on queued-cancel and after the worker's wait (skips done/doc, once only). tests/test_invoice_number_release.py.
 

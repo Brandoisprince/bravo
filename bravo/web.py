@@ -2856,10 +2856,10 @@ async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname"
  $("smartmsg").textContent=r.ok?"✓ Added "+r.device.name+".":(r.message||"Couldn't add that.");
  if(r.ok){$("smartname").value=$("smarthost").value=$("smartmac").value="";smartLoad();}}
 async function smartDo(id,action,msg){msg.textContent="Sending…";const r=await api("/api/smart/do",{id:id,action:action});msg.textContent=r.message||"";}
-const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["play","⏯ Play"],["volume_down","🔉"],["volume_up","🔊"],["mute","🔇"],["channel_down","CH ▼"],["channel_up","CH ▲"]];
+const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["rewind","⏪"],["play","⏯"],["fast_forward","⏩"],["volume_down","🔉"],["volume_up","🔊"],["mute","🔇"],["channel_down","CH ▼"],["channel_up","CH ▲"]];
 // laid out like a real remote: the arrows make a cross around OK (null = empty space)
 const REMOTE_ROWS=[["power_on","power_off","home","back"],[null,"up",null],["left","select","right"],[null,"down",null],
- ["play","volume_down","volume_up","mute"],["channel_down","channel_up"]];
+ ["rewind","play","fast_forward"],["volume_down","volume_up","mute"],["channel_down","channel_up"]];
 async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartlist");L.textContent="";
  if(!r.devices.length){L.appendChild(el("div","empty","No devices yet. Add your TV above — or tap “Show devices on my network” and use ＋ Add."));return;}
  r.devices.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";

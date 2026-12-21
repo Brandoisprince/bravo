@@ -11,7 +11,7 @@ def test_quiet_night_when_really_nothing(store):
 
 def test_due_todo_means_not_nothing_new(store):
     now = time.time()
-    store.add_todo("Call the inspector", due=now + 3600)
+    store.add_todo("Call the inspector", due=now - 60)  # always "today" (now+1h fails after 11 PM)
     b = morning.compose(store, now=now)
     assert "Quiet night" not in b and "Nothing new from me overnight." in b and "Due today: Call the inspector" in b
 
