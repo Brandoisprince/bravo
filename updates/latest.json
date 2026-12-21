@@ -1,6 +1,6 @@
 {
-  "build": 155,
-  "installer": "BRAVO-install-155.py",
-  "sha256": "ee068043dd96af0860e0c6eb161e4561936378fd189c54cd7bc78e6f5c4a7b68",
-  "notes": "No polling while BRAVO's page is hidden; instant catch-up when back"
+  "build": 156,
+  "installer": "BRAVO-install-156.py",
+  "sha256": "244b6b12a3fd3eef62b4fd9fc3d60ad9597155673023233ce2fdf97af8b112e3",
+  "notes": "To-dos with due times: due bar on the phone, due today in the brief"
 }
