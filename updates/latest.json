@@ -1,6 +1,6 @@
 {
-  "build": 196,
-  "installer": "BRAVO-install-196.py",
-  "sha256": "228d0b0f7521c52ddc5665dd4272ef3d7c2c2e3e5b81e53be730100165e96371",
-  "notes": "Safety fix: engine check never says 'all clear' if the reader drops out part-way."
+  "build": 197,
+  "installer": "BRAVO-install-197.py",
+  "sha256": "c7f3e073e7efcfcdde36ad662d7e1553627f53a362fbe2e4781297a712940724",
+  "notes": "TV: when the Roku blocks control, BRAVO says exactly which TV setting to change."
 }
