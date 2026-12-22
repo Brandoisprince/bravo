@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 195
+- Audited every complete_todo caller: todochat done-path filters 'Get paid:' unless the query says paid; Jobs._finish_todo skips them; _payer rejects ':' in names. tests in test_todo_invoices.py.
+
 ## Build 194
 - /api/todo/do-all filters 'Get paid:' to-dos; /api/todo/do refuses them. loadTodos: inv rows → Paid button + border. Tests fail 3/3 on the old code, pass now. tests/test_todo_invoices.py.
 

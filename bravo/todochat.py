@@ -131,7 +131,7 @@ def _payer(t: str, low: str, rx: re.Pattern) -> tuple[str, float | None] | None:
     if re.search(r"\b(?:hours?|time|this|last|today|yesterday|week|month|me|myself|my wife|my husband)\b",
                  who.lower()) and not re.match(r"^my (?:customer|client)\b", who.lower()):
         return None  # "billed hours this week", "my wife paid the bill" → not an invoice to a customer
-    if not who or len(who.split()) > 5 or _NOT_A_PAYER.match(who.lower()) or \
+    if not who or ":" in who or len(who.split()) > 5 or _NOT_A_PAYER.match(who.lower()) or \
             who.lower() in ("the", "a", "an", "my", "our", "it", "them", "him", "her", "this", "that", "out"):
         return None
     amt = None
@@ -242,6 +242,8 @@ def run(cmd: dict, store: Any) -> str:
         return _owed(store)
     if cmd.get("done"):
         hits = find(store, cmd["done"])
+        if "paid" not in cmd["done"].lower():  # "done: bob smith" means the job, not "Bob Smith paid you"
+            hits = [h for h in hits if not h["text"].lower().startswith("get paid:")]
         if not hits and cmd.get("loose"):
             return ""  # not about the to-do list after all → the AI answers
         if not hits:

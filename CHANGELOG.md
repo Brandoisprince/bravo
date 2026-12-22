@@ -217,7 +217,13 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 194
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 195
+- Invoice reminders can now only be marked paid by you (💵 Paid, ticking it, or saying "Bob Smith paid"). Closed the last two ways they could be ticked off by accident:
+  - Saying "done: bob smith" (about the job) no longer ticks off "Get paid: Bob Smith" — say "done: get paid bob smith" if you mean that.
+  - A finished BRAVO job can never tick off an invoice reminder.
+- Fixed: "done: get paid" was misread as a payment from someone called "done: get".
+
+## Build 194
 - Fixed: "🤖 Do all" in the To-do tab would hand your invoice reminders ("Get paid: Bob Smith $4,500") to BRAVO's team too — and a finished job ticks its to-do off, so it would have silently marked the invoice PAID. Invoice reminders are now skipped by Do all, and "Do it" on one explains BRAVO can't collect it.
 - To-do tab: invoice reminders get a green edge and a "💵 Paid" button (asks first) instead of "🤖 Do it".
 

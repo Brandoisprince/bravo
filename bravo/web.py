@@ -733,7 +733,11 @@ class Jobs:
         if not tid or job.get("status") != "done":
             return
         try:
-            Store(self.settings.db_path).complete_todo(int(tid))
+            st = Store(self.settings.db_path)
+            td = st.todo(int(tid))
+            if td and td["text"].lower().startswith("get paid:"):
+                return  # only the owner marks an invoice paid — a finished job never does
+            st.complete_todo(int(tid))
         except Exception:  # noqa: BLE001  — ticking the box must never break the job
             pass
 
