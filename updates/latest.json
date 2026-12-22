@@ -1,6 +1,6 @@
 {
-  "build": 175,
-  "installer": "BRAVO-install-175.py",
-  "sha256": "23c8f05be4b0821451bc60aac02e55e1898ffdfe701440b30983c9748e3b4e6d",
-  "notes": "TV remote: rewind and fast-forward buttons."
+  "build": 176,
+  "installer": "BRAVO-install-176.py",
+  "sha256": "0f5270283e81be3131fa72599711ded30291a4e2da609a3cbf82d367c69612a7",
+  "notes": "TV remote: the answer shows right under the buttons, and a failed press pops up at the top."
 }
