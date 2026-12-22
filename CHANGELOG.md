@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 176
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 177
+- To-do tab on a small iPhone: the ⬜ tick and ⏰ buttons are now thumb-sized (44 px — they were 33, easy to tick the wrong job off), and "📺 Show / 🤖 Do it / 🗑️" sit on one line instead of three-line buttons that made each to-do half a screen tall.
+
+## Build 176
 - TV remote: the "Sending…" / answer line now sits right under the buttons (it was at the very bottom of the card, off-screen). If a press fails, it also pops up at the top of the screen so you see it wherever you've scrolled.
 
 ## Build 175

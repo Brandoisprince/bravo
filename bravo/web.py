@@ -2951,17 +2951,21 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
  if(!r.todos.length){L.appendChild(el("div","empty","Nothing to do yet. Add a task above."));return;}
  r.todos.forEach(t=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
   const row=el("div");row.style.cssText="display:flex;align-items:center;gap:8px";
-  const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px";chk.onclick=async()=>{await api("/api/todo/done",{id:t.id,done:!t.done});loadTodos();};
-  const txt=el("div",null,t.text);txt.style.cssText="flex:1"+(t.done?";opacity:.5;text-decoration:line-through":"");
-  const db=el("button","btn alt","⏰");db.style.cssText="padding:6px 10px";db.title="Set a due time";
+  const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";chk.onclick=async()=>{await api("/api/todo/done",{id:t.id,done:!t.done});loadTodos();};
+  const txt=el("div",null,t.text);txt.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere"+(t.done?";opacity:.5;text-decoration:line-through":"");
+  const db=el("button","btn alt","⏰");db.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";db.title="Set a due time";
   db.onclick=async()=>{const w=prompt("When is “"+t.text+"” due? e.g. tomorrow 3pm, in 2 hours, Friday — blank = no due time",t.due_label||"");if(w===null||(t.due_label&&w.trim()==t.due_label))return;  // unchanged: leave it
    const y=await api("/api/todo/due",{id:t.id,when:w});if(!y.ok)alert(y.message);loadTodos();refresh();};
   if(!t.done)row.append(chk,txt,db);else row.append(chk,txt);c.appendChild(row);
   if(t.due_label&&!t.done){const dl=el("div","meta",(t.due_now?"⏰ Due now — ":"⏰ Due ")+t.due_label);dl.style.cssText="margin-top:4px"+(t.due_now?";color:var(--acc);font-weight:700":"");c.appendChild(dl);}
   const act=el("div","row");act.style.marginTop="8px";
-  const push=el("button","btn alt","📺 Show on PC");push.onclick=async()=>{const x=await api("/api/todo/push",{id:t.id});$("saymsg").textContent=x.message;openTab("todo");};
-  const dob=el("button","btn alt","🤖 BRAVO do it");dob.onclick=async()=>{if(noBrain){openTab("brain");return;}const x=await api("/api/todo/do",{id:t.id});if(!x.job){$("saymsg").textContent=x.message||"";return;}pending=x.job;openTab("chat");refresh();};
+  // short labels on one line each: on a small iPhone "Show on PC" wrapped to three lines per button
+  const push=el("button","btn alt","📺 Show");push.title="Show it on the PC screen";push.onclick=async()=>{const x=await api("/api/todo/push",{id:t.id});$("saymsg").textContent=x.message;openTab("todo");};
+  const dob=el("button","btn alt","🤖 Do it");dob.title="Let BRAVO do this task";dob.onclick=async()=>{if(noBrain){openTab("brain");return;}const x=await api("/api/todo/do",{id:t.id});if(!x.job){$("saymsg").textContent=x.message||"";return;}pending=x.job;openTab("chat");refresh();};
   const del=el("button","btn alt","🗑️");del.onclick=async()=>{if(!confirm("Delete “"+t.text.slice(0,60)+"”?"))return;await api("/api/todo/delete",{id:t.id});loadTodos();};
+  act.style.flexWrap="nowrap";
+  [push,dob,del].forEach(b=>{b.style.whiteSpace="nowrap";b.style.minHeight="44px";b.style.minWidth="0";b.style.padding="10px 6px";});
+  del.style.flex="0 0 52px";del.style.minWidth="52px";del.style.padding="10px 0";  // a small bin, not a full row
   if(t.done)act.append(del);else act.append(push,dob,del);c.appendChild(act);L.appendChild(c);});}catch(e){}}
 async function fleetAdd(){$("fleetmsg").textContent="Checking that PC…";const r=await api("/api/fleet/add",{code:$("fleetcode").value});$("fleetmsg").textContent=r.message;if(r.message.startsWith("✓"))$("fleetcode").value="";fleetLoad();}
 async function fleetRemove(n){if(!confirm("Remove "+n.name+" from the fleet?"))return;await api("/api/fleet/remove",{url:n.url});fleetLoad();}

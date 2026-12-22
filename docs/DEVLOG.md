@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 177
+- loadTodos: min 44x44 on chk/db; text overflow-wrap; action row nowrap with short labels (title attrs keep the long meaning), bin fixed 52 px. Playwright iPhone SE (320 px): 0 overflow, 0 buttons under 34 px (was 6), no page errors.
+
 ## Build 176
 - smartLoad: msg appended into the pad right after REMOTE_ROWS (roku); smartDo toasts when r.ok===false. Playwright iPhone 12: message 102 px below ⏪ (was below Apps/Wiggle/Check), toast shown, no page errors.
 
