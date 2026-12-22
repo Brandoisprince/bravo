@@ -24,6 +24,50 @@ _DATE_Q = _re.compile(r"^(?:hey |ok |okay )?(?:bravo[, ]+)?(?:what(?:'?s| is) (?
                       r"(?: today)?|what(?:'?s| is) today'?s date)\??$")
 
 
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+           "november", "december"]
+_HOLIDAYS = {"christmas": (12, 25), "xmas": (12, 25), "christmas eve": (12, 24), "new year": (1, 1),
+             "new years": (1, 1), "new year's": (1, 1), "new year's day": (1, 1), "new years day": (1, 1),
+             "new year's eve": (12, 31), "new years eve": (12, 31), "halloween": (10, 31),
+             "valentine's day": (2, 14), "valentines day": (2, 14), "valentine's": (2, 14),
+             "the fourth of july": (7, 4), "fourth of july": (7, 4), "july 4th": (7, 4), "independence day": (7, 4)}
+_PRE = r"^(?:hey |ok |okay )?(?:bravo[, ]+)?"
+_UNTIL = _re.compile(_PRE + r"(?:how many days (?:until|till|til|to|left until|left till|left before|before)|"
+                     r"how long (?:until|till|til|before)|days (?:until|till|to)) (.+?)\??$")
+_YEAR_Q = _re.compile(_PRE + r"what(?:'?s| is) (?:the )?(year|month)(?: is it)?(?: now)?\??$|" + _PRE +
+                      r"what (year|month) is it\??$")
+_TOMORROW_Q = _re.compile(_PRE + r"(?:what(?:'?s| is) (?:the date tomorrow|tomorrow'?s date|tomorrow)|"
+                          r"what day is tomorrow|what(?:'?s| is) the date for tomorrow)\??$")
+_BARE = _re.compile(r"^(time|date|the time|the date|today)\??$")
+
+
+def _target_day(name: str, lt: time.struct_time) -> tuple[str, float] | None:
+    """('Christmas', midnight that day) for the next occurrence of a holiday or 'March 15th'."""
+    n = name.strip().lower().replace("’", "'")
+    n = _re.sub(r"^(?:the )?(?:next )?", "", n)
+    md = _HOLIDAYS.get(n)
+    label = " ".join(w[:1].upper() + w[1:] for w in n.split()) if md else ""  # "New Year's", not "New Year'S"
+    if not md:
+        m = _re.fullmatch(r"(" + "|".join(_MONTHS) + r") (\d{1,2})(?:st|nd|rd|th)?", n) or \
+            _re.fullmatch(r"(\d{1,2})(?:st|nd|rd|th)? of (" + "|".join(_MONTHS) + r")", n)
+        if not m:
+            return None
+        mon, day = (m.group(1), m.group(2)) if not m.group(1).isdigit() else (m.group(2), m.group(1))
+        md = (_MONTHS.index(mon) + 1, int(day))
+        label = f"{mon.title()} {int(day)}"
+    today = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+    for year in (lt.tm_year, lt.tm_year + 1):
+        try:
+            t = time.mktime((year, md[0], md[1], 0, 0, 0, 0, 0, -1))
+        except (OverflowError, ValueError):
+            return None
+        if time.localtime(t).tm_mon != md[0]:
+            return None  # "February 30"
+        if t >= today:
+            return label, t
+    return None
+
+
 def answer(text: str, now: float | None = None) -> str:
     """'' unless the WHOLE message just asks the time or date — then the PC clock answers it."""
     from .morning import spoken_date
@@ -33,8 +77,30 @@ def answer(text: str, now: float | None = None) -> str:
     clock_s = f"{hour}:{lt.tm_min:02d} {'AM' if lt.tm_hour < 12 else 'PM'}"
     if _TIME_Q.match(t):
         return f"🕒 It's {clock_s} — {spoken_date(lt)}."
-    if _DATE_Q.match(t):
+    if _DATE_Q.match(t) or (_BARE.match(t) and "time" not in t):
         return f"📅 Today is {spoken_date(lt)}, {lt.tm_year}. (It's {clock_s}.)"
+    if _BARE.match(t):
+        return f"🕒 It's {clock_s} — {spoken_date(lt)}."
+    m = _YEAR_Q.match(t)
+    if m:
+        what = m.group(1) or m.group(2)
+        return f"📅 It's {time.strftime('%B', lt)} {lt.tm_year}." if what == "month" else f"📅 It's {lt.tm_year}."
+    if _TOMORROW_Q.match(t):
+        tm = time.localtime(time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday + 1, 12, 0, 0, 0, 0, -1)))
+        return f"📅 Tomorrow is {spoken_date(tm)}, {tm.tm_year}."
+    m = _UNTIL.match(t)
+    if m:
+        hit = _target_day(m.group(1), lt)
+        if hit:
+            label, day = hit
+            today = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+            n = round((day - today) / 86400)
+            when = spoken_date(time.localtime(day + 12 * 3600))
+            if n == 0:
+                return f"📅 {label} is today — {when}!"
+            if n == 1:
+                return f"📅 {label} is tomorrow ({when})."
+            return f"📅 {n} days until {label} ({when})."
     return ""
 
 
@@ -42,11 +108,13 @@ _HELP = _re.compile(r"^(?:help|commands|what can i say(?: without a brain)?|what
 
 HELP_TEXT = (
     "Things you can type that work right away — no AI needed:\n"
-    "• “what time is it?” / “what's the date?”\n"
-    "• “remind me to call the supplier” · “what's on my to-do list?” · “done: call the supplier”\n"
+    "• “what time is it?” · “what's the date?” · “how many days until Christmas?”\n"
+    "• “remind me to call the supplier tomorrow at 3” · “what's due today?” · “what's on my to-do list?” · "
+    "“done: call the supplier”\n"
     "• “new lead: Ace Plumbing — no website” · “who do I need to follow up with?” · “Ace Plumbing replied”\n"
-    "• “turn off the TV” · “TV volume up 3” · “open YouTube on the TV” · “is the TV on?”\n"
-    "• “is my truck locked?” · “where did I park my truck?” (once your car is added)\n"
+    "• “Ace Plumbing is worth $4,500” · “sent the quote to Ace Plumbing” · “Ace Plumbing signed the contract”\n"
+    "• “turn off the TV” · “TV volume up 3” · “open YouTube on the TV” · “rewind the TV” · “is the TV on?”\n"
+    "• “is my truck locked?” · “is the truck running hot?” · “any codes on the truck?” (once your car is added)\n"
     "Anything else goes to BRAVO's brain — set one up in the orange bar if you haven't.")
 
 

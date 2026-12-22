@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 180
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 181
+- Chat answers more date questions straight from the PC clock, even with no brain set up: "how many days until Christmas?" (3, as of today), "how long until New Year's?", "days until March 15th", "what's the date tomorrow?", "what year / month is it?", and just "time?" or "date".
+- "What can I say without a brain?" now lists the newer commands (reminders with times, "what's due today?", job values, rewind, "is the truck running hot?").
+
+## Build 180
 - PC tab on a phone: the "Close" buttons next to running programs are thumb-sized and spaced out (they were 29 px, stacked tight in a list that re-sorts itself — easy to hit the wrong one). Each still asks "Close X? Unsaved work will be lost." first. Home Assistant device buttons are thumb-sized too.
 - Checked every other tab on a small iPhone (Brief, Mind, Brain, Approvals, Work): nothing off the edge, no tiny buttons, no page errors.
 

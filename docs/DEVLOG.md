@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 181
+- clock: _BARE, _YEAR_Q, _TOMORROW_Q, _UNTIL + _target_day (holidays map + 'Month D' / 'Dth of Month'; next occurrence; invalid dates → ''). HELP_TEXT refreshed. tests/test_clock_more.py.
+
 ## Build 180
 - pcprocs rows: gap 10, name wraps, Close min 44x64. HA service buttons min-height 44. Playwright iPhone SE sweep of brief/mind/pc/brain/approvals/work: 0 overflow, 0 small buttons, 0 page errors.
 
