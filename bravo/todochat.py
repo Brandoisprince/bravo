@@ -21,6 +21,9 @@ _ADD_TIMED = [
     re.compile(r"^(?:please )?(?:don'?t|do not) forget to (.+)$"),
     re.compile(r"^i (?:need|have|gotta|got|must) (?:to )?remember to (.+)$"),
     re.compile(r"^(?:please )?remind me (?:about|of) (.+)$"),  # "remind me of the price you said" → the AI
+    # "follow up with Bob Smith next week" — only with a time; "call Bob" alone is not a to-do
+    re.compile(r"^(?:i (?:need|have|gotta|got|should) (?:to )?)?((?:follow up|check in|check back|circle back|"
+               r"call back|call|text|email|get back to|go see|meet|stop by) .+)$"),
 ]
 _DUE_SHOW = re.compile(r"^(?:what(?:'?s| is)|anything|is anything|whats) due(?: today| now| soon)?\??$"
                        r"|^what(?:'?s| is) (?:due|coming up) (?:today|on my (?:to-?do|todo|to do)(?: list)?)\??$")

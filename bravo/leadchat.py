@@ -46,6 +46,10 @@ _MOVE = [
                 r"(?:quote|estimate|bid|proposal|price|pricing)$"), "contacted"),
     (re.compile(r"^(.+?) signed (?:the |our |my )?(?:contract|deal|paperwork|estimate|quote|proposal)$"), "won"),
     (re.compile(r"^lost (?:the )?(.+?)(?: job| deal| contract| bid)?$"), "lost"),
+    # "I closed the deal with Ace Plumbing", "we signed the contract with Bob", "landed the job for Ace"
+    (re.compile(r"^(?:i |we |just )?(?:closed|signed|sealed|won|landed|got|booked) (?:the |a )?"
+                r"(?:deal|contract|job|work|sale) (?:with|for|from) (.+)$"), "won"),
+    (re.compile(r"^(?:i |we )?lost (?:the )?(?:deal|contract|job|bid) (?:with|for|to|from) (.+)$"), "lost"),
 ]
 
 

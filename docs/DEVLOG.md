@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 188
+- todochat._ADD_TIMED: follow up/check in/call/text/email/meet… + when.due_from gate. leadchat._MOVE: '<verb> the deal/contract/job with|for X' → won; 'lost the bid to X' → lost. Routing probe re-run: only intended changes. tests/test_chat_followups.py.
+
 ## Build 187
 - commands: _PLACE + _elsewhere (place not in any TV name → None), _pick_device uses the place to choose among TVs, future-time questions → None. Found by a 56-sentence routing probe of everyday speech (other 52 routed correctly). tests/test_tv_rooms.py.
 

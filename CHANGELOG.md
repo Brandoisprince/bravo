@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 187
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 188
+- Chat: "follow up with Bob Smith next week", "I need to call the supplier tomorrow at 9", "meet the client at 3pm" now go straight on your to-do list with the due time (only when you give a time — plain "call Bob" still goes to the AI).
+- Chat: "I closed the deal with Ace Plumbing", "we signed the contract with Bob Smith", "landed the job for Ace" mark the lead WON; "lost the bid to Ace" marks it lost.
+
+## Build 187
 - Fixed: "the TV is too loud in the break room" turned down your living-room TV. Now if you name a place none of your TVs is in (break room, the office, the shop, mom's house…), BRAVO presses nothing and the AI answers instead.
 - With more than one TV, the room picks it: "mute the TV in the kitchen" → Kitchen TV (it used to ask which).
 - Fixed: "what's on TV tonight?" answered with your TV's on/off status. Questions about tonight / tomorrow / this weekend now go to the AI.
