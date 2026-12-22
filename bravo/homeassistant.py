@@ -106,6 +106,15 @@ def _default_http(method: str, url: str, token: str, body: dict | None) -> tuple
         return e.code, None
 
 
+def _never_sent(e: Exception) -> bool:
+    """True only when the request certainly never reached Home Assistant (refused / no route / bad name)."""
+    import socket as _socket
+    import urllib.error as _ue
+    inner = getattr(e, "reason", e) if isinstance(e, _ue.URLError) else e
+    return isinstance(inner, (ConnectionRefusedError, _socket.gaierror)) or \
+        (isinstance(inner, OSError) and getattr(inner, "errno", None) in (101, 113, 111, 61, 65, 10061, 10065))
+
+
 class HA:
     def __init__(self, url: str, token: str, _http: Http | None = None,
                  _sleep: Callable[[float], None] = time.sleep):
@@ -140,8 +149,29 @@ class HA:
         domain = entity_id.split(".", 1)[0]
         if service in _MOVING:
             tries = max(tries, SLOW_TRIES)
-        before = self.state(entity_id)
-        status, _ = self._call("POST", f"/api/services/{domain}/{service}", {"entity_id": entity_id})
+        before = self.state(entity_id)  # unreachable here → raises: nothing sent, nothing claimed
+        try:
+            status, _ = self._call("POST", f"/api/services/{domain}/{service}", {"entity_id": entity_id})
+        except Exception as e:  # noqa: BLE001
+            if _never_sent(e):
+                return {"ok": False, "verified": False,
+                        "message": f"Couldn't reach Home Assistant ({type(e).__name__}) — nothing was sent."}
+            # timed out / dropped AFTER sending: Home Assistant may well have done it (a garage door is
+            # slow). Saying "couldn't reach" would invite a second tap — which reverses a garage door.
+            status = 200
+            unsure = True
+        else:
+            unsure = False
+        if unsure:
+            self.sleep(2.0)
+            try:
+                now = self.state(entity_id)
+            except Exception:  # noqa: BLE001
+                now = ""
+            return {"ok": False, "verified": False, "state": now, "sent": True,
+                    "message": "⚠ Home Assistant was slow to answer, so the command MAY have gone through"
+                               + (f" — it now reads '{now}'." if now else ".")
+                               + " Look at the device before tapping again."}
         if status not in (200, 201):
             return {"ok": False, "verified": False, "message": f"Home Assistant refused ({status})."}
         if service == "toggle" and before in ("", "unknown", "unavailable"):

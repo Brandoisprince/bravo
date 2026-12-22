@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 198
+- homeassistant.HA.run: POST exceptions → _never_sent (refused/no route/DNS) vs unsure (timeout/reset) → read back, sent:True, unverified. Pre-read failure still raises (existing test caught my first draft sending anyway). tests/test_ha_slow_send.py. Note: test_temp_count_bg failed once under full-suite load, passed 3/3 alone — watch it.
+
 ## Build 197
 - smarthome.ROKU_LOCKED + roku_problem(err); control() 403 branch; commands.run status/launch + /api/smart/check + /api/smart/apps use it. Dropout probe on Roku paths: all honest already. tests/test_roku_locked.py.
 

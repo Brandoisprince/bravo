@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 197
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 198
+- Fixed (safety): if Home Assistant was slow to answer AFTER BRAVO sent a command (garage doors are slow), BRAVO said "Couldn't reach Home Assistant" — inviting a second tap, which can reverse a garage door. Now it reads the device back and says: "⚠ … the command MAY have gone through — it now reads 'opening'. Look at the device before tapping again." Only a refused connection says "nothing was sent". If Home Assistant can't be reached at all beforehand, nothing is sent.
+
+## Build 197
 - TV: when a Roku refuses commands because its own "Control by mobile apps" setting is off (it answers 403), BRAVO now tells you exactly where to fix it — Settings → System → Advanced system settings → Control by mobile apps → Network access → Default — instead of "answered 403" or "isn't answering". Works in chat, the PC tab's Check button and the app list.
 - Probed every TV failure (timeout, dropped connection, error, partial repeat): none claims success; a repeat that fails part-way says how many presses got through.
 
