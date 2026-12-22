@@ -1,6 +1,6 @@
 {
-  "build": 179,
-  "installer": "BRAVO-install-179.py",
-  "sha256": "61366394032706288e95083fc6cc090485496e0cff3a8fb309c68e532b1e0e5e",
-  "notes": "Chat on a phone: the message box gets its own full-width row instead of being squeezed by the buttons."
+  "build": 180,
+  "installer": "BRAVO-install-180.py",
+  "sha256": "42df4a9f1d4fad89fd1bbaae0fccabf349487f9b058c33b46b55ac7e0d0a63c9",
+  "notes": "PC tab: thumb-sized Close buttons next to programs (still ask first); Home Assistant buttons thumb-sized."
 }
