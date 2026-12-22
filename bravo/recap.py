@@ -40,6 +40,15 @@ def summarize(leads: list[dict], now: float) -> dict:
     lost_this_week = [d for d in leads if d.get("status") == "lost" and recent(d, "updated")]
     won_total = [d for d in leads if d.get("status") == "won"]
     won_this_week = [d for d in won_total if recent(d, "updated")]
+    lt = time.localtime(now)
+    year_start = time.mktime((lt.tm_year, 1, 1, 0, 0, 0, 0, 0, -1))
+
+    def this_year(d: dict) -> bool:
+        try:
+            return float(d.get("updated") or 0) >= year_start
+        except (TypeError, ValueError):
+            return False
+    won_this_year = [d for d in won_total if this_year(d)]
 
     def worth(rows: list[dict]) -> float:
         total = 0.0
@@ -51,9 +60,14 @@ def summarize(leads: list[dict], now: float) -> dict:
         return total
 
     won_week_usd, won_all_usd, open_usd = worth(won_this_week), worth(won_total), worth(open_leads)
+    won_year_usd = worth(won_this_year)
     lines: list[str] = []
     if won_week_usd:
         lines.append(f"💵 ${won_week_usd:,.0f} in jobs won this week.")
+    if won_this_year and (won_year_usd > won_week_usd or len(won_this_year) > len(won_this_week)):
+        # the running total for the year — worth seeing every week, and the number that matters in December
+        money = f"${won_year_usd:,.0f} in " if won_year_usd else ""
+        lines.append(f"📅 {money}{_plural(len(won_this_year), 'job')} won so far in {lt.tm_year}.")
     if open_usd:
         lines.append(f"💼 ${open_usd:,.0f} still in play (open leads with a price).")
     if won_this_week:
@@ -90,6 +104,7 @@ def summarize(leads: list[dict], now: float) -> dict:
         "open": len(open_leads),
         "won_total": len(won_total),
         "won_week_usd": won_week_usd, "won_all_usd": won_all_usd, "open_usd": open_usd,
+        "won_year": len(won_this_year), "won_year_usd": won_year_usd,
     }
 
 

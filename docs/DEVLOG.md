@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 185
+- recap.summarize: won_this_year by updated >= Jan 1 local; line shown when it adds info beyond the week; won_year/won_year_usd in the result. tests/test_recap_year.py.
+
 ## Build 184
 - morning.spoken: ranked lines (<9) that overflow are cut to whole clauses via _shorten; if still too long, the question tail is dropped before the line. Test fails on the old code (verified), passes now.
 

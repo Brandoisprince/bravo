@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 184
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 185
+- Money → weekly recap now shows your running total for the year: "📅 $16,500 in 2 jobs won so far in 2026." It counts by the day each job was won (re-marking a win or changing its price doesn't move it), resets on January 1st, and stays hidden when it would just repeat this week's number.
+
+## Build 184
 - Fixed: the read-aloud morning brief could leave out your most important line — "Ace Plumbing ($4,500) replied — follow up" — when the holiday countdown, a due to-do and today's question made it too long, while it still read filler like "Turn on free thinking…". Now money, due to-dos and security alerts are always read (shortened to fit if needed), and today's question gives way first.
 
 ## Build 183
