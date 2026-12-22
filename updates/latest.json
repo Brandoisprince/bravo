@@ -1,6 +1,6 @@
 {
-  "build": 177,
-  "installer": "BRAVO-install-177.py",
-  "sha256": "bd50115342670cecac2b3ed3f10f05dd15e69b1266d2fe94b3a0020b38addfb0",
-  "notes": "To-do tab: thumb-sized tick buttons, and the action buttons fit on one line on a small iPhone."
+  "build": 178,
+  "installer": "BRAVO-install-178.py",
+  "sha256": "351f806eaca14322f308d5197ac4207b2b84c21c7e8a517730f6cb4fa39f4f6b",
+  "notes": "Leads list: thumb-sized button, and lead buttons fit on one line on a small iPhone."
 }
