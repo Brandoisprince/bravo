@@ -1,6 +1,6 @@
 {
-  "build": 178,
-  "installer": "BRAVO-install-178.py",
-  "sha256": "351f806eaca14322f308d5197ac4207b2b84c21c7e8a517730f6cb4fa39f4f6b",
-  "notes": "Leads list: thumb-sized button, and lead buttons fit on one line on a small iPhone."
+  "build": 179,
+  "installer": "BRAVO-install-179.py",
+  "sha256": "61366394032706288e95083fc6cc090485496e0cff3a8fb309c68e532b1e0e5e",
+  "notes": "Chat on a phone: the message box gets its own full-width row instead of being squeezed by the buttons."
 }
