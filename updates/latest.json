@@ -1,6 +1,6 @@
 {
-  "build": 193,
-  "installer": "BRAVO-install-193.py",
-  "sha256": "90d28eed42185a74484c576e7c9adefc9e92d13f0b0c0b6c960bbafabc9bb901",
-  "notes": "Fixed chat misfires: 'billed hours this week', 'my wife paid the bill', 'email me the estimate tomorrow'."
+  "build": 194,
+  "installer": "BRAVO-install-194.py",
+  "sha256": "ae3f316ed5fc6a65adeee4a49ab8bea9009c857003752f71a4264c07ede28152",
+  "notes": "Fixed: 'Do all' could mark invoice reminders paid; invoice rows get a Paid button."
 }
