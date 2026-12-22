@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 177
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 178
+- Money → Leads on a small iPhone: the "＋ $" job-value button is thumb-sized (was 28 px tall), and "Write pitch / → won / ✗ lost / ↩ contacted" each fit on one line instead of stacking into tall 2–3 line blocks.
+
+## Build 177
 - To-do tab on a small iPhone: the ⬜ tick and ⏰ buttons are now thumb-sized (44 px — they were 33, easy to tick the wrong job off), and "📺 Show / 🤖 Do it / 🗑️" sit on one line instead of three-line buttons that made each to-do half a screen tall.
 
 ## Build 176

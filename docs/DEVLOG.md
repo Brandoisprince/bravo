@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 178
+- loadLeads: vb min 44x44; row buttons nowrap, min-height 44, flex 1 1 auto; bin fixed 52 px. Playwright iPhone SE: 0 overflow, 0 small buttons (was 3), no page errors.
+
 ## Build 177
 - loadTodos: min 44x44 on chk/db; text overflow-wrap; action row nowrap with short labels (title attrs keep the long meaning), bin fixed 52 px. Playwright iPhone SE (320 px): 0 overflow, 0 buttons under 34 px (was 6), no page errors.
 

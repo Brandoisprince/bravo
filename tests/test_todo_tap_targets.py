@@ -12,3 +12,9 @@ def test_action_row_is_short_and_one_line():
     js = web.PAGE
     assert '"📺 Show"' in js and '"🤖 Do it"' in js and "📺 Show on PC" not in js
     assert 'act.style.flexWrap="nowrap"' in js and 'b.style.minHeight="44px"' in js
+
+
+def test_build_178_lead_buttons_are_one_line_and_44px():
+    js = web.PAGE
+    assert 'vb.style.cssText="padding:4px 10px;font-size:13px;flex:0 0 auto;min-height:44px;min-width:44px"' in js
+    assert '[...row.children].forEach(b=>{b.style.whiteSpace="nowrap";b.style.minHeight="44px"' in js

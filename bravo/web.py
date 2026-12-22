@@ -2914,7 +2914,7 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
   const tag=el("span",null,d.status.toUpperCase());tag.style.cssText="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:"+(d.status=="won"?"var(--ok)":d.status=="lost"?"var(--line)":d.status=="replied"?"var(--acc)":"rgba(255,255,255,.08)")+";color:"+(d.status=="won"?"#04210f":"#fff");
   const nm=el("div",null,d.name);nm.style.cssText="flex:1;font-weight:600"+(done?";opacity:.55":"");
   const val=+d.value||0;const vb=el("button","btn alt",val?"$"+Math.round(val).toLocaleString():"＋ $");
-  vb.style.cssText="padding:4px 10px;font-size:13px;flex:0 0 auto"+(val?";font-weight:700":";opacity:.7");vb.title="What's this job worth?";
+  vb.style.cssText="padding:4px 10px;font-size:13px;flex:0 0 auto;min-height:44px;min-width:44px"+(val?";font-weight:700":";opacity:.7");vb.title="What's this job worth?";
   vb.onclick=async()=>{const x=prompt("What's the "+d.name+" job worth? (e.g. 4500 or 4.5k — blank to clear)",val?String(Math.round(val)):"");if(x===null)return;
    const y=await api("/api/lead/value",{id:d.id,value:x}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));if(!y.ok)alert(y.message||"Couldn't save that.");loadLeads();};
   head.append(nm,vb,tag);c.appendChild(head);
@@ -2931,6 +2931,9 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
   const pv=LEAD_PREV[d.status];
   if(pv){const back=el("button","btn alt","↩ "+pv);back.title="Move back to "+pv;back.onclick=async()=>{await api("/api/lead/status",{id:d.id,status:pv});loadLeads();};row.appendChild(back);}
   const del=el("button","btn alt","🗑️");del.onclick=async()=>{if(!confirm("Delete the lead “"+d.name+"”? This can't be undone."))return;await api("/api/lead/delete",{id:d.id});loadLeads();};row.appendChild(del);
+  // one line per button, thumb-sized; on a small iPhone "→ contacted" used to stack into 3-line blocks
+  [...row.children].forEach(b=>{b.style.whiteSpace="nowrap";b.style.minHeight="44px";b.style.padding="10px 10px";b.style.flex="1 1 auto";});
+  del.style.flex="0 0 52px";del.style.padding="10px 0";
   c.appendChild(row);L.appendChild(c);});}catch(e){}}
 async function loadDocs(){try{const r=await api("/api/documents");const L=$("doclist");L.textContent="";
  if(!r.documents.length){L.appendChild(el("div","empty","No saved documents yet. Make an estimate or invoice above."));return;}
