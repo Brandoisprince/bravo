@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 191
+- GET /api/owed, POST /api/owed/add (reuses todochat._invoice; must live outside the /api/todo prefix block — caught by the route test: 404). loadOwed/addOwed in PAGE; Paid → /api/todo/done with confirm. Playwright iPhone SE: 0 overflow, 0 small buttons. tests/test_owed_card.py.
+
 ## Build 190
 - todochat: _OWED, open_invoices, owed_line, _owed. morning: 'Unpaid:' line from open_invoices (no 7-day window), removed from Due today, ranked 2 for speech, counts against the quiet line. tests/test_who_owes_me.py.
 

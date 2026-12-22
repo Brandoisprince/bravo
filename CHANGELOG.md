@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 190
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 191
+- Money tab: new "💵 Owed to you" card. Add an invoice with who + amount (same as telling chat "sent the invoice to…"), see every open one with the total and how many days late, and tap "💵 Paid" (asks first) to tick it off.
+
+## Build 190
 - Ask chat "who owes me money?" (or "what am I owed", "unpaid invoices", "who hasn't paid me yet") — lists every open invoice with the total and how many days each is late.
 - Fixed: a late invoice dropped out of the morning brief once it was more than a week overdue. Late invoices now get their own "Unpaid:" line — however late — read aloud near the top, and aren't listed twice.
 

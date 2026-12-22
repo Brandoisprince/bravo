@@ -1134,6 +1134,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/documents":
                 from . import docs
                 return self._json({"documents": docs.list_documents(settings)})
+            if path == "/api/owed":  # open invoices ("Get paid: …" to-dos), oldest due first
+                from .todochat import open_invoices
+                now_ = time.time()
+                inv = sorted(open_invoices(store), key=lambda x: x["due"] or 0)
+                return self._json({"invoices": [
+                    {"id": x["id"], "who": x["who"], "amount": x["amount"],
+                     "late_days": max(0, int((now_ - (x["due"] or now_)) // 86400))} for x in inv],
+                    "total": sum(x["amount"] for x in inv)})
             if path == "/api/leads":
                 from .store import LEAD_STATUSES
                 return self._json({"leads": store.leads(), "statuses": list(LEAD_STATUSES),
@@ -1399,6 +1407,18 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 set_env_value(settings.env_path or Path(".env").resolve(), "BRAVO_LOCAL_MODEL",
                               local.cloud_model() if which == "cloud" else "")
                 return self._json({"message": jobs.setup_local()})
+            if path == "/api/owed/add":  # the same as saying "sent the invoice to X for $N" in chat
+                from . import todochat
+                from .leadchat import _dollars
+                who = str(data.get("who") or "").strip()[:80]
+                if not who:
+                    return self._json({"ok": False, "message": "Who did you send the invoice to?"})
+                raw = str(data.get("amount") or "").strip().lower().replace("$", "").replace(",", "")
+                mm = re.fullmatch(r"(\d+(?:\.\d{1,2})?)\s*(k)?", raw)
+                amt = _dollars(mm.group(1), mm.group(2)) if mm else None
+                if raw and amt is None:
+                    return self._json({"ok": False, "message": "Amount should be a number, like 4500 or 4.5k."})
+                return self._json({"ok": True, "message": todochat.run({"invoice": who, "amount": amt}, store)})
             if path.startswith("/api/todo"):
                 from . import pc
                 if path not in ("/api/todo/add", "/api/todo/do-all"):
@@ -2442,6 +2462,10 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <textarea id="bizbox" placeholder="e.g. Acme Builders · Your Name · (555) 123-4567 · license #ABC123 · rate $55/hr · service area: East Valley" style="width:100%;min-height:70px;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"></textarea>
 <button class="btn" onclick="saveBiz()" style="width:100%;padding:12px;margin-top:8px">Save my business info</button>
 <div id="bizmsg" class="meta" style="margin-top:6px"></div></div>
+<div class="card"><b>💵 Owed to you</b>
+<p class="meta">Sent an invoice? Add it here (or tell chat “sent the invoice to Ace Plumbing for $4,500”). If it's not paid in 14 days, it shows up in your morning brief.</p>
+<div style="display:flex;gap:6px"><input id="owedwho" placeholder="Who (customer)" style="flex:1;min-width:0"><input id="owedamt" placeholder="$ amount" inputmode="decimal" style="width:96px;min-width:0"><button class="btn" onclick="addOwed()" style="padding:10px 14px;min-height:44px">Add</button></div>
+<div id="owedlist" style="margin-top:12px"></div></div>
 <div class="card"><b>📇 Leads &amp; pipeline</b>
 <p class="meta">Know a homeowner, property manager or business that could use your work? Add them. BRAVO writes the pitch and tracks who you've contacted and who replied.</p>
 <input id="leadname" placeholder="Business name" style="width:100%;margin-bottom:6px">
@@ -2474,7 +2498,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();haLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="car")carLoad();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadLeads();loadRecap();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();haLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="car")carLoad();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadOwed();loadLeads();loadRecap();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 
 const CARLBL={battery_level:["🔋 Battery","%"],estimated_range:["🛣️ Range","mi"],charging_state:["⚡ Charging",""],fuel_level:["⛽ Fuel","%"],lock_state:["🔒 Locks",""],door_states:["🚪 Doors",""],climate_state:["❄️ Climate",""],cabin_temp_c:["🌡️ Inside","°F"],odometer_km:["📏 Odometer","mi"],tire_pressure_kpa:["🛞 Tires","psi"],maintenance_alerts:["🔧 Service alerts",""],location:["📍 Location",""]};
 const CARCMD={lock:"🔒 Lock",unlock:"🔓 Unlock",climate_on:"❄️ Climate on",climate_off:"Climate off",charge_start:"⚡ Start charge",charge_stop:"Stop charge"};
@@ -2904,6 +2928,21 @@ async function loadRecap(){const O=$("recapout");O.textContent="Adding it up…"
 let leadBusy=false;
 async function addLead(){const n=$("leadname").value.trim();if(!n||leadBusy)return;leadBusy=true;try{const r=await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";if(r.already)alert("“"+n+"” is already in your leads.");loadLeads();}finally{leadBusy=false;}}
 function leadAge(d){const days=Math.floor((Date.now()/1000-(d.updated||0))/86400);return days;}
+async function loadOwed(){try{const r=await api("/api/owed");const L=$("owedlist");L.textContent="";
+ if(!r.invoices.length){L.appendChild(el("div","empty","Nobody owes you right now."));return;}
+ const late=r.invoices.filter(x=>x.late_days>0).length;
+ const sum=el("div","meta",r.invoices.length+" open"+(r.total?" · $"+Math.round(r.total).toLocaleString()+" owed":"")+(late?" · "+late+" late":""));
+ sum.style.cssText="font-weight:600;margin-bottom:6px"+(late?";color:var(--acc)":"");L.appendChild(sum);
+ r.invoices.forEach(x=>{const row=el("div");row.style.cssText="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)";
+  const t=el("div",null,x.who+(x.amount?" · $"+Math.round(x.amount).toLocaleString():""));t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600";
+  const w=el("div","meta",x.late_days>0?x.late_days+" day"+(x.late_days>1?"s":"")+" late":"not due yet");if(x.late_days>0)w.style.color="var(--acc)";
+  const box=el("div");box.style.cssText="flex:1;min-width:0";box.append(t,w);
+  const pd=el("button","btn","💵 Paid");pd.style.cssText="flex:0 0 auto;min-height:44px;padding:10px 14px;white-space:nowrap";pd.title="Mark this invoice paid";
+  pd.onclick=async()=>{if(!confirm(x.who+" paid"+(x.amount?" $"+Math.round(x.amount).toLocaleString():"")+"?"))return;pd.disabled=true;await api("/api/todo/done",{id:x.id,done:true});loadOwed();};
+  row.append(box,pd);L.appendChild(row);});}catch(e){}}
+async function addOwed(){const who=$("owedwho").value.trim();if(!who){$("owedwho").focus();return;}
+ const r=await api("/api/owed/add",{who:who,amount:$("owedamt").value}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));
+ if(!r.ok){alert(r.message||"Couldn't add that.");return;}$("owedwho").value="";$("owedamt").value="";toast(r.message,6000);loadOwed();loadLeads();}
 async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadlist");L.textContent="";
  if(!r.leads.length){L.appendChild(el("div","empty","No leads yet. Add a business above."));return;}
  const cc=r.counts||{};const parts=[];
