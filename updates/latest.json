@@ -1,6 +1,6 @@
 {
-  "build": 182,
-  "installer": "BRAVO-install-182.py",
-  "sha256": "bcb644bf5c3b29c81b1c15e05a89985f9965be204c938d7c4cd81a3519ab02e7",
-  "notes": "'What can you do?' shows the no-brain command list; every help example now tested end to end."
+  "build": 183,
+  "installer": "BRAVO-install-183.py",
+  "sha256": "1518984cb086d89ea0fe33b1a5469cd4911e374b42a09110b17efafded8790fb",
+  "notes": "Morning brief: holiday countdown, and a nudge to reach waiting leads before the holiday."
 }
