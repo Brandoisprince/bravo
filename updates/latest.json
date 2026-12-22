@@ -1,6 +1,6 @@
 {
-  "build": 189,
-  "installer": "BRAVO-install-189.py",
-  "sha256": "198b817021d924e60a21689966b19b6c6311415b2141892a1a43d1e638d25f09",
-  "notes": "Invoice tracking: 'sent the invoice to Bob for ,500' \u2192 get-paid reminder in 14 days; 'Bob paid' ticks it off."
+  "build": 190,
+  "installer": "BRAVO-install-190.py",
+  "sha256": "26881fe0d5d75f07533c94a1fddcb75b00e352ede22dd17e5678134bf4378441",
+  "notes": "'Who owes me money?' lists open invoices; late invoices stay in the brief however late."
 }
