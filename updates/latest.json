@@ -1,6 +1,6 @@
 {
-  "build": 186,
-  "installer": "BRAVO-install-186.py",
-  "sha256": "f1632b7c9ce77e4dfa8331ee4213bbb3e66d26a740af484048157ebba71d57f9",
-  "notes": "Chat: 'how much did I make this year/month?' totals your won jobs from Leads."
+  "build": 187,
+  "installer": "BRAVO-install-187.py",
+  "sha256": "c9480c9de1b91670ac51dd549db27a2485ba6ec142366dded128a5b7b13a6e71",
+  "notes": "TV chat: a TV in another room/place is never touched; room picks the TV; 'what's on TV tonight' goes to the AI."
 }
