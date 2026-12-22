@@ -58,6 +58,21 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+_PLACE = re.compile(r"\b(?:in|at) (?:the |my |our )?((?:break|waiting|living|family|dining|game|guest|"
+                    r"conference|meeting|bed|class|show|front|back|spare|club|media|tv) ?room|kitchen|bedroom|"
+                    r"office|shop|garage|basement|den|lobby|bar|gym|work|site|job ?site|hotel|store|warehouse|"
+                    r"trailer|cabin|lake house|mom'?s|dad'?s|\w+'s(?: house| place)?)\b")
+
+
+def _elsewhere(t: str, tvs: list[dict]) -> bool:
+    """'the TV is too loud in the break room' — a place none of the owner's TVs is named for: not ours."""
+    m = _PLACE.search(t)
+    if not m:
+        return False
+    place = m.group(1).replace(" ", "")
+    return not any(place in _clean(d.get("name", "")).replace(" ", "") for d in tvs)
+
+
 def _pick_device(t: str, tvs: list[dict]) -> tuple[dict | None, bool]:
     """(device, mentioned): the TV the message refers to. A device's own name wins."""
     for d in sorted(tvs, key=lambda d: -len(d.get("name", ""))):
@@ -67,6 +82,12 @@ def _pick_device(t: str, tvs: list[dict]) -> tuple[dict | None, bool]:
     mentioned = any(re.search(rf"\b{w}\b", t) for w in _GENERIC)
     if not mentioned:
         return None, False
+    m = _PLACE.search(t)  # "the TV in the kitchen" → the one named Kitchen TV
+    if m:
+        place = m.group(1).replace(" ", "")
+        hits = [d for d in tvs if place in _clean(d.get("name", "")).replace(" ", "")]
+        if len(hits) == 1:
+            return hits[0], True
     return (tvs[0] if len(tvs) == 1 else None), True
 
 
@@ -140,6 +161,12 @@ def parse(text: str, devices: list[dict]) -> dict | None:
     dev, mentioned = _pick_device(t, tvs)
     if not mentioned:
         return None
+    if not any(_clean(d.get("name", "")) and re.search(rf"\b{re.escape(_clean(d['name']))}\b", t) for d in tvs) \
+            and _elsewhere(t, tvs):
+        return None  # a TV somewhere else (work, a friend's) — never press buttons on the home one
+    if _QUESTION.match(t) and re.search(r"\b(?:tonight|tomorrow|later|this (?:evening|weekend|week)|"
+                                        r"on (?:sunday|monday|tuesday|wednesday|thursday|friday|saturday))\b", t):
+        return None  # "what's on TV tonight?" is about shows — the AI, not the TV's status
     if _NEGATED.search(_NEGATED_OK.sub(" ", t)) or _COMPLAINT.search(t):
         return None  # "don't turn off the TV", "my TV won't turn on" → never press a button
     if _EXACT_VOL.search(t) and not _QUESTION.match(t):

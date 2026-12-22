@@ -217,7 +217,12 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 186
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 187
+- Fixed: "the TV is too loud in the break room" turned down your living-room TV. Now if you name a place none of your TVs is in (break room, the office, the shop, mom's house…), BRAVO presses nothing and the AI answers instead.
+- With more than one TV, the room picks it: "mute the TV in the kitchen" → Kitchen TV (it used to ask which).
+- Fixed: "what's on TV tonight?" answered with your TV's on/off status. Questions about tonight / tomorrow / this weekend now go to the AI.
+
+## Build 186
 - Ask chat "how much did I make this year?" — also "this month", "last month", "this week", "last year", "what did I win this month?" — and BRAVO adds up the jobs you marked won in Leads, names the biggest, and flags won jobs with no price. Works with no brain. It's clear the number comes from your Leads list, not your bank account.
 
 ## Build 185

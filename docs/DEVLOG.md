@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 187
+- commands: _PLACE + _elsewhere (place not in any TV name → None), _pick_device uses the place to choose among TVs, future-time questions → None. Found by a 56-sentence routing probe of everyday speech (other 52 routed correctly). tests/test_tv_rooms.py.
+
 ## Build 186
 - leadchat._EARN + _period + earnings(); routed via parse→run {'earnings'}. Week = since Monday; Jan 'last month' = Dec (mktime month 0). Help list updated (so it's covered by the end-to-end help test). tests/test_earnings_chat.py.
 
