@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 192
+- recap.money_lines from 'Get paid:' to-dos (done_at within 7 days = collected; open = owed; due<now = late); weekly_pipeline inserts them at index 1, guarded. summarize stays pure. tests/test_recap_invoices.py.
+
 ## Build 191
 - GET /api/owed, POST /api/owed/add (reuses todochat._invoice; must live outside the /api/todo prefix block — caught by the route test: 404). loadOwed/addOwed in PAGE; Paid → /api/todo/done with confirm. Playwright iPhone SE: 0 overflow, 0 small buttons. tests/test_owed_card.py.
 

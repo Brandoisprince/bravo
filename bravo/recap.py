@@ -117,4 +117,32 @@ def weekly_pipeline(store: Any, now: float | None = None) -> dict:
         return {"ok": False, "headline": "", "lines": [],
                 "focus": "Couldn't read your pipeline right now — try again in a moment.",
                 "open": 0, "won_total": 0}
-    return summarize(list(leads), now)
+    out = summarize(list(leads), now)
+    try:
+        out["lines"][1:1] = money_lines(store.todos(include_done=True, limit=1000), now)
+    except Exception:  # noqa: BLE001 — the invoice lines are extra; never break the recap
+        pass
+    return out
+
+
+def money_lines(todos: list[dict], now: float) -> list[str]:
+    """Invoices: what came in this week and what's still owed (from the 'Get paid: …' to-dos)."""
+    from .todochat import _AMT_IN
+
+    def amt(t: dict) -> float:
+        m = _AMT_IN.search(t.get("text") or "")
+        return float(m.group(1).replace(",", "")) if m else 0.0
+    inv = [t for t in todos if (t.get("text") or "").lower().startswith("get paid:")]
+    paid = [t for t in inv if t.get("done") and (t.get("done_at") or 0) >= now - WEEK]
+    owed = [t for t in inv if not t.get("done")]
+    late = [t for t in owed if t.get("due") and t["due"] < now]
+    lines = []
+    if paid:
+        got = sum(amt(t) for t in paid)
+        lines.append(f"✅ {'$' + format(got, ',.0f') + ' collected' if got else 'Paid'} this week "
+                     f"({_plural(len(paid), 'invoice')}).")
+    if owed:
+        due = sum(amt(t) for t in owed)
+        lines.append(f"🧾 {'$' + format(due, ',.0f') + ' still owed' if due else 'Still owed'} on "
+                     f"{_plural(len(owed), 'invoice')}" + (f" — {len(late)} late, chase today." if late else "."))
+    return lines

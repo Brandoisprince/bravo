@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 191
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 192
+- Weekly recap (💰 Money) now covers invoices too: "✅ $4,500 collected this week (1 invoice)." and "🧾 $1,200 still owed on 2 invoices — 1 late, chase today." — right under the jobs-won line, so the whole money picture is in one place.
+
+## Build 191
 - Money tab: new "💵 Owed to you" card. Add an invoice with who + amount (same as telling chat "sent the invoice to…"), see every open one with the total and how many days late, and tap "💵 Paid" (asks first) to tick it off.
 
 ## Build 190
