@@ -1,6 +1,6 @@
 {
-  "build": 180,
-  "installer": "BRAVO-install-180.py",
-  "sha256": "42df4a9f1d4fad89fd1bbaae0fccabf349487f9b058c33b46b55ac7e0d0a63c9",
-  "notes": "PC tab: thumb-sized Close buttons next to programs (still ask first); Home Assistant buttons thumb-sized."
+  "build": 181,
+  "installer": "BRAVO-install-181.py",
+  "sha256": "bb8cfecccab46aaba5d6b785570282baef36ad1f8c49466369c791c88af1c77e",
+  "notes": "Chat: 'how many days until Christmas?' and more date questions answered with no brain; help list updated."
 }
