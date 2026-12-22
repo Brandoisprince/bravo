@@ -1,6 +1,6 @@
 {
-  "build": 190,
-  "installer": "BRAVO-install-190.py",
-  "sha256": "26881fe0d5d75f07533c94a1fddcb75b00e352ede22dd17e5678134bf4378441",
-  "notes": "'Who owes me money?' lists open invoices; late invoices stay in the brief however late."
+  "build": 191,
+  "installer": "BRAVO-install-191.py",
+  "sha256": "b195db9a99c8537d7b3f0ad1b5a661b9e44fc18e3ff388f597e0e866d9f51190",
+  "notes": "Money tab: 'Owed to you' card with open invoices, total, days late, and a Paid button."
 }
