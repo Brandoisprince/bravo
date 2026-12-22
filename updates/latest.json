@@ -1,6 +1,6 @@
 {
-  "build": 191,
-  "installer": "BRAVO-install-191.py",
-  "sha256": "b195db9a99c8537d7b3f0ad1b5a661b9e44fc18e3ff388f597e0e866d9f51190",
-  "notes": "Money tab: 'Owed to you' card with open invoices, total, days late, and a Paid button."
+  "build": 192,
+  "installer": "BRAVO-install-192.py",
+  "sha256": "817492c2b73e9dde7e4ce21fd5913c774a556cac03aacf406ddf9833e86fe394",
+  "notes": "Weekly recap: money collected this week and still owed."
 }
