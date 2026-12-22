@@ -1,6 +1,6 @@
 {
-  "build": 188,
-  "installer": "BRAVO-install-188.py",
-  "sha256": "f7d4873f1611b89e95ad8505b0297f542c1644ced7db8674d1759590a4931187",
-  "notes": "Chat: 'follow up with Bob next week' \u2192 timed to-do; 'I closed the deal with Ace' \u2192 won."
+  "build": 189,
+  "installer": "BRAVO-install-189.py",
+  "sha256": "198b817021d924e60a21689966b19b6c6311415b2141892a1a43d1e638d25f09",
+  "notes": "Invoice tracking: 'sent the invoice to Bob for ,500' \u2192 get-paid reminder in 14 days; 'Bob paid' ticks it off."
 }
