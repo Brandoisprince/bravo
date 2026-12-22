@@ -1,6 +1,6 @@
 {
-  "build": 194,
-  "installer": "BRAVO-install-194.py",
-  "sha256": "ae3f316ed5fc6a65adeee4a49ab8bea9009c857003752f71a4264c07ede28152",
-  "notes": "Fixed: 'Do all' could mark invoice reminders paid; invoice rows get a Paid button."
+  "build": 195,
+  "installer": "BRAVO-install-195.py",
+  "sha256": "2449c0eba3ef81f2c28bc83d8cd97b3cd136c5fc4ef2a7ef9c2d379b9a40d999",
+  "notes": "Invoice reminders can only be marked paid by you; closed two accidental tick-off paths."
 }
