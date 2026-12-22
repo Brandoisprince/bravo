@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 193
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 194
+- Fixed: "🤖 Do all" in the To-do tab would hand your invoice reminders ("Get paid: Bob Smith $4,500") to BRAVO's team too — and a finished job ticks its to-do off, so it would have silently marked the invoice PAID. Invoice reminders are now skipped by Do all, and "Do it" on one explains BRAVO can't collect it.
+- To-do tab: invoice reminders get a green edge and a "💵 Paid" button (asks first) instead of "🤖 Do it".
+
+## Build 193
 - Fixed chat misfires found by an everyday-sentence probe of the new money phrases:
   - "billed hours this week" created an invoice for a customer called "hours this week" — no longer.
   - "my wife paid the bill" got "Nice — my wife paid" — now it goes to the AI (a paid message only counts for an open invoice or one of your leads).

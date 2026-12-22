@@ -1466,6 +1466,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     td = store.todo(int(data["id"]))
                     if not td:
                         return self._json({"message": "That task is gone."})
+                    if td["text"].lower().startswith("get paid:"):
+                        return self._json({"message": "That's a payment you're waiting on — BRAVO can't collect it. "
+                                                       "Tap 💵 Paid when it comes in."})
                     # pop the answer on the PC screen when it's done, and tick the task off (default on)
                     # "chat" = the Director: it answers directly (poem, email, list) and can hand a
                     # big job to the team itself. The heavy "do" engine mangled simple tasks.
@@ -1477,8 +1480,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if path == "/api/todo/do-all":  # work through every open task, one at a time
                     pop = data.get("pop", True)
                     busy = jobs.busy_todos()  # a double tap must not queue every task twice
+                    # never an invoice reminder: the job ticks its to-do off when done — that would
+                    # silently mark "Get paid: Bob Smith $4,500" as PAID
                     jids = [jobs.submit("chat", t["text"], notify=bool(pop), todo=int(t["id"]))
-                            for t in store.todos() if int(t["id"]) not in busy]
+                            for t in store.todos() if int(t["id"]) not in busy
+                            and not t["text"].lower().startswith("get paid:")]
                     return self._json({"count": len(jids), "jobs": jids})
                 return self._json({"error": "unknown"}, 400)
             if path == "/api/earn":  # money helper: write an estimate, invoice, ad, proposal, follow-up
@@ -3011,7 +3017,12 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   act.style.flexWrap="nowrap";
   [push,dob,del].forEach(b=>{b.style.whiteSpace="nowrap";b.style.minHeight="44px";b.style.minWidth="0";b.style.padding="10px 6px";});
   del.style.flex="0 0 52px";del.style.minWidth="52px";del.style.padding="10px 0";  // a small bin, not a full row
-  if(t.done)act.append(del);else act.append(push,dob,del);c.appendChild(act);L.appendChild(c);});}catch(e){}}
+  // an invoice reminder ("Get paid: …") is waiting on a customer, not work for BRAVO's team: Paid, not Do it
+  const inv=/^get paid:/i.test(t.text);let main=dob;
+  if(inv){c.style.borderLeft="4px solid var(--ok)";main=el("button","btn","💵 Paid");main.title="They paid — tick it off";
+   main.onclick=async()=>{if(!confirm(t.text.replace(/^get paid:\s*/i,"").replace(/\s*\(invoiced[^)]*\)\s*$/,"")+" paid?"))return;main.disabled=true;await api("/api/todo/done",{id:t.id,done:true});loadTodos();refresh();};
+   main.style.whiteSpace="nowrap";main.style.minHeight="44px";main.style.minWidth="0";main.style.padding="10px 6px";}
+  if(t.done)act.append(del);else act.append(push,main,del);c.appendChild(act);L.appendChild(c);});}catch(e){}}
 async function fleetAdd(){$("fleetmsg").textContent="Checking that PC…";const r=await api("/api/fleet/add",{code:$("fleetcode").value});$("fleetmsg").textContent=r.message;if(r.message.startsWith("✓"))$("fleetcode").value="";fleetLoad();}
 async function fleetRemove(n){if(!confirm("Remove "+n.name+" from the fleet?"))return;await api("/api/fleet/remove",{url:n.url});fleetLoad();}
 async function fleetAct(n,a,arg,ask){if(ask&&!confirm(ask))return;if(a=="speak"){arg=prompt("What should "+n.name+" say?");if(!arg)return;}

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 194
+- /api/todo/do-all filters 'Get paid:' to-dos; /api/todo/do refuses them. loadTodos: inv rows → Paid button + border. Tests fail 3/3 on the old code, pass now. tests/test_todo_invoices.py.
+
 ## Build 193
 - todochat._payer: rejects time/self/family words; _paid: no invoice and no lead match → '' (falls through to the AI); timed adds skip 'call/text/email/meet me'. 38-sentence probe: 3 misfires → 0. tests/test_money_phrases_safe.py.
 
