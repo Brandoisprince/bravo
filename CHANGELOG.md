@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 183
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 184
+- Fixed: the read-aloud morning brief could leave out your most important line — "Ace Plumbing ($4,500) replied — follow up" — when the holiday countdown, a due to-do and today's question made it too long, while it still read filler like "Turn on free thinking…". Now money, due to-dos and security alerts are always read (shortened to fit if needed), and today's question gives way first.
+
+## Build 183
 - Morning brief counts down to the big holidays (Christmas, New Year's, Thanksgiving, July 4th, Memorial Day, Labor Day) in the week before: "3 days to Christmas." / "Christmas is tomorrow." / "Merry Christmas!"
 - If leads are waiting on you or on a reply, it adds: "People go quiet over Christmas — reach them before then." (Not on the day itself, and not when you only have brand-new leads.)
 

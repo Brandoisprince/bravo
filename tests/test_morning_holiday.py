@@ -38,3 +38,23 @@ def test_leads_warning_only_when_someone_is_waiting(store):
 
 def test_new_years_greeting(store):
     assert morning.compose(store, now=at(2027, 1, 1)).split("\n\n")[0].endswith("Happy New Year!")
+
+
+def test_spoken_brief_never_drops_the_money_line(store):
+    """Build 184: with a holiday line + a due to-do + today's question, the hot $4,500 lead was cut from
+    the read-aloud brief while filler was read. Now the must-act line is read (shortened if needed)."""
+    i = store.add_lead("Ace Plumbing")
+    store.set_lead_value(i, 4500)
+    store.set_lead_status(i, "replied")
+    store.add_todo("Call the supplier", due=at(2026, 12, 22, 15))
+    for day in [(2026, 12, 22), (2026, 12, 31), (2026, 7, 3)]:
+        said = morning.spoken(morning.compose(store, now=at(*day)))
+        assert "Ace Plumbing ($4,500) replied" in said, said
+        assert len(said) <= 380
+        assert "Turn on free thinking" not in said or "To chase today" in said
+
+
+def test_shorten_keeps_whole_clauses():
+    p = "To chase today: A replied — follow up, 3 new leads to pitch, 2 to-dos. People go quiet over Christmas."
+    assert morning._shorten(p, 60) == "To chase today: A replied — follow up, 3 new leads to pitch."
+    assert morning._shorten(p, 10) == ""

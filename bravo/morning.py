@@ -250,11 +250,34 @@ def spoken(text: str, limit: int = 380) -> str:
     tail = ask + " The full brief is in the Brief tab."
     out = ""
     for p in sorted(keep, key=_speak_rank):   # what you must act on first; a long line is skipped,
-        p = _say(p)                           # not allowed to silence everything after it
+        rank = _speak_rank(p)                 # not allowed to silence everything after it
+        p = _say(p)
+        if len(out) + len(p) + 1 + len(tail) > limit and rank < 9:
+            # a line you must act on (money, due, security) is never dropped for today's question:
+            # read it shorter — its first clauses — and give up the question first if needed
+            for room_tail in (tail, " The full brief is in the Brief tab."):
+                short = _shorten(p, limit - len(out) - 1 - len(room_tail))
+                if short:
+                    p, tail = short, room_tail
+                    break
         if len(out) + len(p) + 1 + len(tail) > limit:
             continue
         out = (out + " " + p).strip()
     return (out + tail).strip()
+
+
+def _shorten(p: str, room: int) -> str:
+    """'To chase today: A replied — follow up, 2 to-dos. People go quiet…' cut to whole clauses that fit."""
+    if len(p) <= room:
+        return p
+    first = p.split(". ")[0].rstrip(".")
+    clauses = first.split(", ")
+    while clauses:
+        cut = ", ".join(clauses) + "."
+        if len(cut) <= room:
+            return cut
+        clauses.pop()
+    return ""
 
 
 # Read-aloud order: greeting, security, approvals, money, then the rest in their written order.
