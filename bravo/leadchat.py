@@ -80,6 +80,65 @@ def match_lead(leads: list[dict], name: str) -> list[dict]:
     return [d for d in leads if re.match(rf"{re.escape(q)}\b", norm(d)) and len(q) >= 0.6 * len(norm(d))]
 
 
+_EARN = re.compile(r"^(?:so )?(?:how much (?:money )?(?:did i|have i|i've|i have|i) (?:make|made|earn|earned|win|won|"
+                   r"bring in|brought in|close|closed|book|booked)|what (?:did i|have i) (?:win|won|close|closed|book|"
+                   r"booked|make|made)|how much (?:work )?(?:did i|have i) (?:sell|sold)|what(?:'?s| is| are) my "
+                   r"(?:sales|earnings|wins))(?: so far)?(?: in)?(?: (this|last|the past|all) "
+                   r"(year|month|week|time))?(?: so far)?\??$")
+
+
+def _period(which: str | None, unit: str | None, now: float) -> tuple[float, float, str]:
+    """(start, end, 'this month') for the earnings question; default: this year."""
+    lt = time.localtime(now)
+    which, unit = which or "this", unit or "year"
+    if which == "all" or unit == "time":
+        return 0.0, now + 1, "all-time"
+    if unit == "week":
+        start = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday - lt.tm_wday, 0, 0, 0, 0, 0, -1))
+        if which == "this":
+            return start, now + 1, "this week (since Monday)"
+        if which == "last":
+            return start - 7 * 86400, start, "last week"
+        return now - 7 * 86400, now + 1, "the past 7 days"
+    if unit == "month":
+        start = time.mktime((lt.tm_year, lt.tm_mon, 1, 0, 0, 0, 0, 0, -1))
+        if which == "last":
+            prev = time.mktime((lt.tm_year, lt.tm_mon - 1, 1, 0, 0, 0, 0, 0, -1))
+            return prev, start, time.strftime("in %B", time.localtime(prev))
+        if which == "the past":
+            return now - 30 * 86400, now + 1, "the past 30 days"
+        return start, now + 1, time.strftime("in %B so far", lt)
+    start = time.mktime((lt.tm_year, 1, 1, 0, 0, 0, 0, 0, -1))
+    if which == "last":
+        prev = time.mktime((lt.tm_year - 1, 1, 1, 0, 0, 0, 0, 0, -1))
+        return prev, start, f"in {lt.tm_year - 1}"
+    if which == "the past":
+        return now - 365 * 86400, now + 1, "the past 12 months"
+    return start, now + 1, f"in {lt.tm_year} so far"
+
+
+def earnings(store: Any, which: str | None, unit: str | None, now: float | None = None) -> str:
+    now = now or time.time()
+    start, end, label = _period(which, unit, now)
+    won = [d for d in store.leads(limit=1000) if d["status"] == "won" and start <= (d["updated"] or 0) < end]
+    if not won:
+        return (f"💵 No jobs marked won {label}. (I count jobs you mark ✅ won in 💰 Money → Leads — "
+                "say “Ace Plumbing signed the contract” to log one.)")
+    priced = [d for d in won if (d.get("value") or 0) > 0]
+    total = sum(d["value"] for d in priced)
+    biggest = max(priced, key=lambda d: d["value"]) if priced else None
+    n = len(won)
+    out = f"💵 {n} job{'s' * (n > 1)} won {label}"
+    out += f" — ${total:,.0f}." if total else "."
+    if biggest and n > 1:
+        out += f" Biggest: {biggest['name']} (${biggest['value']:,.0f})."
+    unpriced = n - len(priced)
+    if unpriced:
+        out += (f" {unpriced} {'has' if unpriced == 1 else 'have'} no price yet — say “<name> is worth $…” "
+                "so the total is right.")
+    return out + " (From your Leads list — not your bank account.)"
+
+
 def parse(text: str, leads: list[dict] | None = None) -> dict | None:
     t = _clean(text)
     low = t.lower()
@@ -87,6 +146,9 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         return None
     if _SHOW.match(low):
         return {"show": True}
+    em = _EARN.match(low.replace("’", "'"))
+    if em:
+        return {"earnings": True, "which": em.group(1), "unit": em.group(2)}
     vs = _VALUE_SET.match(low)     # "Ace Plumbing is worth $4,500" / "the Ace Plumbing job is $4.5k"
     if vs and leads:
         who, num, scale = (vs.group(1), vs.group(2), vs.group(3)) if vs.group(1) else \
@@ -137,6 +199,8 @@ _SAY = {"contacted": "contacted (waiting on them)", "replied": "replied 🔥 —
 
 
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
+    if cmd.get("earnings"):
+        return earnings(store, cmd.get("which"), cmd.get("unit"), now)
     if cmd.get("for"):  # set what a job is worth
         ids = cmd["for"]
         if len(ids) > 1:

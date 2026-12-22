@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 185
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 186
+- Ask chat "how much did I make this year?" — also "this month", "last month", "this week", "last year", "what did I win this month?" — and BRAVO adds up the jobs you marked won in Leads, names the biggest, and flags won jobs with no price. Works with no brain. It's clear the number comes from your Leads list, not your bank account.
+
+## Build 185
 - Money → weekly recap now shows your running total for the year: "📅 $16,500 in 2 jobs won so far in 2026." It counts by the day each job was won (re-marking a win or changing its price doesn't move it), resets on January 1st, and stays hidden when it would just repeat this week's number.
 
 ## Build 184

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 186
+- leadchat._EARN + _period + earnings(); routed via parse→run {'earnings'}. Week = since Monday; Jan 'last month' = Dec (mktime month 0). Help list updated (so it's covered by the end-to-end help test). tests/test_earnings_chat.py.
+
 ## Build 185
 - recap.summarize: won_this_year by updated >= Jan 1 local; line shown when it adds info beyond the week; won_year/won_year_usd in the result. tests/test_recap_year.py.
 
