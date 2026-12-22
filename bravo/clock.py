@@ -138,7 +138,7 @@ HELP_TEXT = (
     "• “what time is it?” · “what's the date?” · “how many days until Christmas?”\n"
     "• “remind me to call the supplier tomorrow at 3” · “what's due today?” · “what's on my to-do list?” · "
     "“done: call the supplier”\n"
-    "• “sent the invoice to Ace Plumbing for $4,500” · “Ace Plumbing paid”\n"
+    "• “sent the invoice to Ace Plumbing for $4,500” · “Ace Plumbing paid” · “who owes me money?”\n"
     "• “new lead: Ace Plumbing — no website” · “who do I need to follow up with?” · “Ace Plumbing replied”\n"
     "• “Ace Plumbing is worth $4,500” · “sent the quote to Ace Plumbing” · “Ace Plumbing signed the contract” · “how much did I make this year?”\n"
     "• “turn off the TV” · “TV volume up 3” · “open YouTube on the TV” · “rewind the TV” · “is the TV on?”\n"

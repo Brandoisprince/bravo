@@ -83,6 +83,46 @@ _NOT_A_PAYER = re.compile(r"^(?:i|we|you|they|he|she|it|who|how|what|when|have i
                           r"has|have|did|already|never)\b")
 
 
+_OWED = re.compile(r"^(?:so )?(?:who (?:still )?owes (?:me|us)(?: money)?(?: right now)?|what am i owed|"
+                   r"how much (?:am i|are we|is) owed(?: to me)?|who (?:hasn'?t|has not|didn'?t|did not) paid?"
+                   r"(?: me| us)?(?: yet)?|(?:any |my |show (?:me )?(?:my )?)?(?:outstanding|unpaid|open) "
+                   r"(?:invoices|bills)|who do i (?:need to|have to) collect from|any money owed)\??$")
+_AMT_IN = re.compile(r"\$([\d,]+(?:\.\d{1,2})?)")
+
+
+def open_invoices(store: Any) -> list[dict]:
+    """Open 'Get paid: …' to-dos with the amount pulled out of the text (0 if none was given)."""
+    out = []
+    for x in store.todos():
+        if x["text"].lower().startswith("get paid:"):
+            m = _AMT_IN.search(x["text"])
+            out.append({**x, "amount": float(m.group(1).replace(",", "")) if m else 0.0,
+                        "who": re.sub(r"\s*(?:\$[\d,.]+)?\s*\(invoiced [^)]*\)\s*$", "", x["text"][9:]).strip()})
+    return out
+
+
+def owed_line(inv: dict, now: float) -> str:
+    late = int((now - (inv["due"] or now)) // 86400)
+    when = f"{late} day{'s' * (late != 1)} late" if late >= 1 else "not due yet"
+    return inv["who"] + (f" ${inv['amount']:,.0f}" if inv["amount"] else "") + f" ({when})"
+
+
+def _owed(store: Any) -> str:
+    now = time.time()
+    inv = sorted(open_invoices(store), key=lambda x: x["due"] or 0)
+    if not inv:
+        return ("💵 Nobody owes you — no open invoices. When you bill someone, say "
+                "“sent the invoice to Ace Plumbing for $4,500” and I'll track it.")
+    total = sum(x["amount"] for x in inv)
+    late = [x for x in inv if (x["due"] or now) < now]
+    head = f"💵 {len(inv)} open invoice{'s' * (len(inv) > 1)}" + (f" — ${total:,.0f} owed" if total else "")
+    head += f", {len(late)} late" if late else ""
+    unpriced = sum(1 for x in inv if not x["amount"])
+    tail = f"\n({unpriced} without an amount, not in the total.)" if unpriced and total else ""
+    return head + ":\n" + "\n".join("• " + owed_line(x, now) for x in inv[:10]) + tail + \
+        "\nSay “<name> paid” when one comes in."
+
+
 def _payer(t: str, low: str, rx: re.Pattern) -> tuple[str, float | None] | None:
     m = rx.match(low)
     if not m:
@@ -101,6 +141,8 @@ def parse(text: str) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    if _OWED.match(low.rstrip(".!")):
+        return {"owed": True}
     if t and len(t.split()) <= MAX_WORDS:
         for rx in _INVOICE:
             hit = _payer(t, low.rstrip("."), rx)
@@ -188,6 +230,8 @@ def run(cmd: dict, store: Any) -> str:
         return _invoice(cmd, store)
     if cmd.get("paid"):
         return _paid(cmd, store)
+    if cmd.get("owed"):
+        return _owed(store)
     if cmd.get("done"):
         hits = find(store, cmd["done"])
         if not hits and cmd.get("loose"):

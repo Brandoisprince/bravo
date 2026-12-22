@@ -49,7 +49,7 @@ def test_late_invoice_shows_in_the_brief(store):
     from bravo import morning
     tc.run({"invoice": "Bob Smith", "amount": None}, store)
     later = time.time() + 15 * 86400
-    assert "Get paid: Bob Smith" in morning.compose(store, now=later)
+    assert "Unpaid: Bob Smith (1 day late)" in morning.compose(store, now=later)
 
 
 def test_through_chat(web, store):  # noqa: F811

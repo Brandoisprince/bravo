@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 189
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 190
+- Ask chat "who owes me money?" (or "what am I owed", "unpaid invoices", "who hasn't paid me yet") — lists every open invoice with the total and how many days each is late.
+- Fixed: a late invoice dropped out of the morning brief once it was more than a week overdue. Late invoices now get their own "Unpaid:" line — however late — read aloud near the top, and aren't listed twice.
+
+## Build 189
 - Invoice tracking by chat: say "sent the invoice to Bob Smith for $4,500" and BRAVO adds "Get paid: Bob Smith $4,500" to your to-dos, due in 14 days — if it's not paid by then it shows in your morning brief. It also marks that lead WON and fills in the job value if it was blank.
 - Say "Bob Smith paid" (or "got paid by…", "received the check from…") and it's ticked off. "I paid the supplier" is left alone.
 

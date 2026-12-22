@@ -103,6 +103,16 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         due = store.due_todos(now=now, within=end - now)
     except Exception:  # noqa: BLE001 — optional line
         due = []
+    try:  # unpaid invoices past due — however late (the to-do window above stops at a week)
+        from .todochat import open_invoices, owed_line
+        late_inv = sorted((x for x in open_invoices(store) if (x["due"] or now) < now), key=lambda x: x["due"])
+    except Exception:  # noqa: BLE001
+        late_inv = []
+    if late_inv:
+        late_ids = {x["id"] for x in late_inv}
+        due = [d for d in due if d["id"] not in late_ids]
+        parts.append("Unpaid: " + "; ".join(owed_line(x, now) for x in late_inv[:4]) +
+                     ". Say “<name> paid” when it comes in.")
     if due:
         from . import when
         parts.append("Due today: " + "; ".join(
@@ -120,7 +130,7 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         parts.append(money)
     if not (thoughts or found or done or running or waiting or alerts):
         # only "quiet" about BRAVO's own overnight work — never "nothing new" above a due to-do or a hot lead
-        quiet = ("Nothing new from me overnight." if (due or money) else "Quiet night: nothing new.")
+        quiet = ("Nothing new from me overnight." if (due or money or late_inv) else "Quiet night: nothing new.")
         parts.insert(1, quiet + " Turn on free thinking in the Mind tab and I'll have something for you tomorrow.")
     if pc_line:
         parts.append(pc_line)
@@ -281,7 +291,7 @@ def _shorten(p: str, room: int) -> str:
 
 
 # Read-aloud order: greeting, security, approvals, money, then the rest in their written order.
-_RANK = (("Good ", 0), ("Security:", 1), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3))
+_RANK = (("Good ", 0), ("Security:", 1), ("Unpaid:", 2), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3))
 
 
 def _speak_rank(p: str) -> int:

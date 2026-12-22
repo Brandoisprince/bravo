@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 190
+- todochat: _OWED, open_invoices, owed_line, _owed. morning: 'Unpaid:' line from open_invoices (no 7-day window), removed from Due today, ranked 2 for speech, counts against the quiet line. tests/test_who_owes_me.py.
+
 ## Build 189
 - todochat: _INVOICE/_PAID patterns + _payer (pronoun/filler guards), _invoice (lead match → won + value, to-do due 14d 9am), _paid (match open 'Get paid:' to-dos). Help list updated → covered by the end-to-end help test. tests/test_invoice_tracking.py.
 
