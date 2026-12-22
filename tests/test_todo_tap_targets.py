@@ -24,3 +24,10 @@ def test_build_179_chat_box_gets_its_own_row_on_small_phones():
     css = web.PAGE
     assert "@media (max-width:420px){.composer{flex-wrap:wrap}.composer textarea{flex:1 0 100%}" in css
     assert "main{padding-bottom:180px}" in css  # the taller bar mustn't cover the last message
+
+
+def test_build_180_pc_close_and_ha_buttons_are_44px():
+    js = web.PAGE
+    assert 'const k=el("button","btn alt","Close");k.style.cssText="padding:4px 12px;min-height:44px;min-width:64px' in js
+    assert 'b.style.cssText="flex:1 0 28%;padding:10px 4px;min-height:44px";b.onclick=()=>haDo' in js
+    assert 'pcAct("end",String(x.pid),"Close "+x.name+"? Unsaved work in it will be lost.")' in js  # still asks first

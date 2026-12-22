@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 179
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 180
+- PC tab on a phone: the "Close" buttons next to running programs are thumb-sized and spaced out (they were 29 px, stacked tight in a list that re-sorts itself — easy to hit the wrong one). Each still asks "Close X? Unsaved work will be lost." first. Home Assistant device buttons are thumb-sized too.
+- Checked every other tab on a small iPhone (Brief, Mind, Brain, Approvals, Work): nothing off the edge, no tiny buttons, no page errors.
+
+## Build 179
 - Chat on a phone: the message box was squeezed to about one letter wide by the 🎤 🏛️ Team Send buttons on small iPhones. Now the box gets its own full-width row with the buttons underneath (phones up to 420 px wide — every iPhone held upright).
 
 ## Build 178

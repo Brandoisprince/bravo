@@ -2645,8 +2645,8 @@ async function pcRefresh(){if(!$("pc").classList.contains("on")||document.hidden
  if(s.gpu&&s.gpu.name)B.appendChild(bar("Graphics card",s.gpu.util,s.gpu.util+"% busy · "+s.gpu.temp+"°C · "+s.gpu.mem_used_gb+"/"+s.gpu.mem_total_gb+" GB"));
  if(s.battery)B.appendChild(bar("Battery",s.battery.pct,s.battery.pct+"% · "+(s.battery.plugged?"plugged in":"on battery")));
  B.appendChild(el("div","meta","Temp files: "+(s.temp_mb==null?"counting…":s.temp_mb+" MB")));
- const P=$("pcprocs");P.textContent="";s.top.forEach(x=>{const r=el("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;margin:6px 0";
-  r.appendChild(el("span",null,x.name+" · "+x.mem_mb+" MB"));if(!x.protected){const k=el("button","btn alt","Close");k.style.cssText="padding:4px 10px";
+ const P=$("pcprocs");P.textContent="";s.top.forEach(x=>{const r=el("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0";
+  const nm=el("span",null,x.name+" · "+x.mem_mb+" MB");nm.style.cssText="min-width:0;overflow-wrap:anywhere";r.appendChild(nm);if(!x.protected){const k=el("button","btn alt","Close");k.style.cssText="padding:4px 12px;min-height:44px;min-width:64px;flex:0 0 auto";
   k.onclick=()=>pcAct("end",String(x.pid),"Close "+x.name+"? Unsaved work in it will be lost.");r.appendChild(k);}else r.appendChild(el("span","meta","🛡️"));P.appendChild(r);});}catch(e){}}
 async function pcAct(a,arg,ask){if(ask&&!confirm(ask))return;const m=$("pcmsg");m.style.display="block";m.textContent="Working…";
  const r=await api("/api/pc/act",{action:a,arg:arg||""});m.textContent=r.message;pcRefresh();}
@@ -2830,7 +2830,7 @@ async function haLoad(){try{const r=await api("/api/ha");const L=$("halist");L.t
   lab.append(cb,document.createTextNode("BRAVO may control"+(d.critical?" (asks every time)":"")));c.appendChild(lab);
   const msg=el("div","meta");msg.style.marginTop="6px";
   if(d.permission=="control"){const pad=el("div");pad.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";
-   d.services.forEach(s=>{const b=el("button","btn alt",HA_LABEL[s]||s);b.style.cssText="flex:1 0 28%;padding:10px 4px";b.onclick=()=>haDo(d.entity_id,s,msg);pad.appendChild(b);});c.appendChild(pad);}
+   d.services.forEach(s=>{const b=el("button","btn alt",HA_LABEL[s]||s);b.style.cssText="flex:1 0 28%;padding:10px 4px;min-height:44px";b.onclick=()=>haDo(d.entity_id,s,msg);pad.appendChild(b);});c.appendChild(pad);}
   c.appendChild(msg);L.appendChild(c);});
  if(r.other_count)L.appendChild(el("div","meta",r.other_count+" sensors and other read-only items aren't shown."));
  const dc=el("button","btn alt","Disconnect Home Assistant");dc.style.cssText="width:100%;padding:10px;margin-top:10px";
