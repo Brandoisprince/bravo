@@ -68,6 +68,30 @@ def _target_day(name: str, lt: time.struct_time) -> tuple[str, float] | None:
     return None
 
 
+def _nth_weekday(year: int, month: int, weekday: int, n: int) -> int:
+    """Day of month of the nth weekday (Mon=0); n=-1 = the last one."""
+    import calendar
+    days = [d for d in range(1, calendar.monthrange(year, month)[1] + 1)
+            if calendar.weekday(year, month, d) == weekday]
+    return days[n if n < 0 else n - 1]
+
+
+def next_holiday(now: float | None = None, within: int = 7) -> tuple[str, int] | None:
+    """('Christmas', 3) when a big US holiday — the days job sites and customers go quiet — is 0..within days off."""
+    lt = time.localtime(now if now is not None else time.time())
+    today = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+    best = None
+    for y in (lt.tm_year, lt.tm_year + 1):
+        days = [("New Year's Day", 1, 1), ("Memorial Day", 5, _nth_weekday(y, 5, 0, -1)),
+                ("the Fourth of July", 7, 4), ("Labor Day", 9, _nth_weekday(y, 9, 0, 1)),
+                ("Thanksgiving", 11, _nth_weekday(y, 11, 3, 4)), ("Christmas", 12, 25)]
+        for name, mon, day in days:
+            n = round((time.mktime((y, mon, day, 0, 0, 0, 0, 0, -1)) - today) / 86400)
+            if 0 <= n <= within and (best is None or n < best[1]):
+                best = (name, n)
+    return best
+
+
 def answer(text: str, now: float | None = None) -> str:
     """'' unless the WHOLE message just asks the time or date — then the PC clock answers it."""
     from .morning import spoken_date

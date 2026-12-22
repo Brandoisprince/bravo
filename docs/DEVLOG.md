@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 183
+- clock.next_holiday (fixed + nth-weekday US holidays, 7-day window); morning.compose appends countdown to the date line and a holiday line to the money nudge when contacted/replied leads exist and the day is ≥1 away. tests/test_morning_holiday.py.
+
 ## Build 182
 - tests/test_help_examples_work.py: parses HELP_TEXT examples, runs each through /api/chat with a seeded lead, to-do, test car and a per-URL fake Roku; asserts handled + no 'isn't answering'/'couldn't'. All 21 passed (read every answer by hand too). clock._HELP widened.
 

@@ -64,6 +64,17 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
     since = now - hours * 3600
     lt = time.localtime(now)
     parts = [f"{_greeting(lt.tm_hour)}. It's {spoken_date(lt)}."]
+    hol = None
+    try:
+        from .clock import next_holiday
+        hol = next_holiday(now)
+    except Exception:  # noqa: BLE001 — optional
+        pass
+    if hol:
+        name, n = hol
+        parts[0] += (" " + {"Christmas": "Merry Christmas!", "New Year's Day": "Happy New Year!"}.get(
+                         name, f"Happy {name.replace('the ', '')}!") if n == 0 else
+                     f" {name[:1].upper() + name[1:]} is tomorrow." if n == 1 else f" {n} days to {name}.")
 
     thoughts = store._all("SELECT title FROM memory WHERE kind='thought' AND created>=? ORDER BY id DESC LIMIT 3", since)
     if thoughts:
@@ -98,6 +109,13 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
             f"{d['text']} ({'overdue' if d['due'] < now - 3600 else when.say(d['due'], now).replace('today at ', '')})"
             for d in due[:4]) + ".")
     money = money_nudge(store, now)
+    if money and hol and hol[1] >= 1:
+        try:  # customers vanish over a holiday: say so while there's still a working day left to reach them
+            waiting_on = [r for r in store.leads() if r["status"] in ("contacted", "replied")]
+        except Exception:  # noqa: BLE001
+            waiting_on = []
+        if waiting_on:
+            money += f" People go quiet over {hol[0]} — reach them before then."
     if money:
         parts.append(money)
     if not (thoughts or found or done or running or waiting or alerts):

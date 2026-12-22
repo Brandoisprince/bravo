@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 182
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 183
+- Morning brief counts down to the big holidays (Christmas, New Year's, Thanksgiving, July 4th, Memorial Day, Labor Day) in the week before: "3 days to Christmas." / "Christmas is tomorrow." / "Merry Christmas!"
+- If leads are waiting on you or on a reply, it adds: "People go quiet over Christmas — reach them before then." (Not on the day itself, and not when you only have brand-new leads.)
+
+## Build 182
 - "What can you do?", "help me", "how do I use you?" and "what should I ask?" now show the list of things that work without a brain (they used to go to the AI — no answer at all if none is set up). Real requests like "help me write an estimate" still go to the AI.
 - New safety net: every example in that help list is run end to end through the server in the tests, so the list can never promise something that's broken.
 
