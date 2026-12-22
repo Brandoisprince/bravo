@@ -1,6 +1,6 @@
 {
-  "build": 176,
-  "installer": "BRAVO-install-176.py",
-  "sha256": "0f5270283e81be3131fa72599711ded30291a4e2da609a3cbf82d367c69612a7",
-  "notes": "TV remote: the answer shows right under the buttons, and a failed press pops up at the top."
+  "build": 177,
+  "installer": "BRAVO-install-177.py",
+  "sha256": "bd50115342670cecac2b3ed3f10f05dd15e69b1266d2fe94b3a0020b38addfb0",
+  "notes": "To-do tab: thumb-sized tick buttons, and the action buttons fit on one line on a small iPhone."
 }
