@@ -1,6 +1,6 @@
 {
-  "build": 198,
-  "installer": "BRAVO-install-198.py",
-  "sha256": "88b9fc8438bc857e6973434d547c900504901e127b74cb75927daa6337b5a132",
-  "notes": "Safety: a slow Home Assistant reply after sending no longer says 'couldn't reach' (no accidental second tap)."
+  "build": 199,
+  "installer": "BRAVO-install-199.py",
+  "sha256": "04efe0cfc2bc0ec7eb19716a5e37c42c3d931c029e04eea1dac6c8c9544ba7b6",
+  "notes": "Reliability: fixed the one flaky test so a failed test run always means a real problem."
 }
