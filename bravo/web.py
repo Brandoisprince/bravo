@@ -2855,7 +2855,8 @@ function smartForm(){const w=$("smartproto").value=="wol";$("smarthost").style.d
 async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname").value,protocol:$("smartproto").value,host:$("smarthost").value,mac:$("smartmac").value});
  $("smartmsg").textContent=r.ok?"✓ Added "+r.device.name+".":(r.message||"Couldn't add that.");
  if(r.ok){$("smartname").value=$("smarthost").value=$("smartmac").value="";smartLoad();}}
-async function smartDo(id,action,msg){msg.textContent="Sending…";const r=await api("/api/smart/do",{id:id,action:action});msg.textContent=r.message||"";}
+async function smartDo(id,action,msg){msg.textContent="Sending…";const r=await api("/api/smart/do",{id:id,action:action});msg.textContent=r.message||"";
+ if(r.ok===false)toast("📺 "+(r.message||"The TV didn't take that."),6000);}  // a failure must be seen wherever you've scrolled
 const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["rewind","⏪"],["play","⏯"],["fast_forward","⏩"],["volume_down","🔉"],["volume_up","🔊"],["mute","🔇"],["channel_down","CH ▼"],["channel_up","CH ▲"]];
 // laid out like a real remote: the arrows make a cross around OK (null = empty space)
 const REMOTE_ROWS=[["power_on","power_off","home","back"],[null,"up",null],["left","select","right"],[null,"down",null],
@@ -2872,6 +2873,7 @@ async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartl
   if(d.protocol=="roku"){REMOTE_ROWS.forEach(row=>{const r=el("div");r.style.cssText="display:flex;gap:6px;flex:1 0 100%";
     row.forEach(k=>{if(!k){const sp=el("div");sp.style.flex="1";r.appendChild(sp);return;}const [a,label]=REMOTE.find(x=>x[0]==k);
      const b=el("button","btn alt",label);b.style.cssText="flex:1;padding:10px 4px;min-width:0";b.onclick=()=>smartDo(d.id,a,msg);r.appendChild(b);});pad.appendChild(r);});
+   msg.style.cssText="flex:1 0 100%;min-height:1.3em;margin-top:2px";pad.appendChild(msg);  // the answer sits right under the buttons
    const ab=el("button","btn alt","📱 Apps");ab.style.cssText="flex:1 0 100%;padding:10px";const appbox=el("div");appbox.style.cssText="display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%";
    ab.onclick=async()=>{if(appbox.childNodes.length){appbox.textContent="";return;}msg.textContent="Loading apps…";const x=await api("/api/smart/apps",{id:d.id});msg.textContent=x.ok?"":x.message;
     (x.apps||[]).forEach(a=>{const b=el("button","btn alt",a.name);b.style.cssText="flex:1 0 30%;padding:10px 4px;font-size:14px";b.onclick=async()=>{msg.textContent="Opening "+a.name+"…";const y=await api("/api/smart/launch",{id:d.id,app:a.id});msg.textContent=y.message;};appbox.appendChild(b);});};
@@ -2879,7 +2881,7 @@ async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartl
    const wig=el("button","btn alt","🧪 Wiggle test");wig.style.cssText="flex:1 0 100%;padding:10px";wig.onclick=async()=>{msg.textContent="Volume up, then back down…";const x=await api("/api/smart/wiggle",{id:d.id});msg.textContent=x.message;};pad.appendChild(wig);
    const chk=el("button","btn alt","🔎 Check connection");chk.style.cssText="flex:1 0 100%;padding:10px";chk.onclick=async()=>{msg.textContent="Checking…";const x=await api("/api/smart/check",{id:d.id});msg.textContent=x.message;};pad.appendChild(chk);}
   else{const b=el("button","btn","⚡ Turn it on");b.style.cssText="flex:1;padding:12px";b.onclick=()=>smartDo(d.id,"wake",msg);pad.appendChild(b);}
-  c.append(pad,msg);L.appendChild(c);});}catch(e){}}
+  c.appendChild(pad);if(!msg.parentNode)c.appendChild(msg);L.appendChild(c);});}catch(e){}}
 async function sayPC(speak){const t=$("saybox").value.trim();if(!t)return;const r=await api("/api/say",{text:t,speak:speak});$("saymsg").textContent=r.message;$("saybox").value="";}
 async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";await api("/api/todo/add",{text:t});loadTodos();}
 let earnLoaded=false;

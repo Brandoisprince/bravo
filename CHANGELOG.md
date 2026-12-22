@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 175
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 176
+- TV remote: the "Sending…" / answer line now sits right under the buttons (it was at the very bottom of the card, off-screen). If a press fails, it also pops up at the top of the screen so you see it wherever you've scrolled.
+
+## Build 175
 - TV remote on your phone now has ⏪ rewind and ⏩ fast-forward next to ⏯ play (chat could already do them; the remote couldn't). Checked on an iPhone-size screen: nothing runs off the edge.
 - Fixed a test that failed after 11 PM.
 

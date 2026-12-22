@@ -30,3 +30,9 @@ def test_build_175_every_roku_key_has_a_button():
     buttons = {a for a, _ in _js_array("REMOTE")}
     assert set(smarthome.ROKU_KEYS) - {"power"} <= buttons
     assert ["rewind", "play", "fast_forward"] in _js_array("REMOTE_ROWS")
+
+
+def test_build_176_answer_sits_under_the_buttons_and_failures_toast():
+    js = web.PAGE
+    assert "pad.appendChild(msg);  // the answer sits right under the buttons" in js
+    assert 'if(r.ok===false)toast("📺 "' in js

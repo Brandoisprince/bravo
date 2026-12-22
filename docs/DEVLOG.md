@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 176
+- smartLoad: msg appended into the pad right after REMOTE_ROWS (roku); smartDo toasts when r.ok===false. Playwright iPhone 12: message 102 px below ⏪ (was below Apps/Wiggle/Check), toast shown, no page errors.
+
 ## Build 175
 - REMOTE + REMOTE_ROWS: rewind/play/fast_forward row; test that every ROKU_KEYS action (except generic power) has a button. Playwright iPhone 12 check: 21 buttons, 0 overflow, no page errors.
 - test_morning_quiet: due=now-60 (now+1h crossed midnight).
