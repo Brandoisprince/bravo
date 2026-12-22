@@ -1,6 +1,6 @@
 {
-  "build": 185,
-  "installer": "BRAVO-install-185.py",
-  "sha256": "0076f200c8d92b7960d98461e19d408dc02a56f067f5f1a9e8627f4ecc7aec99",
-  "notes": "Weekly recap: running total of jobs won this year."
+  "build": 186,
+  "installer": "BRAVO-install-186.py",
+  "sha256": "f1632b7c9ce77e4dfa8331ee4213bbb3e66d26a740af484048157ebba71d57f9",
+  "notes": "Chat: 'how much did I make this year/month?' totals your won jobs from Leads."
 }
