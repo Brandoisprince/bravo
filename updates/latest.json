@@ -1,6 +1,6 @@
 {
-  "build": 183,
-  "installer": "BRAVO-install-183.py",
-  "sha256": "1518984cb086d89ea0fe33b1a5469cd4911e374b42a09110b17efafded8790fb",
-  "notes": "Morning brief: holiday countdown, and a nudge to reach waiting leads before the holiday."
+  "build": 184,
+  "installer": "BRAVO-install-184.py",
+  "sha256": "f1445c0aa3edbdace346a3e8ab49d8537e220236d2afd20d7b7fd03dfbd23b85",
+  "notes": "Fixed: the read-aloud brief always says your money/due lines now (it could drop a hot lead for filler)."
 }
