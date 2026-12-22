@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 188
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 189
+- Invoice tracking by chat: say "sent the invoice to Bob Smith for $4,500" and BRAVO adds "Get paid: Bob Smith $4,500" to your to-dos, due in 14 days — if it's not paid by then it shows in your morning brief. It also marks that lead WON and fills in the job value if it was blank.
+- Say "Bob Smith paid" (or "got paid by…", "received the check from…") and it's ticked off. "I paid the supplier" is left alone.
+
+## Build 188
 - Chat: "follow up with Bob Smith next week", "I need to call the supplier tomorrow at 9", "meet the client at 3pm" now go straight on your to-do list with the due time (only when you give a time — plain "call Bob" still goes to the AI).
 - Chat: "I closed the deal with Ace Plumbing", "we signed the contract with Bob Smith", "landed the job for Ace" mark the lead WON; "lost the bid to Ace" marks it lost.
 

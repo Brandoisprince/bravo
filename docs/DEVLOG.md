@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 189
+- todochat: _INVOICE/_PAID patterns + _payer (pronoun/filler guards), _invoice (lead match → won + value, to-do due 14d 9am), _paid (match open 'Get paid:' to-dos). Help list updated → covered by the end-to-end help test. tests/test_invoice_tracking.py.
+
 ## Build 188
 - todochat._ADD_TIMED: follow up/check in/call/text/email/meet… + when.due_from gate. leadchat._MOVE: '<verb> the deal/contract/job with|for X' → won; 'lost the bid to X' → lost. Routing probe re-run: only intended changes. tests/test_chat_followups.py.
 

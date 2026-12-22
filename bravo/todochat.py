@@ -4,6 +4,7 @@ to or reads the owner's own list (nothing is sent anywhere, nothing is deleted).
 from __future__ import annotations
 
 import re
+import time
 from typing import Any
 
 MAX_WORDS = 40
@@ -63,10 +64,52 @@ def find(store: Any, query: str) -> list[dict]:
     return []
 
 
+_MONEY = r"(?:\s+(?:for|of)\s+\$\s?([\d,]+(?:\.\d{1,2})?)\s?(k|thousand)?)?"
+_INVOICE = [
+    re.compile(r"^(?:i |we )?(?:just )?(?:sent|emailed|texted|mailed|gave|dropped off) (?:the |an |my |our )?"
+               r"(?:invoice|bill) (?:to|for) (.+?)" + _MONEY + r"$"),
+    re.compile(r"^(?:i |we )?(?:just )?(?:sent|emailed|texted|mailed|gave) (.+?) (?:the |an |my |our )?"
+               r"(?:invoice|bill)" + _MONEY + r"$"),
+    re.compile(r"^(?:i |we )?(?:just )?(?:invoiced|billed) (.+?)" + _MONEY + r"$"),
+]
+_PAID = [
+    re.compile(r"^(?:i |we )?(?:just )?got paid (?:by|from) (.+)$"),
+    re.compile(r"^(?:i |we )?(?:just )?(?:got|received) (?:the |a |their |his |her )?(?:check|payment|money) "
+               r"(?:from|for) (.+)$"),
+    re.compile(r"^(.+?) (?:just )?paid(?: me| us)?(?: the invoice| the bill| in full| up)?$"),
+    re.compile(r"^(.+?)'s (?:check|payment) (?:cleared|came in|arrived|landed)$"),
+]
+_NOT_A_PAYER = re.compile(r"^(?:i|we|you|they|he|she|it|who|how|what|when|have i|did i|i have|i just|we just|"
+                          r"has|have|did|already|never)\b")
+
+
+def _payer(t: str, low: str, rx: re.Pattern) -> tuple[str, float | None] | None:
+    m = rx.match(low)
+    if not m:
+        return None
+    who = t[m.start(1):m.end(1)].strip(" :,-\"'.")
+    if not who or len(who.split()) > 5 or _NOT_A_PAYER.match(who.lower()) or \
+            who.lower() in ("the", "a", "an", "my", "our", "it", "them", "him", "her", "this", "that", "out"):
+        return None
+    amt = None
+    if m.re.groups >= 3 and m.group(2):
+        amt = float(m.group(2).replace(",", "")) * (1000 if m.group(3) else 1)
+    return who, amt
+
+
 def parse(text: str) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    if t and len(t.split()) <= MAX_WORDS:
+        for rx in _INVOICE:
+            hit = _payer(t, low.rstrip("."), rx)
+            if hit:
+                return {"invoice": hit[0], "amount": hit[1]}
+        for rx in _PAID:
+            hit = _payer(t, low.rstrip(".!"), rx)
+            if hit:
+                return {"paid": hit[0]}
     if not t or len(t.split()) > MAX_WORDS:
         return None
     if _SHOW.match(low):
@@ -98,7 +141,53 @@ def parse(text: str) -> dict | None:
     return None
 
 
+INVOICE_DAYS = 14  # a normal net-14; after that it shows as overdue in the brief
+
+
+def _invoice(cmd: dict, store: Any) -> str:
+    from . import leadchat
+    now = time.time()
+    who, amt = cmd["invoice"], cmd.get("amount")
+    note = ""
+    hits = leadchat.match_lead(store.leads(), who)
+    if len(hits) == 1:
+        ld = hits[0]
+        who = ld["name"]
+        if amt and not (ld.get("value") or 0):
+            store.set_lead_value(ld["id"], amt)
+        if ld["status"] not in ("won", "lost"):  # you only invoice work you got
+            store.set_lead_status(ld["id"], "won")
+            note = f" Marked “{who}” WON in Leads."
+    text = f"Get paid: {who}" + (f" ${amt:,.0f}" if amt else "") + \
+        time.strftime(" (invoiced %b ", time.localtime(now)) + str(time.localtime(now).tm_mday) + ")"
+    lt = time.localtime(now + INVOICE_DAYS * 86400)
+    due = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 9, 0, 0, 0, 0, -1))
+    store.add_todo(text, due)
+    return (f"🧾 Got it — I'll watch for {who}'s payment. If it's not in by "
+            f"{time.strftime('%A, %B ', lt)}{lt.tm_mday}, it shows up in your morning brief. "
+            f"Say “{who} paid” when it comes in.{note}")
+
+
+def _paid(cmd: dict, store: Any) -> str:
+    who = cmd["paid"]
+    words = _words(who)
+    open_inv = [x for x in store.todos() if x["text"].lower().startswith("get paid:")
+                and words <= _words(x["text"])]
+    if len(open_inv) > 1:
+        opts = "; ".join(f"“{h['text']}”" for h in open_inv[:4])
+        return f"💵 Which one? {opts}. Tick it in the ✅ To-do tab."
+    if not open_inv:
+        return (f"💵 Nice — {who} paid. (There was no open invoice for them on your list; next time say "
+                f"“sent the invoice to {who}” and I'll track it.)")
+    store.complete_todo(int(open_inv[0]["id"]))
+    return f"💵 Paid — ticked off “{open_inv[0]['text']}”. Nice."
+
+
 def run(cmd: dict, store: Any) -> str:
+    if cmd.get("invoice"):
+        return _invoice(cmd, store)
+    if cmd.get("paid"):
+        return _paid(cmd, store)
     if cmd.get("done"):
         hits = find(store, cmd["done"])
         if not hits and cmd.get("loose"):
