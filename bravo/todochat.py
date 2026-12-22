@@ -128,6 +128,9 @@ def _payer(t: str, low: str, rx: re.Pattern) -> tuple[str, float | None] | None:
     if not m:
         return None
     who = t[m.start(1):m.end(1)].strip(" :,-\"'.")
+    if re.search(r"\b(?:hours?|time|this|last|today|yesterday|week|month|me|myself|my wife|my husband)\b",
+                 who.lower()) and not re.match(r"^my (?:customer|client)\b", who.lower()):
+        return None  # "billed hours this week", "my wife paid the bill" → not an invoice to a customer
     if not who or len(who.split()) > 5 or _NOT_A_PAYER.match(who.lower()) or \
             who.lower() in ("the", "a", "an", "my", "our", "it", "them", "him", "her", "this", "that", "out"):
         return None
@@ -178,6 +181,8 @@ def parse(text: str) -> dict | None:
             from . import when
             start = m.start(1)
             item = t[start:start + len(m.group(1))].strip(" :,-\"'")
+            if re.match(r"(?:call|text|email|meet) me\b", item.lower()):
+                continue  # "email me the estimate tomorrow" asks BRAVO for something → the AI
             if 2 <= len(item) <= 300 and when.due_from(item):
                 return {"add": item[0].upper() + item[1:]}
     return None
@@ -219,6 +224,9 @@ def _paid(cmd: dict, store: Any) -> str:
         opts = "; ".join(f"“{h['text']}”" for h in open_inv[:4])
         return f"💵 Which one? {opts}. Tick it in the ✅ To-do tab."
     if not open_inv:
+        from . import leadchat
+        if not leadchat.match_lead(store.leads(), who):
+            return ""  # "my wife paid the bill" — not a customer of yours: let the AI answer
         return (f"💵 Nice — {who} paid. (There was no open invoice for them on your list; next time say "
                 f"“sent the invoice to {who}” and I'll track it.)")
     store.complete_todo(int(open_inv[0]["id"]))

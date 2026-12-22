@@ -217,7 +217,13 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 192
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 193
+- Fixed chat misfires found by an everyday-sentence probe of the new money phrases:
+  - "billed hours this week" created an invoice for a customer called "hours this week" — no longer.
+  - "my wife paid the bill" got "Nice — my wife paid" — now it goes to the AI (a paid message only counts for an open invoice or one of your leads).
+  - "email me the estimate tomorrow" became a to-do — now it goes to the AI (it's a request, not a task of yours).
+
+## Build 192
 - Weekly recap (💰 Money) now covers invoices too: "✅ $4,500 collected this week (1 invoice)." and "🧾 $1,200 still owed on 2 invoices — 1 late, chase today." — right under the jobs-won line, so the whole money picture is in one place.
 
 ## Build 191

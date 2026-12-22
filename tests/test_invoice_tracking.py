@@ -42,7 +42,7 @@ def test_round_trip(store):
     assert 13 * 86400 < todo["due"] - time.time() < 15 * 86400
     assert "ticked off" in tc.run(tc.parse("Bob Smith paid"), store)
     assert store.todos() == []
-    assert "no open invoice" in tc.run(tc.parse("Ace Plumbing paid"), store)
+    assert tc.run(tc.parse("Ace Plumbing paid"), store) == ""  # not a lead, no invoice → the AI (build 193)
 
 
 def test_late_invoice_shows_in_the_brief(store):
