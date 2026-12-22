@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 199
+- test_only_one_count_runs_at_a_time: own _TEMP_BUSY lock via monkeypatch. Reproduced the flake by holding the shared lock (calls=0), and proved the fixed test passes under that exact condition. Full suite green twice in a row.
+
 ## Build 198
 - homeassistant.HA.run: POST exceptions → _never_sent (refused/no route/DNS) vs unsure (timeout/reset) → read back, sent:True, unverified. Pre-read failure still raises (existing test caught my first draft sending anyway). tests/test_ha_slow_send.py. Note: test_temp_count_bg failed once under full-suite load, passed 3/3 alone — watch it.
 

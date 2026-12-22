@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 198
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 199
+- Reliability of the safety net: fixed the one flaky test (the temp-files count) — it shared a lock with background counts started by other tests and could fail under load for no real reason. Now a red test run always means a real problem. No change to how BRAVO behaves.
+
+## Build 198
 - Fixed (safety): if Home Assistant was slow to answer AFTER BRAVO sent a command (garage doors are slow), BRAVO said "Couldn't reach Home Assistant" — inviting a second tap, which can reverse a garage door. Now it reads the device back and says: "⚠ … the command MAY have gone through — it now reads 'opening'. Look at the device before tapping again." Only a refused connection says "nothing was sent". If Home Assistant can't be reached at all beforehand, nothing is sent.
 
 ## Build 197

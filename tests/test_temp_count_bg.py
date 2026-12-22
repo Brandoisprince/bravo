@@ -36,6 +36,9 @@ def test_only_one_count_runs_at_a_time(monkeypatch):
     calls, gate = [], threading.Event()
     monkeypatch.setattr(pc, "_walk_mb", lambda dirs: (calls.append(1), gate.wait(5), 1)[2])
     monkeypatch.setattr(pc, "_TEMP_CACHE", [0.0, 5])
+    # its own lock: a real background count started by another test (web server tests) can still be
+    # holding the shared one under load — then no count starts here and this test flaked (build 199)
+    monkeypatch.setattr(pc, "_TEMP_BUSY", threading.Lock())
     for _ in range(5):
         pc.temp_size_mb()
     gate.set()
