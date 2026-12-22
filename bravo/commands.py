@@ -235,7 +235,8 @@ def run(cmd: dict, _http: Any = None, _sleep: Any = None) -> str:
         try:
             info = smarthome.roku_info(host, _http=_http)
         except Exception as e:  # noqa: BLE001
-            return f"📺 {name} isn't answering ({type(e).__name__}). Is it plugged in and on the Wi-Fi?"
+            return (f"📺 {name}: {smarthome.roku_problem(e)}" if smarthome.roku_problem(e) else
+                    f"📺 {name} isn't answering ({type(e).__name__}). Is it plugged in and on the Wi-Fi?")
         if info.get("power") != "PowerOn":
             return f"📺 {name} is in standby (screen off)."
         try:
@@ -247,7 +248,8 @@ def run(cmd: dict, _http: Any = None, _sleep: Any = None) -> str:
         try:
             apps = smarthome.roku_apps(host, _http=_http)
         except Exception as e:  # noqa: BLE001
-            return f"📺 {name} isn't answering ({type(e).__name__}). Is it plugged in and on the Wi-Fi?"
+            return (f"📺 {name}: {smarthome.roku_problem(e)}" if smarthome.roku_problem(e) else
+                    f"📺 {name} isn't answering ({type(e).__name__}). Is it plugged in and on the Wi-Fi?")
         app = smarthome.match_app(cmd.get("app", ""), apps)
         if not app:
             some = ", ".join(a["name"] for a in apps[:8])

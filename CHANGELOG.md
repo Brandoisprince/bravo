@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 196
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 197
+- TV: when a Roku refuses commands because its own "Control by mobile apps" setting is off (it answers 403), BRAVO now tells you exactly where to fix it — Settings → System → Advanced system settings → Control by mobile apps → Network access → Default — instead of "answered 403" or "isn't answering". Works in chat, the PC tab's Check button and the app list.
+- Probed every TV failure (timeout, dropped connection, error, partial repeat): none claims success; a repeat that fails part-way says how many presses got through.
+
+## Build 196
 - Fixed (safety): if the plug-in engine reader dropped out part-way through a check (bumped, unplugged, ignition turned off), BRAVO could report "No trouble codes stored ✓" — a false all-clear — and save it as your truck's last check. Now a dropout or a garbled answer says the check stopped and nothing is saved; "all clear" only shows when the car itself answers "no codes".
 
 ## Build 195

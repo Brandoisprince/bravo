@@ -105,6 +105,17 @@ def roku_url(host: str, action: str) -> str:
     return f"http://{host}:{ROKU_PORT}/keypress/{ROKU_KEYS[action]}"
 
 
+ROKU_LOCKED = ("your TV is blocking remote control. On the TV: Settings → System → Advanced system settings → "
+               "Control by mobile apps → Network access → set it to Default, then try again.")
+
+
+def roku_problem(err: Any) -> str:
+    """Plain words for a Roku failure; a 403 is the TV's own 'Control by mobile apps' switch being off."""
+    if "403" in str(err):
+        return ROKU_LOCKED[0].upper() + ROKU_LOCKED[1:]
+    return ""
+
+
 def roku_info(host: str, _http: Http | None = None) -> dict:
     """Ask the TV who it is (name, model, power state) — confirms it's reachable and really a Roku."""
     status, body = (_http or _default_http)("GET", f"http://{host}:{ROKU_PORT}/query/device-info", 5)
@@ -249,6 +260,7 @@ def control(dev: dict, action: str, _http: Http | None = None,
             status, _ = (_http or _default_http)("POST", roku_url(host, action), 5)
             ok = 200 <= status < 300
             return {"ok": ok, "message": (f"✓ Sent '{action.replace('_', ' ')}' to {name}." if ok
+                                          else f"{name}: {ROKU_LOCKED}" if status == 403
                                           else f"{name} answered {status}.")}
         if proto == "wol":
             if action != "wake":

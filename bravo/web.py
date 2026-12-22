@@ -1669,7 +1669,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     try:
                         info = smarthome.roku_info(dev["host"])
                     except Exception as e:  # noqa: BLE001
-                        return self._json({"ok": False, "message":
+                        return self._json({"ok": False, "message": smarthome.roku_problem(e) or
                                            f"Couldn't reach it ({type(e).__name__}). Is the TV on, "
                                            "and is 'Control by mobile apps' allowed in its settings?"})
                     return self._json({"ok": True, "message":
@@ -1682,7 +1682,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     try:
                         apps = smarthome.roku_apps(dev["host"])
                     except Exception as e:  # noqa: BLE001
-                        return self._json({"ok": False, "message": f"Couldn't reach {dev['name']} "
+                        return self._json({"ok": False, "message": smarthome.roku_problem(e) or
+                                           f"Couldn't reach {dev['name']} "
                                            f"({type(e).__name__}). Is it on and on the same Wi-Fi?"})
                     if path == "/api/smart/apps":
                         return self._json({"ok": True, "apps": apps})

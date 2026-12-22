@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 197
+- smarthome.ROKU_LOCKED + roku_problem(err); control() 403 branch; commands.run status/launch + /api/smart/check + /api/smart/apps use it. Dropout probe on Roku paths: all honest already. tests/test_roku_locked.py.
+
 ## Build 196
 - obd.Elm.ask raises ObdError on EOF or no '>' prompt before timeout; check() requires a 43/47 header or NO DATA in mode 03/07 replies before reporting zero codes. Dropout injected at every step: old code returned ok:True at all of them. tests/test_obd_dropout.py. Not verified on a real adapter.
 
