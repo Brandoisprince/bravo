@@ -106,8 +106,12 @@ class Elm:
         while b">" not in buf and time.monotonic() < end:
             chunk = self.sock.recv(1024)
             if not chunk:
-                break
+                # the adapter hung up (unplugged, ignition off): an empty reply here must never be
+                # read as "no codes" — that would be a false all-clear
+                raise ObdError("The adapter disconnected part-way through the check.")
             buf += chunk
+        if b">" not in buf:
+            raise ObdError("The adapter stopped answering part-way through the check.")
         return buf.decode("ascii", "replace").replace(">", "").strip()
 
     def close(self) -> None:
@@ -135,8 +139,17 @@ def check(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, _connect: Callable
             if "UNABLE TO CONNECT" in r.upper() or "CAN ERROR" in r.upper():
                 return {"ok": False, "message": "The adapter answered, but the car didn't. Turn the ignition ON and try again."}
             live[name] = parse_live(pid, r)
-        stored = parse_codes(elm.ask("03"), "03")
-        pending = [c for c in parse_codes(elm.ask("07"), "07") if c not in stored]
+        r03, r07 = elm.ask("03"), elm.ask("07")
+        for reply, head in ((r03, "43"), (r07, "47")):
+            flat = re.sub(r"[^0-9A-Z ]", "", reply.upper())
+            if head not in re.sub(r"\s", "", flat) and "NO DATA" not in flat:
+                return {"ok": False, "message": "The car didn't give a clear answer about trouble codes, so I "
+                                                "can't say it's all clear. Check the adapter is pushed in fully "
+                                                "and try again."}
+        stored = parse_codes(r03, "03")
+        pending = [c for c in parse_codes(r07, "07") if c not in stored]
+    except ObdError as e:
+        return {"ok": False, "message": f"{e} Nothing was saved — check the adapter is pushed in fully and try again."}
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "message": f"The check stopped part-way ({type(e).__name__}). Try again."}
     finally:

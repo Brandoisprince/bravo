@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 196
+- obd.Elm.ask raises ObdError on EOF or no '>' prompt before timeout; check() requires a 43/47 header or NO DATA in mode 03/07 replies before reporting zero codes. Dropout injected at every step: old code returned ok:True at all of them. tests/test_obd_dropout.py. Not verified on a real adapter.
+
 ## Build 195
 - Audited every complete_todo caller: todochat done-path filters 'Get paid:' unless the query says paid; Jobs._finish_todo skips them; _payer rejects ':' in names. tests in test_todo_invoices.py.
 

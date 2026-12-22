@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 195
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 196
+- Fixed (safety): if the plug-in engine reader dropped out part-way through a check (bumped, unplugged, ignition turned off), BRAVO could report "No trouble codes stored ✓" — a false all-clear — and save it as your truck's last check. Now a dropout or a garbled answer says the check stopped and nothing is saved; "all clear" only shows when the car itself answers "no codes".
+
+## Build 195
 - Invoice reminders can now only be marked paid by you (💵 Paid, ticking it, or saying "Bob Smith paid"). Closed the last two ways they could be ticked off by accident:
   - Saying "done: bob smith" (about the job) no longer ticks off "Get paid: Bob Smith" — say "done: get paid bob smith" if you mean that.
   - A finished BRAVO job can never tick off an invoice reminder.
