@@ -2197,6 +2197,9 @@ padding:10px 12px calc(10px + env(safe-area-inset-bottom));
 background:rgba(10,12,16,.78);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:1px solid rgba(255,255,255,.06)}
 textarea,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 textarea{flex:1;resize:none;height:48px;max-height:140px}
+/* small phones: the message box gets its own full-width row (it was squeezed to one letter by 4 buttons) */
+@media (max-width:420px){.composer{flex-wrap:wrap}.composer textarea{flex:1 0 100%}
+ .composer .btn{flex:1;height:44px;padding:0 8px}main{padding-bottom:180px}}
 textarea:focus,input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,140,255,.18)}
 .btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:14px;padding:0 18px;font-weight:600;font-size:15px;box-shadow:0 4px 14px rgba(79,140,255,.3)}
 .btn.alt{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);box-shadow:none}

@@ -217,7 +217,10 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 178
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 179
+- Chat on a phone: the message box was squeezed to about one letter wide by the 🎤 🏛️ Team Send buttons on small iPhones. Now the box gets its own full-width row with the buttons underneath (phones up to 420 px wide — every iPhone held upright).
+
+## Build 178
 - Money → Leads on a small iPhone: the "＋ $" job-value button is thumb-sized (was 28 px tall), and "Write pitch / → won / ✗ lost / ↩ contacted" each fit on one line instead of stacking into tall 2–3 line blocks.
 
 ## Build 177

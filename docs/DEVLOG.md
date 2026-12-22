@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 179
+- CSS @media (max-width:420px): composer wraps, textarea flex-basis 100%, buttons 44 px, main padding-bottom 180 px. Playwright iPhone SE: box full width, 0 overflow, no page errors. Chat/Car tabs otherwise clean.
+
 ## Build 178
 - loadLeads: vb min 44x44; row buttons nowrap, min-height 44, flex 1 1 auto; bin fixed 52 px. Playwright iPhone SE: 0 overflow, 0 small buttons (was 3), no page errors.
 

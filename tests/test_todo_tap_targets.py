@@ -18,3 +18,9 @@ def test_build_178_lead_buttons_are_one_line_and_44px():
     js = web.PAGE
     assert 'vb.style.cssText="padding:4px 10px;font-size:13px;flex:0 0 auto;min-height:44px;min-width:44px"' in js
     assert '[...row.children].forEach(b=>{b.style.whiteSpace="nowrap";b.style.minHeight="44px"' in js
+
+
+def test_build_179_chat_box_gets_its_own_row_on_small_phones():
+    css = web.PAGE
+    assert "@media (max-width:420px){.composer{flex-wrap:wrap}.composer textarea{flex:1 0 100%}" in css
+    assert "main{padding-bottom:180px}" in css  # the taller bar mustn't cover the last message
