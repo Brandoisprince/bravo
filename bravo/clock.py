@@ -104,7 +104,10 @@ def answer(text: str, now: float | None = None) -> str:
     return ""
 
 
-_HELP = _re.compile(r"^(?:help|commands|what can i say(?: without a brain)?|what works without (?:a |the )?brain)\??$")
+_HELP = _re.compile(r"^(?:hey |ok |okay )?(?:bravo[, ]+)?(?:help(?: me)?|commands|what can i say(?: without a brain)?|"
+                    r"what works without (?:a |the )?brain|what can you do(?: without a brain)?|what do you do|"
+                    r"how do i use (?:you|this|bravo)|what (?:can i|should i) (?:ask|type|say)(?: you)?|"
+                    r"what are (?:the|your) commands)\??$")
 
 HELP_TEXT = (
     "Things you can type that work right away — no AI needed:\n"

@@ -217,7 +217,11 @@ See docs/DEVLOG.md.
 ## Known limitations (not verified on real Windows hardware from the build environment)
 - PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
   exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 181
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 182
+- "What can you do?", "help me", "how do I use you?" and "what should I ask?" now show the list of things that work without a brain (they used to go to the AI — no answer at all if none is set up). Real requests like "help me write an estimate" still go to the AI.
+- New safety net: every example in that help list is run end to end through the server in the tests, so the list can never promise something that's broken.
+
+## Build 181
 - Chat answers more date questions straight from the PC clock, even with no brain set up: "how many days until Christmas?" (3, as of today), "how long until New Year's?", "days until March 15th", "what's the date tomorrow?", "what year / month is it?", and just "time?" or "date".
 - "What can I say without a brain?" now lists the newer commands (reminders with times, "what's due today?", job values, rewind, "is the truck running hot?").
 

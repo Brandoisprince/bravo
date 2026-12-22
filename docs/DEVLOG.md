@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 182
+- tests/test_help_examples_work.py: parses HELP_TEXT examples, runs each through /api/chat with a seeded lead, to-do, test car and a per-URL fake Roku; asserts handled + no 'isn't answering'/'couldn't'. All 21 passed (read every answer by hand too). clock._HELP widened.
+
 ## Build 181
 - clock: _BARE, _YEAR_Q, _TOMORROW_Q, _UNTIL + _target_day (holidays map + 'Month D' / 'Dth of Month'; next occurrence; invalid dates → ''). HELP_TEXT refreshed. tests/test_clock_more.py.
 
