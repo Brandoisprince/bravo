@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 220
+- REMOTE + HA_LABEL text labels; device 🗑️ min 44×44 + aria-label. Playwright iPhone SE with a test Roku added: 0 overflow, 0 small buttons (was 🗑️ 41×33). tests/test_remote_labels.py.
+
 ## Build 219
 - carchat: engine on/off/running question → fixed ask (after _ENGINE_HOT so overheating wins); _CAR_ONLY +'is the engine (on|running|off)'. homechat verbs +flash/blink/flicker. tests/test_carchat_engine_on.py (11).
 

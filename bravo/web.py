@@ -2882,7 +2882,7 @@ async function modelLab(){const q=$("labrepo").value.trim();if(!q)return;const O
   "Memory needed: "+r.memory_gb["16"]+" GB (16-bit) · "+r.memory_gb["8"]+" GB (8-bit) · "+r.memory_gb["4"]+" GB (4-bit)","Your PC: "+(r.vram_gb||"?")+" GB graphics memory · "+(r.ram_gb||"?")+" GB system memory"].forEach(t=>{const d=el("div","meta",t);d.style.marginTop="3px";O.appendChild(d);});
  (r.notes||[]).forEach(t=>{const d=el("div","meta",t);d.style.cssText="margin-top:8px;color:var(--bad)";O.appendChild(d);});
  const e=el("div","meta","Sizes are estimates from the model's shape.");e.style.cssText="margin-top:8px;opacity:.6";O.appendChild(e);}
-const HA_LABEL={turn_on:"On",turn_off:"Off",toggle:"Toggle",media_play_pause:"⏯",volume_up:"🔊",volume_down:"🔉",lock:"🔒 Lock",unlock:"🔓 Unlock",open_cover:"Open",close_cover:"Close",stop_cover:"Stop"};
+const HA_LABEL={turn_on:"On",turn_off:"Off",toggle:"Toggle",media_play_pause:"⏯ Play",volume_up:"🔊 Vol +",volume_down:"🔉 Vol −",lock:"🔒 Lock",unlock:"🔓 Unlock",open_cover:"Open",close_cover:"Close",stop_cover:"Stop"};
 const HA_ICON={light:"💡",switch:"🔌",fan:"🌀",media_player:"🔈",lock:"🔒",cover:"🚪",scene:"🎬",script:"📜",input_boolean:"⚙️"};
 async function haConnect(){$("hamsg").textContent="Connecting…";const r=await api("/api/ha/connect",{url:$("haurl").value,token:$("hatoken").value});
  $("hamsg").textContent=r.message||"";$("hatoken").value="";if(r.ok)haLoad();}
@@ -2933,7 +2933,7 @@ async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname"
  if(r.ok){$("smartname").value=$("smarthost").value=$("smartmac").value="";smartLoad();}}
 async function smartDo(id,action,msg){msg.textContent="Sending…";const r=await api("/api/smart/do",{id:id,action:action});msg.textContent=r.message||"";
  if(r.ok===false)toast("📺 "+(r.message||"The TV didn't take that."),6000);}  // a failure must be seen wherever you've scrolled
-const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["rewind","⏪"],["play","⏯"],["fast_forward","⏩"],["volume_down","🔉"],["volume_up","🔊"],["mute","🔇"],["channel_down","CH ▼"],["channel_up","CH ▲"]];
+const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["rewind","⏪"],["play","⏯ Play"],["fast_forward","⏩"],["volume_down","🔉 Vol −"],["volume_up","🔊 Vol +"],["mute","🔇 Mute"],["channel_down","CH ▼"],["channel_up","CH ▲"]];
 // laid out like a real remote: the arrows make a cross around OK (null = empty space)
 const REMOTE_ROWS=[["power_on","power_off","home","back"],[null,"up",null],["left","select","right"],[null,"down",null],
  ["rewind","play","fast_forward"],["volume_down","volume_up","mute"],["channel_down","channel_up"]];
@@ -2942,7 +2942,7 @@ async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartl
  r.devices.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
   const head=el("div");head.style.cssText="display:flex;align-items:center;gap:8px";
   const nm=el("div",null,(d.protocol=="roku"?"📺 ":"⚡ ")+d.name);nm.style.cssText="flex:1;font-weight:600";
-  const del=el("button","btn alt","🗑️");del.style.padding="6px 10px";del.onclick=async()=>{if(!confirm("Remove "+d.name+" from My devices?"))return;await api("/api/smart/remove",{id:d.id});smartLoad();};
+  const del=el("button","btn alt","🗑️");del.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";del.title="Remove this device";del.setAttribute("aria-label","Remove "+d.name);del.onclick=async()=>{if(!confirm("Remove "+d.name+" from My devices?"))return;await api("/api/smart/remove",{id:d.id});smartLoad();};
   head.append(nm,del);c.appendChild(head);c.appendChild(el("div","meta",d.host||d.mac||""));
   const msg=el("div","meta");msg.style.marginTop="6px";
   const pad=el("div");pad.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";

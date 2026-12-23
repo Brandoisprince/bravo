@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 220
+- TV remote on your phone: the volume, play and mute buttons now say what they do ("🔉 Vol −", "🔊 Vol +", "🔇 Mute", "⏯ Play") — the icons alone were easy to mix up. Same for Home Assistant speakers.
+- The 🗑️ remove-device button is thumb-sized now (it was smaller than the rest and sat right under the TV's name). It still asks before removing anything.
+
 ## Build 219
 - "Is the engine running?" / "did I leave the truck running?" went to the AI, which could guess. No car's online link reports that, so BRAVO now says it straight: it can't see it — check in person or with the car maker's app — and offers what it can check (locks). "Is the engine running hot?" still gets the overheating safety answer first.
 - "Flash the lights" / "blink the porch light" now get the honest home-device answer (nothing sent) instead of the AI.
