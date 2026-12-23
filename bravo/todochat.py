@@ -102,7 +102,8 @@ def open_invoices(store: Any) -> list[dict]:
 
 
 def owed_line(inv: dict, now: float) -> str:
-    late = int((now - (inv["due"] or now)) // 86400)
+    over = now - (inv["due"] or now)
+    late = max(1, round(over / 86400)) if over > 0 else 0  # hours overdue = 1 day late, never "not due yet"
     when = f"{late} day{'s' * (late != 1)} late" if late >= 1 else "not due yet"
     return inv["who"] + (f" ${inv['amount']:,.0f}" if inv["amount"] else "") + f" ({when})"
 

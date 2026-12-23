@@ -44,3 +44,12 @@ def test_brief_keeps_very_late_invoices(store):
 def test_through_chat(web, store):  # noqa: F811
     out = wait(web, web("/api/chat", {"text": "who owes me money?"})["job"])["result"]
     assert out.startswith("💵 Nobody owes you")
+
+
+def test_hours_late_counts_as_a_day(store):
+    """Build 200: 15 hours overdue read 'not due yet' under 'Unpaid:' (days were rounded down)."""
+    tc.run({"invoice": "Bob Smith", "amount": 4500}, store)
+    t = store.todos()[0]
+    store.set_todo_due(t["id"], time.time() - 15 * 3600)
+    assert "Bob Smith $4,500 (1 day late)" in tc.run({"owed": True}, store)
+    assert "Unpaid: Bob Smith $4,500 (1 day late)" in morning.compose(store)

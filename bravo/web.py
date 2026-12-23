@@ -1138,13 +1138,17 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/documents":
                 from . import docs
                 return self._json({"documents": docs.list_documents(settings)})
+            if path == "/api/whatsnew":  # the last builds, one line each, from CHANGELOG.md
+                from . import whatsnew
+                return self._json({"items": [{"build": b, "text": t} for b, t in whatsnew.recent(25)]})
             if path == "/api/owed":  # open invoices ("Get paid: …" to-dos), oldest due first
                 from .todochat import open_invoices
                 now_ = time.time()
                 inv = sorted(open_invoices(store), key=lambda x: x["due"] or 0)
                 return self._json({"invoices": [
                     {"id": x["id"], "who": x["who"], "amount": x["amount"],
-                     "late_days": max(0, int((now_ - (x["due"] or now_)) // 86400))} for x in inv],
+                     "late_days": (max(1, round((now_ - x["due"]) / 86400))
+                                   if x["due"] and x["due"] < now_ else 0)} for x in inv],
                     "total": sum(x["amount"] for x in inv)})
             if path == "/api/leads":
                 from .store import LEAD_STATUSES
@@ -1365,7 +1369,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
                 if path != "/api/do":  # "what time is it?" — the PC's clock knows; no AI needed
                     from . import clock
-                    said = clock.answer(text) or clock.help_answer(text)
+                    from . import whatsnew
+                    said = clock.answer(text) or clock.help_answer(text) or whatsnew.answer(text)
                     if not said and todo_msg:  # to-dos and leads by chat — no AI either
                         if "lead" in todo_msg:
                             said = leadchat.run(todo_msg["lead"], store)
@@ -2292,7 +2297,9 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <button class="btn alt" id="updbtn" style="width:100%;padding:14px;margin:6px 0" onclick="checkNow()">🔄 Check for updates</button>
 <div id="updmsg" class="meta" style="margin:4px 2px 10px"></div>
 <div id="diagbox" style="display:none" class="card"><div class="meta" id="diagmsg"></div><textarea id="diagtext" readonly style="width:100%;height:220px;margin-top:8px;font:12px ui-monospace,monospace"></textarea></div>
-<div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div></section>
+<div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div><div class="card"><details id="newbox" ontoggle="if(this.open)loadNew()"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">🆕 What's new in BRAVO</summary>
+<div id="newlist" class="meta" style="margin-top:8px"></div></details></div>
+</section>
 <section id="mind">
 <div class="card"><b>💭 Free thinking</b> <span id="mindst" class="meta"></span>
 <p class="meta">BRAVO thinks on its own when it's idle: wonders, connects what it knows, questions itself, dreams up projects. Each thought builds on the last. Runs on the free brain only, so it never costs money.</p>
@@ -2939,6 +2946,10 @@ async function loadRecap(){const O=$("recapout");O.textContent="Adding it up…"
 let leadBusy=false;
 async function addLead(){const n=$("leadname").value.trim();if(!n||leadBusy)return;leadBusy=true;try{const r=await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";if(r.already)alert("“"+n+"” is already in your leads.");loadLeads();}finally{leadBusy=false;}}
 function leadAge(d){const days=Math.floor((Date.now()/1000-(d.updated||0))/86400);return days;}
+async function loadNew(){try{const r=await api("/api/whatsnew");const L=$("newlist");L.textContent="";
+ if(!r.items.length){L.textContent="Couldn't read the change list.";return;}
+ r.items.forEach(x=>{const d=el("div",null,"");d.style.cssText="padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere";
+  const b=el("b",null,"Build "+x.build+" ");d.append(b,document.createTextNode(x.text));L.appendChild(d);});}catch(e){}}
 async function loadOwed(){try{const r=await api("/api/owed");const L=$("owedlist");L.textContent="";
  if(!r.invoices.length){L.appendChild(el("div","empty","Nobody owes you right now."));return;}
  const late=r.invoices.filter(x=>x.late_days>0).length;

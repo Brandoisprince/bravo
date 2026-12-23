@@ -3,221 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
-## 99 — The QR code always shows the PC's current address
-The phone link / QR code on the PC was worked out once when BRAVO started. If BRAVO started
-before Wi-Fi connected, or the router later gave the PC a new number, the QR pointed to the wrong
-place — a white page on the phone. Now it uses the PC's address at the moment you open the page.
-bravo.local also works when BRAVO starts before Wi-Fi.
+## Build 200
+- New: ask chat "what's new?" (or "what changed", "any updates") for the latest BRAVO improvements, one line each — and there's a 🆕 What's new in BRAVO list at the bottom of the 📰 Brief tab. Works with no brain.
+- Fixed: the change list was out of order — builds 100–199 sat underneath build 99, and one entry was stuck onto the end of another's line. It's newest-first again, and a test keeps it that way.
+- Fixed: an invoice a few hours overdue showed "not due yet" under Unpaid — any part of a day late now counts as 1 day late.
 
-## 98 — The PC's QR page never hangs on Tailscale
-The BRAVO page on the PC (with the QR codes) asks Tailscale how it's doing; if Tailscale was slow
-that could take up to 40 seconds and look broken. Now it waits at most 3 seconds and remembers
-the answer briefly.
-
-## 97 — Steadier when left running for weeks
-BRAVO kept every finished chat/command/task in memory forever, so an always-on PC slowly used
-more and more memory; and some background parts could trip over the list while it was changing.
-Old finished items are now let go (your chat history and documents are kept), and those reads
-are safe.
-
-## 96 — BRAVO's whole team knows the date
-Build 94 gave Chat the real date; the team that does bigger jobs (Work tab, "BRAVO do it") still
-didn't have it. Now every helper gets today's date and time.
-
-## 95 — Two invoices in a row get different numbers
-Making two invoices back-to-back could give both the same number (the first wasn't saved yet).
-Invoices still being written now count too.
-
-## 94 — BRAVO knows what day it is
-Chat didn't know today's date or the time, so "what's due Friday?" or "write a note dated today"
-meant guessing. Every message now carries the PC's real date and time.
-
-## 93 — Invoices get the real date and their own number
-Invoices and estimates now carry today's real date (before, the AI had to guess it), and
-invoices count up — INV-001, INV-002, … — instead of all being INV-001. "Pitch a client" now
-writes for homeowners, landlords and property managers, not website clients.
-
-## 92 — Weekly recap tells the truth about lost leads
-Money tab → This week's pipeline: a lead you marked "lost" was counted as "moved forward".
-Now it's shown on its own line ("said no this week"). Wording fits contracting work, not websites.
-
-## 91 — 🔧 Engine check (read your check-engine codes)
-Car tab → Engine check: with a ~$20 Wi-Fi OBD-II reader plugged in under the dashboard, BRAVO
-reads the check-engine codes in plain English (e.g. "P0442 — small EVAP leak, often a loose gas
-cap"), whether the light is on, RPM, coolant, battery voltage and fuel. Read-only: it can't clear
-codes or change anything on the car.
-
-## 90 — Locks and doors: ✓ only when really finished
-Home Assistant: a lock that said "locking" or a door that said "closing" was already reported as
-✓ Done — even though a door can jam halfway. Now BRAVO keeps checking (up to ~20 seconds) and only
-says ✓ when it's actually locked/closed; otherwise it tells you it's still moving.
-
-## 89 — The TV keeps working when its address changes
-Your router can give the TV a new address (it happened to the PC's link too) — then every TV
-command failed with "Couldn't reach". Now BRAVO notices, finds the same TV again on your Wi-Fi
-(by its serial number), saves the new address and carries on. It never switches to a different TV.
-
-## 88 — The PC says the date properly
-The morning brief now says "Friday, December 18th" instead of "Friday 18 December" (which some
-PC voices read as "zero eight" on single-digit days).
-
-## 87 — Estimates and invoices print clean
-Saved documents (estimates, invoices, proposals) no longer show raw ** and | symbols when the AI
-uses formatting — headings, bold, bullet lists and price tables now print as a proper, clean page.
-Two documents saved at the same moment no longer overwrite each other.
-
-## 86 — To-do: untick a mis-tap, no accidental deletes, no double work
-Ticked tasks now stay on the list (crossed out) for a day so you can untick a mis-tap — before,
-they vanished instantly. 🗑️ asks first. Tapping "BRAVO, do all of these" twice no longer makes
-BRAVO do every task twice.
-
-## 85 — Leads: no more accidental deletes, and you can undo a stage
-Money tab → Leads: 🗑️ now asks before deleting a lead. New "↩" button moves a lead back a stage
-if you tapped too far, and "✗ lost" marks a lead that said no (before, there was no way to).
-
-## 84 — One-click secure link on the PC
-Once Tailscale is set up, the PC's BRAVO page has a "🔒 Turn on secure link" button. It gives
-your phone a private https:// link that goes around the Windows firewall — the most reliable way
-to reach BRAVO from anywhere. If Tailscale needs a one-time "Enable", the page shows the link.
-
-## 83 — Safer away-from-home link
-Behind-the-scenes safety fix before you set up Tailscale: the PC-only pages (the one showing
-BRAVO's key, saving the Claude key, stopping BRAVO) now stay PC-only even when your phone reaches
-BRAVO through Tailscale's secure link.
-
-## 82 — Short address keeps your key
-Fixed: opening BRAVO through the short address (http://192.168.x.y, no :8765) lost the key part of
-a saved link, so a home-screen icon made that way opened asking for the key. Now the whole link is
-kept.
-
-## 81 — Set up "use BRAVO anywhere" right on the PC
-The PC's BRAVO page now has a "🌍 Use BRAVO away from home" box: it walks you through Tailscale
-(free, private — only your own devices) on the PC and iPhone, and once both are signed in it shows
-a QR code for a home-screen icon that works on 5G, anywhere. No phone access to BRAVO needed first.
-
-## 80 — Ask about your car in Chat
-Type "is my car locked?", "car battery?", "how's my car?" or "where's my truck?" in Chat and get
-the answer straight from the car (miles/°F/psi), with "as of N min ago" if the reading is old.
-Chat only looks — "unlock my car" points you to the Car tab, where it asks first.
-
-## 79 — Car tab: retry works after a failed send
-Fixed: if the car didn't answer (asleep, no signal), tapping the button again within 15 seconds
-wrongly said "Already sent". Now only a command the car actually accepted blocks a repeat.
-
-## 78 — A link that doesn't break: bravo.local
-Your phone link used the PC's number (192.168.…), which the router can change — and then the
-home-screen icon goes white. BRAVO now also answers at http://bravo.local:8765 on your home Wi-Fi.
-The PC's BRAVO page shows a second QR code, "Best link for the home-screen icon" — use that one.
-
-## 77 — "Turn off the TV in 5 minutes" no longer turns it off right now
-Fixed: a TV command with a time in it ("in 5 minutes", "at 10", "tonight", "later") ran
-immediately. Now BRAVO does nothing and says it can't time TV commands yet. Also fixed: "turn the
-TV back on" (was ignored) and "put Netflix on the TV" (now opens Netflix).
-
-## 76 — Asking about the TV no longer switches it
-Fixed a real bug: typing "is the TV off?" or "how do I turn off the TV?" in Chat could turn the TV
-off. Questions now only look; stories go to BRAVO as normal chat. Also new: "turn the TV up",
-"turn the TV down 3", "put the TV on mute", "turn on Netflix on the TV", "living room TV on".
-
-## 75 — Phone can't connect? BRAVO now tells you why
-Typing just the PC address (http://192.168.x.y, without :8765) now opens BRAVO on home Wi-Fi.
-The PC's BRAVO page lists the reasons a phone gets a white page — phone on 5G instead of home
-Wi-Fi, missing :8765, Windows calling your Wi-Fi "Public", or a firewall block — and checks the
-last two for you (look-only; it changes nothing).
-
-## 74 — 🚗 Car tab (OMNILINK Automotive, stage 1)
-New 🚗 Car tab: add a pretend test car and try everything — battery, range, locks, climate,
-charging — with per-car switches for what BRAVO may see and do. Location and all controls start
-OFF. Every command asks first and only says ✓ when the car confirms it. BRAVO never drives or
-moves a car. Real brands connect once we know your car.
-
-## 73 — Open apps on the TV
-"open Netflix on the TV", "watch YouTube on the TV", "switch the TV to HDMI 1" in Chat — or tap
-📱 Apps on the TV remote for one-tap buttons for every installed app. BRAVO checks the TV really
-switched before saying ✓.
-
-## 72 — Talk to your TV in chat
-Type "pause the TV", "TV volume up 3", "turn off the TV" or "what's on the TV?" in Chat and it just
-happens — no AI in between, so it's instant, works even without a brain set up, and nothing the AI
-reads can ever touch your devices. Longer or unclear messages go to BRAVO as normal.
-
-## 71 — BRAVO tests your devices itself (Roku + PlayStation)
-"🧪 Test all my devices" on the PC tab checks every device: is your Roku answering, is it on, what's
-it showing, is there a Roku you haven't added, is your PlayStation on or resting and what's
-playing. BRAVO also runs this look-only check by itself every 6 hours and alerts you once if a
-device stops answering. "🧪 Wiggle test" on a TV proves control works (volume up, then back down).
-PlayStation is look-only — Sony offers no way for other apps to control it.
-
-## 70 — BRAVO may talk any time (your call)
-You said talking is fine whenever — so "any time" is now the default (a "mornings only" switch is
-in the Brief tab if you ever want it). A pop-up still shows first, and when the PC asks today's
-question out loud it now tells you where to answer it.
-
-## 69 — The PC stops talking at you out of nowhere
-Fixed: the morning brief could play late at night (the first time the PC was on after the set
-time) with nothing on screen, and the spoken version ended with a question you couldn't answer.
-Now it's only read aloud within 3 hours of your chosen time, always with a pop-up first, and it
-never asks a question out loud. The day's question sits in the Brief tab with an optional answer
-box — answers are saved to your private About me so BRAVO understands you better.
-
-## 68 — Find my Roku (one-tap TV setup)
-Tap "🔎 Find my Roku automatically" and BRAVO lists the Roku TVs on your Wi-Fi by name; tap ＋ Add
-and the remote is ready — no digging through TV menus for an address.
-
-## 67 — OMNILINK: Home Assistant bridge
-Connect BRAVO to Home Assistant once and control your lights, plugs, speakers, locks and more
-from your phone. Every device starts view-only; you tick which ones BRAVO may control. Locks and
-garage doors ask "are you sure?" every time, and BRAVO checks the device really changed before
-saying it's done. The access token is kept only in the encrypted vault.
-
-## 66 — Model lab: "Can my PC run this model?"
-Paste a Hugging Face model name; BRAVO reads only its small config file (no weights, no code) and
-shows how it's built, its estimated size, the memory it needs at 16/8/4-bit, and whether it fits
-your graphics card. It flags models that need "remote code" or have had safety training removed.
-
-## 65 — My devices: control your own TV and smart gear
-A phone remote for your Roku / Roku TV (on/off, home, arrows, OK, play, volume, mute) and a
-"Turn it on" button for PCs/devices that support Wake-on-LAN. You add each device yourself
-(or tap ＋ Add from the Wi-Fi list); BRAVO only accepts home-network addresses and speaks each
-device's own documented remote protocol. Every press is your tap, and logged.
-
-## 64 — weekly pipeline recap
-A one-tap "This week's pipeline" on the Money tab: what moved this week (new leads, leads that
-advanced, wins), who replied and needs a follow-up, and the single most valuable thing to do next.
-
-## 63 — "What's on my Wi-Fi?"
-A read-only list of the devices your PC has already seen on the network (phones, TVs, smart plugs),
-with best-effort maker names. BRAVO only *looks* — it never controls these devices.
-
-## 62 — safe file inspector
-Point BRAVO at a download and it tells you what the file really is (from its bytes, not its name),
-and flags the classic disguises — a program wearing a `.pdf` name, or `invoice.pdf.exe`.
-
-## 60 — daily morning money nudge
-A short "To chase today" line (leads that replied, new leads, open to-dos) in the morning brief,
-and a morning pop-up on the PC screen so you chase the money without opening the phone.
-
-## 57–58 — Leads & pipeline
-Add a business that needs a website; BRAVO writes the pitch and tracks it new→contacted→replied→won,
-with a summary that flags who replied (hottest leads).
-
-## 52–55 — Money tab + sleek redesign
-Estimates, invoices, ads, proposals, client pitches and authorized bug-bounty reports from a few
-details; auto-filled from your saved business info; saved as files on the PC. Full visual refresh.
-
-## 45–51 — Talk to the PC + to-do task-completer
-Pop messages on the PC screen; a to-do list where "BRAVO do it" completes a task, pops the answer
-on the PC and ticks it off. One-click `BRAVO-Update.bat`. Installer confirms on screen.
-
-## ≤44
-Agent team, memory, personality, council, mind, frontier scan, PC control, fleet, shared brain,
-security watch, encryption/vault, cyber lab, marathon, morning brief, voice, self-update.
-See docs/DEVLOG.md.
-
-## Known limitations (not verified on real Windows hardware from the build environment)
-- PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
-  exercised by tests with stubs, not on live hardware here.
-- The quality of AI-written money documents depends on the connected brain (local vs Claude).## Build 199
+## Build 199
 - Reliability of the safety net: fixed the one flaky test (the temp-files count) — it shared a lock with background counts started by other tests and could fail under load for no real reason. Now a red test run always means a real problem. No change to how BRAVO behaves.
 
 ## Build 198
@@ -569,4 +360,218 @@ See docs/DEVLOG.md.
 ## Build 100
 - The PC's BRAVO page now says whether a phone has actually reached BRAVO, and when: ✓ reached N min ago (home Wi-Fi or Tailscale), reached with an old key (re-scan the QR), or no phone yet (network problem — checklist below).
 
+## 99 — The QR code always shows the PC's current address
+The phone link / QR code on the PC was worked out once when BRAVO started. If BRAVO started
+before Wi-Fi connected, or the router later gave the PC a new number, the QR pointed to the wrong
+place — a white page on the phone. Now it uses the PC's address at the moment you open the page.
+bravo.local also works when BRAVO starts before Wi-Fi.
 
+## 98 — The PC's QR page never hangs on Tailscale
+The BRAVO page on the PC (with the QR codes) asks Tailscale how it's doing; if Tailscale was slow
+that could take up to 40 seconds and look broken. Now it waits at most 3 seconds and remembers
+the answer briefly.
+
+## 97 — Steadier when left running for weeks
+BRAVO kept every finished chat/command/task in memory forever, so an always-on PC slowly used
+more and more memory; and some background parts could trip over the list while it was changing.
+Old finished items are now let go (your chat history and documents are kept), and those reads
+are safe.
+
+## 96 — BRAVO's whole team knows the date
+Build 94 gave Chat the real date; the team that does bigger jobs (Work tab, "BRAVO do it") still
+didn't have it. Now every helper gets today's date and time.
+
+## 95 — Two invoices in a row get different numbers
+Making two invoices back-to-back could give both the same number (the first wasn't saved yet).
+Invoices still being written now count too.
+
+## 94 — BRAVO knows what day it is
+Chat didn't know today's date or the time, so "what's due Friday?" or "write a note dated today"
+meant guessing. Every message now carries the PC's real date and time.
+
+## 93 — Invoices get the real date and their own number
+Invoices and estimates now carry today's real date (before, the AI had to guess it), and
+invoices count up — INV-001, INV-002, … — instead of all being INV-001. "Pitch a client" now
+writes for homeowners, landlords and property managers, not website clients.
+
+## 92 — Weekly recap tells the truth about lost leads
+Money tab → This week's pipeline: a lead you marked "lost" was counted as "moved forward".
+Now it's shown on its own line ("said no this week"). Wording fits contracting work, not websites.
+
+## 91 — 🔧 Engine check (read your check-engine codes)
+Car tab → Engine check: with a ~$20 Wi-Fi OBD-II reader plugged in under the dashboard, BRAVO
+reads the check-engine codes in plain English (e.g. "P0442 — small EVAP leak, often a loose gas
+cap"), whether the light is on, RPM, coolant, battery voltage and fuel. Read-only: it can't clear
+codes or change anything on the car.
+
+## 90 — Locks and doors: ✓ only when really finished
+Home Assistant: a lock that said "locking" or a door that said "closing" was already reported as
+✓ Done — even though a door can jam halfway. Now BRAVO keeps checking (up to ~20 seconds) and only
+says ✓ when it's actually locked/closed; otherwise it tells you it's still moving.
+
+## 89 — The TV keeps working when its address changes
+Your router can give the TV a new address (it happened to the PC's link too) — then every TV
+command failed with "Couldn't reach". Now BRAVO notices, finds the same TV again on your Wi-Fi
+(by its serial number), saves the new address and carries on. It never switches to a different TV.
+
+## 88 — The PC says the date properly
+The morning brief now says "Friday, December 18th" instead of "Friday 18 December" (which some
+PC voices read as "zero eight" on single-digit days).
+
+## 87 — Estimates and invoices print clean
+Saved documents (estimates, invoices, proposals) no longer show raw ** and | symbols when the AI
+uses formatting — headings, bold, bullet lists and price tables now print as a proper, clean page.
+Two documents saved at the same moment no longer overwrite each other.
+
+## 86 — To-do: untick a mis-tap, no accidental deletes, no double work
+Ticked tasks now stay on the list (crossed out) for a day so you can untick a mis-tap — before,
+they vanished instantly. 🗑️ asks first. Tapping "BRAVO, do all of these" twice no longer makes
+BRAVO do every task twice.
+
+## 85 — Leads: no more accidental deletes, and you can undo a stage
+Money tab → Leads: 🗑️ now asks before deleting a lead. New "↩" button moves a lead back a stage
+if you tapped too far, and "✗ lost" marks a lead that said no (before, there was no way to).
+
+## 84 — One-click secure link on the PC
+Once Tailscale is set up, the PC's BRAVO page has a "🔒 Turn on secure link" button. It gives
+your phone a private https:// link that goes around the Windows firewall — the most reliable way
+to reach BRAVO from anywhere. If Tailscale needs a one-time "Enable", the page shows the link.
+
+## 83 — Safer away-from-home link
+Behind-the-scenes safety fix before you set up Tailscale: the PC-only pages (the one showing
+BRAVO's key, saving the Claude key, stopping BRAVO) now stay PC-only even when your phone reaches
+BRAVO through Tailscale's secure link.
+
+## 82 — Short address keeps your key
+Fixed: opening BRAVO through the short address (http://192.168.x.y, no :8765) lost the key part of
+a saved link, so a home-screen icon made that way opened asking for the key. Now the whole link is
+kept.
+
+## 81 — Set up "use BRAVO anywhere" right on the PC
+The PC's BRAVO page now has a "🌍 Use BRAVO away from home" box: it walks you through Tailscale
+(free, private — only your own devices) on the PC and iPhone, and once both are signed in it shows
+a QR code for a home-screen icon that works on 5G, anywhere. No phone access to BRAVO needed first.
+
+## 80 — Ask about your car in Chat
+Type "is my car locked?", "car battery?", "how's my car?" or "where's my truck?" in Chat and get
+the answer straight from the car (miles/°F/psi), with "as of N min ago" if the reading is old.
+Chat only looks — "unlock my car" points you to the Car tab, where it asks first.
+
+## 79 — Car tab: retry works after a failed send
+Fixed: if the car didn't answer (asleep, no signal), tapping the button again within 15 seconds
+wrongly said "Already sent". Now only a command the car actually accepted blocks a repeat.
+
+## 78 — A link that doesn't break: bravo.local
+Your phone link used the PC's number (192.168.…), which the router can change — and then the
+home-screen icon goes white. BRAVO now also answers at http://bravo.local:8765 on your home Wi-Fi.
+The PC's BRAVO page shows a second QR code, "Best link for the home-screen icon" — use that one.
+
+## 77 — "Turn off the TV in 5 minutes" no longer turns it off right now
+Fixed: a TV command with a time in it ("in 5 minutes", "at 10", "tonight", "later") ran
+immediately. Now BRAVO does nothing and says it can't time TV commands yet. Also fixed: "turn the
+TV back on" (was ignored) and "put Netflix on the TV" (now opens Netflix).
+
+## 76 — Asking about the TV no longer switches it
+Fixed a real bug: typing "is the TV off?" or "how do I turn off the TV?" in Chat could turn the TV
+off. Questions now only look; stories go to BRAVO as normal chat. Also new: "turn the TV up",
+"turn the TV down 3", "put the TV on mute", "turn on Netflix on the TV", "living room TV on".
+
+## 75 — Phone can't connect? BRAVO now tells you why
+Typing just the PC address (http://192.168.x.y, without :8765) now opens BRAVO on home Wi-Fi.
+The PC's BRAVO page lists the reasons a phone gets a white page — phone on 5G instead of home
+Wi-Fi, missing :8765, Windows calling your Wi-Fi "Public", or a firewall block — and checks the
+last two for you (look-only; it changes nothing).
+
+## 74 — 🚗 Car tab (OMNILINK Automotive, stage 1)
+New 🚗 Car tab: add a pretend test car and try everything — battery, range, locks, climate,
+charging — with per-car switches for what BRAVO may see and do. Location and all controls start
+OFF. Every command asks first and only says ✓ when the car confirms it. BRAVO never drives or
+moves a car. Real brands connect once we know your car.
+
+## 73 — Open apps on the TV
+"open Netflix on the TV", "watch YouTube on the TV", "switch the TV to HDMI 1" in Chat — or tap
+📱 Apps on the TV remote for one-tap buttons for every installed app. BRAVO checks the TV really
+switched before saying ✓.
+
+## 72 — Talk to your TV in chat
+Type "pause the TV", "TV volume up 3", "turn off the TV" or "what's on the TV?" in Chat and it just
+happens — no AI in between, so it's instant, works even without a brain set up, and nothing the AI
+reads can ever touch your devices. Longer or unclear messages go to BRAVO as normal.
+
+## 71 — BRAVO tests your devices itself (Roku + PlayStation)
+"🧪 Test all my devices" on the PC tab checks every device: is your Roku answering, is it on, what's
+it showing, is there a Roku you haven't added, is your PlayStation on or resting and what's
+playing. BRAVO also runs this look-only check by itself every 6 hours and alerts you once if a
+device stops answering. "🧪 Wiggle test" on a TV proves control works (volume up, then back down).
+PlayStation is look-only — Sony offers no way for other apps to control it.
+
+## 70 — BRAVO may talk any time (your call)
+You said talking is fine whenever — so "any time" is now the default (a "mornings only" switch is
+in the Brief tab if you ever want it). A pop-up still shows first, and when the PC asks today's
+question out loud it now tells you where to answer it.
+
+## 69 — The PC stops talking at you out of nowhere
+Fixed: the morning brief could play late at night (the first time the PC was on after the set
+time) with nothing on screen, and the spoken version ended with a question you couldn't answer.
+Now it's only read aloud within 3 hours of your chosen time, always with a pop-up first, and it
+never asks a question out loud. The day's question sits in the Brief tab with an optional answer
+box — answers are saved to your private About me so BRAVO understands you better.
+
+## 68 — Find my Roku (one-tap TV setup)
+Tap "🔎 Find my Roku automatically" and BRAVO lists the Roku TVs on your Wi-Fi by name; tap ＋ Add
+and the remote is ready — no digging through TV menus for an address.
+
+## 67 — OMNILINK: Home Assistant bridge
+Connect BRAVO to Home Assistant once and control your lights, plugs, speakers, locks and more
+from your phone. Every device starts view-only; you tick which ones BRAVO may control. Locks and
+garage doors ask "are you sure?" every time, and BRAVO checks the device really changed before
+saying it's done. The access token is kept only in the encrypted vault.
+
+## 66 — Model lab: "Can my PC run this model?"
+Paste a Hugging Face model name; BRAVO reads only its small config file (no weights, no code) and
+shows how it's built, its estimated size, the memory it needs at 16/8/4-bit, and whether it fits
+your graphics card. It flags models that need "remote code" or have had safety training removed.
+
+## 65 — My devices: control your own TV and smart gear
+A phone remote for your Roku / Roku TV (on/off, home, arrows, OK, play, volume, mute) and a
+"Turn it on" button for PCs/devices that support Wake-on-LAN. You add each device yourself
+(or tap ＋ Add from the Wi-Fi list); BRAVO only accepts home-network addresses and speaks each
+device's own documented remote protocol. Every press is your tap, and logged.
+
+## 64 — weekly pipeline recap
+A one-tap "This week's pipeline" on the Money tab: what moved this week (new leads, leads that
+advanced, wins), who replied and needs a follow-up, and the single most valuable thing to do next.
+
+## 63 — "What's on my Wi-Fi?"
+A read-only list of the devices your PC has already seen on the network (phones, TVs, smart plugs),
+with best-effort maker names. BRAVO only *looks* — it never controls these devices.
+
+## 62 — safe file inspector
+Point BRAVO at a download and it tells you what the file really is (from its bytes, not its name),
+and flags the classic disguises — a program wearing a `.pdf` name, or `invoice.pdf.exe`.
+
+## 60 — daily morning money nudge
+A short "To chase today" line (leads that replied, new leads, open to-dos) in the morning brief,
+and a morning pop-up on the PC screen so you chase the money without opening the phone.
+
+## 57–58 — Leads & pipeline
+Add a business that needs a website; BRAVO writes the pitch and tracks it new→contacted→replied→won,
+with a summary that flags who replied (hottest leads).
+
+## 52–55 — Money tab + sleek redesign
+Estimates, invoices, ads, proposals, client pitches and authorized bug-bounty reports from a few
+details; auto-filled from your saved business info; saved as files on the PC. Full visual refresh.
+
+## 45–51 — Talk to the PC + to-do task-completer
+Pop messages on the PC screen; a to-do list where "BRAVO do it" completes a task, pops the answer
+on the PC and ticks it off. One-click `BRAVO-Update.bat`. Installer confirms on screen.
+
+## ≤44
+Agent team, memory, personality, council, mind, frontier scan, PC control, fleet, shared brain,
+security watch, encryption/vault, cyber lab, marathon, morning brief, voice, self-update.
+See docs/DEVLOG.md.
+
+## Known limitations (not verified on real Windows hardware from the build environment)
+- PC pop-up balloons, text-to-speech, open-folder, and the `.bat` updater are Windows-only paths
+  exercised by tests with stubs, not on live hardware here.
+- The quality of AI-written money documents depends on the connected brain (local vs Claude).

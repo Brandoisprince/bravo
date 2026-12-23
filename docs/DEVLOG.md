@@ -60,6 +60,10 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 200
+- bravo/whatsnew.py (recent/answer from CHANGELOG.md, packaged with installs); chat route after clock/help; GET /api/whatsnew; Brief <details> card. CHANGELOG reordered (my insert-before-first-'## Build' landed under the 99…45 block; 199 glued to a limitations line). tests/test_whatsnew.py guards order + top == BUILD.
+- owed_line/late_days: round to nearest day, min 1 when overdue (15 h late read 'not due yet' — surfaced by the suite running after midnight).
+
 ## Build 199
 - test_only_one_count_runs_at_a_time: own _TEMP_BUSY lock via monkeypatch. Reproduced the flake by holding the shared lock (calls=0), and proved the fixed test passes under that exact condition. Full suite green twice in a row.
 

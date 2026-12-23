@@ -41,6 +41,9 @@ def test_example_is_answered_without_the_ai(ready, example):
     out = wait(ready, r["job"])
     assert out["status"] == "done" and (out.get("result") or "").strip(), out
     low = out["result"].lower()
+    if example.startswith("what's new"):  # quotes past fixes ("Couldn't reach …") — just check it's the list
+        assert out["result"].startswith("🆕 The latest"), out["result"]
+        return
     assert "no brain" not in low and "isn't answering" not in low and "couldn't" not in low, out["result"]
 
 

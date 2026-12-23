@@ -143,6 +143,7 @@ HELP_TEXT = (
     "• “Ace Plumbing is worth $4,500” · “sent the quote to Ace Plumbing” · “Ace Plumbing signed the contract” · “how much did I make this year?”\n"
     "• “turn off the TV” · “TV volume up 3” · “open YouTube on the TV” · “rewind the TV” · “is the TV on?”\n"
     "• “is my truck locked?” · “is the truck running hot?” · “any codes on the truck?” (once your car is added)\n"
+    "• “what's new?” — the latest BRAVO improvements\n"
     "Anything else goes to BRAVO's brain — set one up in the orange bar if you haven't.")
 
 
