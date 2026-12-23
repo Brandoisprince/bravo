@@ -1,6 +1,6 @@
 {
-  "build": 214,
-  "installer": "BRAVO-install-214.py",
-  "sha256": "ce0019c8a032300387cc6fc9757bc881e939ad1414f24954ffabe254787f9255",
-  "notes": "Leads: 'I quoted Bob Smith 6500' saves pitch + value; 'what's my pipeline worth?'."
+  "build": 215,
+  "installer": "BRAVO-install-215.py",
+  "sha256": "b2581838fb28ac7831df0a2dfa5d648a1dd7929d2c986d57de340ca698d84c02",
+  "notes": "Help list shows the new phrases (all tested); what's-new and paid-amount wording fixes."
 }
