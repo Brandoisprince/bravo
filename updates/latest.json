@@ -1,6 +1,6 @@
 {
-  "build": 208,
-  "installer": "BRAVO-install-208.py",
-  "sha256": "2465cbf7039c7e591880b392aa05a21dde7d76c34b817a0294ac569ca251f431",
-  "notes": "Invoices: plain amounts ('billed Home Depot 1200') count as dollars; 'Mike owes me 300' tracks it."
+  "build": 209,
+  "installer": "BRAVO-install-209.py",
+  "sha256": "d21eabb1d7a403ffc817cea6db9f87f139d5faab9c0be4ec1548480e7dcba496",
+  "notes": "Partial payments: 'Bob paid 2000 of the 4500' lowers what's owed; ticks off only when it's all in."
 }
