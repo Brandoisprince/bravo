@@ -1,6 +1,6 @@
 {
-  "build": 218,
-  "installer": "BRAVO-install-218.py",
-  "sha256": "7a26a251cf4b0e481ca2e41775920f0ba4d645f947226f91f720e8fbbb92e50f",
-  "notes": "Truck: oil change / mileage / warning lights / where did I park; horn & headlights get the honest answer."
+  "build": 219,
+  "installer": "BRAVO-install-219.py",
+  "sha256": "cdfd086bfa14e432334c8e27e07eb075a8c2c2e77ba29232e1efb3e30783d95a",
+  "notes": "'Is the engine running?' gets an honest answer; 'flash the lights' too."
 }
