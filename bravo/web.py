@@ -1440,6 +1440,23 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if raw and amt is None:
                     return self._json({"ok": False, "message": "Amount should be a number, like 4500 or 4.5k."})
                 return self._json({"ok": True, "message": todochat.run({"invoice": who, "amount": amt}, store)})
+            if path == "/api/owed/part":  # "💵 Part" on the Owed card = "Bob paid 2000" in chat
+                from . import todochat
+                from .leadchat import _dollars
+                try:
+                    tid = int(data.get("id"))
+                except (TypeError, ValueError):
+                    return self._json({"ok": False, "message": "Which invoice?"}, 400)
+                inv = store.todo(tid)
+                if not inv or inv.get("done") or not inv["text"].lower().startswith("get paid:"):
+                    return self._json({"ok": False, "message": "That invoice is gone or already paid."})
+                raw = str(data.get("amount") or "").strip().lower().replace("$", "").replace(",", "")
+                mm = re.fullmatch(r"(\d+(?:\.\d{1,2})?)\s*(k)?", raw)
+                amt = _dollars(mm.group(1), mm.group(2)) if mm else None
+                if not amt or amt <= 0:
+                    return self._json({"ok": False, "message": "Amount should be a number, like 2000 or 2k."})
+                who = re.sub(r"\s*\$.*$|\s*\(.*$", "", inv["text"][len("get paid:"):]).strip()
+                return self._json({"ok": True, "message": todochat._part_paid(inv, amt, who, store)})
             if path.startswith("/api/todo"):
                 from . import pc
                 if path not in ("/api/todo/add", "/api/todo/do-all"):
@@ -2969,13 +2986,18 @@ async function loadOwed(){try{const r=await api("/api/owed");const L=$("owedlist
  const late=r.invoices.filter(x=>x.late_days>0||x.due_today).length;
  const sum=el("div","meta",r.invoices.length+" open"+(r.total?" · $"+Math.round(r.total).toLocaleString()+" owed":"")+(late?" · "+late+" late":""));
  sum.style.cssText="font-weight:600;margin-bottom:6px"+(late?";color:var(--acc)":"");L.appendChild(sum);
- r.invoices.forEach(x=>{const row=el("div");row.style.cssText="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)";
+ r.invoices.forEach(x=>{const row=el("div");row.style.cssText="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 0;border-top:1px solid var(--line)";
   const t=el("div",null,x.who+(x.amount?" · $"+Math.round(x.amount).toLocaleString():""));t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600";
   const w=el("div","meta",x.late_days>0?x.late_days+" day"+(x.late_days>1?"s":"")+" late":x.due_today?"due today":"not due yet");if(x.late_days>0||x.due_today)w.style.color="var(--acc)";
-  const box=el("div");box.style.cssText="flex:1;min-width:0";box.append(t,w);
+  const box=el("div");box.style.cssText="flex:1 1 140px;min-width:0";box.append(t,w);
   const pd=el("button","btn","💵 Paid");pd.style.cssText="flex:0 0 auto;min-height:44px;padding:10px 14px;white-space:nowrap";pd.title="Mark this invoice paid";
   pd.onclick=async()=>{if(!confirm(x.who+" paid"+(x.amount?" $"+Math.round(x.amount).toLocaleString():"")+"?"))return;pd.disabled=true;await api("/api/todo/done",{id:x.id,done:true});loadOwed();};
-  row.append(box,pd);L.appendChild(row);});}catch(e){}}
+  const btns=el("div");btns.style.cssText="display:flex;gap:8px;flex:0 0 auto";
+  if(x.amount){const pt=el("button","btn alt","Part");pt.style.cssText="min-height:44px;padding:10px 14px;white-space:nowrap";pt.title="Some of it came in";
+   pt.onclick=async()=>{const a=prompt("How much came in from "+x.who+"? ($"+Math.round(x.amount).toLocaleString()+" owed)");if(a===null||!a.trim())return;pt.disabled=true;
+    const q=await api("/api/owed/part",{id:x.id,amount:a}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));pt.disabled=false;
+    if(!q.ok){alert(q.message||"Couldn't record that.");return;}toast(q.message,6000);loadOwed();};btns.appendChild(pt);}
+  btns.appendChild(pd);row.append(box,btns);L.appendChild(row);});}catch(e){}}
 async function addOwed(){const who=$("owedwho").value.trim();if(!who){$("owedwho").focus();return;}
  const r=await api("/api/owed/add",{who:who,amount:$("owedamt").value}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));
  if(!r.ok){alert(r.message||"Couldn't add that.");return;}$("owedwho").value="";$("owedamt").value="";toast(r.message,6000);loadOwed();loadLeads();}

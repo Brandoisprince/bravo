@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 211
+- 💵 Owed to you card: invoices with an amount now have a "Part" button next to "💵 Paid". Tap it, type what came in (2000, $2,000 or 2k) and the amount owed drops — the same as saying "Bob paid 2000" in chat. It counts in this week's "collected", and ticks off once it's all in.
+
 ## Build 210
 - Weekly recap: "✅ $X collected this week" now counts part-payments the week they come in — even when the invoice is still open. Before, $2,000 in from Bob on a $4,500 job didn't show until he paid the rest, and then it all counted in that later week.
 

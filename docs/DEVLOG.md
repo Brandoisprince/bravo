@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 211
+- POST /api/owed/part {id, amount} → todochat._part_paid (checks it's an open 'Get paid' to-do; amount via leadchat._dollars). Owed card rows wrap; Part button only when amount known. Checked at 320 px in Playwright: 0 overflow, 0 small buttons. tests/test_owed_part.py.
+
 ## Build 210
 - _part_paid logs audit 'money.part' {todo, amt}; recap.part_payments(store, now) reads the week's; money_lines(todos, now, parts) = paid-this-week remaining amounts + this week's parts, invoice count = distinct ids. Replaces build 209's so-far add-back (which counted older weeks' parts). tests/test_partial_payments.py (+2).
 
