@@ -1,6 +1,6 @@
 {
-  "build": 205,
-  "installer": "BRAVO-install-205.py",
-  "sha256": "9fe421ff7bf8178326b28f05370223251627aa00a71362b1b12ede0bcc3e2c1d",
-  "notes": "To-do tab says how overdue each item is."
+  "build": 206,
+  "installer": "BRAVO-install-206.py",
+  "sha256": "c7a390f56573078335fd09190c28957dd6254c57cccd8e4b4e01ea69f825178f",
+  "notes": "Safety: home-device commands in chat get an honest answer instead of the AI possibly saying Done."
 }
