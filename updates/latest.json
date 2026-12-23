@@ -1,6 +1,6 @@
 {
-  "build": 210,
-  "installer": "BRAVO-install-210.py",
-  "sha256": "fbc66d976d0a05d1597e49060e4465459fa0863369d6857a9b6adc5b7b3ec92a",
-  "notes": "Weekly recap counts part-payments the week they come in."
+  "build": 211,
+  "installer": "BRAVO-install-211.py",
+  "sha256": "5c38a2f58672a97595259a2c4b82f05b279c2a5bdbb9eb81e79158d2ccb7c1af",
+  "notes": "Owed card: 'Part' button records a part-payment."
 }
