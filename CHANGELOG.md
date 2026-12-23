@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 204
+- The ⏰ due bar at the top of the phone screen now says how overdue each item is — "Order lumber — a day overdue", same words as the morning brief.
+- Its buttons are thumb-sized now (they were 28 px), and each item's text gets the full width with the buttons underneath (a long one wrapped to 8 lines on a small iPhone).
+- Invoice reminders in the bar get "💵 Paid" (asks first) and "Snooze 3 days" instead of "✓ Done" and "Snooze 1 hr".
+
 ## Build 203
 - Morning brief at odd hours: opened between midnight and 4 AM it starts "You're up late" instead of "Good morning".
 - Overdue to-dos in the brief now say how overdue: "Pay the permit (4 days overdue)", "Order lumber (a day overdue)", "Call the supplier (overdue since 3:00 PM)" — instead of just "(overdue)" for all of them.

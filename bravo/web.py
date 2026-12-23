@@ -176,6 +176,10 @@ def _todo_view(t: dict, now: float | None = None) -> dict:
     if t.get("due"):
         d["due_label"] = when.say(float(t["due"]), now)
         d["due_now"] = float(t["due"]) <= (now or time.time())
+        n = now or time.time()
+        if float(t["due"]) < n - 3600:  # same words as the morning brief: "a day overdue", "since 3:00 PM"
+            from .morning import _overdue
+            d["overdue"] = _overdue(float(t["due"]), n)
     return d
 
 
@@ -2590,12 +2594,14 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
 }
 function renderDue(list){const b=$("duebar");b.textContent="";list=list.filter(t=>t.due_now);if(!list.length){b.style.display="none";return;}
- list.forEach(t=>{const r=el("div");r.style.cssText="display:flex;align-items:center;gap:8px;margin:2px 0";
-  r.appendChild(el("span",null,"⏰ Due: "+t.text));r.lastChild.style.flex="1";
-  const ok=el("button","btn alt","✓ Done");ok.style.cssText="padding:4px 10px;font-size:13px";
-  ok.onclick=async()=>{ok.disabled=true;await api("/api/todo/done",{id:t.id,done:true});refresh();};
-  const zz=el("button","btn alt","Snooze 1 hr");zz.style.cssText="padding:4px 10px;font-size:13px";
-  zz.onclick=async()=>{zz.disabled=true;await api("/api/todo/due",{id:t.id,when:"in 1 hour"});refresh();};
+ list.forEach((t,i)=>{const r=el("div");r.style.cssText="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0"+(i?";border-top:1px solid rgba(255,233,168,.2)":"");
+  const inv=/^get paid:/i.test(t.text);
+  const tx=el("span",null,"⏰ "+t.text+(t.overdue?" — "+t.overdue:""));tx.style.cssText="flex:1 1 100%;min-width:0;overflow-wrap:anywhere";r.appendChild(tx);
+  // thumb-sized (they were 28 px); an invoice gets Paid (asks first) and a 3-day snooze, not "Done / 1 hr"
+  const ok=el("button","btn alt",inv?"💵 Paid":"✓ Done");ok.style.cssText="padding:6px 10px;font-size:13px;min-height:44px;white-space:nowrap;flex:1 1 0";
+  ok.onclick=async()=>{if(inv&&!confirm(t.text.replace(/^get paid:\s*/i,"").replace(/\s*\(invoiced[^)]*\)\s*$/,"")+" paid?"))return;ok.disabled=true;await api("/api/todo/done",{id:t.id,done:true});refresh();};
+  const zz=el("button","btn alt",inv?"Snooze 3 days":"Snooze 1 hr");zz.style.cssText="padding:6px 10px;font-size:13px;min-height:44px;white-space:nowrap;flex:1 1 0";
+  zz.onclick=async()=>{zz.disabled=true;await api("/api/todo/due",{id:t.id,when:inv?"in 3 days":"in 1 hour"});refresh();};
   r.appendChild(zz);r.appendChild(ok);b.appendChild(r);});
  b.style.display="block";}
 let lastingTried=false;

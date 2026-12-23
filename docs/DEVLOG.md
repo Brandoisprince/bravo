@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 204
+- _todo_view adds 'overdue' via morning._overdue (> 1 h past due). renderDue: wrap layout, 44 px buttons, inv branch. Checked by calling renderDue with sample items in Playwright (iPhone SE): 0 overflow, 0 small buttons. tests/test_duebar.py.
+
 ## Build 203
 - morning._greeting <4 → "You're up late" (speak rank updated); _overdue via todochat.late_days. Two old tests asserted startswith('Good') on the real clock (would fail nightly 12–4 AM) — now accept both. tests/test_morning_late_night.py; green in UTC 03:50 and LA.
 
