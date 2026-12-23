@@ -1,6 +1,6 @@
 {
-  "build": 212,
-  "installer": "BRAVO-install-212.py",
-  "sha256": "0faf231ccb7c8aeb9afa22509e7420f7bf16560cc172e42329cdd1ab3f38b879",
-  "notes": "To-dos by chat: 'done with the drywall', 'push the supplier call to Friday', 'delete the lumber reminder'."
+  "build": 213,
+  "installer": "BRAVO-install-213.py",
+  "sha256": "34950f13e7e2bd9bebd72ad185bcecbfa776d74d1a5db13bc1d2bb7268ec9428",
+  "notes": "'What's left?' / 'what's on my plate today?' show your to-do list."
 }
