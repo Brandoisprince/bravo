@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 214
+- leadchat._QUOTED (2 patterns → move contacted + value; existing replied/won guards apply, value still saved) and _PIPELINE → {'pipeline'} (open = new/contacted/replied; total, hot = replied, unpriced count + example). tests/test_lead_quotes.py (17).
+
 ## Build 213
 - todochat._SHOW +4 alternatives (left/plate/how many/what else/working on). tests/test_todo_show_phrases.py (17).
 

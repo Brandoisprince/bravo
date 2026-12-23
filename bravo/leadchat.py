@@ -143,6 +143,18 @@ def earnings(store: Any, which: str | None, unit: str | None, now: float | None 
     return out + " (From your Leads list — not your bank account.)"
 
 
+_N = r"\$?\s?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s?(k|thousand)?"
+_QUOTED = [  # "I quoted Bob Smith 6500", "gave Ace a quote of $12k" → pitched, with the job's value (build 214)
+    re.compile(r"^(?:i |we )?(?:just )?(?:quoted|bid|priced|estimated) (.+?)(?: at| for)? " + _N + r"$"),
+    re.compile(r"^(?:i |we )?(?:just )?(?:sent|gave|emailed|texted) (.+?) (?:a |an |the |my |our )?"
+               r"(?:quote|estimate|bid|price|proposal) (?:of|for|at) " + _N + r"$"),
+]
+_PIPELINE = re.compile(r"^(?:so )?(?:what(?:'?s| is) (?:my |the )?(?:pipeline|open leads?) worth|"
+                       r"how much (?:is|money is|'?s) (?:in )?(?:my |the )?pipeline(?: worth)?|"
+                       r"(?:my |total )?pipeline (?:value|total|worth)|"
+                       r"(?:what|how much) are my (?:open )?leads worth|how big is my pipeline)\??$")
+
+
 def parse(text: str, leads: list[dict] | None = None) -> dict | None:
     t = _clean(text)
     low = t.lower()
@@ -150,6 +162,15 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         return None
     if _SHOW.match(low):
         return {"show": True}
+    if _PIPELINE.match(low.replace("’", "'")):
+        return {"pipeline": True}
+    for rx in _QUOTED:
+        m = rx.match(low)
+        if m and leads:
+            hits = match_lead(leads, m.group(1))
+            v = _dollars(m.group(2), m.group(3))
+            if hits and v:
+                return {"move": [h["id"] for h in hits], "status": "contacted", "value": v}
     em = _EARN.match(low.replace("’", "'"))
     if em:
         return {"earnings": True, "which": em.group(1), "unit": em.group(2)}
@@ -203,6 +224,23 @@ _SAY = {"contacted": "contacted (waiting on them)", "replied": "replied 🔥 —
 
 
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
+    if cmd.get("pipeline"):
+        open_ = [d for d in store.leads(limit=1000) if d["status"] in ("new", "contacted", "replied")]
+        if not open_:
+            return "📇 No open leads right now. Add one: “new lead: Ace Plumbing — wants a deck”."
+        priced = [d for d in open_ if d.get("value")]
+        total = sum(float(d["value"]) for d in priced)
+        hot = sum(float(d["value"]) for d in priced if d["status"] == "replied")
+        out = f"📇 {len(open_)} open lead{'s' * (len(open_) != 1)}"
+        out += f" worth ${total:,.0f}" if priced else ""
+        if hot:
+            out += f" — ${hot:,.0f} of it has replied 🔥, follow up there first"
+        out += "."
+        if len(priced) < len(open_):
+            n = len(open_) - len(priced)
+            out += (f" {n} {'have' if n != 1 else 'has'} no price yet — say “I quoted "
+                    f"{next(d['name'] for d in open_ if not d.get('value'))} 4500” to add one.")
+        return out
     if cmd.get("earnings"):
         return earnings(store, cmd.get("which"), cmd.get("unit"), now)
     if cmd.get("for"):  # set what a job is worth

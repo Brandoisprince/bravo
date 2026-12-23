@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 214
+- Leads by chat:
+  - "I quoted Bob Smith 6500" (or "gave Ace a quote of $12k", "sent Bob an estimate for 6500") marks the lead pitched AND saves what the job's worth — one sentence instead of two.
+  - New: "what's my pipeline worth?" → "3 open leads worth $18,500 — $12,000 of it has replied 🔥, follow up there first", plus which leads still have no price.
+- Only for leads you already have; a quote to someone who isn't a lead goes to the AI as before.
+
 ## Build 213
 - Ask for your to-do list the way you'd say it: "what's left?", "what's on my plate today?", "how many things are left?", "what else do I have to do?", "what should I be working on?" — BRAVO shows your list instead of the AI guessing. Money questions like "how much is left?" or "what's left of the budget?" still go to the AI.
 
