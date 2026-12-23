@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 222
+- PAGE: hm12(), mdLite() (DOM-built, textContent only), briefx pre→div, newbox ▸. Playwright iPhone SE full-page of Brief + Mind: 0 overflow, 0 small buttons; Mind not yet read through. tests/test_brief_tab_readable.py (runs hm12 in node).
+
 ## Build 221
 - carVal: numbers toLocaleString; no space before %/°F; Remove min-height 44. Playwright iPhone SE with a simulated car: 0 overflow, 0 small buttons (was Remove 154×21). tests/test_car_card_format.py.
 

@@ -2326,7 +2326,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <button class="btn alt" id="updbtn" style="width:100%;padding:14px;margin:6px 0" onclick="checkNow()">🔄 Check for updates</button>
 <div id="updmsg" class="meta" style="margin:4px 2px 10px"></div>
 <div id="diagbox" style="display:none" class="card"><div class="meta" id="diagmsg"></div><textarea id="diagtext" readonly style="width:100%;height:220px;margin-top:8px;font:12px ui-monospace,monospace"></textarea></div>
-<div class="card"><pre id="briefx"></pre></div><div class="card"><pre id="statusx"></pre></div><div class="card"><details id="newbox" ontoggle="if(this.open)loadNew()"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">🆕 What's new in BRAVO</summary>
+<div class="card"><div id="briefx"></div></div><div class="card"><pre id="statusx"></pre></div><div class="card"><details id="newbox" ontoggle="if(this.open)loadNew()"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">🆕 What's new in BRAVO&nbsp;▸</summary>
 <div id="newlist" class="meta" style="margin-top:8px"></div></details></div>
 </section>
 <section id="mind">
@@ -2658,7 +2658,7 @@ async function refresh1(){try{const s=await api("/api/state"+(stateV?"?v="+state
  const was=+(localStorage.getItem("bravoBuild")||0);localStorage.setItem("bravoBuild",s.build);
  if(was&&s.build>was){const u=$("upd");u.style.display="block";u.style.background="#12391f";u.style.color="#aff5b4";
   u.textContent="✓ BRAVO updated: build "+was+" → build "+s.build;setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},12000);}
- $("briefx").textContent=s.brief;$("statusx").textContent=s.status;
+ mdLite($("briefx"),s.brief);$("statusx").textContent=s.status;
  $("nb").innerHTML=s.approvals.length?'<span class="badge">'+s.approvals.length+"</span>":"";
  const a=$("apps");a.textContent="";if(!s.approvals.length)a.appendChild(el("div","empty","Nothing waiting for you."));
  s.approvals.forEach(x=>{const c=el("div","card");c.appendChild(el("div",null,"#"+x.id+" · "+x.agent+" wants to: "+x.action));
@@ -2788,7 +2788,7 @@ function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;
 async function answerQ(){const a=$("qans").value.trim();if(!a)return;const r=await api("/api/morning/answer",{answer:a});$("qmsg").textContent=r.message;if(r.ok)$("qans").value="";}
 function renderMorning(m){if(!m)return;$("qcard").style.display=m.question?"":"none";if(m.question&&$("qtext").textContent!=m.question){$("qtext").textContent=m.question;$("qmsg").textContent="";}mornSpeak=m.speak;$("mornspeak").textContent="PC says it: "+(m.speak?"on":"off");if(m.speak_when)$("mornwhen2").value=m.speak_when;
  $("mornat").value=m.at||"off";$("mornwhen").textContent=m.made?"made "+new Date(m.made*1000).toLocaleString([], {weekday:"short",hour:"2-digit",minute:"2-digit"}):"";
- $("morntext").textContent=m.text||"Your first brief comes tomorrow"+(m.at?" at "+m.at:"")+". Or tap Make one now.";}
+ $("morntext").textContent=m.text||"Your first brief comes tomorrow"+(m.at?" at "+hm12(m.at):"")+". Or tap Make one now.";}
 async function morningNow(){$("morntext").textContent="Putting it together…";const r=await api("/api/morning",{});$("morntext").textContent=r.text;if(voiceOn)say(r.text);refresh();}
 async function morningSet(o){await api("/api/morning/set",o);refresh();}
 // ---- fleet + borrowed brain ----
@@ -2977,6 +2977,16 @@ async function loadRecap(){const O=$("recapout");O.textContent="Adding it up…"
 let leadBusy=false;
 async function addLead(){const n=$("leadname").value.trim();if(!n||leadBusy)return;leadBusy=true;try{const r=await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";if(r.already)alert("“"+n+"” is already in your leads.");loadLeads();}finally{leadBusy=false;}}
 function leadAge(d){const days=Math.floor((Date.now()/1000-(d.updated||0))/86400);return days;}
+function hm12(t){const m=/^(\d{1,2}):(\d\d)$/.exec(String(t||""));if(!m)return String(t||"");const h=+m[1];
+ return (h%12||12)+":"+m[2]+" "+(h<12?"AM":"PM");}
+// the PC's 24-hour report is written for a terminal: show its headings, bullets and notes without the # - _ marks
+function mdLite(box,text){box.textContent="";String(text||"").split("\n").forEach(ln=>{let d;
+ if(/^# /.test(ln)){d=el("div",null,ln.slice(2));d.style.cssText="font-weight:700;font-size:17px;margin-bottom:4px";}
+ else if(/^## /.test(ln)){d=el("div",null,ln.slice(3));d.style.cssText="font-weight:700;margin-top:10px";}
+ else if(/^- /.test(ln)){d=el("div",null,"• "+ln.slice(2));d.style.cssText="padding-left:4px;overflow-wrap:anywhere";}
+ else if(/^_.*_$/.test(ln)){d=el("div","meta",ln.slice(1,-1));d.style.marginTop="10px";}
+ else if(ln.trim()){d=el("div",null,ln);}
+ if(d)box.appendChild(d);});}
 async function loadNew(){try{const r=await api("/api/whatsnew");const L=$("newlist");L.textContent="";
  if(!r.items.length){L.textContent="Couldn't read the change list.";return;}
  r.items.forEach(x=>{const d=el("div",null,"");d.style.cssText="padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere";

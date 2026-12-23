@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 222
+- Brief tab tidied for the phone:
+  - "Your first brief comes tomorrow at 7:30 AM" (it said "07:30", right above a picker that says "7:30").
+  - The 24-hour report card shows clean headings and bullets instead of the hash marks, dashes and underscores it was written with for a computer screen.
+  - "🆕 What's new in BRAVO ▸" now shows it opens when tapped.
+
 ## Build 221
 - 🚗 Car tab readings are easier to read: "Odometer: 11,330 mi" (was 11330), "Battery: 78%", "Inside: 70°F" — same as chat.
 - "Remove this car" is thumb-sized now (it was a thin 21-pixel strip). It still asks before removing anything.
