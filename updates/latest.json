@@ -1,6 +1,6 @@
 {
-  "build": 209,
-  "installer": "BRAVO-install-209.py",
-  "sha256": "d21eabb1d7a403ffc817cea6db9f87f139d5faab9c0be4ec1548480e7dcba496",
-  "notes": "Partial payments: 'Bob paid 2000 of the 4500' lowers what's owed; ticks off only when it's all in."
+  "build": 210,
+  "installer": "BRAVO-install-210.py",
+  "sha256": "fbc66d976d0a05d1597e49060e4465459fa0863369d6857a9b6adc5b7b3ec92a",
+  "notes": "Weekly recap counts part-payments the week they come in."
 }
