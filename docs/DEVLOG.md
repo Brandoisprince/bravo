@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 216
+- morning.money_nudge excludes 'get paid' and due ≤ end of today from the to-do count; 'N more to-dos on your list' when some were listed above. Found by reading a busy-day brief + spoken version (66 words). Backlog: spoken Unpaid repeats '(3 days late)' per invoice. tests/test_morning_no_double_count.py.
+
 ## Build 215
 - clock.HELP_TEXT refreshed (34 examples, all pass test_help_examples_work end to end; replies eyeballed). whatsnew._one_line joins a heading bullet with its first sub-bullet. todochat._paid no-invoice reply keeps the part amount.
 

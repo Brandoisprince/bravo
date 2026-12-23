@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 216
+- Fixed: the morning brief's "To chase today: … 7 to-dos" counted your unpaid invoices and today's to-dos a second time, even though they're already listed right above ("Unpaid:", "Due today:"). Now it counts only the rest: "1 more to-do on your list" — and the line disappears when there's nothing else.
+
 ## Build 215
 - "What can you do?" lists the new things you can say: "what's left?", "push the supplier call to Friday", "billed Ace Plumbing 4500", "Ace Plumbing paid 2000", "I quoted Ace Plumbing 4500", "what's my pipeline worth?", "pause". Every example is run for real by the tests.
 - Fixed: "what's new?" showed a recent build as just "Leads by chat:" — it now includes the first change under that heading.

@@ -162,7 +162,14 @@ def money_nudge(store: Store, now: float | None = None) -> str:
     """A short money-to-chase line for today: leads to follow up and open tasks. '' if nothing."""
     try:
         counts = store.lead_counts()
-        todos = len(store.todos())
+        lt = time.localtime(now or time.time())
+        eod = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 23, 59, 59, 0, 0, -1))
+        all_todos = store.todos()
+        # invoices have their own "Unpaid:" line and today's/overdue ones are in "Due today:" — don't count twice
+        rest = [t for t in all_todos if not t["text"].lower().startswith("get paid:")
+                and not (t.get("due") and t["due"] <= eod)]
+        todos = len(rest)
+        listed = len(rest) < len(all_todos)
         cutoff = (now or time.time()) - FOLLOW_UP_DAYS * 86400
         leads = store.leads()
         # lead with the one that matters most: the longest wait, the biggest job that answered
@@ -185,7 +192,7 @@ def money_nudge(store: Store, now: float | None = None) -> str:
         n = counts["new"]
         bits.append(f"{n} new lead{'s' * (n > 1)} to pitch")
     if todos:
-        bits.append(f"{todos} to-do{'s' * (todos > 1)}")
+        bits.append(f"{todos}{' more' if listed else ''} to-do{'s' * (todos > 1)} on your list")
     return "To chase today: " + ", ".join(bits) + "." if bits else ""
 
 
