@@ -1,6 +1,6 @@
 {
-  "build": 200,
-  "installer": "BRAVO-install-200.py",
-  "sha256": "844bd400faf95916ac99bfb485ed12e940a8aee0b1948bc7c9676dd701624bfa",
-  "notes": "Build 200: 'what's new?' in chat + Brief tab list; change list back in order; hours-late invoices count as 1 day late."
+  "build": 201,
+  "installer": "BRAVO-install-201.py",
+  "sha256": "b4bf5ecacd7ef3de549f71ba50b7885568423c1b262b700611246d4e953c07bd",
+  "notes": "Invoices: 'days late' counts calendar days ('due today', '1 day late'); suite passes at every time of day."
 }
