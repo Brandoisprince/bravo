@@ -1,6 +1,6 @@
 {
-  "build": 215,
-  "installer": "BRAVO-install-215.py",
-  "sha256": "b2581838fb28ac7831df0a2dfa5d648a1dd7929d2c986d57de340ca698d84c02",
-  "notes": "Help list shows the new phrases (all tested); what's-new and paid-amount wording fixes."
+  "build": 216,
+  "installer": "BRAVO-install-216.py",
+  "sha256": "7d400a7ea71ef3b188385e86196967d1f63c883916a5c58df44f3c174ba048d4",
+  "notes": "Brief: 'to-dos' count no longer double-counts invoices and today's items."
 }
