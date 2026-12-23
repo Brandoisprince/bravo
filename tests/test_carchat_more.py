@@ -1,28 +1,42 @@
-"""Build 102: car questions that used to fall through to the AI, and an honest no for remote start."""
+"""Build 218: car questions said without "my truck" (oil change, mileage, warning lights, where did I park) are
+read from the car; horn / headlights get the honest "not from chat" — never the AI saying it did it."""
 import pytest
 
-from bravo import carchat
-
-V = [{"id": "v1", "name": "F-150"}]
+from bravo import automotive as au, carchat
 
 
-@pytest.mark.parametrize("text,first", [
-    ("where did I park my truck", "location"),
-    ("where did we leave the car", "location"),
-    ("is the car charged", "battery_level"),
-    ("is my car fully charged", "battery_level"),
-    ("is my truck ok", "lock_state"),
-    ("is my car okay?", "lock_state"),
-])
-def test_now_understood(text, first):
-    assert carchat.parse(text, V)["readings"][0] == first
+@pytest.fixture
+def cars(store):
+    au.enroll(store, "Truck", "simulated")
+    return au.vehicles(store)
 
 
-@pytest.mark.parametrize("text", ["remote start my truck", "start my car", "drive my truck home"])
-def test_engine_and_movement_refused_plainly(text):
-    ask = carchat.parse(text, V)["ask"]
-    assert "never starts the engine or moves the car" in ask
+@pytest.mark.parametrize("s,reading", [
+    ("do I need an oil change", "odometer_km"), ("when is my next oil change", "maintenance_alerts"),
+    ("what's the mileage", "odometer_km"), ("are my tires ok", "tire_pressure_kpa"),
+    ("any warning lights", "maintenance_alerts"), ("any dashboard lights on", "maintenance_alerts"),
+    ("where did I park", "location")])
+def test_readings(cars, s, reading):
+    assert reading in carchat.parse(s, cars)["readings"]
 
 
-def test_lock_still_redirects_to_car_tab():
-    assert "Car tab" in carchat.parse("lock my truck", V)["ask"]
+@pytest.mark.parametrize("s", ["honk the horn", "honk", "beep the horn", "flash the headlights"])
+def test_controls_refused(cars, s):
+    assert "I don't change the car from chat" in carchat.parse(s, cars)["ask"]
+
+
+@pytest.mark.parametrize("s", ["how much is an oil change", "oil change cost", "where did I park the trailer",
+                               "mileage on a 2015 f-150", "what's the mileage reimbursement rate",
+                               "is my mileage deductible", "flash the lights"])
+def test_left_alone(cars, s):
+    assert carchat.parse(s, cars) is None
+
+
+@pytest.mark.parametrize("s", ["do I need an oil change", "honk the horn", "what's the mileage"])
+def test_no_car_no_grab(s):
+    assert carchat.parse(s, []) is None
+
+
+def test_oil_change_answer(cars, store):
+    out = carchat.run(carchat.parse("do I need an oil change", cars), store)
+    assert "service alerts:" in out and "odometer:" in out and " mi" in out

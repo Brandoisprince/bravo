@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 218
+- Truck questions without saying "my truck" (once a car is added): "do I need an oil change?" (service alerts + odometer), "what's the mileage?", "are my tires ok?", "any warning lights?", "where did I park?" — answered from the car instead of the AI guessing.
+- Safety: "honk the horn" and "flash the headlights" went to the AI, which could say it did them. Now they get the honest answer: BRAVO doesn't change the car from chat — use the 🚗 Car tab, which asks first and checks.
+- Left alone: "how much is an oil change", "mileage reimbursement rate", "is my mileage deductible", "where did I park the trailer".
+
 ## Build 217
 - Morning brief, several unpaid invoices: it now starts with the total and says the lateness once when it's the same for all — "Unpaid: $15,500 from 3 customers, all 3 days late — Ace Plumbing $9,800; Zed Co $1,200; Bob Smith $4,500." Read aloud, that's much shorter than "(3 days late)" after every name. Mixed lateness still shows each one; more than 4 says "and N more".
 

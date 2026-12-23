@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 218
+- carchat._CAR_ONLY +mileage/where did I park$/warning|dash lights/oil change/my tires/honk|beep/flash headlights; TOPICS +oil change (alerts+odometer), dash lights; _CONTROL +beep; _GENERAL +rate/reimburs/deduct/tax/irs/log. Probe of 34 car sentences. tests/test_carchat_more.py (22).
+
 ## Build 217
 - morning._unpaid_line (single unchanged; multi: total + count, shared lateness once, >4 → 'and N more'). tests/test_morning_unpaid_grouped.py.
 

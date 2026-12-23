@@ -19,7 +19,10 @@ _CAR = r"\b(?:my|the|our) (?:car|truck|vehicle|van|suv|ride)\b|^(?:car|truck|veh
 # phrases that can only mean the car, so "what's my tire pressure?" works without saying "my truck"
 _CAR_ONLY = (r"\btire pressures?\b|\btyre pressures?\b|\bcheck engine(?: light)?\b|\bodometer\b|"
              r"\bhow much (?:gas|fuel) (?:do i|is|have i|left|in)\b|\bfuel level\b|\bgas tank\b|"
-             r"\bhow full is (?:my|the) tank\b|\bengine (?:is )?(?:running hot|overheating|temp(?:erature)?)\b")
+             r"\bhow full is (?:my|the) tank\b|\bengine (?:is )?(?:running hot|overheating|temp(?:erature)?)\b|"
+             # build 218 — said without "my truck" but only ever about the car (when one is added)
+             r"\bmileage\b|\bwhere did (?:i|we) park$|\b(?:warning|dash(?:board)?) lights?\b|\boil change\b|"
+             r"\bmy tires\b|^(?:honk|beep)(?: the)?(?: horn)?$|^flash (?:the )?headlights$")
 # the ENGINE's heat — never answer with the cabin thermometer (a comfy cabin says nothing about coolant)
 _ENGINE_HOT = re.compile(r"\brunning hot\b|\boverheat\w*|\bengine (?:temp\w*|hot|heat|is hot)\b|\bcoolant\b|"
                          r"\btemp(?:erature)? gauge\b|\bsteam\w*\b|\bsmok\w+\b")
@@ -29,8 +32,9 @@ _CODES = re.compile(r"\bwhat'?s wrong\b|\bwhat is wrong\b|\b(?:any|trouble|engin
 # …but not general car questions: "check engine light meaning P0420", "odometer rollback laws",
 # "fuel level sensor replacement cost", "tire pressure for a F-150", "fuel left in the budget"
 _GENERAL = re.compile(r"\b(?:mean|means|meaning|code|p[0-3]\d{3}|cost|costs|price|prices|laws?|legal|"
-                      r"replace|replacement|sensor|budget|recommended|for an?|on an?|in an?|should)\b")
-_CONTROL = re.compile(r"^(?:remote ?start|lock|unlock|start|stop|turn|warm|cool|heat|charge|open|close|honk|flash|"
+                      r"replace|replacement|sensor|budget|recommended|for an?|on an?|in an?|should|"
+                      r"rate|rates|reimburs\w*|deduct\w*|tax\w*|irs|log|logs)\b")
+_CONTROL = re.compile(r"^(?:remote ?start|lock|unlock|start|stop|turn|warm|cool|heat|charge|open|close|honk|beep|flash|"
                       r"drive|move|park|pre ?heat|precondition|set)\b")
 _OFFTOPIC = re.compile(r"^(?:where should|how much (?:does|is|would|will)|how do|should i|why|when should)\b")
 
@@ -47,7 +51,8 @@ TOPICS = [  # (pattern, readings) — first match order is the reply order
     (r"\bdoors?\b", ("door_states",)),
     (r"\b(?:climate|heater|heat|ac|air|temperature|temp|warm|cold|hot)\b", ("climate_state", "cabin_temp_c")),
     (r"\b(?:tires?|tyres?|pressure)\b", ("tire_pressure_kpa",)),
-    (r"\b(?:service|maintenance|warnings?|alerts?|check engine)\b", ("maintenance_alerts",)),
+    (r"\b(?:service|maintenance|warnings?|alerts?|check engine|dash(?:board)? lights?)\b", ("maintenance_alerts",)),
+    (r"\boil change\b", ("maintenance_alerts", "odometer_km")),
     (r"\b(?:mileage|odometer|miles on)\b", ("odometer_km",)),
     (r"\bwhere(?:'?s| is)\b|\blocation\b|\bparked\b|\bwhere did (?:i|we) (?:park|leave)\b", ("location",)),
     (r"\b(?:fuel|gas|tank)\b", ("fuel_level",)),
