@@ -1,6 +1,6 @@
 {
-  "build": 204,
-  "installer": "BRAVO-install-204.py",
-  "sha256": "f5ebc503d40ff7f21c921459c3398a5eae244e455f528aacd1e02ab8f56c218d",
-  "notes": "Due bar: says how overdue, thumb-sized buttons, Paid + 3-day snooze for invoices."
+  "build": 205,
+  "installer": "BRAVO-install-205.py",
+  "sha256": "9fe421ff7bf8178326b28f05370223251627aa00a71362b1b12ede0bcc3e2c1d",
+  "notes": "To-do tab says how overdue each item is."
 }
