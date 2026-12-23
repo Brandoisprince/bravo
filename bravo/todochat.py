@@ -32,7 +32,16 @@ _DUE_SHOW = re.compile(r"^(?:what(?:'?s| is)|anything|is anything|whats) due(?: 
 _SHOW = re.compile(rf"^(?:what(?:'?s| is) on |show(?: me)? |read(?: me)? |check )(?:my|the) (?:{_LIST})"
                    r"(?: for today| today)?\??$|^what do i (?:have|need) to do(?: today)?\??$|^my (?:to-?dos?|todo list)\??$"
                    rf"|^what(?:'?s| is| are) (?:my (?:{_LIST})|the (?:to-?do|todo|to do)(?: list)?s?)(?: for today| today)?\??$"
-                   r"|^(?:my |the )?(?:to-?do|todo|to do)(?: list)?s?\??$")
+                   r"|^(?:my |the )?(?:to-?do|todo|to do)(?: list)?s?\??$"
+                   # build 213 — how people actually ask
+                   r"|^what(?:'?s| is) (?:left|still open|left on my (?:list|plate))(?: to do)?(?: today)?\??$"
+                   r"|^what(?:'?s| is) on my plate(?: today| for today| this week)?\??$"
+                   r"|^how (?:many|much) (?:things |stuff |items |to-?dos )?(?:is |are |do i have )?(?:left |on my (?:list|plate|to-?do list))"
+                   r"(?: to do)?(?: today)?\??$|^what (?:else )?(?:do i|have i) (?:still )?(?:got|have) (?:left )?to do(?: today)?\??$"
+                   r"|^(?:what am i|what should i be) (?:working on|doing)(?: today| next)?\??$"
+                   r"|^how many (?:(?:things|items|to-?dos|tasks) )?(?:is |are |do i have )?"
+                   r"(?:left|still open|left on my (?:list|plate|to-?do list))(?: to do)?(?: today)?\??$"
+                   r"|^how much (?:stuff )?is (?:left|still) on my (?:list|plate|to-?do list)\??$")
 _WHEN = re.compile(r"\b(?:tomorrow|tonight|today|later|at \d{1,2}(?::\d\d)?(?: ?[ap]m)?|in \d+ "
                    r"(?:min|minutes|hours?|days?)|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|next week)\b")
 

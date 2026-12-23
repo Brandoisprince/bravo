@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 213
+- Ask for your to-do list the way you'd say it: "what's left?", "what's on my plate today?", "how many things are left?", "what else do I have to do?", "what should I be working on?" — BRAVO shows your list instead of the AI guessing. Money questions like "how much is left?" or "what's left of the budget?" still go to the AI.
+
 ## Build 212
 - To-do list by chat, the way you'd actually say it:
   - Tick off: "done with the drywall", "finished the drywall", "the drywall is done", "drywall's done".

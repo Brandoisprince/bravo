@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 213
+- todochat._SHOW +4 alternatives (left/plate/how many/what else/working on). tests/test_todo_show_phrases.py (17).
+
 ## Build 212
 - todochat: _DONE +3 loose patterns (vague subjects rejected), _MOVE (push/move/bump/reschedule/snooze → when.due_from; non-time → AI), _REMOVE (delete/remove/forget/never mind/scratch; not cancel/drop). run(): move/remove skip 'get paid' unless 'paid'. web: car/home checks also run when the todo parse is loose. tests/test_todo_everyday.py (30).
 
