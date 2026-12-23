@@ -1,6 +1,6 @@
 {
-  "build": 206,
-  "installer": "BRAVO-install-206.py",
-  "sha256": "c7a390f56573078335fd09190c28957dd6254c57cccd8e4b4e01ea69f825178f",
-  "notes": "Safety: home-device commands in chat get an honest answer instead of the AI possibly saying Done."
+  "build": 207,
+  "installer": "BRAVO-install-207.py",
+  "sha256": "5bf30fae823c100e592f3cb1275234988f0d4cfd14e8045608e3ae7eb1b8a61d",
+  "notes": "One-word TV commands in chat (pause, mute, volume up, louder, rewind) go straight to your Roku."
 }
