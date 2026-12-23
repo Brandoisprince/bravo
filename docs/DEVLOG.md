@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 217
+- morning._unpaid_line (single unchanged; multi: total + count, shared lateness once, >4 → 'and N more'). tests/test_morning_unpaid_grouped.py.
+
 ## Build 216
 - morning.money_nudge excludes 'get paid' and due ≤ end of today from the to-do count; 'N more to-dos on your list' when some were listed above. Found by reading a busy-day brief + spoken version (66 words). Backlog: spoken Unpaid repeats '(3 days late)' per invoice. tests/test_morning_no_double_count.py.
 

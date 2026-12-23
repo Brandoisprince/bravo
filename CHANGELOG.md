@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 217
+- Morning brief, several unpaid invoices: it now starts with the total and says the lateness once when it's the same for all — "Unpaid: $15,500 from 3 customers, all 3 days late — Ace Plumbing $9,800; Zed Co $1,200; Bob Smith $4,500." Read aloud, that's much shorter than "(3 days late)" after every name. Mixed lateness still shows each one; more than 4 says "and N more".
+
 ## Build 216
 - Fixed: the morning brief's "To chase today: … 7 to-dos" counted your unpaid invoices and today's to-dos a second time, even though they're already listed right above ("Unpaid:", "Due today:"). Now it counts only the rest: "1 more to-do on your list" — and the line disappears when there's nothing else.
 

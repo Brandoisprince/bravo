@@ -50,6 +50,23 @@ def _overdue(due: float, now: float) -> str:
     return "a day overdue" if n == 1 else f"{n} days overdue"
 
 
+def _unpaid_line(late_inv: list[dict], now: float) -> str:
+    """One invoice: 'Unpaid: Bob Smith $4,500 (1 day late).' Several: a total first, and the lateness said once
+    when it's the same for all — read aloud, '(3 days late)' three times in a row is noise."""
+    from .todochat import owed_line
+    tail = " Say “<name> paid” when it comes in."
+    if len(late_inv) == 1:
+        return "Unpaid: " + owed_line(late_inv[0], now) + "." + tail
+    total = sum(x.get("amount") or 0 for x in late_inv)
+    head = f"Unpaid: {'$' + format(total, ',.0f') + ' from ' if total else ''}{len(late_inv)} customers"
+    whens = [owed_line(x, now).rsplit(" (", 1) for x in late_inv]
+    shown = whens[:4]
+    more = f"; and {len(whens) - 4} more" if len(whens) > 4 else ""
+    if len({w[1] for w in whens}) == 1:
+        return f"{head}, all {whens[0][1].rstrip(')')} — " + "; ".join(w[0] for w in shown) + more + "." + tail
+    return f"{head} — " + "; ".join(f"{w[0]} ({w[1]}" for w in shown) + more + "." + tail
+
+
 def _greeting(hour: int) -> str:
     if hour < 4:
         return "You're up late"  # 12–4 AM: "Good morning" sounds like a glitch
@@ -123,8 +140,7 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
     if late_inv:
         late_ids = {x["id"] for x in late_inv}
         due = [d for d in due if d["id"] not in late_ids]
-        parts.append("Unpaid: " + "; ".join(owed_line(x, now) for x in late_inv[:4]) +
-                     ". Say “<name> paid” when it comes in.")
+        parts.append(_unpaid_line(late_inv, now))
     if due:
         from . import when
         parts.append("Due today: " + "; ".join(
