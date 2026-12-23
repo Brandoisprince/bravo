@@ -1,6 +1,6 @@
 {
-  "build": 221,
-  "installer": "BRAVO-install-221.py",
-  "sha256": "7bc601035680c19b10e5191d5e56e4c7caf283c7d7db305fc21cef1c45f64ea4",
-  "notes": "Car tab: readable numbers (11,330 mi, 78%, 70\u00b0F); bigger Remove button."
+  "build": 222,
+  "installer": "BRAVO-install-222.py",
+  "sha256": "74e5fe125950ce6a9eb2ad766de38afb125920d8ca1ff0c4f6c2f1402a015f5c",
+  "notes": "Brief tab: 7:30 AM, clean 24h report, What's new shows it opens."
 }
