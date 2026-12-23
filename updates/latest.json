@@ -1,6 +1,6 @@
 {
-  "build": 217,
-  "installer": "BRAVO-install-217.py",
-  "sha256": "caca58a4f6fcb40bb186bf917bb3f35380a377415a5ed3e293bf60d39a2663e7",
-  "notes": "Brief: unpaid invoices grouped with a total; lateness said once."
+  "build": 218,
+  "installer": "BRAVO-install-218.py",
+  "sha256": "7a26a251cf4b0e481ca2e41775920f0ba4d645f947226f91f720e8fbbb92e50f",
+  "notes": "Truck: oil change / mileage / warning lights / where did I park; horn & headlights get the honest answer."
 }
