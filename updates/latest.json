@@ -1,6 +1,6 @@
 {
-  "build": 216,
-  "installer": "BRAVO-install-216.py",
-  "sha256": "7d400a7ea71ef3b188385e86196967d1f63c883916a5c58df44f3c174ba048d4",
-  "notes": "Brief: 'to-dos' count no longer double-counts invoices and today's items."
+  "build": 217,
+  "installer": "BRAVO-install-217.py",
+  "sha256": "caca58a4f6fcb40bb186bf917bb3f35380a377415a5ed3e293bf60d39a2663e7",
+  "notes": "Brief: unpaid invoices grouped with a total; lateness said once."
 }
