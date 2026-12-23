@@ -81,6 +81,13 @@ _PAID = [
     re.compile(r"^(.+?) (?:just )?paid(?: me| us)?(?: the invoice| the bill| in full| up)?$"),
     re.compile(r"^(.+?)'s (?:check|payment) (?:cleared|came in|arrived|landed)$"),
 ]
+_N = r"\$?\s?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s?(k|thousand)?"
+_PART = [  # partial payments: "Bob paid 2000 of the 4500", "Bob paid half", "got $500 from Bob"
+    re.compile(r"^(.+?) (?:just )?paid(?: me| us)? " + _N + r"(?: (?:of|out of|toward|towards|on) "
+               r"(?:the |their |his |her |that )?(?:\$?[\d,.]+k?|invoice|bill|balance))?(?: so far)?$"),
+    re.compile(r"^(.+?) (?:just )?paid(?: me| us)? (half)(?: of (?:it|the (?:invoice|bill|balance)))?$"),
+    re.compile(r"^(?:i |we )?(?:just )?(?:got|received) " + _N + r" from (.+)$"),
+]
 _NOT_A_PAYER = re.compile(r"^(?:i|we|you|they|he|she|it|who|how|what|when|have i|did i|i have|i just|we just|"
                           r"has|have|did|already|never)\b")
 
@@ -171,6 +178,19 @@ def parse(text: str) -> dict | None:
             hit = _payer(td, td.lower(), rx)
             if hit:
                 return {"invoice": hit[0], "amount": hit[1]}
+        for rx in _PART:
+            m = rx.match(low.rstrip(".!"))
+            if m:
+                g = m.groups()
+                if rx is _PART[2]:
+                    who_i, part = 3, (g[0], g[1])
+                else:
+                    who_i, part = 1, ("half",) if g[1] == "half" else (g[1], g[2])
+                hit = _payer(t, low.rstrip(".!"), re.compile(re.escape(low.rstrip(".!")[:m.start(who_i)]) + r"(.+?)" +
+                                                             re.escape(low.rstrip(".!")[m.end(who_i):]) + "$"))
+                if hit:
+                    amt = None if part[0] == "half" else float(part[0].replace(",", "")) * (1000 if part[1] else 1)
+                    return {"paid": hit[0], "part": "half" if part[0] == "half" else amt}
         for rx in _PAID:
             hit = _payer(t, low.rstrip(".!"), rx)
             if hit:
@@ -249,8 +269,36 @@ def _paid(cmd: dict, store: Any) -> str:
             return ""  # "my wife paid the bill" — not a customer of yours: let the AI answer
         return (f"💵 Nice — {who} paid. (There was no open invoice for them on your list; next time say "
                 f"“sent the invoice to {who}” and I'll track it.)")
-    store.complete_todo(int(open_inv[0]["id"]))
+    inv = open_inv[0]
+    if cmd.get("part") is not None:
+        return _part_paid(inv, cmd["part"], who, store)
+    store.complete_todo(int(inv["id"]))
     return f"💵 Paid — ticked off “{open_inv[0]['text']}”. Nice."
+
+
+def _part_paid(inv: dict, part, who: str, store: Any) -> str:
+    """Lower what's still owed; tick it off only when the money covers the whole amount."""
+    m = _AMT_IN.search(inv["text"])
+    owed = float(m.group(1).replace(",", "")) if m else 0
+    if not owed:
+        return (f"💵 Noted — but I don't know the total on “{inv['text']}”, so it stays open. When it's all in, "
+                f"say “{who} paid in full”.")
+    got = owed / 2 if part == "half" else float(part)
+    if got >= owed - 0.005:
+        store.complete_todo(int(inv["id"]))
+        extra = got - owed
+        return (f"💵 Paid in full — ticked off “{inv['text']}”. Nice." +
+                (f" (That's ${extra:,.0f} more than the ${owed:,.0f} still owed — worth a look.)" if extra >= 1 else ""))
+    left = owed - got
+    p = re.search(r"\$([\d,]+(?:\.\d\d)?) paid so far", inv["text"])
+    so_far = (float(p.group(1).replace(",", "")) if p else 0) + got
+    base = re.sub(r";? ?\$[\d,]+(?:\.\d\d)? paid so far", "", inv["text"])
+    money = (lambda v: f"${v:,.2f}".replace(".00", "") if v != int(v) else f"${v:,.0f}")  # noqa: E731
+    base = base[:m.start()] + money(left) + base[m.end():]
+    note = f"{money(so_far)} paid so far"
+    text = base[:-1] + f"; {note})" if base.endswith(")") else f"{base} ({note})"
+    store.set_todo_text(int(inv["id"]), text)
+    return f"💵 Got it — {money(got)} in from {who}. {money(left)} still owed; it stays on your list."
 
 
 def run(cmd: dict, store: Any) -> str:

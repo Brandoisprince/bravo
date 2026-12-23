@@ -138,7 +138,12 @@ def money_lines(todos: list[dict], now: float) -> list[str]:
     late = [t for t in owed if t.get("due") and t["due"] < now]
     lines = []
     if paid:
-        got = sum(amt(t) for t in paid)
+        import re as _re
+
+        def so_far(t: dict) -> float:  # partial payments made before the last one (build 209)
+            m = _re.search(r"\$([\d,]+(?:\.\d\d)?) paid so far", t.get("text") or "")
+            return float(m.group(1).replace(",", "")) if m else 0.0
+        got = sum(amt(t) + so_far(t) for t in paid)
         lines.append(f"✅ {'$' + format(got, ',.0f') + ' collected' if got else 'Paid'} this week "
                      f"({_plural(len(paid), 'invoice')}).")
     if owed:

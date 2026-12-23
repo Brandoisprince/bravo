@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 209
+- Partial payments: "Bob Smith paid 2000 of the 4500", "got $500 from Bob Smith", "Bob Smith paid half" now lower what's still owed ("$2,500 still owed; it stays on your list") instead of going to the AI. The invoice only ticks off when the money covers it all — and if they paid more than was owed, BRAVO points it out.
+- The weekly recap counts the full amount collected, including the earlier part-payments.
+- If BRAVO doesn't know an invoice's total, a part-payment leaves it open and says so.
+
 ## Build 208
 - Fixed: "I invoiced Ace Plumbing 4500" (no $ sign) saved the customer as "Ace Plumbing 4500" with no amount, so the money never counted in "who owes me", the brief or the weekly recap. Plain numbers now count as dollars: "billed Home Depot 1200", "invoiced Bob 12k", "for 2000", "4500.50".
 - New: "Mike owes me 300" (or "…$300 for the fence") tracks it like an invoice. "My wife/brother owes me…" is family, not a customer — left alone.

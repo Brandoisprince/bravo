@@ -296,6 +296,9 @@ class Store:
         return self._insert("INSERT INTO todos(text, done, created, due) VALUES (?,0,?,?)",
                             text.strip()[:500], _now(), due)
 
+    def set_todo_text(self, tid: int, text: str) -> None:
+        self.db.execute("UPDATE todos SET text=? WHERE id=?", (text.strip()[:500], tid))
+
     def set_todo_due(self, tid: int, due: float | None) -> None:
         self.db.execute("UPDATE todos SET due=? WHERE id=?", (due, tid))
 

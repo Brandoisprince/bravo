@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 209
+- todochat._PART (3 patterns) → {'paid', 'part'}; _part_paid rewrites the 'Get paid' text (remaining amount first, '; $X paid so far)' note) via new store.set_todo_text; overpay note. recap.money_lines adds so-far for paid invoices. Part-payments on still-open invoices aren't in 'collected this week' (no per-payment timestamps) — backlog. tests/test_partial_payments.py (12).
+
 ## Build 208
 - todochat._dollarize (trailing bare amount ≥3 digits/comma/k, or 'for N' → $), _MONEY '$' without for/of, owes-me pattern, _payer rejects 'my/our …' except customer/client. Probe sent5.txt (35 money/lead sentences). Still AI: partial payments ('paid half', 'paid 2000 of 4500' — deliberately), 'I quoted X 6500', pipeline total, 'X paid 4500'. tests/test_invoice_amounts.py.
 
