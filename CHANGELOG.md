@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 215
+- "What can you do?" lists the new things you can say: "what's left?", "push the supplier call to Friday", "billed Ace Plumbing 4500", "Ace Plumbing paid 2000", "I quoted Ace Plumbing 4500", "what's my pipeline worth?", "pause". Every example is run for real by the tests.
+- Fixed: "what's new?" showed a recent build as just "Leads by chat:" — it now includes the first change under that heading.
+- Fixed: "Ace Plumbing paid 2000" with no invoice on file said "Ace Plumbing paid" and dropped the amount — it now says "$2,000 in from Ace Plumbing".
+
 ## Build 214
 - Leads by chat:
   - "I quoted Bob Smith 6500" (or "gave Ace a quote of $12k", "sent Bob an estimate for 6500") marks the lead pitched AND saves what the job's worth — one sentence instead of two.

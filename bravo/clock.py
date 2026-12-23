@@ -136,12 +136,13 @@ _HELP = _re.compile(r"^(?:hey |ok |okay )?(?:bravo[, ]+)?(?:help(?: me)?|command
 HELP_TEXT = (
     "Things you can type that work right away — no AI needed:\n"
     "• “what time is it?” · “what's the date?” · “how many days until Christmas?”\n"
-    "• “remind me to call the supplier tomorrow at 3” · “what's due today?” · “what's on my to-do list?” · "
-    "“done: call the supplier”\n"
-    "• “sent the invoice to Ace Plumbing for $4,500” · “Ace Plumbing paid” · “who owes me money?”\n"
+    "• “remind me to call the supplier tomorrow at 3” · “what's left?” · “what's due today?” · "
+    "“push the supplier call to Friday” · “done with the supplier call”\n"
+    "• “billed Ace Plumbing 4500” · “Ace Plumbing paid 2000” · “Ace Plumbing paid” · “who owes me money?”\n"
     "• “new lead: Ace Plumbing — no website” · “who do I need to follow up with?” · “Ace Plumbing replied”\n"
-    "• “Ace Plumbing is worth $4,500” · “sent the quote to Ace Plumbing” · “Ace Plumbing signed the contract” · “how much did I make this year?”\n"
-    "• “turn off the TV” · “TV volume up 3” · “open YouTube on the TV” · “rewind the TV” · “is the TV on?”\n"
+    "• “I quoted Ace Plumbing 4500” · “Ace Plumbing signed the contract” · “what's my pipeline worth?” · "
+    "“how much did I make this year?”\n"
+    "• “turn off the TV” · “pause” · “volume up 3” · “open YouTube on the TV” · “rewind the TV” · “is the TV on?”\n"
     "• “is my truck locked?” · “is the truck running hot?” · “any codes on the truck?” (once your car is added)\n"
     "• “what's new?” — the latest BRAVO improvements\n"
     "Anything else goes to BRAVO's brain — set one up in the orange bar if you haven't.")

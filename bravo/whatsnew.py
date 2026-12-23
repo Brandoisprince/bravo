@@ -17,7 +17,12 @@ def _one_line(entry: str) -> str:
     m = re.match(r"## \d+(?:[–-]\d+)? — (.+)", head)
     if m:
         return m.group(1).strip()
-    bullet = next((ln[2:].strip() for ln in rest.splitlines() if ln.startswith("- ")), rest.strip())
+    lines = rest.splitlines()
+    i = next((k for k, ln in enumerate(lines) if ln.startswith("- ")), None)
+    bullet = lines[i][2:].strip() if i is not None else rest.strip()
+    if bullet.endswith(":") and i is not None:  # "- Leads by chat:" with sub-bullets → "Leads by chat: <first one>"
+        sub = next((ln.strip()[2:].strip() for ln in lines[i + 1:] if ln.strip().startswith("- ")), "")
+        bullet = f"{bullet} {sub}".strip()
     bullet = re.sub(r"^Fixed(?: \(safety\))?:\s*", "Fixed: ", bullet)
     cut = re.split(r"(?<=[.!?])\s|\s—\s", bullet, maxsplit=1)[0]
     return (cut[:157] + "…") if len(cut) > 160 else cut.rstrip(".")

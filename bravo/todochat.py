@@ -304,8 +304,10 @@ def _paid(cmd: dict, store: Any) -> str:
         from . import leadchat
         if not leadchat.match_lead(store.leads(), who):
             return ""  # "my wife paid the bill" — not a customer of yours: let the AI answer
-        return (f"💵 Nice — {who} paid. (There was no open invoice for them on your list; next time say "
-                f"“sent the invoice to {who}” and I'll track it.)")
+        part = cmd.get("part")
+        got = f"${part:,.0f} in from {who}" if isinstance(part, (int, float)) else f"{who} paid"
+        return (f"💵 Nice — {got}. (There was no open invoice for them on your list, so nothing to tick off; "
+                f"next time say “billed {who} 4500” and I'll track what's owed.)")
     inv = open_inv[0]
     if cmd.get("part") is not None:
         return _part_paid(inv, cmd["part"], who, store)

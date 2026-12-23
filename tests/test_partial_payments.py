@@ -69,3 +69,9 @@ def test_no_total_stays_open(store):
 def test_exact_amount_closes(store):
     say(store, "billed Zed Co 1000")
     assert "Paid in full" in say(store, "Zed Co paid 1000") and store.todos(include_done=True)[0]["done"]
+
+
+def test_part_payment_with_no_invoice_keeps_the_amount(store):  # build 215
+    store.add_lead("Ace Plumbing")
+    out = tc.run(tc.parse("Ace Plumbing paid 2000"), store)
+    assert "$2,000 in from Ace Plumbing" in out and "nothing to tick off" in out

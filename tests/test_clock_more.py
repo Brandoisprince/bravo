@@ -45,5 +45,5 @@ def test_unknowns_go_to_the_ai(text):
 def test_help_lists_the_newer_commands():
     h = clock.help_answer("what can I say without a brain")
     for bit in ("what's due today?", "how many days until Christmas?", "rewind the TV", "running hot",
-                "worth $4,500"):
+                "I quoted Ace Plumbing 4500", "what's my pipeline worth?"):
         assert bit in h

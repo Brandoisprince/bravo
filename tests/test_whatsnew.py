@@ -49,3 +49,9 @@ def test_api_and_chat(web):  # noqa: F811
 
 def test_brief_card():
     assert 'id="newbox"' in webmod.PAGE and "async function loadNew()" in webmod.PAGE
+
+
+def test_heading_bullet_takes_its_first_sub_bullet(tmp_path):  # build 215
+    p = tmp_path / "CHANGELOG.md"
+    p.write_text("## Build 214\n- Leads by chat:\n  - \"I quoted Bob 6500\" saves it. More.\n- Other.\n", encoding="utf-8")
+    assert whatsnew.recent(1, p) == [(214, 'Leads by chat: "I quoted Bob 6500" saves it')]
