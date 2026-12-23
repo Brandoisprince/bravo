@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 207
+- commands._BARE_REMOTE (whole-message allowlist, no power, no bare 'play' — test_commands keeps it for the AI) → mentioned=True, dev=tvs[0] if one. tests/test_tv_bare.py (24).
+
 ## Build 206
 - bravo/homechat.py: parse (imperative device verbs + nouns, state questions, 'did I lock…'; excludes TV/car/work/remind/advice words) → fixed reply (HA connected or not); wired after carchat in /api/chat, audit chat.home. Probe sent3.txt (54 sentences). tests/test_homechat.py (37). Backlog seen: bare 'pause'/'volume up' with one TV still go to the AI.
 

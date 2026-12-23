@@ -73,6 +73,11 @@ def _elsewhere(t: str, tvs: list[dict]) -> bool:
     return not any(place in _clean(d.get("name", "")).replace(" ", "") for d in tvs)
 
 
+_BARE_REMOTE = re.compile(r"^(?:(?:hey |ok )?bravo,? )?(?:please )?(?:pause|unpause|resume|mute|unmute|"
+                          r"(?:volume|turn it|turn the volume) (?:up|down)(?: (?:\d{1,2}|a bit|a little|some))?|"
+                          r"louder|quieter|softer|rewind|fast forward|go home|home screen|go back)(?: please)?$")
+
+
 def _pick_device(t: str, tvs: list[dict]) -> tuple[dict | None, bool]:
     """(device, mentioned): the TV the message refers to. A device's own name wins."""
     for d in sorted(tvs, key=lambda d: -len(d.get("name", ""))):
@@ -159,6 +164,10 @@ def parse(text: str, devices: list[dict]) -> dict | None:
         return None
     tvs = [d for d in devices if d.get("protocol") == "roku"]
     dev, mentioned = _pick_device(t, tvs)
+    if not mentioned and tvs and _BARE_REMOTE.match(t):
+        # the whole message is a remote button ("pause", "volume up 3", "mute") and the owner has a TV:
+        # the TV is the only thing it can mean. Never power (could be anything), never with 0 TVs.
+        dev, mentioned = (tvs[0] if len(tvs) == 1 else None), True
     if not mentioned:
         return None
     if not any(_clean(d.get("name", "")) and re.search(rf"\b{re.escape(_clean(d['name']))}\b", t) for d in tvs) \

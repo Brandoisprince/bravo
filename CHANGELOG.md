@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 207
+- One-word TV commands in chat now go straight to your Roku: "pause", "resume", "mute", "volume up", "volume down 3", "louder", "quieter", "rewind", "fast forward", "go home", "go back". Before, you had to say "…on the TV" or it went to the AI.
+- Only when the whole message is the button. "Pause the project" or "go home early" are left alone; "play" and "turn it off" alone still go to the AI (too vague); with two TVs BRAVO asks which; with no TV nothing changes.
+
 ## Build 206
 - Safety: home-device commands in chat ("turn off the lights", "unlock the front door", "is the garage door closed?") used to go to the AI, which could answer "Done!" even though BRAVO can't change home devices from chat. Now they get a straight answer — nothing was sent, here's where to tap — and never reach the AI. TV commands, the truck and normal work talk ("quote for a garage door", "remind me to fix the door") are untouched.
 
