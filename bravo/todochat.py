@@ -64,13 +64,15 @@ def find(store: Any, query: str) -> list[dict]:
     return []
 
 
-_MONEY = r"(?:\s+(?:for|of)\s+\$\s?([\d,]+(?:\.\d{1,2})?)\s?(k|thousand)?)?"
+_MONEY = r"(?:\s+(?:(?:for|of)\s+)?\$\s?([\d,]+(?:\.\d{1,2})?)\s?(k|thousand)?)?"
 _INVOICE = [
     re.compile(r"^(?:i |we )?(?:just )?(?:sent|emailed|texted|mailed|gave|dropped off) (?:the |an |my |our )?"
                r"(?:invoice|bill) (?:to|for) (.+?)" + _MONEY + r"$"),
     re.compile(r"^(?:i |we )?(?:just )?(?:sent|emailed|texted|mailed|gave) (.+?) (?:the |an |my |our )?"
                r"(?:invoice|bill)" + _MONEY + r"$"),
     re.compile(r"^(?:i |we )?(?:just )?(?:invoiced|billed) (.+?)" + _MONEY + r"$"),
+    # "Mike owes me 300 for the fence" — money owed to you is an invoice to track
+    re.compile(r"^(.+?) (?:still )?owes (?:me|us)(?: money)?" + _MONEY + r"(?: for (?:the |a |his |her |their )?[a-z][a-z ]{1,30})?$"),
 ]
 _PAID = [
     re.compile(r"^(?:i |we )?(?:just )?got paid (?:by|from) (.+)$"),
@@ -132,13 +134,21 @@ def _owed(store: Any) -> str:
         "\nSay “<name> paid” when one comes in."
 
 
+def _dollarize(t: str) -> str:
+    """'billed Home Depot 1200' → '… $1200'; 'for 4500' → 'for $4500' — a bare number after a name is the amount
+    (3+ digits, a comma or a k, so 'Unit 4' stays a name)."""
+    t = re.sub(r"\b(for|of) (\d[\d,]*(?:\.\d{1,2})?\s?(?:k|thousand)?)(?=$| for )", r"\1 $\2", t, flags=re.I)
+    return re.sub(r"(?<=[a-z.']) ((?:\d{1,3}(?:,\d{3})+|\d{3,})(?:\.\d{1,2})?|\d+(?:\.\d+)?\s?(?:k|thousand))(?=$| for )", r" $\1", t,
+                  flags=re.I)
+
+
 def _payer(t: str, low: str, rx: re.Pattern) -> tuple[str, float | None] | None:
     m = rx.match(low)
     if not m:
         return None
     who = t[m.start(1):m.end(1)].strip(" :,-\"'.")
-    if re.search(r"\b(?:hours?|time|this|last|today|yesterday|week|month|me|myself|my wife|my husband)\b",
-                 who.lower()) and not re.match(r"^my (?:customer|client)\b", who.lower()):
+    if re.search(r"\b(?:hours?|time|this|last|today|yesterday|week|month|me|myself)\b|^(?:my|our) ",
+                 who.lower()) and not re.match(r"^(?:my|our) (?:customer|client)\b", who.lower()):
         return None  # "billed hours this week", "my wife paid the bill" → not an invoice to a customer
     if not who or ":" in who or len(who.split()) > 5 or _NOT_A_PAYER.match(who.lower()) or \
             who.lower() in ("the", "a", "an", "my", "our", "it", "them", "him", "her", "this", "that", "out"):
@@ -156,8 +166,9 @@ def parse(text: str) -> dict | None:
     if _OWED.match(low.rstrip(".!")):
         return {"owed": True}
     if t and len(t.split()) <= MAX_WORDS:
+        td = _dollarize(t.rstrip("."))
         for rx in _INVOICE:
-            hit = _payer(t, low.rstrip("."), rx)
+            hit = _payer(td, td.lower(), rx)
             if hit:
                 return {"invoice": hit[0], "amount": hit[1]}
         for rx in _PAID:

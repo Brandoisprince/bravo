@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 208
+- Fixed: "I invoiced Ace Plumbing 4500" (no $ sign) saved the customer as "Ace Plumbing 4500" with no amount, so the money never counted in "who owes me", the brief or the weekly recap. Plain numbers now count as dollars: "billed Home Depot 1200", "invoiced Bob 12k", "for 2000", "4500.50".
+- New: "Mike owes me 300" (or "…$300 for the fence") tracks it like an invoice. "My wife/brother owes me…" is family, not a customer — left alone.
+
 ## Build 207
 - One-word TV commands in chat now go straight to your Roku: "pause", "resume", "mute", "volume up", "volume down 3", "louder", "quieter", "rewind", "fast forward", "go home", "go back". Before, you had to say "…on the TV" or it went to the AI.
 - Only when the whole message is the button. "Pause the project" or "go home early" are left alone; "play" and "turn it off" alone still go to the AI (too vague); with two TVs BRAVO asks which; with no TV nothing changes.

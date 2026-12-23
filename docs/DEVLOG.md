@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 208
+- todochat._dollarize (trailing bare amount ≥3 digits/comma/k, or 'for N' → $), _MONEY '$' without for/of, owes-me pattern, _payer rejects 'my/our …' except customer/client. Probe sent5.txt (35 money/lead sentences). Still AI: partial payments ('paid half', 'paid 2000 of 4500' — deliberately), 'I quoted X 6500', pipeline total, 'X paid 4500'. tests/test_invoice_amounts.py.
+
 ## Build 207
 - commands._BARE_REMOTE (whole-message allowlist, no power, no bare 'play' — test_commands keeps it for the AI) → mentioned=True, dev=tvs[0] if one. tests/test_tv_bare.py (24).
 
