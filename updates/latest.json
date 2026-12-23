@@ -1,6 +1,6 @@
 {
-  "build": 220,
-  "installer": "BRAVO-install-220.py",
-  "sha256": "5e3fb5256fa9225a571d20853b6eb3f5ba4e353efeb2581f41780f7adbf42fb2",
-  "notes": "TV remote: labeled volume/play/mute buttons; bigger remove button."
+  "build": 221,
+  "installer": "BRAVO-install-221.py",
+  "sha256": "7bc601035680c19b10e5191d5e56e4c7caf283c7d7db305fc21cef1c45f64ea4",
+  "notes": "Car tab: readable numbers (11,330 mi, 78%, 70\u00b0F); bigger Remove button."
 }
