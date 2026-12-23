@@ -1,6 +1,6 @@
 {
-  "build": 222,
-  "installer": "BRAVO-install-222.py",
-  "sha256": "74e5fe125950ce6a9eb2ad766de38afb125920d8ca1ff0c4f6c2f1402a015f5c",
-  "notes": "Brief tab: 7:30 AM, clean 24h report, What's new shows it opens."
+  "build": 223,
+  "installer": "BRAVO-install-223.py",
+  "sha256": "8dbbf63f0403796bc7b2af84999ff0203eb1a0085ba7e8cca479bdf794938602",
+  "notes": "Mind tab buttons say when BRAVO needs a brain instead of silently doing nothing."
 }
