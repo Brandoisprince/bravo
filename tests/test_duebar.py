@@ -34,3 +34,7 @@ def test_page():
     p = webmod.PAGE
     assert 'el("button","btn alt",inv?"💵 Paid":"✓ Done")' in p and 'inv?"in 3 days":"in 1 hour"' in p
     assert 'ok.style.cssText="padding:6px 10px;font-size:13px;min-height:44px' in p
+
+
+def test_todo_tab_says_how_overdue():
+    assert 't.overdue?"⏰ "+t.overdue[0].toUpperCase()+t.overdue.slice(1)+" — was due "+t.due_label' in webmod.PAGE

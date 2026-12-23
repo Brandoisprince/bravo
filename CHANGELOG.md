@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 205
+- To-do tab: overdue items now say how overdue — "⏰ A day overdue — was due Dec 22 at 3:00 PM" — instead of "Due now" for everything past due. The brief, the ⏰ bar and the list now all use the same words.
+
 ## Build 204
 - The ⏰ due bar at the top of the phone screen now says how overdue each item is — "Order lumber — a day overdue", same words as the morning brief.
 - Its buttons are thumb-sized now (they were 28 px), and each item's text gets the full width with the buttons underneath (a long one wrapped to 8 lines on a small iPhone).

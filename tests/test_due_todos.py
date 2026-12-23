@@ -103,7 +103,9 @@ def test_weekday_inside_a_name_is_not_a_due_day():
     assert when.due_from("inspect roof friday", _mon_1030()) is not None
 
 
-def test_saved_text_has_no_stale_time_words(store):
+def test_saved_text_has_no_stale_time_words(store, monkeypatch):
+    noon = time.mktime((2026, 12, 23, 12, 0, 0, 0, 0, -1))  # pinned: after midnight "tomorrow" means today
+    monkeypatch.setattr(time, "time", lambda: noon)
     out = todochat.run(todochat.parse("remind me to call Ace tomorrow at 3pm"), store)
     t = store.todos()[0]
     assert t["text"] == "Call Ace" and t["due"] and "“Call Ace”" in out and "tomorrow at 3:00 PM" in out

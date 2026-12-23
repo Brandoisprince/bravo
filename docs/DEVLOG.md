@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 205
+- loadTodos due line uses t.overdue from _todo_view (build 204). Test in test_duebar.py. test_due_todos (pins TZ=New_York) asserted "tomorrow" on the real clock — failed at 00:51 NY after build 202's late-night rule; now pins time.time to noon. Full suite green at 02:51 Sao_Paulo.
+
 ## Build 204
 - _todo_view adds 'overdue' via morning._overdue (> 1 h past due). renderDue: wrap layout, 44 px buttons, inv branch. Checked by calling renderDue with sample items in Playwright (iPhone SE): 0 overflow, 0 small buttons. tests/test_duebar.py.
 

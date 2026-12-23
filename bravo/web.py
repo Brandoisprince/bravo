@@ -3030,7 +3030,7 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   db.onclick=async()=>{const w=prompt("When is “"+t.text+"” due? e.g. tomorrow 3pm, in 2 hours, Friday — blank = no due time",t.due_label||"");if(w===null||(t.due_label&&w.trim()==t.due_label))return;  // unchanged: leave it
    const y=await api("/api/todo/due",{id:t.id,when:w});if(!y.ok)alert(y.message);loadTodos();refresh();};
   if(!t.done)row.append(chk,txt,db);else row.append(chk,txt);c.appendChild(row);
-  if(t.due_label&&!t.done){const dl=el("div","meta",(t.due_now?"⏰ Due now — ":"⏰ Due ")+t.due_label);dl.style.cssText="margin-top:4px"+(t.due_now?";color:var(--acc);font-weight:700":"");c.appendChild(dl);}
+  if(t.due_label&&!t.done){const dl=el("div","meta",t.overdue?"⏰ "+t.overdue[0].toUpperCase()+t.overdue.slice(1)+" — was due "+t.due_label:(t.due_now?"⏰ Due now — ":"⏰ Due ")+t.due_label);dl.style.cssText="margin-top:4px"+(t.due_now?";color:var(--acc);font-weight:700":"");c.appendChild(dl);}
   const act=el("div","row");act.style.marginTop="8px";
   // short labels on one line each: on a small iPhone "Show on PC" wrapped to three lines per button
   const push=el("button","btn alt","📺 Show");push.title="Show it on the PC screen";push.onclick=async()=>{const x=await api("/api/todo/push",{id:t.id});$("saymsg").textContent=x.message;openTab("todo");};
