@@ -29,7 +29,7 @@ def test_untimed_ones_go_to_the_ai(text):
 def test_added_reminder_gets_its_due_time_and_clean_text(store):
     msg = todochat.run(todochat.parse("don't forget to email the inspector tomorrow"), store)
     [t] = store.todos()
-    assert t["text"] == "Email the inspector" and t["due"] and "⏰ Due tomorrow" in msg
+    assert t["text"] == "Email the inspector" and t["due"] and ("⏰ Due tomorrow" in msg or (time.localtime().tm_hour < 4 and "⏰ Due today" in msg))
 
 
 @pytest.mark.parametrize("text", ["what's due today", "what's due", "anything due today?", "is anything due"])

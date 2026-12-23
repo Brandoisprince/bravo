@@ -1,4 +1,5 @@
 """Build 121: add/read to-dos from Chat with no AI (works with no brain set up)."""
+import time
 import pytest
 
 from bravo import todochat
@@ -36,7 +37,9 @@ def test_chat_round_trip_no_duplicates_and_timed_note(web, store):
     web("/api/chat", {"text": "add call the supplier to my to-do list"})
     assert [t["text"] for t in store.todos()].count("Call the supplier") == 1
     out = todochat.run(todochat.parse("remind me to order drywall tomorrow"), store)
-    assert "⏰ Due tomorrow at 9:00 AM" in out and "won't buzz" in out  # build 156: real due time, honest about alerts
+    from bravo.when import LATE_NIGHT_END
+    word = "today" if time.localtime().tm_hour < LATE_NIGHT_END else "tomorrow"  # 12–4 AM: "tomorrow" = today
+    assert f"⏰ Due {word} at 9:00 AM" in out and "won't buzz" in out  # build 156: real due time, honest about alerts
     listing = todochat.run({"show": True}, store)
     assert "2 on your list" in listing and "• Call the supplier" in listing
 

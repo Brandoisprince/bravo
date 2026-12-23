@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 202
+- Reminders said at awkward hours now land where you mean:
+  - "call Bob tomorrow" typed at 12:30 AM (you haven't slept yet) → this morning at 9, not the day after. BRAVO says "today at 9:00 AM" so it's clear. (Midnight–4 AM.)
+  - "call Bob tonight" at 11:50 PM or "this morning" at 2 PM → due now, instead of a time that already passed (it was overdue the moment you added it).
+  - New: "end of day", "EOD", "by close" → 5 PM (tomorrow if it's already past 5).
+
 ## Build 201
 - Fixed: "days late" on invoices counted 24-hour blocks, so an invoice due Monday checked late Tuesday evening said "2 days late". Now it counts calendar days like a person would: due earlier today → "due today", due yesterday → "1 day late" — in chat, the morning brief and the 💵 Owed to you card.
 - Found by running every test at different times of day (just before midnight, just after, morning, evening) — all 1,210 pass at each now.

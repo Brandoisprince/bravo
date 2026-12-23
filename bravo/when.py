@@ -17,6 +17,7 @@ _WORDNUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 
 _TIME_OK = {"today", "tomorrow", "tonight", "on", "this", "next", "o'clock", "oclock", "and", "to", "for",
             "with", "in", "then", "please", "monday", "tuesday", "wednesday", "thursday", "friday",
             "saturday", "sunday", "sharp", "latest"}
+LATE_NIGHT_END = 4  # 12–4 AM still counts as "last night": "tomorrow" = the day that's starting
 DEFAULT_HOUR = 9  # "tomorrow" / "on Friday" with no time → 9 AM
 
 
@@ -58,9 +59,15 @@ def due_from(text: str, now: float | None = None) -> float | None:
     m2 = _NOON.search(t)
     if m2 and hour is None:
         hour, minute = (0, 0) if m2.group(1) == "midnight" else (12, 0)
+    eod = re.search(r"\b(?:(?:by )?(?:the )?end of (?:the )?(?:day|work ?day)|eod|by close(?: of business)?|cob)\b", t)
+    if eod and hour is None:
+        hour, minute = 17, 0  # "end of day" = 5 PM
     day = None
     if re.search(r"\btomorrow\b", t):
-        day = 1
+        # past midnight, before 4 AM you haven't slept yet: "tomorrow" means the day that's starting
+        day = 0 if lt.tm_hour < LATE_NIGHT_END else 1
+    elif eod and not re.search(r"\b(?:on|this|next|by) (?:" + "|".join(_DAYS) + r")\b", t):
+        day = 0 if _at(lt, 0, hour, minute or 0) > now else 1
     elif re.search(r"\b(?:today|tonight|this (?:morning|afternoon|evening))\b", t):
         day = 0
         if hour is None:
@@ -83,7 +90,12 @@ def due_from(text: str, now: float | None = None) -> float | None:
         if due <= now and m and not m.group(3) and 7 <= hour <= 11 and _at(lt, 0, hour + 12, minute or 0) > now:
             return _at(lt, 0, hour + 12, minute or 0)  # "call at 7" said at 10:30 AM means tonight
         return due if due > now else _at(lt, 1, hour, minute or 0)
-    return _at(lt, day, hour, minute or 0)
+    due = _at(lt, day, hour, minute or 0)
+    if day == 0 and due <= now and re.search(r"\b(?:today|tonight|this (?:morning|afternoon|evening))\b", t):
+        # "call Bob tonight" at 11:50 PM, "this morning" at 2 PM: the default hour has passed —
+        # due now, not hours ago (it'd be overdue the moment it's added)
+        return now + 60
+    return due
 
 
 def say(due: float, now: float | None = None) -> str:
@@ -108,6 +120,7 @@ _STRIP = [
     r"\b(?:at |by )?(?:noon|midday|midnight)\b",
     r"\b(?:in (?:a )?half (?:an )?hour)\b",
     r"\b(?:tomorrow(?: (?:morning|afternoon|evening|night))?|today|tonight|this (?:morning|afternoon|evening)|next week)\b",
+    r"\b(?:(?:by )?(?:the )?end of (?:the )?(?:day|work ?day)|eod|by close(?: of business)?|cob)\b",
     # a weekday only when it's clearly WHEN ("on Friday", "this Friday", or the last word) — not "the Monday order"
     r"\b(?:on|this|next|by) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b",
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)$",

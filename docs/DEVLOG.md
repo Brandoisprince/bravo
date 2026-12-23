@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 202
+- when: LATE_NIGHT_END=4 (tomorrow→day 0 before 4 AM); passed today/tonight/this-<part> → now+60s; eod/cob → 17:00 (+strip). Two old tests asserted 'tomorrow' against the real clock — they'd have failed nightly 12–4 AM; now hour-aware. tests/test_when_late_night.py. Suite green in UTC 02:50 and LA 18:49.
+
 ## Build 201
 - todochat.late_days (local calendar dates via noon mktime, DST-safe) used by owed_line and /api/owed (+due_today); PAGE shows 'due today'. Time-of-day sweep: TZ=Kiritimati/Kolkata/LA/Pago_Pago/Azores/Noronha/UTC — only Noronha (23:53) failed before; all green after. Fixed-clock tests incl. DST + New Year.
 
