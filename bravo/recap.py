@@ -119,14 +119,29 @@ def weekly_pipeline(store: Any, now: float | None = None) -> dict:
                 "open": 0, "won_total": 0}
     out = summarize(list(leads), now)
     try:
-        out["lines"][1:1] = money_lines(store.todos(include_done=True, limit=1000), now)
+        out["lines"][1:1] = money_lines(store.todos(include_done=True, limit=1000), now, part_payments(store, now))
     except Exception:  # noqa: BLE001 — the invoice lines are extra; never break the recap
         pass
     return out
 
 
-def money_lines(todos: list[dict], now: float) -> list[str]:
-    """Invoices: what came in this week and what's still owed (from the 'Get paid: …' to-dos)."""
+def part_payments(store, now: float) -> list[dict]:
+    """Part-payments logged this week: [{'todo': id, 'amt': 2000.0}] (from the audit log, build 210)."""
+    import json as _json
+    out = []
+    for a in store.audit_log(since=now - WEEK, limit=1000):
+        if a.get("event") == "money.part":
+            try:
+                d = _json.loads(a.get("detail") or "{}")
+                out.append({"todo": int(d["todo"]), "amt": float(d["amt"])})
+            except (ValueError, KeyError, TypeError):
+                continue
+    return out
+
+
+def money_lines(todos: list[dict], now: float, parts: list[dict] | None = None) -> list[str]:
+    """Invoices: what came in this week and what's still owed (from the 'Get paid: …' to-dos). `parts` = this
+    week's part-payments, so money that came in counts the week it came in — even on invoices still open."""
     from .todochat import _AMT_IN
 
     def amt(t: dict) -> float:
@@ -137,15 +152,12 @@ def money_lines(todos: list[dict], now: float) -> list[str]:
     owed = [t for t in inv if not t.get("done")]
     late = [t for t in owed if t.get("due") and t["due"] < now]
     lines = []
-    if paid:
-        import re as _re
-
-        def so_far(t: dict) -> float:  # partial payments made before the last one (build 209)
-            m = _re.search(r"\$([\d,]+(?:\.\d\d)?) paid so far", t.get("text") or "")
-            return float(m.group(1).replace(",", "")) if m else 0.0
-        got = sum(amt(t) + so_far(t) for t in paid)
+    parts = [p for p in (parts or []) if p["todo"] in {t.get("id") for t in inv}]
+    if paid or parts:
+        got = sum(amt(t) for t in paid) + sum(p["amt"] for p in parts)
+        n = len({t.get("id") for t in paid} | {p["todo"] for p in parts})
         lines.append(f"✅ {'$' + format(got, ',.0f') + ' collected' if got else 'Paid'} this week "
-                     f"({_plural(len(paid), 'invoice')}).")
+                     f"({_plural(n, 'invoice')}).")
     if owed:
         due = sum(amt(t) for t in owed)
         lines.append(f"🧾 {'$' + format(due, ',.0f') + ' still owed' if due else 'Still owed'} on "

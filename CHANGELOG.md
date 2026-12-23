@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 210
+- Weekly recap: "✅ $X collected this week" now counts part-payments the week they come in — even when the invoice is still open. Before, $2,000 in from Bob on a $4,500 job didn't show until he paid the rest, and then it all counted in that later week.
+
 ## Build 209
 - Partial payments: "Bob Smith paid 2000 of the 4500", "got $500 from Bob Smith", "Bob Smith paid half" now lower what's still owed ("$2,500 still owed; it stays on your list") instead of going to the AI. The invoice only ticks off when the money covers it all — and if they paid more than was owed, BRAVO points it out.
 - The weekly recap counts the full amount collected, including the earlier part-payments.

@@ -3,6 +3,7 @@
 to or reads the owner's own list (nothing is sent anywhere, nothing is deleted)."""
 from __future__ import annotations
 
+import json
 import re
 import time
 from typing import Any
@@ -298,6 +299,7 @@ def _part_paid(inv: dict, part, who: str, store: Any) -> str:
     note = f"{money(so_far)} paid so far"
     text = base[:-1] + f"; {note})" if base.endswith(")") else f"{base} ({note})"
     store.set_todo_text(int(inv["id"]), text)
+    store.audit(None, "owner", "money.part", json.dumps({"todo": int(inv["id"]), "amt": round(got, 2)}))
     return f"💵 Got it — {money(got)} in from {who}. {money(left)} still owed; it stays on your list."
 
 

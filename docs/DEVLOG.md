@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 210
+- _part_paid logs audit 'money.part' {todo, amt}; recap.part_payments(store, now) reads the week's; money_lines(todos, now, parts) = paid-this-week remaining amounts + this week's parts, invoice count = distinct ids. Replaces build 209's so-far add-back (which counted older weeks' parts). tests/test_partial_payments.py (+2).
+
 ## Build 209
 - todochat._PART (3 patterns) → {'paid', 'part'}; _part_paid rewrites the 'Get paid' text (remaining amount first, '; $X paid so far)' note) via new store.set_todo_text; overpay note. recap.money_lines adds so-far for paid invoices. Part-payments on still-open invoices aren't in 'collected this week' (no per-payment timestamps) — backlog. tests/test_partial_payments.py (12).
 

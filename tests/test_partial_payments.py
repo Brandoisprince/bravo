@@ -36,8 +36,28 @@ def test_flow(store):
     assert "$3,250 paid so far" in store.todos()[0]["text"]
     out = say(store, "Bob Smith paid 2000")
     assert "Paid in full" in out and "$750 more" in out
-    lines = recap.money_lines(store.todos(include_done=True), time.time())
+    lines = recap.money_lines(store.todos(include_done=True), time.time(), recap.part_payments(store, time.time()))
     assert lines == ["✅ $4,500 collected this week (1 invoice)."]
+
+
+def test_part_payment_counts_while_still_open(store):  # build 210
+    say(store, "billed Bob Smith 4500")
+    say(store, "billed Ace Plumbing 1000")
+    say(store, "Bob Smith paid 2000")
+    now = time.time()
+    assert recap.money_lines(store.todos(include_done=True), now, recap.part_payments(store, now)) == [
+        "✅ $2,000 collected this week (1 invoice).", "🧾 $3,500 still owed on 2 invoices."]
+    assert "✅ $2,000 collected this week" in "\n".join(recap.weekly_pipeline(store, now)["lines"])
+
+
+def test_last_weeks_part_payment_not_counted(store):
+    say(store, "billed Bob Smith 4500")
+    say(store, "Bob Smith paid 2000")
+    store.db.execute("UPDATE audit SET created=created-8*86400 WHERE event='money.part'")  # 8 days ago
+    say(store, "Bob Smith paid 2500")
+    now = time.time()
+    lines = recap.money_lines(store.todos(include_done=True), now, recap.part_payments(store, now))
+    assert lines[0].startswith("✅ $2,500 collected this week")
 
 
 def test_no_total_stays_open(store):
