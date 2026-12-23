@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 223
+- PAGE needBrain() guard on thinkNow/scanNow/evolveNow/marathon(start). Read through the Mind tab at 320 px (wording fine; 0 overflow/small buttons). Playwright: with no brain each lands on the brain tab, toast shown, zero /api calls for the job. tests/test_mind_needs_brain.py.
+
 ## Build 222
 - PAGE: hm12(), mdLite() (DOM-built, textContent only), briefx pre→div, newbox ▸. Playwright iPhone SE full-page of Brief + Mind: 0 overflow, 0 small buttons; Mind not yet read through. tests/test_brief_tab_readable.py (runs hm12 in node).
 

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 223
+- 💭 Mind tab: "Think now", "Scan now", Marathon "Start" and "Let BRAVO review its personality" now check for a brain first. Without one they said nothing and quietly did nothing (the personality one showed "Reviewing…" forever). Now they tell you BRAVO needs a brain and open the setup — the free one is fine. Stopping a Marathon always works.
+
 ## Build 222
 - Brief tab tidied for the phone:
   - "Your first brief comes tomorrow at 7:30 AM" (it said "07:30", right above a picker that says "7:30").

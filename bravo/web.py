@@ -2727,11 +2727,13 @@ setInterval(pcRefresh,3000);
 async function loadOwner(){const r=await api("/api/owner");$("ownertext").value=r.text;$("ownerlen").textContent=r.text?r.text.length+" characters saved":"empty";}
 async function saveOwner(){const r=await api("/api/owner",{text:$("ownertext").value});$("ownermsg").textContent=r.message;loadOwner();}
 let weeklyOn=false;
-async function scanNow(){const r=await api("/api/research/scan",{});pending=r.job;openTab("chat");refresh();}
+// thinking jobs need a brain: without one they'd queue and quietly fail (or "Reviewing…" would sit forever)
+function needBrain(){if(!noBrain)return false;toast("BRAVO needs a brain for that first — set one up here (the free one is fine).",6000);openTab("brain");return true;}
+async function scanNow(){if(needBrain())return;const r=await api("/api/research/scan",{});pending=r.job;openTab("chat");refresh();}
 async function weekly(){await api("/api/research/weekly",{on:!weeklyOn});refresh();}
-async function evolveNow(){$("personanotes").textContent="Reviewing its recent conversations and thoughts…";await api("/api/persona/evolve",{});}
+async function evolveNow(){if(needBrain())return;$("personanotes").textContent="Reviewing its recent conversations and thoughts…";await api("/api/persona/evolve",{});}
 async function mindSet(o){await api("/api/mind/set",o);refresh();}
-async function thinkNow(){await api("/api/mind/think",{about:$("mindabout").value});$("mindabout").value="";refresh();}
+async function thinkNow(){if(needBrain())return;await api("/api/mind/think",{about:$("mindabout").value});$("mindabout").value="";refresh();}
 let noBrain=false;
 function renderBrain(b){if(!b.using)return;const none=b.using=="none";noBrain=none;
  const onBrain=$("brain").classList.contains("on");$("nokey").style.display=none&&!onBrain?"block":"none";
@@ -2850,7 +2852,7 @@ async function labLoad(){try{const r=await api("/api/lab");const m=r.marathon||{
  r.authorized.forEach(a=>{const d=el("div","meta","• "+a.name+": "+a.scope+" ");const x=el("a",null,"remove");x.href="#";x.onclick=async e=>{e.preventDefault();await api("/api/lab/revoke",{name:a.name});labLoad();};d.appendChild(x);L.appendChild(d);});
  $("labexp").textContent=r.experiments.length?"Lab notebook (newest first):\n"+r.experiments.slice(0,6).map(e=>new Date(e.at*1000).toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})+" · "+e.question.slice(0,80)).join("\n"):"";}catch(e){}}
 async function runDemo(id){const o=$("labdemoout");o.style.display="block";o.textContent="Running the safe demo…";const r=await api("/api/lab/demo",{name:id});o.textContent=r.text;if(voiceOn)say(r.text.slice(0,600));}
-async function marathon(){const on=$("marbtn").textContent.includes("Stop");const r=await api("/api/marathon",on?{stop:true}:{hours:+$("marhours").value});$("marmsg").textContent=r.message;labLoad();}
+async function marathon(){const on=$("marbtn").textContent.includes("Stop");if(!on&&needBrain())return;const r=await api("/api/marathon",on?{stop:true}:{hours:+$("marhours").value});$("marmsg").textContent=r.message;labLoad();}
 async function labAsk(){const q=$("labq").value.trim();if(!q)return;if(noBrain){openTab("brain");return;}$("labq").value="";const r=await api("/api/lab",{text:q});pending=r.job;lastJob=null;openTab("chat");refresh();}
 async function labAuth(){const r=await api("/api/lab/authorize",{name:$("labname").value,scope:$("labscope").value});$("marmsg").textContent=r.message;$("labname").value=$("labscope").value="";labLoad();}
 async function inspectFile(){const p=$("inspectpath").value.trim();if(!p)return;const O=$("inspectout");O.textContent="Checking…";
