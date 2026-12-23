@@ -2551,7 +2551,7 @@ const CARLBL={battery_level:["🔋 Battery","%"],estimated_range:["🛣️ Range
 const CARCMD={lock:"🔒 Lock",unlock:"🔓 Unlock",climate_on:"❄️ Climate on",climate_off:"Climate off",charge_start:"⚡ Start charge",charge_stop:"Stop charge"};
 const CARPERM={VIEW_VEHICLE_STATUS:"See status",VIEW_CHARGING_STATUS:"See charging",VIEW_MAINTENANCE:"See service alerts",VIEW_DIAGNOSTICS:"See diagnostics",VIEW_VEHICLE_LOCATION:"See location",CONTROL_SUPPORTED_CLIMATE:"Control climate",CONTROL_SUPPORTED_LOCKS:"Control locks",CONTROL_SUPPORTED_CHARGING:"Control charging"};
 let carSel=0;
-function carVal(v){if(v===null||v===undefined)return "unknown";if(Array.isArray(v))return v.length?v.join(", "):"none";if(typeof v=="object")return v.label||"on map";return String(v);}
+function carVal(v){if(v===null||v===undefined)return "unknown";if(Array.isArray(v))return v.length?v.join(", "):"none";if(typeof v=="object")return v.label||"on map";if(typeof v=="number")return v.toLocaleString("en-US");return String(v);}
 async function carLoad(){const r=await api("/api/automotive/vehicles");const L=$("carlist");L.innerHTML="";
  if((r.vehicles||[]).length&&!r.vehicles.some(v=>v.id==carSel))carSel=r.vehicles[0].id;
  (r.vehicles||[]).forEach(v=>{const row=el("div","meta");row.style.cssText="display:flex;gap:6px;align-items:center;margin:6px 0";
@@ -2567,7 +2567,7 @@ async function carShow(v){const g=++carGen;const s=await api("/api/automotive/st
  else{if(s.simulated)c.appendChild(el("div","meta","🧪 Pretend car — none of this is a real vehicle."));
   Object.keys(CARLBL).forEach(k=>{const x=s.readings[k];if(!x)return;const row=el("div","meta");let t;
    if(!x.supported)t="— not available on this car";else if(!x.permitted)t="🔒 not allowed (switch on below)";
-   else{let val=x.value;if(typeof val=="number"&&(k=="estimated_range"||k=="odometer_km"))val=Math.round(val*0.621371);if(typeof val=="number"&&k=="cabin_temp_c")val=Math.round(val*9/5+32);if(Array.isArray(val)&&k=="tire_pressure_kpa")val=val.map(n=>Math.round(n*0.145038));t=carVal(val)+(x.value!==null&&CARLBL[k][1]?" "+CARLBL[k][1]:"");if(x.stale&&x.at)t+=" · as of "+Math.round((Date.now()/1000-x.at)/60)+" min ago";}
+   else{let val=x.value;if(typeof val=="number"&&(k=="estimated_range"||k=="odometer_km"))val=Math.round(val*0.621371);if(typeof val=="number"&&k=="cabin_temp_c")val=Math.round(val*9/5+32);if(Array.isArray(val)&&k=="tire_pressure_kpa")val=val.map(n=>Math.round(n*0.145038));t=carVal(val)+(x.value!==null&&CARLBL[k][1]?(CARLBL[k][1]=="%"||CARLBL[k][1]=="°F"?"":" ")+CARLBL[k][1]:"");if(x.stale&&x.at)t+=" · as of "+Math.round((Date.now()/1000-x.at)/60)+" min ago";}
    row.textContent=CARLBL[k][0]+": "+t;c.appendChild(row);});}
  const cm=el("div","");cm.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";c.appendChild(cm);
  const msg=el("div","meta");msg.style.marginTop="6px";
@@ -2581,7 +2581,7 @@ async function carShow(v){const g=++carGen;const s=await api("/api/automotive/st
  Object.keys(CARPERM).forEach(k=>{const on=!!(v.permissions||{})[k];const row=el("label","meta");row.style.cssText="display:flex;gap:8px;align-items:center;margin:6px 0";
   const t=document.createElement("input");t.type="checkbox";t.checked=on;t.onchange=async()=>{await api("/api/automotive/permission",{id:v.id,perm:k,on:t.checked?1:0});carLoad();};
   row.appendChild(t);row.appendChild(document.createTextNode(CARPERM[k]));p.appendChild(row);});
- const rm=el("button","btn alt","Remove this car");rm.style.marginTop="8px";rm.onclick=async()=>{if(!confirm("Remove "+v.name+" and its permissions?"))return;await api("/api/automotive/revoke",{id:v.id});carSel=0;carLoad();};p.appendChild(rm);}
+ const rm=el("button","btn alt","Remove this car");rm.style.cssText="margin-top:8px;min-height:44px;padding:10px 14px";rm.onclick=async()=>{if(!confirm("Remove "+v.name+" and its permissions?"))return;await api("/api/automotive/revoke",{id:v.id});carSel=0;carLoad();};p.appendChild(rm);}
 async function obdCheck(){const o=$("obdout");o.textContent="Talking to the car… (about 10 seconds)";
  const r=await api("/api/automotive/obd",{host:$("obdhost").value});o.textContent="";
  o.appendChild(el("div",null,(r.ok?"":"⚠️ ")+(r.message||"")));if(!r.ok)return;

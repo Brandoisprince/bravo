@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 221
+- carVal: numbers toLocaleString; no space before %/°F; Remove min-height 44. Playwright iPhone SE with a simulated car: 0 overflow, 0 small buttons (was Remove 154×21). tests/test_car_card_format.py.
+
 ## Build 220
 - REMOTE + HA_LABEL text labels; device 🗑️ min 44×44 + aria-label. Playwright iPhone SE with a test Roku added: 0 overflow, 0 small buttons (was 🗑️ 41×33). tests/test_remote_labels.py.
 

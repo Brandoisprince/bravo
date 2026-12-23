@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 221
+- 🚗 Car tab readings are easier to read: "Odometer: 11,330 mi" (was 11330), "Battery: 78%", "Inside: 70°F" — same as chat.
+- "Remove this car" is thumb-sized now (it was a thin 21-pixel strip). It still asks before removing anything.
+
 ## Build 220
 - TV remote on your phone: the volume, play and mute buttons now say what they do ("🔉 Vol −", "🔊 Vol +", "🔇 Mute", "⏯ Play") — the icons alone were easy to mix up. Same for Home Assistant speakers.
 - The 🗑️ remove-device button is thumb-sized now (it was smaller than the rest and sat right under the TV's name). It still asks before removing anything.
