@@ -1,6 +1,6 @@
 {
-  "build": 202,
-  "installer": "BRAVO-install-202.py",
-  "sha256": "9c4a72c5852e7cc18257d67a4414028230dd17d4deceff17a6e07f63f9672501",
-  "notes": "Reminders at awkward hours: 'tomorrow' after midnight = this morning; passed 'tonight' = due now; 'end of day' = 5 PM."
+  "build": 203,
+  "installer": "BRAVO-install-203.py",
+  "sha256": "fab786b9c47b0cf57e2d5cfa19d90c2fcaa08907072ffc5e144e1ab0a05aca99",
+  "notes": "Brief: 'You're up late' after midnight; overdue to-dos say how overdue."
 }
