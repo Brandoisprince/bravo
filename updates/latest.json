@@ -1,6 +1,6 @@
 {
-  "build": 201,
-  "installer": "BRAVO-install-201.py",
-  "sha256": "b4bf5ecacd7ef3de549f71ba50b7885568423c1b262b700611246d4e953c07bd",
-  "notes": "Invoices: 'days late' counts calendar days ('due today', '1 day late'); suite passes at every time of day."
+  "build": 202,
+  "installer": "BRAVO-install-202.py",
+  "sha256": "9c4a72c5852e7cc18257d67a4414028230dd17d4deceff17a6e07f63f9672501",
+  "notes": "Reminders at awkward hours: 'tomorrow' after midnight = this morning; passed 'tonight' = due now; 'end of day' = 5 PM."
 }
