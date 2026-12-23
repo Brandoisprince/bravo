@@ -1,6 +1,6 @@
 {
-  "build": 199,
-  "installer": "BRAVO-install-199.py",
-  "sha256": "04efe0cfc2bc0ec7eb19716a5e37c42c3d931c029e04eea1dac6c8c9544ba7b6",
-  "notes": "Reliability: fixed the one flaky test so a failed test run always means a real problem."
+  "build": 200,
+  "installer": "BRAVO-install-200.py",
+  "sha256": "844bd400faf95916ac99bfb485ed12e940a8aee0b1948bc7c9676dd701624bfa",
+  "notes": "Build 200: 'what's new?' in chat + Brief tab list; change list back in order; hours-late invoices count as 1 day late."
 }
