@@ -11,7 +11,7 @@ _DEV = (r"(?:lights?|lamps?|bulbs?|heat|heater|heating|furnace|a/?c|air(?: condi
         r"plugs?|outlets?|switch(?:es)?|blinds|shades|sprinklers?|alarm|security system|camera|cameras|"
         r"porch light|vacuum|roomba)")
 _ACT = re.compile(_LEAD + r"(?:turn|switch|flip|shut|put|set|dim|brighten|raise|lower|crank|bump|kill|"
-                  r"open|close|shut|lock|unlock|arm|disarm|start|stop|run)\b(?:\s+\w+){0,4}?\s+"
+                  r"open|close|shut|lock|unlock|arm|disarm|start|stop|run|flash|blink|flicker)\b(?:\s+\w+){0,4}?\s+"
                   r"(?:the |my |all (?:the )?|both )?(?:\w+ )?" + _DEV + r"\b", re.I)
 _ACT2 = re.compile(_LEAD + r"(?:lights?|lamps?|heat|a/?c|fans?) (?:on|off|up|down)\b", re.I)  # "lights off"
 _DID = re.compile(r"^did (?:i|you|we) (?:lock|close|shut|turn off|leave on) (?:the |my )?(?:\w+ )?" + _DEV + r"$", re.I)

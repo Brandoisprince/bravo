@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 219
+- "Is the engine running?" / "did I leave the truck running?" went to the AI, which could guess. No car's online link reports that, so BRAVO now says it straight: it can't see it — check in person or with the car maker's app — and offers what it can check (locks). "Is the engine running hot?" still gets the overheating safety answer first.
+- "Flash the lights" / "blink the porch light" now get the honest home-device answer (nothing sent) instead of the AI.
+
 ## Build 218
 - Truck questions without saying "my truck" (once a car is added): "do I need an oil change?" (service alerts + odometer), "what's the mileage?", "are my tires ok?", "any warning lights?", "where did I park?" — answered from the car instead of the AI guessing.
 - Safety: "honk the horn" and "flash the headlights" went to the AI, which could say it did them. Now they get the honest answer: BRAVO doesn't change the car from chat — use the 🚗 Car tab, which asks first and checks.

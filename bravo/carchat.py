@@ -22,7 +22,7 @@ _CAR_ONLY = (r"\btire pressures?\b|\btyre pressures?\b|\bcheck engine(?: light)?
              r"\bhow full is (?:my|the) tank\b|\bengine (?:is )?(?:running hot|overheating|temp(?:erature)?)\b|"
              # build 218 — said without "my truck" but only ever about the car (when one is added)
              r"\bmileage\b|\bwhere did (?:i|we) park$|\b(?:warning|dash(?:board)?) lights?\b|\boil change\b|"
-             r"\bmy tires\b|^(?:honk|beep)(?: the)?(?: horn)?$|^flash (?:the )?headlights$")
+             r"\bmy tires\b|\bis the engine (?:on|running|off)\b|\bengine still (?:on|running)\b|^(?:honk|beep)(?: the)?(?: horn)?$|^flash (?:the )?headlights$")
 # the ENGINE's heat — never answer with the cabin thermometer (a comfy cabin says nothing about coolant)
 _ENGINE_HOT = re.compile(r"\brunning hot\b|\boverheat\w*|\bengine (?:temp\w*|hot|heat|is hot)\b|\bcoolant\b|"
                          r"\btemp(?:erature)? gauge\b|\bsteam\w*\b|\bsmok\w+\b")
@@ -106,6 +106,12 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
                        "it asks you first and checks the car really did it."}
     if _ENGINE_HOT.search(t):
         return {"engine_hot": True}  # safety first, no vehicle lookup needed
+    if re.search(r"\b(?:is|did i leave|i left) (?:my |the |our )?(?:car|truck|vehicle|van|engine) (?:still )?"
+                 r"(?:on|running|off)\b|\bengine still (?:on|running)\b", t) and vehicles:
+        # no car link reports the engine as on/off — say so, never guess (an idling truck matters)
+        return {"ask": "I can't see whether the engine is running — the car's online link doesn't report it. "
+                       "If you think it's idling, check it in person or with the car maker's app. "
+                       "I can tell you if it's locked: “is my truck locked?”"}
     wanted: list[str] = []
     if _CODES.search(t):
         wanted.append("maintenance_alerts")

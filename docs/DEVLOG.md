@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 219
+- carchat: engine on/off/running question → fixed ask (after _ENGINE_HOT so overheating wins); _CAR_ONLY +'is the engine (on|running|off)'. homechat verbs +flash/blink/flicker. tests/test_carchat_engine_on.py (11).
+
 ## Build 218
 - carchat._CAR_ONLY +mileage/where did I park$/warning|dash lights/oil change/my tires/honk|beep/flash headlights; TOPICS +oil change (alerts+odometer), dash lights; _CONTROL +beep; _GENERAL +rate/reimburs/deduct/tax/irs/log. Probe of 34 car sentences. tests/test_carchat_more.py (22).
 
