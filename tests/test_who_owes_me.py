@@ -46,10 +46,26 @@ def test_through_chat(web, store):  # noqa: F811
     assert out.startswith("💵 Nobody owes you")
 
 
-def test_hours_late_counts_as_a_day(store):
-    """Build 200: 15 hours overdue read 'not due yet' under 'Unpaid:' (days were rounded down)."""
+def at(y, m, d, h, mi=0):
+    return time.mktime((y, m, d, h, mi, 0, 0, 0, -1))
+
+
+@pytest.mark.parametrize("due,now,want", [
+    (at(2026, 1, 5, 9), at(2026, 1, 5, 15), "due today"),          # hours past the time, same day
+    (at(2026, 1, 5, 9), at(2026, 1, 6, 0, 5), "1 day late"),       # just after midnight
+    (at(2026, 1, 5, 9), at(2026, 1, 6, 23, 53), "1 day late"),     # late evening next day (said "2 days")
+    (at(2026, 1, 5, 9), at(2026, 1, 8, 8), "3 days late"),
+    (at(2026, 1, 5, 9), at(2026, 1, 5, 8), "not due yet"),
+    (at(2026, 3, 1, 9), at(2026, 3, 10, 9), "9 days late"),        # across the spring clock change
+    (at(2026, 12, 31, 9), at(2027, 1, 1, 0, 30), "1 day late"),    # across New Year
+])
+def test_calendar_days_late(due, now, want):
+    inv = {"who": "Bob Smith", "amount": 4500.0, "due": due}
+    assert tc.owed_line(inv, now) == f"Bob Smith $4,500 ({want})"
+
+
+def test_brief_uses_calendar_days(store):
     tc.run({"invoice": "Bob Smith", "amount": 4500}, store)
     t = store.todos()[0]
-    store.set_todo_due(t["id"], time.time() - 15 * 3600)
-    assert "Bob Smith $4,500 (1 day late)" in tc.run({"owed": True}, store)
-    assert "Unpaid: Bob Smith $4,500 (1 day late)" in morning.compose(store)
+    store.set_todo_due(t["id"], at(2026, 1, 5, 9))
+    assert "Unpaid: Bob Smith $4,500 (1 day late)" in morning.compose(store, now=at(2026, 1, 6, 23, 53))

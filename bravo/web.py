@@ -1142,13 +1142,13 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 from . import whatsnew
                 return self._json({"items": [{"build": b, "text": t} for b, t in whatsnew.recent(25)]})
             if path == "/api/owed":  # open invoices ("Get paid: …" to-dos), oldest due first
-                from .todochat import open_invoices
+                from .todochat import late_days, open_invoices
                 now_ = time.time()
                 inv = sorted(open_invoices(store), key=lambda x: x["due"] or 0)
                 return self._json({"invoices": [
                     {"id": x["id"], "who": x["who"], "amount": x["amount"],
-                     "late_days": (max(1, round((now_ - x["due"]) / 86400))
-                                   if x["due"] and x["due"] < now_ else 0)} for x in inv],
+                     "late_days": late_days(x["due"], now_) or 0,
+                     "due_today": late_days(x["due"], now_) == 0} for x in inv],
                     "total": sum(x["amount"] for x in inv)})
             if path == "/api/leads":
                 from .store import LEAD_STATUSES
@@ -2952,12 +2952,12 @@ async function loadNew(){try{const r=await api("/api/whatsnew");const L=$("newli
   const b=el("b",null,"Build "+x.build+" ");d.append(b,document.createTextNode(x.text));L.appendChild(d);});}catch(e){}}
 async function loadOwed(){try{const r=await api("/api/owed");const L=$("owedlist");L.textContent="";
  if(!r.invoices.length){L.appendChild(el("div","empty","Nobody owes you right now."));return;}
- const late=r.invoices.filter(x=>x.late_days>0).length;
+ const late=r.invoices.filter(x=>x.late_days>0||x.due_today).length;
  const sum=el("div","meta",r.invoices.length+" open"+(r.total?" · $"+Math.round(r.total).toLocaleString()+" owed":"")+(late?" · "+late+" late":""));
  sum.style.cssText="font-weight:600;margin-bottom:6px"+(late?";color:var(--acc)":"");L.appendChild(sum);
  r.invoices.forEach(x=>{const row=el("div");row.style.cssText="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)";
   const t=el("div",null,x.who+(x.amount?" · $"+Math.round(x.amount).toLocaleString():""));t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600";
-  const w=el("div","meta",x.late_days>0?x.late_days+" day"+(x.late_days>1?"s":"")+" late":"not due yet");if(x.late_days>0)w.style.color="var(--acc)";
+  const w=el("div","meta",x.late_days>0?x.late_days+" day"+(x.late_days>1?"s":"")+" late":x.due_today?"due today":"not due yet");if(x.late_days>0||x.due_today)w.style.color="var(--acc)";
   const box=el("div");box.style.cssText="flex:1;min-width:0";box.append(t,w);
   const pd=el("button","btn","💵 Paid");pd.style.cssText="flex:0 0 auto;min-height:44px;padding:10px 14px;white-space:nowrap";pd.title="Mark this invoice paid";
   pd.onclick=async()=>{if(!confirm(x.who+" paid"+(x.amount?" $"+Math.round(x.amount).toLocaleString():"")+"?"))return;pd.disabled=true;await api("/api/todo/done",{id:x.id,done:true});loadOwed();};

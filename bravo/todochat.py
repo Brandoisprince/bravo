@@ -101,10 +101,18 @@ def open_invoices(store: Any) -> list[dict]:
     return out
 
 
+def late_days(due: float | None, now: float) -> int | None:
+    """Calendar days late (local dates): None = not due yet, 0 = due today (and past the time), 1 = due yesterday…"""
+    if not due or due > now:
+        return None
+    d, n = time.localtime(due), time.localtime(now)
+    day = lambda t: time.mktime((t.tm_year, t.tm_mon, t.tm_mday, 12, 0, 0, 0, 0, -1))  # noqa: E731 — noon dodges DST
+    return round((day(n) - day(d)) / 86400)
+
+
 def owed_line(inv: dict, now: float) -> str:
-    over = now - (inv["due"] or now)
-    late = max(1, round(over / 86400)) if over > 0 else 0  # hours overdue = 1 day late, never "not due yet"
-    when = f"{late} day{'s' * (late != 1)} late" if late >= 1 else "not due yet"
+    late = late_days(inv["due"], now)
+    when = ("not due yet" if late is None else "due today" if late == 0 else f"{late} day{'s' * (late != 1)} late")
     return inv["who"] + (f" ${inv['amount']:,.0f}" if inv["amount"] else "") + f" ({when})"
 
 

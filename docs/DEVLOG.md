@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 201
+- todochat.late_days (local calendar dates via noon mktime, DST-safe) used by owed_line and /api/owed (+due_today); PAGE shows 'due today'. Time-of-day sweep: TZ=Kiritimati/Kolkata/LA/Pago_Pago/Azores/Noronha/UTC — only Noronha (23:53) failed before; all green after. Fixed-clock tests incl. DST + New Year.
+
 ## Build 200
 - bravo/whatsnew.py (recent/answer from CHANGELOG.md, packaged with installs); chat route after clock/help; GET /api/whatsnew; Brief <details> card. CHANGELOG reordered (my insert-before-first-'## Build' landed under the 99…45 block; 199 glued to a limitations line). tests/test_whatsnew.py guards order + top == BUILD.
 - owed_line/late_days: round to nearest day, min 1 when overdue (15 h late read 'not due yet' — surfaced by the suite running after midnight).

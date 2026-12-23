@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 201
+- Fixed: "days late" on invoices counted 24-hour blocks, so an invoice due Monday checked late Tuesday evening said "2 days late". Now it counts calendar days like a person would: due earlier today → "due today", due yesterday → "1 day late" — in chat, the morning brief and the 💵 Owed to you card.
+- Found by running every test at different times of day (just before midnight, just after, morning, evening) — all 1,210 pass at each now.
+
 ## Build 200
 - New: ask chat "what's new?" (or "what changed", "any updates") for the latest BRAVO improvements, one line each — and there's a 🆕 What's new in BRAVO list at the bottom of the 📰 Brief tab. Works with no brain.
 - Fixed: the change list was out of order — builds 100–199 sat underneath build 99, and one entry was stuck onto the end of another's line. It's newest-first again, and a test keeps it that way.
