@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 212
+- todochat: _DONE +3 loose patterns (vague subjects rejected), _MOVE (push/move/bump/reschedule/snooze → when.due_from; non-time → AI), _REMOVE (delete/remove/forget/never mind/scratch; not cancel/drop). run(): move/remove skip 'get paid' unless 'paid'. web: car/home checks also run when the todo parse is loose. tests/test_todo_everyday.py (30).
+
 ## Build 211
 - POST /api/owed/part {id, amount} → todochat._part_paid (checks it's an open 'Get paid' to-do; amount via leadchat._dollars). Owed card rows wrap; Part button only when amount known. Checked at 320 px in Playwright: 0 overflow, 0 small buttons. tests/test_owed_part.py.
 

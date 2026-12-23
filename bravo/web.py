@@ -1362,7 +1362,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 lead_msg = leadchat.parse(text, store.leads()) if path != "/api/do" else None
                 todo_msg = (todochat.parse(text) if path != "/api/do" else None) or (
                     {"lead": lead_msg} if lead_msg else None)
-                if path != "/api/do" and not todo_msg:  # "is my car locked?" — read-only, no AI
+                if path != "/api/do" and (not todo_msg or todo_msg.get("loose")):  # "is my car locked?" — no AI
                     from . import automotive as au_, carchat
                     car = carchat.parse(text, au_.vehicles(store))
                     if car:

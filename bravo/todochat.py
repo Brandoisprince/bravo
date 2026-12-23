@@ -48,7 +48,20 @@ _DONE = [
     re.compile(r"^(?:mark|tick|check off|cross off) (.+?)(?: as)? (?:done|complete|completed|finished|off)$"),
     re.compile(rf"^(?:tick|check|cross) off (.+?)(?: (?:on|from) (?:my|the) (?:{_LIST}))?$"),
     re.compile(rf"^(?:remove|take|delete|erase|scratch) (.+?) (?:from|off) (?:my|the) (?:{_LIST})$"),
+    # build 212 — everyday ways to say it; all loose (no match on the list → the AI answers instead)
+    re.compile(r"^(?:i'?m |we'?re )?(?:all )?(?:done|finished) with (.+)$"),
+    re.compile(r"^(?:i |we )?(?:just )?(?:finished|completed|wrapped up) (.+)$"),
+    re.compile(r"^(.+?)(?: is|'s| are) (?:all )?(?:done|finished|taken care of|handled|sorted)$"),
 ]
+_LOOSE_DONE = (1, 2, 4, 5, 6)
+_ITEM_TAIL = r"(?: (?:reminder|to-?do|task|item))?"
+_MOVE = [  # "push the supplier call to friday", "snooze the lumber", "move drywall to tomorrow at 9"
+    re.compile(r"^(?:push|move|bump|reschedule|change|shift) (.+?)" + _ITEM_TAIL +
+               r" (?:to|till|until|back to|out to) (.+)$"),
+    re.compile(r"^snooze (.+?)" + _ITEM_TAIL + r"(?: (?:for|till|until) (.+))?$"),
+]
+_REMOVE = re.compile(r"^(?:delete|remove|forget(?: about)?|never ?mind|nevermind|scratch) "
+                     r"(.+?)" + _ITEM_TAIL + r"$")
 
 
 def _words(s: str) -> set[str]:
@@ -207,8 +220,22 @@ def parse(text: str) -> dict | None:
         if m and 2 <= len(m.group(1).strip()) <= 300:
             # "done: X" is clearly about the list; "tick off the boxes in this checklist" may not be —
             # if nothing on the list matches, the loose forms go to the AI instead of "couldn't find"
-            loose = i in (1, 2) and not re.search(rf"\b(?:my|the) (?:{_LIST})\b", low)
+            if i >= 4 and re.fullmatch(r"(?:the |this |that |my |our |all |the whole )?(?:job|jobs|work|day|week|"
+                                       r"it|this|that|everything|all|things?|stuff|project|list|one|me|us|we)"
+                                       r"(?: for (?:today|the day|now))?", m.group(1).strip(" ,.")):
+                return None  # "the job is done", "done with work" — chatter, not one to-do
+            loose = i in _LOOSE_DONE and not re.search(rf"\b(?:my|the) (?:{_LIST})\b", low)
             return {"done": m.group(1).strip(" :,-\"'"), "loose": loose}
+    for i, rx in enumerate(_MOVE):
+        m = rx.match(low)
+        if m and 2 <= len(m.group(1).strip()) <= 120:
+            w = (m.group(2) or "").strip() or ("in 1 hour" if i == 1 else "")
+            if w and not re.match(r"^(?:the|a|my|me)\b", w):  # "move the truck to the shop" isn't a time
+                return {"move": m.group(1).strip(" :,-\"'"), "when": w, "loose": True}
+    m = _REMOVE.match(low)
+    if m and 2 <= len(m.group(1).strip()) <= 120 and m.group(1).strip() not in (
+            "it", "that", "this", "everything", "all", "all of it", "them", "the list", "my list"):
+        return {"remove": m.group(1).strip(" :,-\"'"), "loose": True}
     for rx in _ADD:
         m = rx.match(low)
         if m:
@@ -310,6 +337,27 @@ def run(cmd: dict, store: Any) -> str:
         return _paid(cmd, store)
     if cmd.get("owed"):
         return _owed(store)
+    if cmd.get("move") or cmd.get("remove"):
+        q = cmd.get("move") or cmd.get("remove")
+        hits = find(store, q)
+        if "paid" not in q.lower():
+            hits = [h for h in hits if not h["text"].lower().startswith("get paid:")]
+        if not hits:
+            return ""  # not something on the list ("move the truck to Friday") → the AI
+        if len(hits) > 1:
+            opts = "; ".join(f"“{h['text']}”" for h in hits[:4])
+            return f"✅ Which one? {opts}. Say it a bit more exactly."
+        t = hits[0]
+        if cmd.get("remove"):
+            store.delete_todo(int(t["id"]))
+            return f"🗑 Removed “{t['text']}” from your list. (Wrong one? Say “add {t['text']}” to put it back.)"
+        import time as _t
+        from . import when
+        due = when.due_from(cmd["when"])
+        if not due:
+            return ""  # "push the deck to the back yard" — not a time; let the AI answer
+        store.set_todo_due(int(t["id"]), due)
+        return f"⏰ Moved “{t['text']}” — due {when.say(due, _t.time())}."
     if cmd.get("done"):
         hits = find(store, cmd["done"])
         if "paid" not in cmd["done"].lower():  # "done: bob smith" means the job, not "Bob Smith paid you"

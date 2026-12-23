@@ -3,6 +3,13 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 212
+- To-do list by chat, the way you'd actually say it:
+  - Tick off: "done with the drywall", "finished the drywall", "the drywall is done", "drywall's done".
+  - Move: "push the supplier call to Friday", "move the lumber to tomorrow at 2pm", "snooze the supplier call" (1 hour).
+  - Remove: "delete the lumber reminder", "forget about the lumber", "never mind the lumber" — and BRAVO tells you how to put it back.
+- If nothing on your list matches ("move the truck to the shop", "finished my coffee"), it's normal chat for the AI — nothing changes. Vague ones like "the job is done" never tick anything off, and invoices only change when you say "paid".
+
 ## Build 211
 - 💵 Owed to you card: invoices with an amount now have a "Part" button next to "💵 Paid". Tap it, type what came in (2000, $2,000 or 2k) and the amount owed drops — the same as saying "Bob paid 2000" in chat. It counts in this week's "collected", and ticks off once it's all in.
 
