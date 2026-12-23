@@ -1,6 +1,6 @@
 {
-  "build": 213,
-  "installer": "BRAVO-install-213.py",
-  "sha256": "34950f13e7e2bd9bebd72ad185bcecbfa776d74d1a5db13bc1d2bb7268ec9428",
-  "notes": "'What's left?' / 'what's on my plate today?' show your to-do list."
+  "build": 214,
+  "installer": "BRAVO-install-214.py",
+  "sha256": "ce0019c8a032300387cc6fc9757bc881e939ad1414f24954ffabe254787f9255",
+  "notes": "Leads: 'I quoted Bob Smith 6500' saves pitch + value; 'what's my pipeline worth?'."
 }
