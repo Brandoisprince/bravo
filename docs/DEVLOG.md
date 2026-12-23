@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 206
+- bravo/homechat.py: parse (imperative device verbs + nouns, state questions, 'did I lock…'; excludes TV/car/work/remind/advice words) → fixed reply (HA connected or not); wired after carchat in /api/chat, audit chat.home. Probe sent3.txt (54 sentences). tests/test_homechat.py (37). Backlog seen: bare 'pause'/'volume up' with one TV still go to the AI.
+
 ## Build 205
 - loadTodos due line uses t.overdue from _todo_view (build 204). Test in test_duebar.py. test_due_todos (pins TZ=New_York) asserted "tomorrow" on the real clock — failed at 00:51 NY after build 202's late-night rule; now pins time.time to noon. Full suite green at 02:51 Sao_Paulo.
 

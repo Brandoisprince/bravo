@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 206
+- Safety: home-device commands in chat ("turn off the lights", "unlock the front door", "is the garage door closed?") used to go to the AI, which could answer "Done!" even though BRAVO can't change home devices from chat. Now they get a straight answer — nothing was sent, here's where to tap — and never reach the AI. TV commands, the truck and normal work talk ("quote for a garage door", "remind me to fix the door") are untouched.
+
 ## Build 205
 - To-do tab: overdue items now say how overdue — "⏰ A day overdue — was due Dec 22 at 3:00 PM" — instead of "Due now" for everything past due. The brief, the ⏰ bar and the list now all use the same words.
 

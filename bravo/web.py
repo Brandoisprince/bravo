@@ -1371,6 +1371,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         store.chat_append("assistant", reply)
                         store.audit(None, "owner", "chat.car", text[:80])
                         return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
+                    from . import homeassistant as ha_, homechat
+                    home = homechat.parse(text)
+                    if home:  # never to the AI: it could say "Done!" when nothing was sent
+                        reply = homechat.reply(home, bool(ha_.client(store)))
+                        store.chat_append("user", text)
+                        store.chat_append("assistant", reply)
+                        store.audit(None, "owner", "chat.home", text[:80])
+                        return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
                 if path != "/api/do":  # "what time is it?" — the PC's clock knows; no AI needed
                     from . import clock
                     from . import whatsnew
