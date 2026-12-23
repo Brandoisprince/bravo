@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 203
+- Morning brief at odd hours: opened between midnight and 4 AM it starts "You're up late" instead of "Good morning".
+- Overdue to-dos in the brief now say how overdue: "Pay the permit (4 days overdue)", "Order lumber (a day overdue)", "Call the supplier (overdue since 3:00 PM)" — instead of just "(overdue)" for all of them.
+
 ## Build 202
 - Reminders said at awkward hours now land where you mean:
   - "call Bob tomorrow" typed at 12:30 AM (you haven't slept yet) → this morning at 9, not the day after. BRAVO says "today at 9:00 AM" so it's clear. (Midnight–4 AM.)

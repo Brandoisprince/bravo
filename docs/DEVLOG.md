@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 203
+- morning._greeting <4 → "You're up late" (speak rank updated); _overdue via todochat.late_days. Two old tests asserted startswith('Good') on the real clock (would fail nightly 12–4 AM) — now accept both. tests/test_morning_late_night.py; green in UTC 03:50 and LA.
+
 ## Build 202
 - when: LATE_NIGHT_END=4 (tomorrow→day 0 before 4 AM); passed today/tonight/this-<part> → now+60s; eod/cob → 17:00 (+strip). Two old tests asserted 'tomorrow' against the real clock — they'd have failed nightly 12–4 AM; now hour-aware. tests/test_when_late_night.py. Suite green in UTC 02:50 and LA 18:49.
 

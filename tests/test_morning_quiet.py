@@ -26,4 +26,4 @@ def test_hot_lead_means_not_nothing_new(store):
 def test_the_quiet_line_comes_right_after_the_greeting(store):
     store.add_todo("Order 2x4s")
     parts = morning.compose(store, now=time.time()).split("\n\n")
-    assert parts[0].startswith("Good ") and parts[1].startswith("Nothing new from me overnight.")
+    assert parts[0].startswith(("Good ", "You're up late")) and parts[1].startswith("Nothing new from me overnight.")

@@ -40,7 +40,19 @@ def speak_on_pc() -> bool:
     return os.environ.get("BRAVO_MORNING_SPEAK", "off").strip().lower() in ("on", "1", "yes", "true")
 
 
+def _overdue(due: float, now: float) -> str:
+    """'overdue since 3:00 PM' (today) / 'a day overdue' / '3 days overdue' — not just 'overdue'."""
+    from .todochat import late_days
+    n = late_days(due, now) or 0
+    if n == 0:
+        lt = time.localtime(due)
+        return f"overdue since {lt.tm_hour % 12 or 12}:{lt.tm_min:02d} {'AM' if lt.tm_hour < 12 else 'PM'}"
+    return "a day overdue" if n == 1 else f"{n} days overdue"
+
+
 def _greeting(hour: int) -> str:
+    if hour < 4:
+        return "You're up late"  # 12–4 AM: "Good morning" sounds like a glitch
     return "Good morning" if hour < 12 else "Good afternoon" if hour < 18 else "Good evening"
 
 
@@ -116,7 +128,7 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
     if due:
         from . import when
         parts.append("Due today: " + "; ".join(
-            f"{d['text']} ({'overdue' if d['due'] < now - 3600 else when.say(d['due'], now).replace('today at ', '')})"
+            f"{d['text']} ({_overdue(d['due'], now) if d['due'] < now - 3600 else when.say(d['due'], now).replace('today at ', '')})"
             for d in due[:4]) + ".")
     money = money_nudge(store, now)
     if money and hol and hol[1] >= 1:
@@ -295,7 +307,7 @@ _RANK = (("Good ", 0), ("Security:", 1), ("Unpaid:", 2), ("Due today:", 2), ("wa
 
 
 def _speak_rank(p: str) -> int:
-    if p.startswith("Good "):
+    if p.startswith(("Good ", "You're up late")):
         return 0  # only the greeting — not "Finished: Good news from the supplier"
     return next((r for k, r in _RANK[1:] if k in p), 9)
 

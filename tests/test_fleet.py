@@ -143,8 +143,8 @@ def test_morning_and_voice_on_the_phone(tmp_path, monkeypatch):
         for bit in ("Morning brief", "Read to me", 'id="micbtn"', 'id="voicebtn"', "speechSynthesis",
                     "Fleet: all your PCs", "Borrow another PC's brain"):
             assert bit in page
-        assert "Good" in call("/api/morning", {})["text"]
-        assert call("/api/state")["morning"]["text"].startswith("Good")
+        assert call("/api/morning", {})["text"].startswith(("Good", "You're up late"))
+        assert call("/api/state")["morning"]["text"].startswith(("Good", "You're up late"))
         call("/api/morning/set", {"at": "06:30", "speak": True})
         env = s.env_path.read_text()
         assert "BRAVO_MORNING_AT=06:30" in env and "BRAVO_MORNING_SPEAK=on" in env
