@@ -1,6 +1,6 @@
 {
-  "build": 207,
-  "installer": "BRAVO-install-207.py",
-  "sha256": "5bf30fae823c100e592f3cb1275234988f0d4cfd14e8045608e3ae7eb1b8a61d",
-  "notes": "One-word TV commands in chat (pause, mute, volume up, louder, rewind) go straight to your Roku."
+  "build": 208,
+  "installer": "BRAVO-install-208.py",
+  "sha256": "2465cbf7039c7e591880b392aa05a21dde7d76c34b817a0294ac569ca251f431",
+  "notes": "Invoices: plain amounts ('billed Home Depot 1200') count as dollars; 'Mike owes me 300' tracks it."
 }
