@@ -22,12 +22,13 @@ _CAR_ONLY = (r"\btire pressures?\b|\btyre pressures?\b|\bcheck engine(?: light)?
              r"\bhow full is (?:my|the) tank\b|\bengine (?:is )?(?:running hot|overheating|temp(?:erature)?)\b|"
              # build 218 — said without "my truck" but only ever about the car (when one is added)
              r"\bmileage\b|\bwhere did (?:i|we) park$|\b(?:warning|dash(?:board)?) lights?\b|\boil change\b|"
+             r"\bdo i need (?:gas|fuel)\b|\bhow far can i (?:go|get|drive)\b|\bmiles (?:do i have )?left (?:in|on) (?:the|this|my) tank\b|"
              r"\bmy tires\b|\bis the engine (?:on|running|off)\b|\bengine still (?:on|running)\b|^(?:honk|beep)(?: the)?(?: horn)?$|^flash (?:the )?headlights$")
 # the ENGINE's heat — never answer with the cabin thermometer (a comfy cabin says nothing about coolant)
 _ENGINE_HOT = re.compile(r"\brunning hot\b|\boverheat\w*|\bengine (?:temp\w*|hot|heat|is hot)\b|\bcoolant\b|"
                          r"\btemp(?:erature)? gauge\b|\bsteam\w*\b|\bsmok\w+\b")
 # "what's wrong with my truck?", "any codes on the truck?" — the car's alerts + where the real codes are
-_CODES = re.compile(r"\bwhat'?s wrong\b|\bwhat is wrong\b|\b(?:any|trouble|engine|error|fault) codes?\b|"
+_CODES = re.compile(r"\bwhat'?s wrong\b|^why (?:is|did|does) (?:my|the) check engine light\b|\bwhat is wrong\b|\b(?:any|trouble|engine|error|fault) codes?\b|"
                     r"\bcodes? on\b|\bcheck engine light (?:is |came |went )?on\b")
 # …but not general car questions: "check engine light meaning P0420", "odometer rollback laws",
 # "fuel level sensor replacement cost", "tire pressure for a F-150", "fuel left in the budget"
@@ -36,12 +37,16 @@ _GENERAL = re.compile(r"\b(?:mean|means|meaning|code|p[0-3]\d{3}|cost|costs|pric
                       r"rate|rates|reimburs\w*|deduct\w*|tax\w*|irs|log|logs)\b")
 _CONTROL = re.compile(r"^(?:remote ?start|lock|unlock|start|stop|turn|warm|cool|heat|charge|open|close|honk|beep|flash|"
                       r"drive|move|park|pre ?heat|precondition|set)\b")
-_OFFTOPIC = re.compile(r"^(?:where should|how much (?:does|is|would|will)|how do|should i|why|when should)\b")
+_OFFTOPIC = re.compile(r"^(?:where should|how much (?:does|is|would|will)|how do|should i|"
+                       r"why(?! (?:is|did|does) (?:my|the) (?:check engine|warning|dash(?:board)?) lights?)|when should)\b")
 
 # advice / shopping questions about the car are for the AI, not a sensor reading
 _ADVICE = re.compile(r"\b(?:should i|what brand|which (?:brand|one|kind|type)|recommend|worth|best|cheapest|"
                      r"resale|price of|cost to|how much (?:does|is|would|will|to|for)|needs? new|buy|sell)\b")
 
+# "is my truck ok?" — gas and electric alike: what this car doesn't report is skipped, not listed (build 236)
+STATUS = ("lock_state", "fuel_level", "battery_level", "estimated_range", "charging_state", "maintenance_alerts",
+          "climate_state")
 TOPICS = [  # (pattern, readings) — first match order is the reply order
     (r"\b(?:locked|unlocked|locks?)\b", ("lock_state",)),
     (r"\bbattery\b|\bcharge level\b|\bhow much charge\b", ("battery_level", "estimated_range")),
@@ -51,13 +56,13 @@ TOPICS = [  # (pattern, readings) — first match order is the reply order
     (r"\bdoors?\b", ("door_states",)),
     (r"\b(?:climate|heater|heat|ac|air|temperature|temp|warm|cold|hot)\b", ("climate_state", "cabin_temp_c")),
     (r"\b(?:tires?|tyres?|pressure)\b", ("tire_pressure_kpa",)),
-    (r"\b(?:service|maintenance|warnings?|alerts?|check engine|dash(?:board)? lights?)\b", ("maintenance_alerts",)),
+    (r"\b(?:service|maintenance|warnings?|alerts?|check engine|dash(?:board)? lights?|problems?|issues?)\b", ("maintenance_alerts",)),
     (r"\boil change\b", ("maintenance_alerts", "odometer_km")),
     (r"\b(?:mileage|odometer|miles on)\b", ("odometer_km",)),
     (r"\bwhere(?:'?s| is)\b|\blocation\b|\bparked\b|\bwhere did (?:i|we) (?:park|leave)\b", ("location",)),
     (r"\b(?:fuel|gas|tank)\b", ("fuel_level",)),
     (r"\bstatus\b|^(?:how'?s|how is|check(?: on)?) (?:my|the) (?:car|truck|vehicle)|^(?:my|the) (?:car|truck)$|^is (?:my|the|our) (?:car|truck|vehicle|van) (?:ok|okay|alright|all right|good|fine)$",
-     ("lock_state", "battery_level", "estimated_range", "charging_state", "climate_state")),
+     STATUS),
 ]
 
 LABEL = {"battery_level": "battery", "estimated_range": "range", "charging_state": "charging",
@@ -191,9 +196,11 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     for k in cmd["readings"]:
         r = s["readings"].get(k) or {}
         if not r.get("supported"):
-            parts.append(f"{LABEL[k]}: not available on this car")
+            if tuple(cmd["readings"]) != STATUS:  # in the overview, leave out what this car can't report
+                parts.append(f"{LABEL[k]}: not available on this car")
         elif not r.get("permitted"):
-            parts.append(f"{LABEL[k]}: not allowed — switch on “{PERM_NAME.get(k, 'See status')}” in the Car tab")
+            if tuple(cmd["readings"]) != STATUS:
+                parts.append(f"{LABEL[k]}: not allowed — switch on “{PERM_NAME.get(k, 'See status')}” in the Car tab")
         else:
             parts.append(f"{LABEL[k]}: {_fmt(k, r.get('value'))}")
             if r.get("stale") and r.get("at"):

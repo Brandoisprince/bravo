@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 236
+- Probe: 26 truck sentences. carchat: _CAR_ONLY + need gas / how far can I go / miles left on the tank; service topic + problems/issues; 'why is my check engine light on' → codes (lookahead in _OFFTOPIC; P-code meaning still → AI). STATUS tuple adds fuel_level + maintenance_alerts; unsupported/not-permitted skipped only in the overview. tests/test_carchat_gas_truck.py.
+
 ## Build 235
 - Probe: 19 to-do sentences on a list with near-duplicates. todochat: bulk mark/clear → {'say'} refusal (bug: 'mark all done' matched 'all' as an item). _PAST (called/ordered/picked up/got/…) → loose done with base verb; vague objects rejected. find(): 4th pass on crude stems (calling→call). test_todochat_more 'clear my list' now expects the refusal. tests/test_todo_past_tense.py.
 

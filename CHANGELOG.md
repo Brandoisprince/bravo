@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 236
+- Truck questions in chat:
+  - "Do I need gas?" and "how far can I go on this tank?" read the fuel and range.
+  - "Any problems with the truck?" and "why is my check engine light on?" read the service alerts and say where the real codes are.
+  - "Is my truck OK?" now covers gas trucks too (fuel and service alerts), and leaves out anything your truck doesn't report instead of listing "not available".
+
 ## Build 235
 - Fixed: "mark all done" ticked off one random to-do. Now "mark all done" / "clear my list" never change anything from one sentence — BRAVO says to name the one, or use the ✅ To-do tab.
 - Say what you did, the way you'd say it: "called Bob", "I ordered the drywall", "picked up the permits", "finished calling Bob" tick off the matching to-do. No match → it's just conversation.
