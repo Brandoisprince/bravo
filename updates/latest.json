@@ -1,6 +1,6 @@
 {
-  "build": 231,
-  "installer": "BRAVO-install-231.py",
-  "sha256": "ae1f627c32cbd0f844c9c629549f5b33f79700ef85fa5823b562a3be64bea767",
-  "notes": "TV: 'it's too loud', 'I can't hear it', 'stop the TV' asks pause or off."
+  "build": 232,
+  "installer": "BRAVO-install-232.py",
+  "sha256": "656271c5090c418d4ec34770c4d65a9b14e79e3310947af3c6eba4bdf6ec4abc",
+  "notes": "Leads: 'Ace Plumbing is ghosting me' adds one follow-up."
 }
