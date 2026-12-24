@@ -166,6 +166,9 @@ _GHOST = [re.compile(r"^(.+?) (?:is|has been|keeps|'s) (?:ghosting|ignoring|dodg
           re.compile(r"^(.+?) (?:isn'?t|is not|won'?t|will not) (?:answering|responding|replying|calling back|picking up)"
                      r"(?: (?:me|my calls|my texts|my emails))?$")]
 GHOST_NUDGE_DAYS = 3
+# "Bob Smith wants the deck done by Friday" → dated note on the lead (+ a to-do when it names a day) (build 233)
+_WANTS = re.compile(r"^(.+?) (wants|needs|asked for|is asking for|asked me (?:for|to)|wants me to|would like|"
+                    r"said (?:they|he|she) (?:want|need)s?) (.{3,200})$")
 
 
 def parse(text: str, leads: list[dict] | None = None) -> dict | None:
@@ -177,6 +180,13 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         return {"show": True}
     if _PIPELINE.match(low.replace("’", "'")):
         return {"pipeline": True}
+    m = _WANTS.match(low.replace("’", "'").rstrip(".!"))
+    if m and leads:
+        hits = match_lead(leads, m.group(1))
+        from . import when as _when
+        # only when it names a day: "Ace Plumbing wants a quote for gutters" may be asking the AI to write it
+        if len(hits) == 1 and len(m.group(1).split()) <= 5 and _when.due_from(m.group(3)):
+            return {"wants": hits[0]["id"], "what": t[m.start(2):].rstrip(".!")}
     for rx in _GHOST:
         m = rx.match(low.replace("’", "'").rstrip(".!"))
         if m and leads:
@@ -243,6 +253,8 @@ _SAY = {"contacted": "contacted (waiting on them)", "replied": "replied 🔥 —
 
 
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
+    if cmd.get("wants"):
+        return _wants(cmd["wants"], cmd["what"], store, now or time.time())
     if cmd.get("ghost"):
         return _ghost(cmd["ghost"], store, now or time.time())
     if cmd.get("pipeline"):
@@ -345,3 +357,21 @@ def _ghost(lid: int, store: Any, now: float) -> str:
     day = time.strftime("%A", time.localtime(due)) if due else ""
     return out + (f" I put “{task}” on your list for {day} at 9 AM." if due else f" I put “{task}” on your list.") + \
         " (I don't message anyone for you.)"
+
+
+def _wants(lid: int, what: str, store: Any, now: float) -> str:
+    d = store.lead(lid)
+    if not d:
+        return ""
+    store.add_lead_note(lid, what)
+    out = f"📇 Noted on {d['name']}: “{what}”."
+    from . import when as _when
+    due = _when.due_from(what, now=now)
+    if due:
+        rest = re.sub(r"\s+(?:by|before|on|for|until|no later than)$", "", _when.strip(what).strip(), flags=re.I)
+        task = f"{d['name']}: {rest}".strip(" :")
+        store.add_todo(task, due=due)
+        out += f" ⏰ And on your to-do list: “{task}” — {_when.say(due, now)}."
+        if re.search(r"\b(?:quote|estimate|bid|proposal|invoice)\b", what, re.I):
+            out += f" Want it written? Say “write a quote for {d['name']}”."
+    return out

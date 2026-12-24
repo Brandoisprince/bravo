@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 233
+- store.add_lead_note (dated line appended). leadchat _WANTS (wants/needs/asked for/…; one matching lead; must name a day via when.due_from) → note + timed to-do (trailing by/before stripped). Corpus test caught the no-day case. tests/test_lead_wants.py incl. /api/chat.
+
 ## Build 232
 - leadchat _GHOST (5 patterns; needs exactly one matching lead, so 'my wife is ignoring me' → AI) → _ghost(): age from updated, nudge at ≥3 days, one timed to-do (dedup by prefix), closed leads not re-opened. _SHOW + who should I call/haven't heard from/who's ghosting me. tests/test_lead_ghosting.py incl. /api/chat.
 

@@ -360,6 +360,15 @@ class Store:
             raise ValueError("value must be between 0 and a billion")
         self.db.execute("UPDATE leads SET value=? WHERE id=?", (round(v, 2), lid))
 
+    def add_lead_note(self, lid: int, note: str) -> None:
+        """Append a dated line to a lead's note (build 233): 'Dec 24: wants the deck done by Friday'."""
+        row = self.lead(lid)
+        if not row:
+            return
+        line = time.strftime("%b %-d: ") + note.strip()[:300]
+        old = (row.get("note") or "").strip()
+        self.db.execute("UPDATE leads SET note=? WHERE id=?", ((old + "\n" if old else "") + line, lid))
+
     def delete_lead(self, lid: int) -> None:
         self.db.execute("DELETE FROM leads WHERE id=?", (lid,))
 

@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 233
+- Leads: "Bob Smith wants the deck done by Friday" or "Ace Plumbing needs a quote by tomorrow" saves a dated note on that lead and adds a to-do for that day ("Bob Smith: wants the deck done" — Friday at 9 AM). For a quote or estimate it offers to write it.
+- Only when a day is named — "Ace Plumbing wants a quote for gutters" still goes to the AI, so it can help write it.
+
 ## Build 232
 - Leads: tell BRAVO "Ace Plumbing is ghosting me", "haven't heard from Bob Smith" or "Ace Plumbing never got back to me". It says how long it's been, whether it's time to nudge, and puts one "Follow up with …" on your list for 9 AM tomorrow (only once; it never messages anyone for you).
 - "Who should I call today?" and "who haven't I heard from?" show your follow-up list.
