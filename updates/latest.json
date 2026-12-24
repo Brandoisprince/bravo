@@ -1,6 +1,6 @@
 {
-  "build": 229,
-  "installer": "BRAVO-install-229.py",
-  "sha256": "5cf21cf65d334723e6b718d21f86e83fa0fa9bdc79a0d9776182610465b14196",
-  "notes": "Money tab: This month / Last month buttons."
+  "build": 230,
+  "installer": "BRAVO-install-230.py",
+  "sha256": "99031eb5d263891217bcb8986341a934c4c6617a9407917b38d67175921b1431",
+  "notes": "Brief on the 1st: last month's wrap-up."
 }
