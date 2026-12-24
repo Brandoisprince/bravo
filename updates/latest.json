@@ -1,6 +1,6 @@
 {
-  "build": 232,
-  "installer": "BRAVO-install-232.py",
-  "sha256": "656271c5090c418d4ec34770c4d65a9b14e79e3310947af3c6eba4bdf6ec4abc",
-  "notes": "Leads: 'Ace Plumbing is ghosting me' adds one follow-up."
+  "build": 233,
+  "installer": "BRAVO-install-233.py",
+  "sha256": "6b732ed28cb0cd756283160f4b1111bf524221c71d3b08e96dfaef2bc883a634",
+  "notes": "Leads: 'Bob Smith wants the deck done by Friday' \u2192 note + to-do."
 }
