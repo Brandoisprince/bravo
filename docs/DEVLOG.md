@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 227
+- todochat _PAID_Q (did/has/have X pay|paid [me|up|yet|the invoice]; is X paid [up]) → {'paid_q'}; _paid_q matches open invoices by words, else latest done 'Get paid:' by done_at. Rejects I/we/you/it/everyone. tests/test_did_they_pay.py (incl. through /api/chat).
+
 ## Build 226
 - Probe sent6 (35 everyday sentences through the router). todochat: remind-me-<when>-to rewrite, timer → timed add, wake/alarm → {'say'} honest reply (run returns it), _MOVE rejects status words. leadchat: move/put/set X to|in <status>. Still to the AI (fine): weather, 'did Bob pay', 'how am I doing this month', 'put the game on'. tests/test_chat_everyday_more.py.
 

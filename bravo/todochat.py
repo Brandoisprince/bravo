@@ -133,6 +133,29 @@ def open_invoices(store: Any) -> list[dict]:
     return out
 
 
+# "did Bob pay?", "has Ace Plumbing paid yet", "is Bob paid up", "did I get paid by Bob" — answered from the invoices
+_PAID_Q = re.compile(r"^(?:so |hey )?(?:did|has|have) (?!i |we |you )(.+?) (?:pay|paid)(?: (?:me|us|up|it|the invoice|"
+                     r"the bill|yet|already|me yet|us yet|up yet))*$|^(?:is|are) (.+?) paid(?: up)?(?: yet)?$")
+
+
+def _paid_q(who: str, store: Any) -> str:
+    now = time.time()
+    w = _words(who) - {"mr", "mrs", "ms"}
+    match = lambda text: w and w <= _words(text)  # noqa: E731
+    open_ = [x for x in open_invoices(store) if match(x["who"])]
+    if open_:
+        return "💵 Not yet — " + "; ".join(owed_line(x, now) for x in open_) + \
+            ". Say “" + open_[0]["who"] + " paid” when it comes in."
+    done = [x for x in store.todos(include_done=True, limit=500)
+            if x["done"] and x["text"].lower().startswith("get paid:") and match(x["text"][9:])]
+    if done:
+        x = max(done, key=lambda d: d["done_at"] or 0)
+        day = time.strftime("%b %-d", time.localtime(x["done_at"])) if x["done_at"] else "earlier"
+        return f"✅ Yes — you marked {who}'s invoice paid on {day}."
+    return (f"I don't have an invoice for {who}. When you bill them, say “billed {who} 4500” and I'll "
+            "keep track — then I can tell you if they've paid.")
+
+
 def late_days(due: float | None, now: float) -> int | None:
     """Calendar days late (local dates): None = not due yet, 0 = due today (and past the time), 1 = due yesterday…"""
     if not due or due > now:
@@ -196,6 +219,10 @@ def parse(text: str) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    m = _PAID_Q.match(low.rstrip(".!? "))
+    g = (1 if m.group(1) else 2) if m else 0
+    if m and not _NOT_A_PAYER.match(m.group(g) + " ") and not re.match(r"^(?:it|that|this|the|everyone|everybody|anyone|they)$", m.group(g)):
+        return {"paid_q": t[m.start(g):m.end(g)].strip()}
     if _OWED.match(low.rstrip(".!")):
         return {"owed": True}
     if t and len(t.split()) <= MAX_WORDS:
@@ -363,6 +390,8 @@ def run(cmd: dict, store: Any) -> str:
         return _invoice(cmd, store)
     if cmd.get("paid"):
         return _paid(cmd, store)
+    if cmd.get("paid_q"):
+        return _paid_q(cmd["paid_q"], store)
     if cmd.get("owed"):
         return _owed(store)
     if cmd.get("move") or cmd.get("remove"):

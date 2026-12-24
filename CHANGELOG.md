@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 227
+- Ask "did Bob pay?", "has Ace Plumbing paid yet?" or "is Bob Smith paid up?" — BRAVO answers from your invoices, no brain needed:
+  - "Not yet — Bob Smith $4,500 (3 days late)"
+  - "Yes — you marked Ace Plumbing's invoice paid on Dec 24"
+  - or tells you how to start tracking them if there's no invoice.
+
 ## Build 226
 - Chat understands more everyday ways of saying things:
   - "Remind me in 20 minutes to check the oven" (time first) adds a timed to-do. It used to go to the AI.
