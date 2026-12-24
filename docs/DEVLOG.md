@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 230
+- recap.month_summary(numbers=True) → dict (shared math); morning.month_wrap(); added on tm_mday==1 after 4 AM; speak rank 3. tests/test_morning_month_wrap.py (seeds December by pinning time.time).
+
 ## Build 229
 - GET /api/month, /api/month/last → recap.month_summary. PAGE loadMonth() renders into #recapout. Playwright iPhone SE: 0 overflow, 0 small buttons, buttons 64px tall; summary shows with a billed invoice. tests/test_month_button.py.
 

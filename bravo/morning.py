@@ -159,6 +159,10 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         money = "When you're back at it: " + money[len("To chase today: "):]
     if money:
         parts.append(money)
+    if lt.tm_mday == 1 and lt.tm_hour >= LATE_NIGHT_END_HOUR:  # month wrap-up, once, on the morning of the 1st
+        wrap = month_wrap(store, now)
+        if wrap:
+            parts.append(wrap)
     if not (thoughts or found or done or running or waiting or alerts):
         # only "quiet" about BRAVO's own overnight work — never "nothing new" above a due to-do or a hot lead
         quiet = ("Nothing new from me overnight." if (due or money or late_inv) else "Quiet night: nothing new.")
@@ -167,6 +171,28 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         parts.append(pc_line)
     parts.append("Question for you: " + random.Random(int(now // 86400)).choice(QUESTIONS))
     return "\n\n".join(parts)
+
+
+LATE_NIGHT_END_HOUR = 4  # before 4 AM it's still "last night", not the new month's morning
+
+
+def month_wrap(store: Store, now: float) -> str:
+    """'November wrap-up: $12,400 collected, $15,000 billed, 3 jobs won, 7 new leads.' — or '' if nothing happened."""
+    try:
+        from . import recap
+        n = recap.month_summary(store, now=now, last=True, numbers=True)
+    except Exception:  # noqa: BLE001 — extra line; never break the brief
+        return ""
+    if not n or not (n["collected"] or n["billed"] or n["won"] or n["new"]):
+        return ""
+    bits = [f"${n['collected']:,.0f} collected"]
+    if n["billed"]:
+        bits.append(f"${n['billed']:,.0f} billed")
+    if n["won"]:
+        bits.append(f"{n['won']} job{'s' * (n['won'] != 1)} won")
+    if n["new"]:
+        bits.append(f"{n['new']} new lead{'s' * (n['new'] != 1)}")
+    return f"{n['name']} wrap-up: " + ", ".join(bits) + ". Tap This month in Money for the detail."
 
 
 FOLLOW_UP_DAYS = 3  # same rule as the Leads list's "⏰ time to follow up"
@@ -329,7 +355,7 @@ def _shorten(p: str, room: int) -> str:
 
 
 # Read-aloud order: greeting, security, approvals, money, then the rest in their written order.
-_RANK = (("Good ", 0), ("Security:", 1), ("Unpaid:", 2), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4))
+_RANK = (("Good ", 0), ("Security:", 1), ("Unpaid:", 2), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
 
 
 def _speak_rank(p: str) -> int:

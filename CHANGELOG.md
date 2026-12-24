@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 230
+- On the 1st of each month, the morning brief adds last month's wrap-up: "December wrap-up: $12,400 collected, $15,000 billed, 3 jobs won, 7 new leads." It's skipped if nothing was recorded.
+
 ## Build 229
 - 💰 Money tab: new "This month" and "Last month" buttons under the weekly recap — collected, billed, jobs won, new leads and what's still owed, one tap away (same as asking "how am I doing this month?").
 
