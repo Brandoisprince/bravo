@@ -75,7 +75,9 @@ def _elsewhere(t: str, tvs: list[dict]) -> bool:
 
 _BARE_REMOTE = re.compile(r"^(?:(?:hey |ok )?bravo,? )?(?:please )?(?:pause|unpause|resume|mute|unmute|"
                           r"(?:volume|turn it|turn the volume) (?:up|down)(?: (?:\d{1,2}|a bit|a little|some))?|"
-                          r"louder|quieter|softer|rewind|fast forward|go home|home screen|go back)(?: please)?$")
+                          r"louder|quieter|softer|rewind|fast forward|go home|home screen|go back|"
+                          r"(?:it'?s |that'?s |this is |the tv is |tv'?s )?(?:way |a bit |a little |kinda |so )?too "
+                          r"(?:loud|quiet)|i can'?t hear (?:it|that|anything|the show|the game))(?: please)?$")
 
 
 def _pick_device(t: str, tvs: list[dict]) -> tuple[dict | None, bool]:
@@ -181,6 +183,8 @@ def parse(text: str, devices: list[dict]) -> dict | None:
     if _EXACT_VOL.search(t) and not _QUESTION.match(t):
         return {"ask": "A Roku can't jump to an exact volume number — it only has up and down buttons, "
                        "so I didn't press anything. Say “turn the TV up 5” or “turn the TV down 5” instead."}
+    if re.match(r"^(?:please )?(?:stop|kill|end) (?:the |my |that )?(?:(?!about|talking|watching|buying|using|looking)\w+ ){0,3}?(?:tv|television|roku)(?: please)?$", t):
+        return {"ask": "Pause it or turn it off? Say “pause the TV” or “turn off the TV” and I'll press it."}
     app = _launch_query(t, tvs)
     if app:
         if not tvs:

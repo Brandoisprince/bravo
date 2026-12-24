@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 231
+- commands._BARE_REMOTE + too loud/quiet, can't hear it (existing volume rules pick repeat 3/5). 'stop|kill|end [the] [≤3 words] tv' → ask pause-or-off (excludes about/talking/watching…). 'put the game on' still → AI (needs app/channel knowledge). tests/test_tv_everyday.py.
+
 ## Build 230
 - recap.month_summary(numbers=True) → dict (shared math); morning.month_wrap(); added on tm_mday==1 after 4 AM; speak rank 3. tests/test_morning_month_wrap.py (seeds December by pinning time.time).
 

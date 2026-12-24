@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 231
+- TV: say it the way you'd say it in the room:
+  - "It's too loud" / "that's way too loud" turns your TV down; "it's too quiet" / "I can't hear it" turns it up. Only when you have one TV added — "my music is too loud" or "the neighbors are too loud" are left alone.
+  - "Stop the TV" asks whether you mean pause or off, instead of going to the AI.
+
 ## Build 230
 - On the 1st of each month, the morning brief adds last month's wrap-up: "December wrap-up: $12,400 collected, $15,000 billed, 3 jobs won, 7 new leads." It's skipped if nothing was recorded.
 
