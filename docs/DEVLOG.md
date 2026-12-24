@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 226
+- Probe sent6 (35 everyday sentences through the router). todochat: remind-me-<when>-to rewrite, timer → timed add, wake/alarm → {'say'} honest reply (run returns it), _MOVE rejects status words. leadchat: move/put/set X to|in <status>. Still to the AI (fine): weather, 'did Bob pay', 'how am I doing this month', 'put the game on'. tests/test_chat_everyday_more.py.
+
 ## Build 225
 - morning: hol[1]==0 → money line prefix 'When you're back at it:' (rank 4). Clock sweep: full suite in parallel under Etc/GMT+2 (Wed 23:43), GMT-2 (Thu 03:43), GMT-3 (Thu 04:43), GMT-14 (Thu 15:43) — all 1437 green; static scan of unpinned time-word asserts found only rolling-week windows (safe). tests/test_morning_on_the_holiday.py.
 

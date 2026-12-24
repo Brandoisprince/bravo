@@ -3,6 +3,13 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 226
+- Chat understands more everyday ways of saying things:
+  - "Remind me in 20 minutes to check the oven" (time first) adds a timed to-do. It used to go to the AI.
+  - "Set a timer for 10 minutes" adds a to-do that pops up on BRAVO when the time's up.
+  - "Wake me up at 6" / "set an alarm" honestly says BRAVO can't ring your phone, and points you to the iPhone Clock app or Siri.
+  - "Move Bob Smith to won" / "put Ace Plumbing in lost" updates the lead. It used to try to reschedule a to-do called "Bob Smith".
+
 ## Build 225
 - On the holiday itself (Christmas, New Year's Day, July 4th…), the morning brief says "When you're back at it: Ace Plumbing replied — follow up" instead of "To chase today: …". It still reminds you the day before that people go quiet over the holiday.
 - Checked the whole suite for tests that depend on the time of day: it now passes at 11 PM, 3 AM, 4 AM and 3 PM local.

@@ -30,6 +30,7 @@ def _clean(text: str) -> str:
 _STAGE = {"contacted": "contacted", "pitched": "contacted", "replied": "replied", "won": "won", "lost": "lost"}
 _MOVE = [
     (re.compile(r"^mark (.+?) (?:as )?(contacted|pitched|replied|won|lost)$"), None),
+    (re.compile(r"^(?:move|put|set|change|switch) (.+?) (?:to|as|in|into) (contacted|pitched|replied|won|lost)$"), None),
     (re.compile(r"^(.+?) (?:replied|got back to me|wrote back|called (?:me )?back|answered)$"), "replied"),
     (re.compile(r"^(.+?) (?:said no|passed|went with someone else|isn'?t interested|not interested)$"), "lost"),
     (re.compile(r"^(?:i |we )?(?:won|landed|closed|got) (?:the )?(.+?)(?: job| deal| contract)$"), "won"),

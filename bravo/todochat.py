@@ -189,6 +189,9 @@ def _payer(t: str, low: str, rx: re.Pattern) -> tuple[str, float | None] | None:
     return who, amt
 
 
+from . import when as _when  # noqa: E402
+
+
 def parse(text: str) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
@@ -235,11 +238,23 @@ def parse(text: str) -> dict | None:
                 return None  # "the job is done", "done with work" — chatter, not one to-do
             loose = i in _LOOSE_DONE and not re.search(rf"\b(?:my|the) (?:{_LIST})\b", low)
             return {"done": m.group(1).strip(" :,-\"'"), "loose": loose}
+    # "remind me in 20 minutes to check the oven" → same as "remind me to check the oven in 20 minutes"
+    m = re.match(r"^(?:please )?remind me ((?:in|at|on|by|around|tomorrow|tonight|this|next|later)\b.{0,40}?) to (.+)$", low)
+    if m and _when.due_from(m.group(1)):
+        return parse(f"remind me to {t[m.start(2):]} {t[m.start(1):m.end(1)]}")
+    # a timer is a reminder; an alarm / wake-up BRAVO can't do — your phone won't ring from BRAVO, so say so
+    m = re.match(r"^(?:please )?(?:set|start) (?:a |an |me a )?timer (?:for|in) (.+)$", low)
+    if m and _when.due_from("in " + m.group(1).replace("for ", "")):
+        return {"add": f"⏲ Timer is up ({m.group(1)}) in {m.group(1)}"}
+    if re.match(r"^(?:please )?(?:wake me(?: up)?|set (?:a |an |my |me an? )?alarm)\b", low):
+        return {"say": "⏰ I can't wake you — BRAVO can't make your phone ring or buzz. Set it in your iPhone's "
+                       "Clock app (or ask Siri: “wake me up at 6”). I can put it on your to-do list if you like: "
+                       "“remind me to … at 6am”."}
     for i, rx in enumerate(_MOVE):
         m = rx.match(low)
         if m and 2 <= len(m.group(1).strip()) <= 120:
             w = (m.group(2) or "").strip() or ("in 1 hour" if i == 1 else "")
-            if w and not re.match(r"^(?:the|a|my|me)\b", w):  # "move the truck to the shop" isn't a time
+            if w and not re.match(r"^(?:the|a|my|me|won|lost|replied|contacted|pitched)\b", w):  # "move the truck to the shop" isn't a time
                 return {"move": m.group(1).strip(" :,-\"'"), "when": w, "loose": True}
     m = _REMOVE.match(low)
     if m and 2 <= len(m.group(1).strip()) <= 120 and m.group(1).strip() not in (
@@ -342,6 +357,8 @@ def _part_paid(inv: dict, part, who: str, store: Any) -> str:
 
 
 def run(cmd: dict, store: Any) -> str:
+    if cmd.get("say"):
+        return cmd["say"]
     if cmd.get("invoice"):
         return _invoice(cmd, store)
     if cmd.get("paid"):
