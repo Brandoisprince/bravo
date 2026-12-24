@@ -1,6 +1,6 @@
 {
-  "build": 236,
-  "installer": "BRAVO-install-236.py",
-  "sha256": "ce6e0f90ce43f97cff8b48948d5236030e7988a7c6ebe2c93f319bb2a58ffee7",
-  "notes": "Truck: 'do I need gas', 'any problems with the truck', overview fits gas trucks."
+  "build": 237,
+  "installer": "BRAVO-install-237.py",
+  "sha256": "db428588b1fd172cb1efefa1de303c2925dc1770521046c93517f9265ac170eb",
+  "notes": "Spoken brief: 'at 9 AM'; late invoices biggest and oldest first."
 }
