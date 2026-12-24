@@ -1,6 +1,6 @@
 {
-  "build": 227,
-  "installer": "BRAVO-install-227.py",
-  "sha256": "8ac84839a34e618a5c9e5b956e3300b997a2172ff54161871334dfdf7249ac77",
-  "notes": "Ask 'did Bob pay?' \u2014 answered from your invoices."
+  "build": 228,
+  "installer": "BRAVO-install-228.py",
+  "sha256": "762f321dd8bd4bdf60fe009c00c1eaaf6a182bc26a585f9065a5532525ae2153",
+  "notes": "Ask 'how am I doing this month?' \u2014 answered from your records."
 }
