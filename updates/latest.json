@@ -1,6 +1,6 @@
 {
-  "build": 239,
-  "installer": "BRAVO-install-239.py",
-  "sha256": "5191e833fc3934bc88e3fd37bd58f574b94b26a650f64833ff394276869ef42d",
-  "notes": "Leads: 15 at a time, replied first."
+  "build": 240,
+  "installer": "BRAVO-install-240.py",
+  "sha256": "fd565ffaa87aed04aaf1b921ad251a3dc59904d685608fc4b9e410583f45588c",
+  "notes": "PC tab: '63 GB free of 271 GB', 'just turned on'."
 }
