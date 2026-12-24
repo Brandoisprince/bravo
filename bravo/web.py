@@ -1377,7 +1377,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     from . import homeassistant as ha_, homechat
                     home = homechat.parse(text)
                     if home:  # never to the AI: it could say "Done!" when nothing was sent
-                        reply = homechat.reply(home, bool(ha_.client(store)))
+                        hc = ha_.client(store)
+                        reply = homechat.reply(home, bool(hc), text, hc)
                         store.chat_append("user", text)
                         store.chat_append("assistant", reply)
                         store.audit(None, "owner", "chat.home", text[:80])

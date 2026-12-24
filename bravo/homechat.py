@@ -34,8 +34,55 @@ def parse(text: str) -> dict | None:
     return None
 
 
-def reply(msg: dict, ha_connected: bool) -> str:
+_FILLER = {"is", "are", "the", "my", "a", "on", "off", "did", "i", "we", "lock", "locked", "unlocked", "leave", "left",
+           "still", "open", "closed", "shut", "turned", "turn", "up", "down", "what", "whats", "what's", "status", "of",
+           "in", "it", "how", "check", "light", "lights", "lamp", "door", "doors", "switch", "fan", "any", "all",
+           "running", "running?", "thermostat", "set", "to", "at", "there", "anything", "home", "house"}
+_KIND = {"light": ("light", "switch"), "lights": ("light", "switch"), "lamp": ("light", "switch"),
+         "lock": ("lock",), "locked": ("lock",), "unlocked": ("lock",), "door": ("lock", "cover", "binary_sensor"),
+         "garage": ("cover",), "fan": ("fan",), "thermostat": ("climate",), "switch": ("switch",)}
+_SAY = {"on": "on", "off": "off", "locked": "locked", "unlocked": "UNLOCKED", "open": "OPEN", "closed": "closed",
+        "opening": "opening", "closing": "closing", "unavailable": "not answering Home Assistant"}
+
+
+def look(text: str, states: list[dict]) -> str:
+    """Read-only answer from Home Assistant's own state list: "🏠 Porch Light is on." '' = no clear match."""
+    words = set(re.findall(r"[a-z0-9']+", (text or "").lower().replace("’", "'")))
+    kinds = {d for w in words for d in _KIND.get(w, ())}
+    keys = words - _FILLER
+    hits = []
+    for st in states:
+        eid = str(st.get("entity_id", ""))
+        dom = eid.split(".", 1)[0]
+        name = (st.get("attributes") or {}).get("friendly_name") or eid
+        nw = set(re.findall(r"[a-z0-9']+", name.lower()))
+        if kinds and dom not in kinds:
+            continue
+        if keys and not keys & nw:
+            continue
+        if not keys and not kinds:
+            continue
+        hits.append((len(keys & nw), name, st.get("state", "")))
+    if not hits:
+        return ""
+    best = max(h[0] for h in hits)
+    hits = sorted([h for h in hits if h[0] == best], key=lambda h: h[1].lower())
+    line = lambda h: f"{h[1]} is {_SAY.get(h[2], h[2])}"  # noqa: E731
+    if len(hits) == 1:
+        return f"🏠 {line(hits[0])} (Home Assistant, just now)."
+    out = "🏠 " + "; ".join(line(h) for h in hits[:6]) + (f"; and {len(hits) - 6} more" if len(hits) > 6 else "")
+    return out + " (Home Assistant, just now)."
+
+
+def reply(msg: dict, ha_connected: bool, text: str = "", client=None) -> str:
     where = "💻 PC tab → 🏠 Home Assistant"
+    if msg.get("ask") == "check" and client is not None:
+        try:  # reading is safe: the same states the PC tab already shows; nothing is sent to a device
+            found = look(text, client.states())
+        except Exception:  # noqa: BLE001
+            return f"I couldn't reach Home Assistant just now, so I can't say. {where} shows the live state."
+        return found or (f"I couldn't tell which device you mean — none of the names in Home Assistant match. "
+                         f"{where} lists them all with their live state.")
     if not ha_connected:
         return ("Your home devices aren't connected to BRAVO yet, so I didn't do anything. To connect them: "
                 f"{where} (it needs Home Assistant running at home). Your TV already works from chat.")
