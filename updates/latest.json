@@ -1,6 +1,6 @@
 {
-  "build": 240,
-  "installer": "BRAVO-install-240.py",
-  "sha256": "fd565ffaa87aed04aaf1b921ad251a3dc59904d685608fc4b9e410583f45588c",
-  "notes": "PC tab: '63 GB free of 271 GB', 'just turned on'."
+  "build": 241,
+  "installer": "BRAVO-install-241.py",
+  "sha256": "e33813a060a7e9e491f7541dc43cde216c4af111812f21edde83735b6073723e",
+  "notes": "PC tab: jump buttons \u2014 one tap to your TV remote."
 }
