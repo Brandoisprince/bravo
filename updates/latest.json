@@ -1,6 +1,6 @@
 {
-  "build": 223,
-  "installer": "BRAVO-install-223.py",
-  "sha256": "8dbbf63f0403796bc7b2af84999ff0203eb1a0085ba7e8cca479bdf794938602",
-  "notes": "Mind tab buttons say when BRAVO needs a brain instead of silently doing nothing."
+  "build": 224,
+  "installer": "BRAVO-install-224.py",
+  "sha256": "affeecc46d1adade93e79e71e91475d48fbe635aecd6a6634ff644fab071ebdb",
+  "notes": "Buttons that need a brain now say so before opening the setup."
 }
