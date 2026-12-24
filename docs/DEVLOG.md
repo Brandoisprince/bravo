@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 232
+- leadchat _GHOST (5 patterns; needs exactly one matching lead, so 'my wife is ignoring me' → AI) → _ghost(): age from updated, nudge at ≥3 days, one timed to-do (dedup by prefix), closed leads not re-opened. _SHOW + who should I call/haven't heard from/who's ghosting me. tests/test_lead_ghosting.py incl. /api/chat.
+
 ## Build 231
 - commands._BARE_REMOTE + too loud/quiet, can't hear it (existing volume rules pick repeat 3/5). 'stop|kill|end [the] [≤3 words] tv' → ask pause-or-off (excludes about/talking/watching…). 'put the game on' still → AI (needs app/channel knowledge). tests/test_tv_everyday.py.
 

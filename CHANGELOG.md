@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 232
+- Leads: tell BRAVO "Ace Plumbing is ghosting me", "haven't heard from Bob Smith" or "Ace Plumbing never got back to me". It says how long it's been, whether it's time to nudge, and puts one "Follow up with …" on your list for 9 AM tomorrow (only once; it never messages anyone for you).
+- "Who should I call today?" and "who haven't I heard from?" show your follow-up list.
+
 ## Build 231
 - TV: say it the way you'd say it in the room:
   - "It's too loud" / "that's way too loud" turns your TV down; "it's too quiet" / "I can't hear it" turns it up. Only when you have one TV added — "my music is too loud" or "the neighbors are too loud" are left alone.

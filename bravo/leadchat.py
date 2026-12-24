@@ -16,7 +16,8 @@ _ADD = [
 ]
 _SHOW = re.compile(r"^(?:who (?:do i|should i) (?:need to )?(?:follow up with|call back|chase)|"
                    r"who(?:'?s| is| has)? (?:replied|waiting)|(?:show|check|what(?:'?s| is) in) (?:my|the) "
-                   rf"{_PIPE}|my {_PIPE})(?: today)?\??$")
+                   rf"{_PIPE}|my {_PIPE}|who should i (?:call|chase|ring|text)|who (?:haven'?t|have i not) i? ?heard (?:back )?from"
+                   r"|who(?:'?s| is) (?:ghosting|ignoring) me)(?: today| yet)?\??$")
 _SPLIT = re.compile(r"\s+(?:[-–—]|because|since)\s+|[:;(]\s*|,\s+(?=(?:wants?|needs?|asked|asking|looking|"
                     r"interested|has|had|no|called|from|via|referred|said|met|saw|re|about)\b)")
 
@@ -156,6 +157,17 @@ _PIPELINE = re.compile(r"^(?:so )?(?:what(?:'?s| is) (?:my |the )?(?:pipeline|op
                        r"(?:what|how much) are my (?:open )?leads worth|how big is my pipeline)\??$")
 
 
+# "Ace Plumbing is ghosting me", "haven't heard from Bob Smith", "Bob Smith never got back to me" (build 232)
+_GHOST = [re.compile(r"^(.+?) (?:is|has been|keeps|'s) (?:ghosting|ignoring|dodging|avoiding) (?:me|us)$"),
+          re.compile(r"^(.+?) (?:went|has gone|'s gone|is gone|has been|is) (?:quiet|silent|dark|mia|awol)$"),
+          re.compile(r"^(?:i )?(?:still )?(?:haven'?t|have not|never) heard (?:back )?from (.+?)(?: yet| in a while| for a while)?$"),
+          re.compile(r"^(.+?) (?:never|hasn'?t|has not|didn'?t|did not) (?:got|get|gotten|written|called|texted|emailed) back"
+                     r"(?: to (?:me|us))?(?: yet)?$"),
+          re.compile(r"^(.+?) (?:isn'?t|is not|won'?t|will not) (?:answering|responding|replying|calling back|picking up)"
+                     r"(?: (?:me|my calls|my texts|my emails))?$")]
+GHOST_NUDGE_DAYS = 3
+
+
 def parse(text: str, leads: list[dict] | None = None) -> dict | None:
     t = _clean(text)
     low = t.lower()
@@ -165,6 +177,12 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         return {"show": True}
     if _PIPELINE.match(low.replace("’", "'")):
         return {"pipeline": True}
+    for rx in _GHOST:
+        m = rx.match(low.replace("’", "'").rstrip(".!"))
+        if m and leads:
+            hits = match_lead(leads, m.group(1))
+            if len(hits) == 1:
+                return {"ghost": hits[0]["id"]}
     for rx in _QUOTED:
         m = rx.match(low)
         if m and leads:
@@ -225,6 +243,8 @@ _SAY = {"contacted": "contacted (waiting on them)", "replied": "replied 🔥 —
 
 
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
+    if cmd.get("ghost"):
+        return _ghost(cmd["ghost"], store, now or time.time())
     if cmd.get("pipeline"):
         open_ = [d for d in store.leads(limit=1000) if d["status"] in ("new", "contacted", "replied")]
         if not open_:
@@ -302,3 +322,26 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         return f"📇 “{same['name']}” is already in your leads."
     store.add_lead(name, note)
     return f"📇 Added lead: “{name}”" + (f" — {note}" if note else "") + ". Write the pitch from 💰 Money → Leads."
+
+
+def _ghost(lid: int, store: Any, now: float) -> str:
+    """They've gone quiet: say how long, put one follow-up on the list for tomorrow morning (once), never message them."""
+    d = next((x for x in store.leads(limit=1000) if x["id"] == lid), None)
+    if not d:
+        return ""
+    days = max(0, int((now - (d.get("updated") or now)) // 86400))
+    ago = "today" if days == 0 else "yesterday" if days == 1 else f"{days} days ago"
+    out = f"📇 {d['name']} — last update {ago} ({d['status']})."
+    if d["status"] in ("won", "lost"):
+        return out + " That one's already closed — say “" + d["name"] + " replied” if it's back in play."
+    out += (" One short, friendly nudge usually does it — people get busy."
+            if days >= GHOST_NUDGE_DAYS else " That's not long yet — give it a day or two before nudging.")
+    task = f"Follow up with {d['name']}"
+    if any(t["text"].lower().startswith(task.lower()) for t in store.todos()):
+        return out + f" “{task}” is already on your list."
+    from . import when as _when
+    due = _when.due_from("tomorrow at 9am", now=now)
+    store.add_todo(task, due=due)
+    day = time.strftime("%A", time.localtime(due)) if due else ""
+    return out + (f" I put “{task}” on your list for {day} at 9 AM." if due else f" I put “{task}” on your list.") + \
+        " (I don't message anyone for you.)"
