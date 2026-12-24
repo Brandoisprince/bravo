@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 234
+- 💰 Money → Leads: each lead's notes now show one per line ("Dec 24: wants the deck done by Friday"), instead of running together. With more than 3, you see how the lead came in plus the latest two, and "Show all 5 notes" opens the rest.
+
 ## Build 233
 - Leads: "Bob Smith wants the deck done by Friday" or "Ace Plumbing needs a quote by tomorrow" saves a dated note on that lead and adds a to-do for that day ("Bob Smith: wants the deck done" — Friday at 9 AM). For a quote or estimate it offers to write it.
 - Only when a day is named — "Ace Plumbing wants a quote for gutters" still goes to the AI, so it can help write it.

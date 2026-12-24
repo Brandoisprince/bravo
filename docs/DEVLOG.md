@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 234
+- PAGE leadNote(): pre-line, first + … + last 2 when >3, 44px 'Show all N notes'. Playwright iPhone SE with a 5-note lead: 0 overflow / small buttons, expand works. tests/test_lead_note_lines.py runs leadNote in node with a DOM stub.
+
 ## Build 233
 - store.add_lead_note (dated line appended). leadchat _WANTS (wants/needs/asked for/…; one matching lead; must name a day via when.due_from) → note + timed to-do (trailing by/before stripped). Corpus test caught the no-day case. tests/test_lead_wants.py incl. /api/chat.
 

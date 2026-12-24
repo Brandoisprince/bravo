@@ -2984,6 +2984,14 @@ async function loadMonth(which){const O=$("recapout");O.textContent="Adding it u
  try{const r=await api("/api/month"+which);O.textContent="";String(r.text||"").split("\n").forEach((t,i)=>{
   const d=el("div",i?"meta":null,t);d.style.cssText=i?"margin-top:4px":"font-weight:700;margin-bottom:8px";O.appendChild(d);});
  }catch(e){O.textContent="";O.appendChild(el("div","meta","Couldn't add up the month right now."));}}
+// a lead's note keeps one dated line per update ("Dec 24: wants the deck done by Friday"): show them as lines,
+// newest last; past 3, show the first (how it came in) + the latest 2, and a tap to see the rest
+function leadNote(note){const lines=String(note).split("\n").filter(x=>x.trim());const box=el("div","meta");
+ box.style.cssText="white-space:pre-line;overflow-wrap:anywhere";
+ if(lines.length<=3){box.textContent=lines.join("\n");return box;}
+ box.textContent=[lines[0],"…"].concat(lines.slice(-2)).join("\n");const more=el("button","linkbtn","Show all "+lines.length+" notes");
+ more.style.cssText="display:block;min-height:44px;background:none;border:0;color:var(--acc);padding:0;font-size:13px";
+ const w=el("div");more.onclick=()=>{box.textContent=lines.join("\n");more.remove();};w.append(box,more);return w;}
 let leadBusy=false;
 async function addLead(){const n=$("leadname").value.trim();if(!n||leadBusy)return;leadBusy=true;try{const r=await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";if(r.already)alert("“"+n+"” is already in your leads.");loadLeads();}finally{leadBusy=false;}}
 function leadAge(d){const days=Math.floor((Date.now()/1000-(d.updated||0))/86400);return days;}
@@ -3038,7 +3046,7 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
   vb.onclick=async()=>{const x=prompt("What's the "+d.name+" job worth? (e.g. 4500 or 4.5k — blank to clear)",val?String(Math.round(val)):"");if(x===null)return;
    const y=await api("/api/lead/value",{id:d.id,value:x}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));if(!y.ok)alert(y.message||"Couldn't save that.");loadLeads();};
   head.append(nm,vb,tag);c.appendChild(head);
-  if(d.note)c.appendChild(el("div","meta",d.note));
+  if(d.note)c.appendChild(leadNote(d.note));
   const age=leadAge(d);
   if(d.status=="contacted"&&age>=3){const n=el("div","meta","⏰ Waiting "+age+" days — time to follow up.");n.style.cssText="color:var(--acc);font-weight:600";c.appendChild(n);}
   else if(d.status=="new"&&age>=7){c.appendChild(el("div","meta","Added "+age+" days ago — not contacted yet."));}
