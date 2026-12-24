@@ -52,3 +52,42 @@ def test_route(seeded, text, where):
     assert r.get("handled"), f"{text!r} went to the AI; expected {where}"
     out = wait(seeded, r["job"])["result"]
     assert any(s.lower() in out.lower() for s in SIGN[where]), f"{text!r} → {out[:120]!r} (expected {where})"
+
+
+# ---- build 247: the TV, with a fake Roku (records presses, never touches a real network) ----
+from bravo import smarthome  # noqa: E402
+
+INFO = "<device-info><power-mode>PowerOn</power-mode><friendly-device-name>TV</friendly-device-name></device-info>"
+
+TV_CASES = [  # (sentence, the Roku key presses it must send — [] means it must send nothing)
+    ("pause the tv", ["Play"]),
+    ("tv volume up 2", ["VolumeUp", "VolumeUp"]),
+    ("it's too loud", ["VolumeDown"] * 3),
+    ("mute", ["VolumeMute"]),
+    ("stop the tv", []),                 # asks pause-or-off
+    ("turn the tv to 50", []),           # Roku can't jump to a volume: says so
+    ("my tv won't turn on", []),         # a complaint, not a command
+    ("the neighbors are too loud", []),  # not about the TV at all
+]
+
+
+@pytest.fixture
+def tv(web, monkeypatch):  # noqa: F811
+    web("/api/smart/add", {"name": "Living room TV", "protocol": "roku", "host": "192.168.1.20"})
+    presses = []
+
+    def fake(method, url, timeout):
+        if method == "POST":
+            presses.append(url.rsplit("/", 1)[1])
+        return (200, INFO) if url.endswith("device-info") else (200, "")
+    monkeypatch.setattr(smarthome, "_default_http", fake)
+    return web, presses
+
+
+@pytest.mark.parametrize("text,keys", TV_CASES)
+def test_tv_route(tv, text, keys):
+    call, presses = tv
+    r = call("/api/chat", {"text": text})
+    if r.get("job"):
+        wait(call, r["job"])
+    assert presses == keys, f"{text!r} pressed {presses}, expected {keys}"

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 247
+- test_chat_routes_e2e: TV_CASES with a fake smarthome._default_http recording POST keypresses (exact sequence asserted, [] for must-not-press). All 8 green first time.
+
 ## Build 246
 - tests/test_chat_routes_e2e.py: seeded store (2 leads, a to-do, simulated truck) → POST /api/chat per case; shortcut cases must be handled and carry their area's signature; AI cases must not be handled (checked they reach the scripted team). Covers web.py's routing glue, where 245's regression lived. Add a case whenever a probe finds a misroute.
 

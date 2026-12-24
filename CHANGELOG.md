@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 247
+- Safety net for the TV: 8 everyday TV sentences now run through BRAVO's real chat on every update, against a pretend Roku that records every button press. "Pause the TV" must press exactly Play, "it's too loud" exactly three Volume Downs — and "my TV won't turn on", "stop the TV" or "the neighbors are too loud" must press nothing at all. If an update breaks that, it's blocked before it reaches you.
+
 ## Build 246
 - Safety net for chat: 20 everyday sentences now run through BRAVO's real chat on every update — to-dos, leads, money, truck, home devices, and the ones that should go to the AI. If a future change sends one to the wrong place (like the "I called Bob Smith" slip fixed in build 245), the update is blocked before it reaches you.
 
