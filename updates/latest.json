@@ -1,6 +1,6 @@
 {
-  "build": 234,
-  "installer": "BRAVO-install-234.py",
-  "sha256": "76b98c586339bdb82a832da40fa6f0569485919ee47b780c2d630bc856730615",
-  "notes": "Leads: notes shown one per line, with Show all."
+  "build": 235,
+  "installer": "BRAVO-install-235.py",
+  "sha256": "abca902eaa5451b7e2cf15818fcb6ed7b04a152169395931d253c853458077b1",
+  "notes": "To-do: 'mark all done' no longer ticks one at random; 'called Bob' ticks off Call Bob."
 }
