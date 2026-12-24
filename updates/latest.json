@@ -1,6 +1,6 @@
 {
-  "build": 246,
-  "installer": "BRAVO-install-246.py",
-  "sha256": "601144118599b859d9df67f9677e5ff607df11fb916823a8527d7883d78a1403",
-  "notes": "Chat safety net: 20 everyday sentences checked end to end on every update."
+  "build": 247,
+  "installer": "BRAVO-install-247.py",
+  "sha256": "8f78ec56da7f0a908c515f94eddb8cf657b620db0b0259f2e9390698a44ad335",
+  "notes": "TV safety net: exact button presses checked on every update."
 }
