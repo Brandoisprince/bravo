@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 246
+- Safety net for chat: 20 everyday sentences now run through BRAVO's real chat on every update — to-dos, leads, money, truck, home devices, and the ones that should go to the AI. If a future change sends one to the wrong place (like the "I called Bob Smith" slip fixed in build 245), the update is blocked before it reaches you.
+
 ## Build 245
 - Fixed: "I called Bob Smith" / "I emailed Ace Plumbing" / "I sent Bob Smith a quote for 4500" stopped updating the lead after build 235 (the new "called Bob" to-do rule caught them first). Now both happen: the lead moves to contacted, and a matching to-do like "Call Bob Smith" is ticked off too.
 

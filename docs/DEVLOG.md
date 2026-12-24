@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 246
+- tests/test_chat_routes_e2e.py: seeded store (2 leads, a to-do, simulated truck) → POST /api/chat per case; shortcut cases must be handled and carry their area's signature; AI cases must not be handled (checked they reach the scripted team). Covers web.py's routing glue, where 245's regression lived. Add a case whenever a probe finds a misroute.
+
 ## Build 245
 - Regression found by a mixed probe: loose past-tense todo (235) beat lead_msg; with no matching to-do it went to the AI and the lead never moved. web /api/chat: loose todo + lead_msg → run both, join replies. tests/test_past_tense_leads.py (through /api/chat).
 
