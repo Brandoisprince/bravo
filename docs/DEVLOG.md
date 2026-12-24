@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 242
+- PAGE WANT_REMOTE shortcut in send() (local; nothing sent): openTab pc → await smartLoad → pcJumpSettled (re-aim at 0.5/1.2/2.5 s, stops on touch/wheel/key). Playwright caught two bugs: 'No TV added yet' shown before the list loaded; jump landing 600 px short as cards above loaded. test_draft/test_send_offline counts updated for the local shortcut (asserted it calls no api).
+
 ## Build 241
 - #pcjump row (44px) + pcJump(); ids seccard/awaycard; smartcard → smartlist when devices exist. Playwright 320 px with 8 TVs: lands with the first remote at the top, 0 overflow. tests/test_pc_jump.py.
 

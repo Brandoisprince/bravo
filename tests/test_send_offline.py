@@ -13,7 +13,10 @@ def test_box_cleared_only_after_the_pc_has_it():
     api_at = src.index('"/api/chat"')
     clear_at = src.index('$("box").value=""', api_at)       # the clear comes AFTER the send…
     assert clear_at > api_at
-    assert src.count('$("box").value=""') == 2               # …and nowhere before it (command path + chat path)
+    # …and nowhere before it (command path + chat path), except the local remote shortcut, which sends nothing
+    assert src.count('$("box").value=""') == 3
+    shortcut = src[src.index("WANT_REMOTE.test(t)"):src.index("return;}", src.index("WANT_REMOTE.test(t)"))]
+    assert "api(" not in shortcut and '$("box").value=""' in shortcut
     assert "catch(e)" in src and "sendFail(e)" in src
 
 

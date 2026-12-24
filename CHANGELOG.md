@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 242
+- Type "remote", "open the remote" or "I lost the remote" in Chat and BRAVO opens the on-screen TV remote right away — no brain needed. ("Remote job" or "remote start my truck" are left alone.)
+- The 📺 TV & devices jump now lands exactly on the remote even while the rest of the PC tab is still loading.
+
 ## Build 241
 - 💻 PC tab: three buttons at the top — 📺 TV & devices, 🌍 Away, 🛡️ Security — jump straight to that part. With a TV added, 📺 lands right on the remote (it used to be a long scroll down).
 

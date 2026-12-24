@@ -2373,7 +2373,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div id="thoughts"></div>
 </section>
 <section id="pc">
-<div class="row" id="pcjump" style="margin:0 0 4px"><button class="btn alt" onclick="pcJump('smartcard')" style="min-height:44px">📺 TV &amp; devices</button><button class="btn alt" onclick="pcJump('awaycard')" style="min-height:44px">🌍 Away</button><button class="btn alt" onclick="pcJump('seccard')" style="min-height:44px">🛡️ Security</button></div>
+<div class="row" id="pcjump" style="margin:0 0 4px"><button class="btn alt" onclick="pcJumpSettled('smartcard')" style="min-height:44px">📺 TV &amp; devices</button><button class="btn alt" onclick="pcJump('awaycard')" style="min-height:44px">🌍 Away</button><button class="btn alt" onclick="pcJump('seccard')" style="min-height:44px">🛡️ Security</button></div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b id="pcname">💻 Your PC</b><span class="meta" id="pcup"></span></div>
 <div id="pcbars" style="margin-top:8px"></div></div>
 <div class="card"><b>⚡ Optimize</b>
@@ -2948,6 +2948,11 @@ const REMOTE_ROWS=[["power_on","power_off","home","back"],[null,"up",null],["lef
  ["rewind","play","fast_forward"],["volume_down","volume_up","mute"],["channel_down","channel_up"]];
 // the PC tab is long; the TV remote sat ~9,000 px down. One tap to jump to a section.
 function pcJump(id){if(id=="smartcard"&&$("smartlist").childElementCount)id="smartlist";const e=$(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"});}
+// cards above (fleet, vault, Home Assistant) finish loading after the jump and push the target down:
+// aim again a few times — but stop the moment the owner touches or scrolls the screen themselves
+function pcJumpSettled(id){let moved=false;const stop=()=>{moved=true;};
+ ["touchstart","wheel","keydown"].forEach(e=>addEventListener(e,stop,{once:true,passive:true}));
+ pcJump(id);[500,1200,2500].forEach(ms=>setTimeout(()=>{if(!moved)pcJump(id);},ms));}
 async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartlist");L.textContent="";
  if(!r.devices.length){L.appendChild(el("div","empty","No devices yet. Add your TV above — or tap “Show devices on my network” and use ＋ Add."));return;}
  r.devices.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
@@ -3142,7 +3147,13 @@ function sendFail(e){const u=$("upd");u.style.display="block";u.style.background
  u.textContent=e&&e.message=="timeout"?"⚠ Your PC didn't answer in time. It MAY have got your message — look at the chat before sending again. (Your text is still in the box.)"
   :"⚠ Couldn't send — your PC isn't answering. Your message is still in the box; tap send again once it's back.";
  setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},10000);}
-async function send(kind){const t=$("box").value.trim();if(!t||sending)return;sending=true;  // one tap = one message
+// "remote", "open the remote", "I lost the remote" → the on-screen TV remote (no brain, no PC round-trip)
+const WANT_REMOTE=/^(?:(?:please |can you |could you )?(?:open|show|show me|give me|pull up|bring up|get|get me|where'?s|where is) )?(?:the |my )?(?:tv |roku )?remote(?: control)?(?: please)?[.!?]*$|^i (?:lost|can'?t find|cannot find|misplaced) (?:the |my )?(?:tv |roku )?remote/i;
+async function send(kind){const t=$("box").value.trim();if(!t||sending)return;
+ if(kind!="do"&&kind!="council"&&WANT_REMOTE.test(t)){$("box").value="";saveDraft();openTab("pc");
+  await smartLoad();pcJumpSettled("smartcard");  // wait for the device list, or we'd say "no TV" while it loads
+  toast($("smartlist").childElementCount?"📺 Here's your TV remote.":"📺 No TV added yet — tap 🔎 Find my Roku automatically.",4000);return;}
+ sending=true;  // one tap = one message
  try{
  if(noBrain){const c=await api("/api/command",{text:t},45000);if(c.handled){if($("box").value.trim()==t){$("box").value="";saveDraft();}pending=c.job;lastJob=null;refresh();return;}openTab("brain");$("brainwhy").textContent="Give BRAVO a brain first, then your message will work. (It's still in the box.)";return;}
  const r=await api(kind=="do"?"/api/do":kind=="council"?"/api/council":"/api/chat",{text:t},45000);
