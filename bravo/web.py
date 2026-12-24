@@ -3077,10 +3077,16 @@ async function earnDo(kind,btn){if(needBrain())return;const d=$("earndetails").v
  $("earnmsg").textContent="BRAVO is writing it… the answer will pop on the PC and show in Chat.";
  const r=await api("/api/earn",{kind:kind,details:d});pending=r.job;openTab("chat");refresh();}
 async function doAllTodos(){if(needBrain())return;const b=$("doallbtn");if(b.disabled)return;b.disabled=true;setTimeout(()=>b.disabled=false,4000);const r=await api("/api/todo/do-all",{});$("saymsg").textContent=r.count?("On it — working through "+r.count+" task"+(r.count>1?"s":"")+". Answers will pop on the PC."):"Nothing to do.";if(r.count)openTab("chat"),refresh();}
+const TODO_PAGE=20;let todoShow=TODO_PAGE;
 async function loadTodos(){try{const r=await api("/api/todos");const L=$("todolist");L.textContent="";
  $("doallbtn").style.display=r.todos.some(t=>!t.done)?"block":"none";
  if(!r.todos.length){L.appendChild(el("div","empty","Nothing to do yet. Add a task above."));return;}
- r.todos.forEach(t=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
+ // open first, and among them the ones with a time soonest first; a long list shows TODO_PAGE at a time
+ const list=r.todos.slice().sort((a,b)=>(a.done-b.done)||((a.done?0:(a.due||9e12))-(b.done?0:(b.due||9e12))));
+ const shown=list.slice(0,todoShow);
+ if(list.length>shown.length)setTimeout(()=>{const m=el("button","btn alt","Show "+Math.min(TODO_PAGE,list.length-shown.length)+" more ("+(list.length-shown.length)+" left)");
+  m.style.cssText="width:100%;margin-top:8px;min-height:44px";m.onclick=()=>{todoShow+=TODO_PAGE;loadTodos();};L.appendChild(m);},0);
+ shown.forEach(t=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
   const row=el("div");row.style.cssText="display:flex;align-items:center;gap:8px";
   const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";chk.onclick=async()=>{await api("/api/todo/done",{id:t.id,done:!t.done});loadTodos();};
   const txt=el("div",null,t.text);txt.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere"+(t.done?";opacity:.5;text-decoration:line-through":"");

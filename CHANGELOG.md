@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 238
+- ✅ To-do tab with a long list: shows 20 at a time, with the ones due soonest at the top, and a "Show 20 more" button. With 75 to-dos the page went from about 18,000 px of scrolling to under 6,000.
+
 ## Build 237
 - Morning brief, read aloud: times sound natural — "Call the supplier at 9 AM" instead of "Call the supplier, nine-zero-zero AM in brackets".
 - Late invoices are listed most overdue first, and biggest first when they're equally late — the one worth chasing comes first.

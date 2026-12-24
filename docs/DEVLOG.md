@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 238
+- Load test at 320 px: 40 leads, 60 to-dos, 15 invoices — 0 overflow, 0 small buttons on Chat/To-do/Money/Brief; tabs render in <1 s. loadTodos: sort open→due asc→rest; TODO_PAGE=20 with Show more. Money tab (16,000 px with 40 leads) is next. tests/test_todo_paging.py.
+
 ## Build 237
 - Read a busy synthetic brief aloud. morning._say: ' (9:00 AM)' → ' at 9 AM', ':00 AM' → ' AM'. _unpaid_line sorts by (late days desc, amount desc); test_morning_unpaid_grouped overflow expectation updated. tests/test_morning_spoken_polish.py.
 
