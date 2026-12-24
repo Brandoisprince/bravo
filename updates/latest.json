@@ -1,6 +1,6 @@
 {
-  "build": 225,
-  "installer": "BRAVO-install-225.py",
-  "sha256": "23633cbad8c0b792a9d51709686564fe5b4010d6879922194320574952703f16",
-  "notes": "Brief on the holiday itself: 'When you're back at it' instead of 'To chase today'."
+  "build": 226,
+  "installer": "BRAVO-install-226.py",
+  "sha256": "e3443abc703e0b3adec13f2609e294f2419902e65ca512b92fe80d647d0d4e84",
+  "notes": "Chat: remind me in 20 minutes to..., timers, honest alarm reply, move a lead to won."
 }
