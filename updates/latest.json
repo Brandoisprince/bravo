@@ -1,6 +1,6 @@
 {
-  "build": 226,
-  "installer": "BRAVO-install-226.py",
-  "sha256": "e3443abc703e0b3adec13f2609e294f2419902e65ca512b92fe80d647d0d4e84",
-  "notes": "Chat: remind me in 20 minutes to..., timers, honest alarm reply, move a lead to won."
+  "build": 227,
+  "installer": "BRAVO-install-227.py",
+  "sha256": "8ac84839a34e618a5c9e5b956e3300b997a2172ff54161871334dfdf7249ac77",
+  "notes": "Ask 'did Bob pay?' \u2014 answered from your invoices."
 }
