@@ -1,6 +1,6 @@
 {
-  "build": 237,
-  "installer": "BRAVO-install-237.py",
-  "sha256": "db428588b1fd172cb1efefa1de303c2925dc1770521046c93517f9265ac170eb",
-  "notes": "Spoken brief: 'at 9 AM'; late invoices biggest and oldest first."
+  "build": 238,
+  "installer": "BRAVO-install-238.py",
+  "sha256": "75bf8c0fdef41576f71f3ff48007bb293ac101a57593150fe43a16e80b4ecbd9",
+  "notes": "To-do tab: 20 at a time, soonest first, Show more."
 }
