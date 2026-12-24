@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 237
+- Morning brief, read aloud: times sound natural — "Call the supplier at 9 AM" instead of "Call the supplier, nine-zero-zero AM in brackets".
+- Late invoices are listed most overdue first, and biggest first when they're equally late — the one worth chasing comes first.
+
 ## Build 236
 - Truck questions in chat:
   - "Do I need gas?" and "how far can I go on this tank?" read the fuel and range.

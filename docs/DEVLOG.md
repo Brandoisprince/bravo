@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 237
+- Read a busy synthetic brief aloud. morning._say: ' (9:00 AM)' → ' at 9 AM', ':00 AM' → ' AM'. _unpaid_line sorts by (late days desc, amount desc); test_morning_unpaid_grouped overflow expectation updated. tests/test_morning_spoken_polish.py.
+
 ## Build 236
 - Probe: 26 truck sentences. carchat: _CAR_ONLY + need gas / how far can I go / miles left on the tank; service topic + problems/issues; 'why is my check engine light on' → codes (lookahead in _OFFTOPIC; P-code meaning still → AI). STATUS tuple adds fuel_level + maintenance_alerts; unsupported/not-permitted skipped only in the overview. tests/test_carchat_gas_truck.py.
 

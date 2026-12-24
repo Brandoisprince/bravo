@@ -29,7 +29,8 @@ def test_same_lateness_said_once():
 def test_mixed_lateness_and_overflow():
     xs = [inv(i, f"C{i}", 100 * i, at(2026, 12, 23 - i, 9)) for i in range(1, 7)]
     line = morning._unpaid_line(xs, NOW)
-    assert line.startswith("Unpaid: $2,100 from 6 customers — C1 $100 (1 day late); C2 $200 (2 days late);")
+    # build 237: most overdue first (the one to chase), so the overflow drops the newest
+    assert line.startswith("Unpaid: $2,100 from 6 customers — C6 $600 (6 days late); C5 $500 (5 days late);")
     assert "; and 2 more." in line
 
 

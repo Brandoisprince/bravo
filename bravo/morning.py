@@ -53,8 +53,10 @@ def _overdue(due: float, now: float) -> str:
 def _unpaid_line(late_inv: list[dict], now: float) -> str:
     """One invoice: 'Unpaid: Bob Smith $4,500 (1 day late).' Several: a total first, and the lateness said once
     when it's the same for all — read aloud, '(3 days late)' three times in a row is noise."""
-    from .todochat import owed_line
+    from .todochat import late_days, owed_line
     tail = " Say “<name> paid” when it comes in."
+    # most overdue first, and the biggest first among equally late — that's the one to chase
+    late_inv = sorted(late_inv, key=lambda x: (-(late_days(x.get("due"), now) or 0), -(x.get("amount") or 0)))
     if len(late_inv) == 1:
         return "Unpaid: " + owed_line(late_inv[0], now) + "." + tail
     total = sum(x.get("amount") or 0 for x in late_inv)
@@ -367,6 +369,8 @@ def _speak_rank(p: str) -> int:
 def _say(p: str) -> str:
     """Text that sounds right aloud: '3+ days' → '3 days or more'."""
     p = re.sub(r"(\d+)\+ (\w+)", r"\1 \2 or more", p)
+    p = re.sub(r" \((\d{1,2}(?::\d\d)?) ?(AM|PM)\)", r" at \1 \2", p)  # "Call the supplier (9:00 AM)" → "… at 9 AM"
+    p = re.sub(r"\b(\d{1,2}):00 (AM|PM)\b", r"\1 \2", p)          # "9:00 AM" is read "nine oh-oh"; "9 AM" isn't
     p = re.sub(r"[*_`#>]+", "", p)                       # markdown marks would be read out
     p = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", "", p)  # so would emoji names
     return re.sub(r"  +", " ", p).strip()
