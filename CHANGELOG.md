@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 224
+- Every button that needs a brain — ✍️ Write pitch, the 💰 money writers, 🤖 Do it / Do all on to-dos, Cyber Lab Study — now says "BRAVO needs a brain for that first" before opening the setup. Before, they just jumped to another tab with no explanation, which looked like a glitch.
+
 ## Build 223
 - 💭 Mind tab: "Think now", "Scan now", Marathon "Start" and "Let BRAVO review its personality" now check for a brain first. Without one they said nothing and quietly did nothing (the personality one showed "Reviewing…" forever). Now they tell you BRAVO needs a brain and open the setup — the free one is fine. Stopping a Marathon always works.
 

@@ -32,7 +32,10 @@ def test_done(listed, s):
 @pytest.mark.parametrize("s,said", [("push the supplier call to friday", "Friday at 9:00 AM"),
                                     ("move the supplier call to tomorrow at 2pm", "tomorrow at 2:00 PM"),
                                     ("snooze the supplier call", "")])
-def test_move(listed, s, said):
+def test_move(listed, s, said, monkeypatch):
+    import time
+    wed_noon = time.mktime((2026, 12, 23, 12, 0, 0, 0, 0, -1))  # pinned: words like "tomorrow" depend on the hour
+    monkeypatch.setattr(time, "time", lambda: wed_noon)
     out = say(listed, s)
     assert out.startswith("⏰ Moved “Call the supplier” — due") and said in out
     assert by_text(listed, "Call the supplier")["due"]

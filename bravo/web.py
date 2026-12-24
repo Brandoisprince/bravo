@@ -2853,7 +2853,7 @@ async function labLoad(){try{const r=await api("/api/lab");const m=r.marathon||{
  $("labexp").textContent=r.experiments.length?"Lab notebook (newest first):\n"+r.experiments.slice(0,6).map(e=>new Date(e.at*1000).toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})+" · "+e.question.slice(0,80)).join("\n"):"";}catch(e){}}
 async function runDemo(id){const o=$("labdemoout");o.style.display="block";o.textContent="Running the safe demo…";const r=await api("/api/lab/demo",{name:id});o.textContent=r.text;if(voiceOn)say(r.text.slice(0,600));}
 async function marathon(){const on=$("marbtn").textContent.includes("Stop");if(!on&&needBrain())return;const r=await api("/api/marathon",on?{stop:true}:{hours:+$("marhours").value});$("marmsg").textContent=r.message;labLoad();}
-async function labAsk(){const q=$("labq").value.trim();if(!q)return;if(noBrain){openTab("brain");return;}$("labq").value="";const r=await api("/api/lab",{text:q});pending=r.job;lastJob=null;openTab("chat");refresh();}
+async function labAsk(){const q=$("labq").value.trim();if(!q)return;if(needBrain())return;$("labq").value="";const r=await api("/api/lab",{text:q});pending=r.job;lastJob=null;openTab("chat");refresh();}
 async function labAuth(){const r=await api("/api/lab/authorize",{name:$("labname").value,scope:$("labscope").value});$("marmsg").textContent=r.message;$("labname").value=$("labscope").value="";labLoad();}
 async function inspectFile(){const p=$("inspectpath").value.trim();if(!p)return;const O=$("inspectout");O.textContent="Checking…";
  const r=await api("/api/inspect",{path:p});O.textContent="";
@@ -3035,7 +3035,7 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
   if(d.status=="contacted"&&age>=3){const n=el("div","meta","⏰ Waiting "+age+" days — time to follow up.");n.style.cssText="color:var(--acc);font-weight:600";c.appendChild(n);}
   else if(d.status=="new"&&age>=7){c.appendChild(el("div","meta","Added "+age+" days ago — not contacted yet."));}
   const row=el("div","row");row.style.marginTop="8px";
-  const pitch=el("button","btn","✍️ Write pitch");pitch.onclick=async()=>{if(noBrain){openTab("brain");return;}const x=await api("/api/lead/pitch",{id:d.id});pending=x.job;openTab("chat");refresh();};
+  const pitch=el("button","btn","✍️ Write pitch");pitch.onclick=async()=>{if(needBrain())return;const x=await api("/api/lead/pitch",{id:d.id});pending=x.job;openTab("chat");refresh();};
   row.appendChild(pitch);
   const nx=LEAD_NEXT[d.status];
   if(nx){const adv=el("button","btn alt","→ "+nx);adv.onclick=async()=>{await api("/api/lead/status",{id:d.id,status:nx});loadLeads();};row.appendChild(adv);}
@@ -3057,10 +3057,10 @@ async function viewDoc(name){let r;try{r=await api("/api/documents/view",{name:n
  const x=el("button","btn","✕ Close");x.onclick=()=>ov.remove();bar.append(x,el("div","meta",name));
  const f=document.createElement("iframe");f.setAttribute("sandbox","");f.srcdoc=r.html;f.style.cssText="flex:1;border:0;width:100%;background:#fff";
  ov.append(bar,f);document.body.appendChild(ov);}
-async function earnDo(kind,btn){if(noBrain){openTab("brain");return;}const d=$("earndetails").value.trim();
+async function earnDo(kind,btn){if(needBrain())return;const d=$("earndetails").value.trim();
  $("earnmsg").textContent="BRAVO is writing it… the answer will pop on the PC and show in Chat.";
  const r=await api("/api/earn",{kind:kind,details:d});pending=r.job;openTab("chat");refresh();}
-async function doAllTodos(){if(noBrain){openTab("brain");return;}const b=$("doallbtn");if(b.disabled)return;b.disabled=true;setTimeout(()=>b.disabled=false,4000);const r=await api("/api/todo/do-all",{});$("saymsg").textContent=r.count?("On it — working through "+r.count+" task"+(r.count>1?"s":"")+". Answers will pop on the PC."):"Nothing to do.";if(r.count)openTab("chat"),refresh();}
+async function doAllTodos(){if(needBrain())return;const b=$("doallbtn");if(b.disabled)return;b.disabled=true;setTimeout(()=>b.disabled=false,4000);const r=await api("/api/todo/do-all",{});$("saymsg").textContent=r.count?("On it — working through "+r.count+" task"+(r.count>1?"s":"")+". Answers will pop on the PC."):"Nothing to do.";if(r.count)openTab("chat"),refresh();}
 async function loadTodos(){try{const r=await api("/api/todos");const L=$("todolist");L.textContent="";
  $("doallbtn").style.display=r.todos.some(t=>!t.done)?"block":"none";
  if(!r.todos.length){L.appendChild(el("div","empty","Nothing to do yet. Add a task above."));return;}
@@ -3076,7 +3076,7 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   const act=el("div","row");act.style.marginTop="8px";
   // short labels on one line each: on a small iPhone "Show on PC" wrapped to three lines per button
   const push=el("button","btn alt","📺 Show");push.title="Show it on the PC screen";push.onclick=async()=>{const x=await api("/api/todo/push",{id:t.id});$("saymsg").textContent=x.message;openTab("todo");};
-  const dob=el("button","btn alt","🤖 Do it");dob.title="Let BRAVO do this task";dob.onclick=async()=>{if(noBrain){openTab("brain");return;}const x=await api("/api/todo/do",{id:t.id});if(!x.job){$("saymsg").textContent=x.message||"";return;}pending=x.job;openTab("chat");refresh();};
+  const dob=el("button","btn alt","🤖 Do it");dob.title="Let BRAVO do this task";dob.onclick=async()=>{if(needBrain())return;const x=await api("/api/todo/do",{id:t.id});if(!x.job){$("saymsg").textContent=x.message||"";return;}pending=x.job;openTab("chat");refresh();};
   const del=el("button","btn alt","🗑️");del.onclick=async()=>{if(!confirm("Delete “"+t.text.slice(0,60)+"”?"))return;await api("/api/todo/delete",{id:t.id});loadTodos();};
   act.style.flexWrap="nowrap";
   [push,dob,del].forEach(b=>{b.style.whiteSpace="nowrap";b.style.minHeight="44px";b.style.minWidth="0";b.style.padding="10px 6px";});

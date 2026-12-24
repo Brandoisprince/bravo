@@ -11,3 +11,9 @@ def test_guards():
                "async function thinkNow(){if(needBrain())return;",
                'async function marathon(){const on=$("marbtn").textContent.includes("Stop");if(!on&&needBrain())return;'):
         assert fn in p, fn
+
+
+def test_every_brain_button_explains():  # build 224 — no more silent jumps to the brain tab
+    p = webmod.PAGE
+    assert 'if(noBrain){openTab("brain");return;}' not in p
+    assert p.count("if(needBrain())return;") >= 8
