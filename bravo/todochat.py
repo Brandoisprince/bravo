@@ -133,6 +133,12 @@ def open_invoices(store: Any) -> list[dict]:
     return out
 
 
+# "how am I doing this month?", "how's business", "how much did I make last month" → from the records
+_MONTH = re.compile(r"^(?:so |hey )?(?:how (?:am i|are we) doing|how(?:'?s| is| has) (?:business|the business|work|"
+                    r"the month|this month|my month)(?: been)?(?: going| looking| doing)?|how much (?:did|have) (?:i|we) "
+                    r"(?:made|make|collected|collect|brought in|bring in|billed|bill)|what did (?:i|we) (?:make|bring in)"
+                    r"|(?:my |the )?(?:month|monthly) (?:so far|summary|numbers|recap))"
+                    r"(?: (?:this|so far this|for the|for this) month| so far| (?:in |for )?(last) month)?(?: so far)?$")
 # "did Bob pay?", "has Ace Plumbing paid yet", "is Bob paid up", "did I get paid by Bob" — answered from the invoices
 _PAID_Q = re.compile(r"^(?:so |hey )?(?:did|has|have) (?!i |we |you )(.+?) (?:pay|paid)(?: (?:me|us|up|it|the invoice|"
                      r"the bill|yet|already|me yet|us yet|up yet))*$|^(?:is|are) (.+?) paid(?: up)?(?: yet)?$")
@@ -219,6 +225,9 @@ def parse(text: str) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    m = _MONTH.match(low.rstrip(".!? "))
+    if m and low.rstrip(".!? ") != "how am i doing":  # bare "how am I doing" may be personal — that's for the AI
+        return {"month": "last" if m.group(1) else "this"}
     m = _PAID_Q.match(low.rstrip(".!? "))
     g = (1 if m.group(1) else 2) if m else 0
     if m and not _NOT_A_PAYER.match(m.group(g) + " ") and not re.match(r"^(?:it|that|this|the|everyone|everybody|anyone|they)$", m.group(g)):
@@ -390,6 +399,9 @@ def run(cmd: dict, store: Any) -> str:
         return _invoice(cmd, store)
     if cmd.get("paid"):
         return _paid(cmd, store)
+    if cmd.get("month"):
+        from . import recap
+        return recap.month_summary(store, last=cmd["month"] == "last")
     if cmd.get("paid_q"):
         return _paid_q(cmd["paid_q"], store)
     if cmd.get("owed"):

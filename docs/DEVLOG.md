@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 228
+- recap.month_summary(store, now, last) (calendar month, local); billed adds back '$X paid so far'. todochat _MONTH → {'month': this|last}; bare 'how am I doing' left to the AI (may be personal). tests/test_month_summary.py.
+
 ## Build 227
 - todochat _PAID_Q (did/has/have X pay|paid [me|up|yet|the invoice]; is X paid [up]) → {'paid_q'}; _paid_q matches open invoices by words, else latest done 'Get paid:' by done_at. Rejects I/we/you/it/everyone. tests/test_did_they_pay.py (incl. through /api/chat).
 

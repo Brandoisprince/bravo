@@ -139,6 +139,7 @@ HELP_TEXT = (
     "• “remind me to call the supplier tomorrow at 3” · “what's left?” · “what's due today?” · "
     "“push the supplier call to Friday” · “done with the supplier call”\n"
     "• “billed Ace Plumbing 4500” · “Ace Plumbing paid 2000” · “Ace Plumbing paid” · “who owes me money?”\n"
+    "• “did Ace Plumbing pay?” · “how am I doing this month?”\n"
     "• “new lead: Ace Plumbing — no website” · “who do I need to follow up with?” · “Ace Plumbing replied”\n"
     "• “I quoted Ace Plumbing 4500” · “Ace Plumbing signed the contract” · “what's my pipeline worth?” · "
     "“how much did I make this year?”\n"

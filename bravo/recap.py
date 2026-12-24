@@ -6,6 +6,7 @@ point never raises (a recap must never crash the Money tab).
 """
 from __future__ import annotations
 
+import re
 import time
 from typing import Any
 
@@ -163,3 +164,66 @@ def money_lines(todos: list[dict], now: float, parts: list[dict] | None = None) 
         lines.append(f"🧾 {'$' + format(due, ',.0f') + ' still owed' if due else 'Still owed'} on "
                      f"{_plural(len(owed), 'invoice')}" + (f" — {len(late)} late, chase today." if late else "."))
     return lines
+
+
+def _month_start(now: float, back: int = 0) -> float:
+    t = time.localtime(now)
+    y, m = t.tm_year, t.tm_mon - back
+    while m < 1:
+        y, m = y - 1, m + 12
+    return time.mktime((y, m, 1, 0, 0, 0, 0, 0, -1))
+
+
+def month_summary(store: Any, now: float | None = None, last: bool = False) -> str:
+    """'How am I doing this month?' — money in, money owed, jobs won, new leads. From the records only (build 228)."""
+    import json as _json
+    from .todochat import _AMT_IN
+    now = now if now is not None else time.time()
+    start = _month_start(now, 1 if last else 0)
+    end = _month_start(now) if last else now + 1
+    name = time.strftime("%B", time.localtime(start))
+
+    def amt(t: dict) -> float:
+        m = _AMT_IN.search(t.get("text") or "")
+        return float(m.group(1).replace(",", "")) if m else 0.0
+    try:
+        todos = store.todos(include_done=True, limit=2000)
+        leads = store.leads(limit=2000)
+        audit = store.audit_log(since=start, limit=5000)
+    except Exception:  # noqa: BLE001
+        return "Couldn't read your money records right now — try again in a moment."
+    inv = [t for t in todos if (t.get("text") or "").lower().startswith("get paid:")]
+    paid = [t for t in inv if t.get("done") and start <= (t.get("done_at") or 0) < end]
+    parts = []
+    for a in audit:
+        if a.get("event") == "money.part" and (a.get("created") or 0) < end:
+            try:
+                parts.append(float(_json.loads(a.get("detail") or "{}")["amt"]))
+            except (ValueError, KeyError, TypeError):
+                continue
+    got = sum(amt(t) for t in paid) + sum(parts)
+    billed = [t for t in inv if start <= (t.get("created") or 0) < end]
+    won = [d for d in leads if d.get("status") == "won" and start <= (d.get("updated") or 0) < end]
+    new = [d for d in leads if start <= (d.get("created") or 0) < end]
+    owed = [t for t in inv if not t.get("done")]
+    lines = [f"📊 {name}{' so far' if not last else ''}:"]
+    lines.append(f"• 💵 Collected: ${got:,.0f}" + (f" ({_plural(len(paid), 'invoice')} paid"
+                                                   + (f", plus {_plural(len(parts), 'part-payment')}" if parts else "")
+                                                   + ")" if paid or parts else " — nothing marked paid yet"))
+    if billed:
+        def billed_amt(t: dict) -> float:  # a part-paid invoice's text shows what's left; add back what was paid
+            m = re.search(r"\$([\d,]+(?:\.\d{1,2})?) paid so far", t.get("text") or "")
+            return amt(t) + (float(m.group(1).replace(",", "")) if m else 0.0)
+        lines.append(f"• 🧾 Billed: ${sum(billed_amt(t) for t in billed):,.0f} on {_plural(len(billed), 'invoice')}")
+    if won:
+        val = sum(d["value"] for d in won if isinstance(d.get("value"), (int, float)))
+        lines.append(f"• 🏆 Won: {_plural(len(won), 'job')}" + (f" worth ${val:,.0f}" if val else ""))
+    lines.append(f"• 📇 New leads: {len(new)}")
+    if not last and owed:
+        late = [t for t in owed if t.get("due") and t["due"] < now]
+        lines.append(f"• ⏳ Still owed (all months): ${sum(amt(t) for t in owed):,.0f} on {_plural(len(owed), 'invoice')}"
+                     + (f" — {len(late)} late" if late else ""))
+    if not (paid or parts or billed or won or new):
+        lines.append("Nothing recorded yet. Tell me as it happens — “billed Ace Plumbing 4500”, "
+                     "“Ace Plumbing paid”, “won Bob Smith” — and this fills in.")
+    return "\n".join(lines)
