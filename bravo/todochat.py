@@ -77,10 +77,29 @@ def _words(s: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9']+", s.lower()) if w not in ("the", "a", "an", "to", "my")}
 
 
+def _stem(w: str) -> str:
+    """calling/called/calls → call, ordered → order, picked → pick (crude, for matching only)."""
+    for suf in ("ing", "ed", "s"):
+        if w.endswith(suf) and len(w) - len(suf) >= 3:
+            w = w[: -len(suf)]
+            break
+    return w[:-1] if len(w) > 3 and w[-1] == w[-2] else w  # "stopped" → "stopp" → "stop"
+
+
+_PAST_BASE = {"called": "call", "ordered": "order", "picked up": "pick up", "got": "get", "emailed": "email",
+              "texted": "text", "sent": "send", "fixed": "fix", "booked": "book", "scheduled": "schedule",
+              "bought": "buy", "dropped off": "drop off", "returned": "return", "submitted": "submit",
+              "filed": "file", "mailed": "mail", "finished": "finish", "paid": "pay", "rang": "ring",
+              "met with": "meet with", "signed": "sign", "renewed": "renew", "cancelled": "cancel", "canceled": "cancel"}
+_PAST = re.compile(r"^(?:(?:i|we|ok|okay|so)\s+)?(?:(?:just|already|finally)\s+)?(" +
+                   "|".join(sorted(map(re.escape, _PAST_BASE), key=len, reverse=True)) + r")\s+(.+)$")
+
+
 def find(store: Any, query: str) -> list[dict]:
     """Open to-dos matching what the owner typed: exact, then contains, then all its words."""
     todos, q = store.todos(), query.strip().lower()
-    for test in (lambda t: t == q, lambda t: q in t, lambda t: _words(q) <= _words(t)):
+    stems = lambda s: {_stem(w) for w in _words(s)}  # noqa: E731
+    for test in (lambda t: t == q, lambda t: q in t, lambda t: _words(q) <= _words(t), lambda t: stems(q) <= stems(t)):
         hits = [x for x in todos if test(x["text"].strip().lower())]
         if hits:
             return hits
@@ -263,6 +282,13 @@ def parse(text: str) -> dict | None:
         return {"show": True}
     if _DUE_SHOW.match(low):
         return {"show": True, "due": True}
+    # "mark all done", "clear my list", "delete everything": never tick or delete a whole list from one sentence
+    if re.match(r"^(?:please )?(?:mark|tick|check|cross)(?: off)? (?:all|everything|them all|all of (?:them|it)|"
+                r"the (?:whole )?list|my (?:whole )?list)(?: off| as)?(?: done| complete| finished)?$|^(?:please )?"
+                r"(?:clear|empty|wipe|reset|delete|remove) (?:my |the )?(?:whole |entire )?(?:to-?do |todo )?"
+                r"(?:list|all(?: my)? (?:to-?dos|tasks))$", low.rstrip(".!")):
+        return {"say": "I only tick off or delete one to-do at a time, so nothing goes by mistake. Say which one "
+                       "(“done with the supplier call”), or open the ✅ To-do tab and tap ✓ on each."}
     for i, rx in enumerate(_DONE):
         m = rx.match(low)
         if m and 2 <= len(m.group(1).strip()) <= 300:
@@ -303,6 +329,12 @@ def parse(text: str) -> dict | None:
             item = t[start:start + len(m.group(1))].strip(" :,-\"'")   # keep the owner's own capitals
             if 2 <= len(item) <= 300 and not re.match(r"remind you\b", item.lower()):
                 return {"add": item[0].upper() + item[1:]}
+    # "called Bob", "I ordered the drywall", "picked up the permits" — ticks off a matching to-do, else the AI
+    m = _PAST.match(low.rstrip(".!"))
+    if m and 2 <= len(m.group(2).strip()) <= 120 and not re.fullmatch(
+            r"(?:it|that|this|them|one|him|her|you|me|us|back|there|home|lucky|done|paid|it done|that done)",
+            m.group(2).strip()):
+        return {"done": _PAST_BASE.get(m.group(1), m.group(1)) + " " + m.group(2).strip(), "loose": True}
     for rx in _ADD_TIMED:
         m = rx.match(low)
         if m:

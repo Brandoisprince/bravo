@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 235
+- Fixed: "mark all done" ticked off one random to-do. Now "mark all done" / "clear my list" never change anything from one sentence — BRAVO says to name the one, or use the ✅ To-do tab.
+- Say what you did, the way you'd say it: "called Bob", "I ordered the drywall", "picked up the permits", "finished calling Bob" tick off the matching to-do. No match → it's just conversation.
+
 ## Build 234
 - 💰 Money → Leads: each lead's notes now show one per line ("Dec 24: wants the deck done by Friday"), instead of running together. With more than 3, you see how the lead came in plus the latest two, and "Show all 5 notes" opens the rest.
 

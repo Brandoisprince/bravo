@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 235
+- Probe: 19 to-do sentences on a list with near-duplicates. todochat: bulk mark/clear → {'say'} refusal (bug: 'mark all done' matched 'all' as an item). _PAST (called/ordered/picked up/got/…) → loose done with base verb; vague objects rejected. find(): 4th pass on crude stems (calling→call). test_todochat_more 'clear my list' now expects the refusal. tests/test_todo_past_tense.py.
+
 ## Build 234
 - PAGE leadNote(): pre-line, first + … + last 2 when >3, 44px 'Show all N notes'. Playwright iPhone SE with a 5-note lead: 0 overflow / small buttons, expand works. tests/test_lead_note_lines.py runs leadNote in node with a DOM stub.
 

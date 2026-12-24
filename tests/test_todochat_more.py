@@ -20,6 +20,10 @@ def test_delete_phrases(text, item):
 
 
 @pytest.mark.parametrize("text", ["what's the list", "what's my list price", "to do list apps",
-                                  "what's the best to do list app", "clear my list"])
+                                  "what's the best to do list app"])
 def test_not_todo(text):
     assert todochat.parse(text) is None
+
+
+def test_clear_my_list_is_refused_honestly():  # build 235: one sentence never wipes the list
+    assert "one to-do at a time" in todochat.parse("clear my list")["say"]
