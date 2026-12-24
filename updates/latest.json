@@ -1,6 +1,6 @@
 {
-  "build": 224,
-  "installer": "BRAVO-install-224.py",
-  "sha256": "affeecc46d1adade93e79e71e91475d48fbe635aecd6a6634ff644fab071ebdb",
-  "notes": "Buttons that need a brain now say so before opening the setup."
+  "build": 225,
+  "installer": "BRAVO-install-225.py",
+  "sha256": "23633cbad8c0b792a9d51709686564fe5b4010d6879922194320574952703f16",
+  "notes": "Brief on the holiday itself: 'When you're back at it' instead of 'To chase today'."
 }
