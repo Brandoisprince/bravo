@@ -1,6 +1,6 @@
 {
-  "build": 245,
-  "installer": "BRAVO-install-245.py",
-  "sha256": "35eb22975f89acda5ed88fda8edfaa0c6acb090c4e34da50c446f7adc9f531d5",
-  "notes": "Fix: 'I called Bob Smith' updates the lead again (and ticks the to-do)."
+  "build": 246,
+  "installer": "BRAVO-install-246.py",
+  "sha256": "601144118599b859d9df67f9677e5ff607df11fb916823a8527d7883d78a1403",
+  "notes": "Chat safety net: 20 everyday sentences checked end to end on every update."
 }
