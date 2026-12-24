@@ -154,6 +154,9 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
             waiting_on = []
         if waiting_on:
             money += f" People go quiet over {hol[0]} — reach them before then."
+    if money and hol and hol[1] == 0 and money.startswith("To chase today: "):
+        # the holiday itself: don't tell the owner to chase customers on Christmas morning
+        money = "When you're back at it: " + money[len("To chase today: "):]
     if money:
         parts.append(money)
     if not (thoughts or found or done or running or waiting or alerts):
@@ -326,7 +329,7 @@ def _shorten(p: str, room: int) -> str:
 
 
 # Read-aloud order: greeting, security, approvals, money, then the rest in their written order.
-_RANK = (("Good ", 0), ("Security:", 1), ("Unpaid:", 2), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3))
+_RANK = (("Good ", 0), ("Security:", 1), ("Unpaid:", 2), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4))
 
 
 def _speak_rank(p: str) -> int:

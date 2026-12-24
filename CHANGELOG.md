@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 225
+- On the holiday itself (Christmas, New Year's Day, July 4th…), the morning brief says "When you're back at it: Ace Plumbing replied — follow up" instead of "To chase today: …". It still reminds you the day before that people go quiet over the holiday.
+- Checked the whole suite for tests that depend on the time of day: it now passes at 11 PM, 3 AM, 4 AM and 3 PM local.
+
 ## Build 224
 - Every button that needs a brain — ✍️ Write pitch, the 💰 money writers, 🤖 Do it / Do all on to-dos, Cyber Lab Study — now says "BRAVO needs a brain for that first" before opening the setup. Before, they just jumped to another tab with no explanation, which looked like a glitch.
 
