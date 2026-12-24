@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 240
+- 💻 PC tab: the disk line said "63 GB free of 270.6" — now "63 GB free of 271 GB". And "on for 0 h" now reads "just turned on" ("on for 3 days" after two days).
+
 ## Build 239
 - 💰 Money → Leads: a long list shows 15 at a time, with "Show 15 more leads". Leads who replied 🔥 come first, then the ones you're waiting on, then new ones; won and lost go last. With 40 leads the Money tab went from about 16,000 px of scrolling to about 9,000.
 

@@ -2712,13 +2712,15 @@ function renderMind(m){if(!m)return;weeklyOn=m.weekly_scan;$("weeklybtn").textCo
   const b=linked("",x.body);b.style.cssText="white-space:pre-wrap;margin-top:8px";c.appendChild(b);
   const d=el("button","btn alt","💬 Talk about this");d.style.cssText="margin-top:10px;padding:8px 12px";
   d.onclick=()=>{$("box").value="About your thought \""+x.title+"\": ";openTab("chat");$("box").focus();};c.appendChild(d);t.appendChild(c);});}
+// "on for 0 h" read like a glitch: say it the way you would
+function upFor(h){h=+h||0;if(h<1)return "just turned on";if(h<48)return "on for "+Math.round(h)+" h";return "on for "+Math.round(h/24)+" days";}
 function bar(label,pct,txt){const w=el("div");w.style.cssText="margin:8px 0";
  const t=el("div","meta",label+" · "+txt);w.appendChild(t);const b=el("div");b.style.cssText="height:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:4px";
  const f=el("div");f.style.cssText="height:100%;width:"+Math.min(100,pct)+"%;background:"+(pct>85?"#f85149":pct>60?"#d29922":"#3fb950");b.appendChild(f);w.appendChild(b);return w;}
 async function pcRefresh(){if(!$("pc").classList.contains("on")||document.hidden)return;try{const s=await api("/api/pc");const B=$("pcbars");B.textContent="";
- $("pcup").textContent="on for "+s.uptime_h+" h";if(s.gpu&&s.gpu.name)$("pcname").textContent="💻 "+s.gpu.name;
+ $("pcup").textContent=upFor(s.uptime_h);if(s.gpu&&s.gpu.name)$("pcname").textContent="💻 "+s.gpu.name;
  B.appendChild(bar("CPU",s.cpu,s.cpu+"% of "+s.cores+" cores"));B.appendChild(bar("Memory",s.ram_pct,s.ram_used_gb+" / "+s.ram_total_gb+" GB"));
- B.appendChild(bar("Disk",s.disk_pct,s.disk_free_gb+" GB free of "+s.disk_total_gb));
+ B.appendChild(bar("Disk",s.disk_pct,Math.round(s.disk_free_gb)+" GB free of "+Math.round(s.disk_total_gb)+" GB"));
  if(s.gpu&&s.gpu.name)B.appendChild(bar("Graphics card",s.gpu.util,s.gpu.util+"% busy · "+s.gpu.temp+"°C · "+s.gpu.mem_used_gb+"/"+s.gpu.mem_total_gb+" GB"));
  if(s.battery)B.appendChild(bar("Battery",s.battery.pct,s.battery.pct+"% · "+(s.battery.plugged?"plugged in":"on battery")));
  B.appendChild(el("div","meta","Temp files: "+(s.temp_mb==null?"counting…":s.temp_mb+" MB")));
