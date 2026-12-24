@@ -2373,6 +2373,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div id="thoughts"></div>
 </section>
 <section id="pc">
+<div class="row" id="pcjump" style="margin:0 0 4px"><button class="btn alt" onclick="pcJump('smartcard')" style="min-height:44px">📺 TV &amp; devices</button><button class="btn alt" onclick="pcJump('awaycard')" style="min-height:44px">🌍 Away</button><button class="btn alt" onclick="pcJump('seccard')" style="min-height:44px">🛡️ Security</button></div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b id="pcname">💻 Your PC</b><span class="meta" id="pcup"></span></div>
 <div id="pcbars" style="margin-top:8px"></div></div>
 <div class="card"><b>⚡ Optimize</b>
@@ -2385,7 +2386,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div style="display:flex;gap:6px;margin-top:8px"><input id="pcurl" placeholder="Open a website on the PC: https://…" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="pcAct('open',$('pcurl').value)" style="padding:10px 14px">🌐</button></div>
 <div class="row"><button class="btn alt" onclick="pcAct('lock','','Lock the PC now?')">🔒 Lock PC</button></div></div>
 <div class="card" id="pcmsg" style="display:none;white-space:pre-wrap"></div>
-<div class="card"><b>🛡️ Security watch</b>
+<div class="card" id="seccard"><b>🛡️ Security watch</b>
 <p class="meta">BRAVO checks every 30 minutes, read-only (it never changes a setting): what's using the graphics card and who started it, risky doors open to your network, firewall, antivirus, disk encryption, new admin accounts. Problems show up in your morning brief.</p>
 <button class="btn" onclick="secCheck()" style="width:100%;padding:14px;margin-top:6px">🛡️ Check security now</button>
 <div id="secbox" style="display:none;margin-top:8px"></div>
@@ -2395,7 +2396,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div class="card"><b>🔐 Encryption</b> <span class="meta" id="vaultst"></span>
 <p class="meta">Locks your private data on this PC: the About-me document, memory database, API keys and fleet keys. Backups are locked a second time with post-quantum protection. You get a recovery code: the only way back in on a new PC. Nobody can recover it for you, not even Claude.</p>
 <div id="vaultbody"></div><div id="vaultmsg" class="meta" style="margin-top:6px;white-space:pre-wrap"></div></div>
-<div class="card"><b>🌍 Away from home</b> <span class="meta" id="awayst"></span>
+<div class="card" id="awaycard"><b>🌍 Away from home</b> <span class="meta" id="awayst"></span>
 <p class="meta">Reach BRAVO from anywhere, privately, with Tailscale: an encrypted network only your own devices can join (free for personal use). Nothing is opened to the internet.</p>
 <div id="awaysteps"></div><div id="awaymsg" class="meta" style="margin-top:6px;white-space:pre-wrap"></div></div>
 <div class="card"><b>🛰️ Fleet: all your PCs</b>
@@ -2945,6 +2946,8 @@ const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"]
 // laid out like a real remote: the arrows make a cross around OK (null = empty space)
 const REMOTE_ROWS=[["power_on","power_off","home","back"],[null,"up",null],["left","select","right"],[null,"down",null],
  ["rewind","play","fast_forward"],["volume_down","volume_up","mute"],["channel_down","channel_up"]];
+// the PC tab is long; the TV remote sat ~9,000 px down. One tap to jump to a section.
+function pcJump(id){if(id=="smartcard"&&$("smartlist").childElementCount)id="smartlist";const e=$(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"});}
 async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartlist");L.textContent="";
  if(!r.devices.length){L.appendChild(el("div","empty","No devices yet. Add your TV above — or tap “Show devices on my network” and use ＋ Add."));return;}
  r.devices.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";

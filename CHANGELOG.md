@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 241
+- 💻 PC tab: three buttons at the top — 📺 TV & devices, 🌍 Away, 🛡️ Security — jump straight to that part. With a TV added, 📺 lands right on the remote (it used to be a long scroll down).
+
 ## Build 240
 - 💻 PC tab: the disk line said "63 GB free of 270.6" — now "63 GB free of 271 GB". And "on for 0 h" now reads "just turned on" ("on for 3 days" after two days).
 

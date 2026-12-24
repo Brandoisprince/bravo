@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 241
+- #pcjump row (44px) + pcJump(); ids seccard/awaycard; smartcard → smartlist when devices exist. Playwright 320 px with 8 TVs: lands with the first remote at the top, 0 overflow. tests/test_pc_jump.py.
+
 ## Build 240
 - Load test of PC tab with 8 TVs at 320 px: 0 overflow / small buttons, 2.5 s first paint. Found: disk total had no unit and decimals; uptime 'on for 0 h'. upFor(); rounded GB. tests/test_pc_card_labels.py. Note: PC tab is ~9,400 px — the TV remote sits far down; consider moving devices up.
 
