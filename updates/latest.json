@@ -1,6 +1,6 @@
 {
-  "build": 230,
-  "installer": "BRAVO-install-230.py",
-  "sha256": "99031eb5d263891217bcb8986341a934c4c6617a9407917b38d67175921b1431",
-  "notes": "Brief on the 1st: last month's wrap-up."
+  "build": 231,
+  "installer": "BRAVO-install-231.py",
+  "sha256": "ae1f627c32cbd0f844c9c629549f5b33f79700ef85fa5823b562a3be64bea767",
+  "notes": "TV: 'it's too loud', 'I can't hear it', 'stop the TV' asks pause or off."
 }
