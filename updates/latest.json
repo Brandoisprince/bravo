@@ -1,6 +1,6 @@
 {
-  "build": 244,
-  "installer": "BRAVO-install-244.py",
-  "sha256": "8860333f7c3fb6d6e2f1283807cf57ce92ffea09a8b41c198f13649c634eec97",
-  "notes": "Home Assistant: chat reads light/lock/garage state (read-only)."
+  "build": 245,
+  "installer": "BRAVO-install-245.py",
+  "sha256": "35eb22975f89acda5ed88fda8edfaa0c6acb090c4e34da50c446f7adc9f531d5",
+  "notes": "Fix: 'I called Bob Smith' updates the lead again (and ticks the to-do)."
 }
