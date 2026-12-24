@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 229
+- 💰 Money tab: new "This month" and "Last month" buttons under the weekly recap — collected, billed, jobs won, new leads and what's still owed, one tap away (same as asking "how am I doing this month?").
+
 ## Build 228
 - Ask "how am I doing this month?", "how's business" or "how much did I make last month" — BRAVO answers from your records, no brain needed: money collected (including part-payments), billed, jobs won, new leads, and what's still owed.
 - Help list shows "did Ace Plumbing pay?" and "how am I doing this month?".

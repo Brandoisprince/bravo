@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 229
+- GET /api/month, /api/month/last → recap.month_summary. PAGE loadMonth() renders into #recapout. Playwright iPhone SE: 0 overflow, 0 small buttons, buttons 64px tall; summary shows with a billed invoice. tests/test_month_button.py.
+
 ## Build 228
 - recap.month_summary(store, now, last) (calendar month, local); billed adds back '$X paid so far'. todochat _MONTH → {'month': this|last}; bare 'how am I doing' left to the AI (may be personal). tests/test_month_summary.py.
 

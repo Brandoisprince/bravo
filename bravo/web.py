@@ -1178,6 +1178,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         out["message"] = (f"Couldn't reach Home Assistant ({type(e).__name__}). "
                                           "Is it running?")
                 return self._json(out)
+            if path in ("/api/month", "/api/month/last"):  # the calendar month: collected, billed, won, leads, owed
+                from . import recap
+                return self._json({"text": recap.month_summary(store, last=path.endswith("/last"))})
             if path == "/api/recap":  # weekly pipeline recap: where the money stands
                 from . import recap
                 return self._json(recap.weekly_pipeline(store))
@@ -2498,6 +2501,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <div class="card"><b>📅 This week's pipeline</b>
 <p class="meta">A quick read on where your money stands — what moved this week and the one thing to do next.</p>
 <button class="btn alt" onclick="loadRecap()" style="width:100%;padding:12px">Show my weekly recap</button>
+<div class="row" style="margin-top:8px"><button class="btn alt" onclick="loadMonth('')" style="flex:1;padding:12px">This month</button><button class="btn alt" onclick="loadMonth('/last')" style="flex:1;padding:12px">Last month</button></div>
 <div id="recapout" style="margin-top:10px"></div></div>
 <div class="card"><b>💰 Make money faster</b>
 <p class="meta">Type a few details, pick what you need, and BRAVO writes it — ready to copy and send. The answer also pops on the PC screen.</p>
@@ -2976,6 +2980,10 @@ async function loadRecap(){const O=$("recapout");O.textContent="Adding it up…"
   (r.lines||[]).forEach(t=>{const d=el("div","meta",t);d.style.marginTop="4px";O.appendChild(d);});
   if(r.focus){const f=el("div",null,"👉 "+r.focus);f.style.cssText="margin-top:10px;padding:10px;border-radius:10px;background:rgba(79,140,255,.12);border:1px solid var(--acc);font-weight:600";O.appendChild(f);}
  }catch(e){O.textContent="";O.appendChild(el("div","meta","Couldn't build the recap right now."));}}
+async function loadMonth(which){const O=$("recapout");O.textContent="Adding it up…";
+ try{const r=await api("/api/month"+which);O.textContent="";String(r.text||"").split("\n").forEach((t,i)=>{
+  const d=el("div",i?"meta":null,t);d.style.cssText=i?"margin-top:4px":"font-weight:700;margin-bottom:8px";O.appendChild(d);});
+ }catch(e){O.textContent="";O.appendChild(el("div","meta","Couldn't add up the month right now."));}}
 let leadBusy=false;
 async function addLead(){const n=$("leadname").value.trim();if(!n||leadBusy)return;leadBusy=true;try{const r=await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";if(r.already)alert("“"+n+"” is already in your leads.");loadLeads();}finally{leadBusy=false;}}
 function leadAge(d){const days=Math.floor((Date.now()/1000-(d.updated||0))/86400);return days;}
