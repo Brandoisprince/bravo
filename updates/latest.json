@@ -1,6 +1,6 @@
 {
-  "build": 242,
-  "installer": "BRAVO-install-242.py",
-  "sha256": "2533ebc1599b441a17697977e54ddb636a11814e1c5a6f0c2c1afd5c295fe5c0",
-  "notes": "Chat: 'remote' / 'I lost the remote' opens the TV remote."
+  "build": 243,
+  "installer": "BRAVO-install-243.py",
+  "sha256": "d27dd39aa49283d842949279a571fefdd7185ba0c62106abcc3a3f68d4495002",
+  "notes": "Car tab: intro hides once a car is added; truck tips."
 }
