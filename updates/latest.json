@@ -1,6 +1,6 @@
 {
-  "build": 238,
-  "installer": "BRAVO-install-238.py",
-  "sha256": "75bf8c0fdef41576f71f3ff48007bb293ac101a57593150fe43a16e80b4ecbd9",
-  "notes": "To-do tab: 20 at a time, soonest first, Show more."
+  "build": 239,
+  "installer": "BRAVO-install-239.py",
+  "sha256": "5191e833fc3934bc88e3fd37bd58f574b94b26a650f64833ff394276869ef42d",
+  "notes": "Leads: 15 at a time, replied first."
 }
