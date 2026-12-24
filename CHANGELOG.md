@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 239
+- 💰 Money → Leads: a long list shows 15 at a time, with "Show 15 more leads". Leads who replied 🔥 come first, then the ones you're waiting on, then new ones; won and lost go last. With 40 leads the Money tab went from about 16,000 px of scrolling to about 9,000.
+
 ## Build 238
 - ✅ To-do tab with a long list: shows 20 at a time, with the ones due soonest at the top, and a "Show 20 more" button. With 75 to-dos the page went from about 18,000 px of scrolling to under 6,000.
 

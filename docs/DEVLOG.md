@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 239
+- loadLeads: sort by status rank, LEAD_PAGE=15 + Show more. First try used `??` — check_js (ES2017 gate) caught it; replaced with `in` checks. Playwright 40-lead load: replied lead first, 15 cards, button works.
+
 ## Build 238
 - Load test at 320 px: 40 leads, 60 to-dos, 15 invoices — 0 overflow, 0 small buttons on Chat/To-do/Money/Brief; tabs render in <1 s. loadTodos: sort open→due asc→rest; TODO_PAGE=20 with Show more. Money tab (16,000 px with 40 leads) is next. tests/test_todo_paging.py.
 

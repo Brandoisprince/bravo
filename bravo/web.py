@@ -3029,6 +3029,7 @@ async function loadOwed(){try{const r=await api("/api/owed");const L=$("owedlist
 async function addOwed(){const who=$("owedwho").value.trim();if(!who){$("owedwho").focus();return;}
  const r=await api("/api/owed/add",{who:who,amount:$("owedamt").value}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));
  if(!r.ok){alert(r.message||"Couldn't add that.");return;}$("owedwho").value="";$("owedamt").value="";toast(r.message,6000);loadOwed();loadLeads();}
+const LEAD_PAGE=15;let leadShow=LEAD_PAGE;
 async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadlist");L.textContent="";
  if(!r.leads.length){L.appendChild(el("div","empty","No leads yet. Add a business above."));return;}
  const cc=r.counts||{};const parts=[];
@@ -3036,7 +3037,12 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
  if(cc.new)parts.push(cc.new+" new");if(cc.contacted)parts.push(cc.contacted+" waiting");if(cc.won)parts.push("✅ "+cc.won+" won");
  const wonUsd=r.leads.filter(d=>d.status=="won").reduce((a,d)=>a+(+d.value||0),0);if(wonUsd)parts.push("💵 $"+Math.round(wonUsd).toLocaleString()+" won");
  if(parts.length){const sum=el("div","meta",parts.join("  ·  "));sum.style.cssText="margin-bottom:10px;font-weight:600"+(cc.replied?";color:var(--acc)":"");L.appendChild(sum);}
- r.leads.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0"+(d.status=="replied"?";border-color:var(--acc)":"");
+ // replied (hot) first, then waiting and new, closed last; a long list shows LEAD_PAGE at a time
+ const RANK={replied:0,contacted:1,new:2,won:3,lost:4};
+ const all=r.leads.slice().sort((a,b)=>(a.status in RANK?RANK[a.status]:5)-(b.status in RANK?RANK[b.status]:5));const shownL=all.slice(0,leadShow);
+ if(all.length>shownL.length)setTimeout(()=>{const m=el("button","btn alt","Show "+Math.min(LEAD_PAGE,all.length-shownL.length)+" more leads ("+(all.length-shownL.length)+" left)");
+  m.style.cssText="width:100%;margin-top:8px;min-height:44px";m.onclick=()=>{leadShow+=LEAD_PAGE;loadLeads();};L.appendChild(m);},0);
+ shownL.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0"+(d.status=="replied"?";border-color:var(--acc)":"");
   const done=d.status=="won"||d.status=="lost";
   const head=el("div");head.style.cssText="display:flex;align-items:center;gap:8px";
   const tag=el("span",null,d.status.toUpperCase());tag.style.cssText="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:"+(d.status=="won"?"var(--ok)":d.status=="lost"?"var(--line)":d.status=="replied"?"var(--acc)":"rgba(255,255,255,.08)")+";color:"+(d.status=="won"?"#04210f":"#fff");
