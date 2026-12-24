@@ -1,6 +1,6 @@
 {
-  "build": 228,
-  "installer": "BRAVO-install-228.py",
-  "sha256": "762f321dd8bd4bdf60fe009c00c1eaaf6a182bc26a585f9065a5532525ae2153",
-  "notes": "Ask 'how am I doing this month?' \u2014 answered from your records."
+  "build": 229,
+  "installer": "BRAVO-install-229.py",
+  "sha256": "5cf21cf65d334723e6b718d21f86e83fa0fa9bdc79a0d9776182610465b14196",
+  "notes": "Money tab: This month / Last month buttons."
 }
