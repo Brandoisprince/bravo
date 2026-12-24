@@ -62,6 +62,7 @@
 
 ## Build 224
 - All 5 remaining `if(noBrain){openTab("brain")}` → needBrain() (toast + open). Playwright with no brain: thinkNow/labAsk/earnDo/doAllTodos land on brain tab with the toast; only request seen is the background state poll.
+- test_todo_everyday.test_move pinned to Wed noon: it failed just after midnight on a Thursday (real-clock dependence; caught by make publish).
 
 ## Build 223
 - PAGE needBrain() guard on thinkNow/scanNow/evolveNow/marathon(start). Read through the Mind tab at 320 px (wording fine; 0 overflow/small buttons). Playwright: with no brain each lands on the brain tab, toast shown, zero /api calls for the job. tests/test_mind_needs_brain.py.
