@@ -1394,6 +1394,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         else:
                             said = todochat.run(todo_msg, store)
                             store.audit(None, "owner", "chat.todo", text[:80])
+                            if todo_msg.get("loose") and lead_msg:
+                                # "I called Bob Smith": tick "Call Bob Smith" if it's on the list AND move the lead
+                                # (build 245 — since 235 the past-tense to-do rule had swallowed lead updates)
+                                led = leadchat.run(lead_msg, store)
+                                store.audit(None, "owner", "chat.lead", text[:80])
+                                said = "\n".join(x for x in (said, led) if x)
                     if said:
                         store.chat_append("user", text)
                         store.chat_append("assistant", said)

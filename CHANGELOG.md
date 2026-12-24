@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 245
+- Fixed: "I called Bob Smith" / "I emailed Ace Plumbing" / "I sent Bob Smith a quote for 4500" stopped updating the lead after build 235 (the new "called Bob" to-do rule caught them first). Now both happen: the lead moves to contacted, and a matching to-do like "Call Bob Smith" is ticked off too.
+
 ## Build 244
 - 🏠 Home Assistant: once it's connected, ask in Chat "is the porch light on?", "did I lock the front door?" or "is the garage door open?" and BRAVO reads the real state: "Front Door is UNLOCKED (Home Assistant, just now)." Reading only — turning things on or off still happens in the PC tab, with a confirm for locks and garage doors.
 
