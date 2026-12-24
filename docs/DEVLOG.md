@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 243
+- #carintro hidden by carLoad when vehicles exist (~350 px saved at 320 px wide); tip text updated to gas-truck phrases from build 236. Screenshot check: 0 overflow / small buttons. tests/test_car_tab_top.py.
+
 ## Build 242
 - PAGE WANT_REMOTE shortcut in send() (local; nothing sent): openTab pc → await smartLoad → pcJumpSettled (re-aim at 0.5/1.2/2.5 s, stops on touch/wheel/key). Playwright caught two bugs: 'No TV added yet' shown before the list loaded; jump landing 600 px short as cards above loaded. test_draft/test_send_offline counts updated for the local shortcut (asserted it calls no api).
 

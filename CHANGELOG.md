@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 243
+- 🚗 Car tab: once your car is added, the long explanation at the top hides, so your truck's readings start higher up the screen. The chat tip now uses truck examples ("do I need gas?", "any problems with the truck?").
+
 ## Build 242
 - Type "remote", "open the remote" or "I lost the remote" in Chat and BRAVO opens the on-screen TV remote right away — no brain needed. ("Remote job" or "remote start my truck" are left alone.)
 - The 📺 TV & devices jump now lands exactly on the remote even while the rest of the PC tab is still loading.

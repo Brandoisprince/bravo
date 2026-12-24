@@ -2478,11 +2478,11 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <section id="approvals"><div id="apps"></div></section>
 <section id="car">
 <div class="card"><b>🚗 My car</b>
-<p class="meta">Check your car and (only if you switch it on) lock, unlock, climate and charging — every command asks first and is only called done when the car confirms it. BRAVO never drives or moves a car. Real brands get connected once we know your car; the test car is pretend, for trying everything safely.</p>
+<p class="meta" id="carintro">Check your car and (only if you switch it on) lock, unlock, climate and charging — every command asks first and is only called done when the car confirms it. BRAVO never drives or moves a car. Real brands get connected once we know your car; the test car is pretend, for trying everything safely.</p>
 <div id="carlist"></div>
 <div style="display:flex;gap:6px;margin-top:8px"><input id="carname" placeholder="Name, e.g. My car" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px"><button class="btn" onclick="carEnroll()" style="padding:10px 14px">＋ Test car</button></div>
 <div id="carmsg" class="meta" style="margin-top:6px"></div>
-<p class="meta" style="margin-top:8px">💬 Tip: ask in Chat — “is my car locked?”, “car battery?”, “how's my car?”. Chat only looks; changes happen here, with a confirm.</p></div>
+<p class="meta" style="margin-top:8px">💬 Tip: ask in Chat — “is my truck locked?”, “do I need gas?”, “any problems with the truck?”. Chat only looks; changes happen here, with a confirm.</p></div>
 <div id="carview"></div>
 <div class="card"><b>🔧 Engine check (plug-in reader)</b>
 <p class="meta">Reads the check-engine codes and live engine data — read-only, it can't change or clear anything. Needs a Wi-Fi “ELM327” OBD-II reader (~$20) plugged in under the dashboard, the ignition ON, and the PC joined to the reader's Wi-Fi.</p>
@@ -2558,6 +2558,7 @@ const CARPERM={VIEW_VEHICLE_STATUS:"See status",VIEW_CHARGING_STATUS:"See chargi
 let carSel=0;
 function carVal(v){if(v===null||v===undefined)return "unknown";if(Array.isArray(v))return v.length?v.join(", "):"none";if(typeof v=="object")return v.label||"on map";if(typeof v=="number")return v.toLocaleString("en-US");return String(v);}
 async function carLoad(){const r=await api("/api/automotive/vehicles");const L=$("carlist");L.innerHTML="";
+ $("carintro").style.display=(r.vehicles||[]).length?"none":"";  // once a car is added, its readings matter more than the intro
  if((r.vehicles||[]).length&&!r.vehicles.some(v=>v.id==carSel))carSel=r.vehicles[0].id;
  (r.vehicles||[]).forEach(v=>{const row=el("div","meta");row.style.cssText="display:flex;gap:6px;align-items:center;margin:6px 0";
   const b=el("button","btn"+(v.id==carSel?"":" alt"),v.name+(v.adapter=="simulated"?" (test)":""));b.style.padding="8px 12px";b.onclick=()=>{carSel=v.id;carLoad();};row.appendChild(b);L.appendChild(row);});
