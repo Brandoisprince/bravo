@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 256
+- /api/todo/delete returns the deleted row as undo; new /api/todo/restore → store.restore_todo(row) re-inserts with the same id when free (else a new id), created/done/done_at/due preserved; 400 on junk. Page: confirm() removed, undoBar with restore. Playwright 320px with 60 to-dos: no dialog, 60→59, bar shown, Undo restored #45. tests/test_todo_delete_undo.py.
+
 ## Build 255
 - Probe: 60 to-dos, Show more ×2, tick #45 at 320px — scroll held, item silently moved to the done section. Added undoBar(text, undo): fixed bottom snackbar (safe-area aware), 44px Undo, 6 s. Tick (not untick) shows it; Undo PUTs done:false and reloads. Playwright: bar visible 500–556 of 568, within 320 width, Undo restored ⬜, no page errors. tests/test_todo_undo_bar.py.
 

@@ -1470,7 +1470,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"ok": True, "message": todochat._part_paid(inv, amt, who, store)})
             if path.startswith("/api/todo"):
                 from . import pc
-                if path not in ("/api/todo/add", "/api/todo/do-all"):
+                if path not in ("/api/todo/add", "/api/todo/do-all", "/api/todo/restore"):
                     try:
                         data["id"] = int(data.get("id"))
                     except (TypeError, ValueError):
@@ -1500,8 +1500,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     store.complete_todo(int(data["id"]), bool(data.get("done", True)))
                     return self._json({"ok": True})
                 if path == "/api/todo/delete":
+                    gone = store.todo(int(data["id"]))  # handed back so the phone can offer Undo
                     store.delete_todo(int(data["id"]))
-                    return self._json({"ok": True})
+                    return self._json({"ok": True, "undo": gone})
+                if path == "/api/todo/restore":
+                    try:
+                        return self._json({"id": store.restore_todo(data.get("row") or {})})
+                    except (ValueError, TypeError, KeyError):
+                        return self._json({"error": "nothing to restore"}, 400)
                 if path == "/api/todo/push":  # show this task on the PC screen (and optionally say it)
                     td = store.todo(int(data["id"]))
                     if not td:
@@ -3129,7 +3135,8 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   // short labels on one line each: on a small iPhone "Show on PC" wrapped to three lines per button
   const push=el("button","btn alt","📺 Show");push.title="Show it on the PC screen";push.onclick=async()=>{const x=await api("/api/todo/push",{id:t.id});$("saymsg").textContent=x.message;openTab("todo");};
   const dob=el("button","btn alt","🤖 Do it");dob.title="Let BRAVO do this task";dob.onclick=async()=>{if(needBrain())return;const x=await api("/api/todo/do",{id:t.id});if(!x.job){$("saymsg").textContent=x.message||"";return;}pending=x.job;openTab("chat");refresh();};
-  const del=el("button","btn alt","🗑️");del.onclick=async()=>{if(!confirm("Delete “"+t.text.slice(0,60)+"”?"))return;await api("/api/todo/delete",{id:t.id});loadTodos();};
+  const del=el("button","btn alt","🗑️");del.onclick=async()=>{const r=await api("/api/todo/delete",{id:t.id});loadTodos();  // Undo instead of "are you sure?" (256)
+   if(r&&r.undo)undoBar("🗑️ Deleted “"+t.text+"”",async()=>{await api("/api/todo/restore",{row:r.undo});loadTodos();});};
   act.style.flexWrap="nowrap";
   [push,dob,del].forEach(b=>{b.style.whiteSpace="nowrap";b.style.minHeight="44px";b.style.minWidth="0";b.style.padding="10px 6px";});
   del.style.flex="0 0 52px";del.style.minWidth="52px";del.style.padding="10px 0";  // a small bin, not a full row

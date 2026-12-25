@@ -322,6 +322,17 @@ class Store:
     def delete_todo(self, tid: int) -> None:
         self.db.execute("DELETE FROM todos WHERE id=?", (tid,))
 
+    def restore_todo(self, row: dict) -> int:
+        """Put a just-deleted to-do back exactly as it was — same id, dates and tick (Undo, build 256)."""
+        text = str(row.get("text", "")).strip()[:500]
+        if not text:
+            raise ValueError("empty")
+        num = lambda k: float(row[k]) if row.get(k) not in (None, "") else None  # noqa: E731
+        tid = int(row["id"]) if str(row.get("id", "")).isdigit() and not self.todo(int(row["id"])) else None
+        return self._insert("INSERT INTO todos(id, text, done, created, done_at, due) VALUES (?,?,?,?,?,?)",
+                            tid, text, 1 if row.get("done") else 0, num("created") or _now(),
+                            num("done_at"), num("due"))
+
     # ---- leads / sales pipeline (businesses the owner wants to pitch) ----
     def add_lead(self, name: str, note: str = "") -> int:
         t = _now()

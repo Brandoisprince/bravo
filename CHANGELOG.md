@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 256
+- To-do: deleting (🗑️) no longer pops up "are you sure?". It deletes right away and shows the green bar — "🗑️ Deleted “Call the supplier”" — with Undo for 6 seconds. Undo puts it back exactly as it was: same spot in the list, same due time, same tick.
+
 ## Build 255
 - To-do: when you tick something off, a green bar pops up at the bottom of the screen — "✅ Ticked off “Call the supplier”" — with a big Undo button for 6 seconds. On a long list the ticked item drops to the bottom out of sight, so now you can see it worked and take it back if you mis-tapped.
 
