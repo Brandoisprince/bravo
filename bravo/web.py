@@ -1368,6 +1368,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             store = Store(settings.db_path)
             if path in ("/api/chat", "/api/do", "/api/command"):
                 text = str(data.get("text", "")).strip()
+                raw = text  # what the owner typed: kept for the chat history and the AI
+                from . import chatfix
+                text = chatfix.tidy(text) or text  # routing sees "turn off the tv", not "turn of the t.v."
                 if not text:
                     return self._json({"error": "empty message"}, 400)
                 # A short, clear TV command in the owner's own words runs directly — no AI in the
@@ -1382,19 +1385,19 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     car = carchat.parse(text, au_.vehicles(store))
                     if car:
                         reply = carchat.run(car, store)
-                        store.chat_append("user", text)
+                        store.chat_append("user", raw)
                         store.chat_append("assistant", reply)
                         store.audit(None, "owner", "chat.car", text[:80])
-                        return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
+                        return self._json({"job": jobs.add_done("chat", raw, reply), "handled": True})
                     from . import homeassistant as ha_, homechat
                     home = homechat.parse(text)
                     if home:  # never to the AI: it could say "Done!" when nothing was sent
                         hc = ha_.client(store)
                         reply = homechat.reply(home, bool(hc), text, hc)
-                        store.chat_append("user", text)
+                        store.chat_append("user", raw)
                         store.chat_append("assistant", reply)
                         store.audit(None, "owner", "chat.home", text[:80])
-                        return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
+                        return self._json({"job": jobs.add_done("chat", raw, reply), "handled": True})
                 if path != "/api/do":  # "what time is it?" — the PC's clock knows; no AI needed
                     from . import clock
                     from . import whatsnew
@@ -1413,23 +1416,23 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                                 store.audit(None, "owner", "chat.lead", text[:80])
                                 said = "\n".join(x for x in (said, led) if x)
                     if said:
-                        store.chat_append("user", text)
+                        store.chat_append("user", raw)
                         store.chat_append("assistant", said)
-                        return self._json({"job": jobs.add_done("chat", text, said), "handled": True})
+                        return self._json({"job": jobs.add_done("chat", raw, said), "handled": True})
                 cmd = commands.parse(text, smarthome.list_devices(store)) if path != "/api/do" else None
                 if cmd:
                     note = ""
                     if cmd.get("device"):
                         cmd["device"], note = smarthome.ensure_reachable(store, cmd["device"])
                     reply = commands.run(cmd) + note
-                    store.chat_append("user", text)
+                    store.chat_append("user", raw)
                     store.chat_append("assistant", reply)
                     store.audit(None, "owner", "chat.device",
                                 f"{text[:80]} -> {cmd.get('action', 'ask')}")
-                    return self._json({"job": jobs.add_done("chat", text, reply), "handled": True})
+                    return self._json({"job": jobs.add_done("chat", raw, reply), "handled": True})
                 if path == "/api/command":
                     return self._json({"handled": False})
-                return self._json({"job": jobs.submit("chat" if path == "/api/chat" else "do", text)})
+                return self._json({"job": jobs.submit("chat" if path == "/api/chat" else "do", raw)})
             if path == "/api/key":  # paste a key from the phone (needs the phone's BRAVO link)
                 key = "".join(str(data.get("key", "")).split())
                 if not key.startswith("sk-ant-"):

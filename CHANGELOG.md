@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 268
+- Chat forgives typos and voice-dictation slips: "whats do today", "what's due to day", "Ace Plumbing payed", "who owe me money", "turn of the tv", "pause the t.v.", "volume up 3 times", "what time is it ?", "ok what's on my list", "I'm done with…", "finished the supplier call" — all now go to the right place instead of the AI.
+- "billed Ace Plumbing four thousand" bills $4,000 (it used to make a customer called "Ace Plumbing four thousand"). "twenty five hundred" and "six grand" work too.
+- Your chat history still shows exactly what you typed.
+
 ## Build 267
 - PC tab: temp files read "1.6 GB" instead of "1635 MB", and when there's 2 GB or more it points you at 🧹 Clean temp right below.
 - Checked the Mind and PC tabs on a fresh install at phone size: no overflow, no tiny buttons, no errors; with no brain, the Mind tab's buttons already send you to set one up.

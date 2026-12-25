@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 268
+- New bravo/chatfix.tidy: narrow regex fixes + spelled-out money (units/tens × hundred/thousand/grand). /api/chat routes on the tidied text; chat_append / add_done / the AI job get raw. Guarded: 'turn of' only before tv/lights/it…, 'has paid' only at the end. 35-sentence typo probe before/after. tests/test_chatfix.py (24).
+
 ## Build 267
 - Day-one probe of Mind + PC tabs (320px, fresh install): clean. 'Temp files: counting…' looked stuck in one capture but polling showed it fills on the next 3 s pcRefresh — not a bug. sizeMB() in PAGE + pc.size_mb() for the text summary; ≥2000 MB adds the Clean temp hint. tests/test_temp_size_words.py (runs the JS helper in node).
 
