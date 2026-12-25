@@ -1,6 +1,6 @@
 {
-  "build": 261,
-  "installer": "BRAVO-install-261.py",
-  "sha256": "8be4b6647e8d6a84b68c542545b5cee0a5b80afe998503e4ca9dbeceae1ab8d3",
-  "notes": "Money by chat: invoice/bill/check/deposit phrasings work without the AI."
+  "build": 262,
+  "installer": "BRAVO-install-262.py",
+  "sha256": "02f32769f21f0bde3843f10d5bda6f071e17133a0014c0b1c0a112632ca87dc8",
+  "notes": "Ask what's on any day: tomorrow, Friday, this week."
 }
