@@ -1,6 +1,6 @@
 {
-  "build": 254,
-  "installer": "BRAVO-install-254.py",
-  "sha256": "10ccd504a1c72226bfe2b43ada4907f103f30a4c230c91c676fc2d7e80ea5276",
-  "notes": "Plain-word error messages across the truck, home, TV and PC tabs."
+  "build": 255,
+  "installer": "BRAVO-install-255.py",
+  "sha256": "3b2b8537800c878c91e69bd1c8d5aedbe8104d1af8e26dc316012b3f369b936c",
+  "notes": "To-do: ticked-off bar with Undo."
 }
