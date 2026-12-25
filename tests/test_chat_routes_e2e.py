@@ -24,13 +24,27 @@ CASES = [
     ("unlock the truck", "car"),
     ("is the porch light on?", "home"),
     ("turn off the kitchen lights", "home"),
+    # builds 260–264
+    ("remind me in 2 hours to order drywall", "todo"),
+    ("what do I have tomorrow?", "day"),
+    ("what's on for friday", "day"),
+    ("what's happening this week", "day"),
+    ("cancel the drywall order", "todo"),
+    ("invoice Bob Smith 5500", "money"),
+    ("got a check from Ace Plumbing for 1200", "money"),
+    ("Ace Plumbing accepted the quote", "lead"),
+    ("met with Bob Smith today", "lead"),
+    ("Bob Smith went with another contractor", "lead"),
+    ("invoice the client", "ai"),
+    ("talked to my wife", "ai"),
+    ("what's the weather tomorrow", "ai"),
     ("how do I get more clients", "ai"),
     ("write a quote for a 12x16 deck", "ai"),
     ("I called my mom", "ai"),
 ]
 SIGN = {"todo": ("to-do", "list", "Ticked off", "one to-do at a time"), "lead": ("📇", "lead"),
         "car": ("🚗", "car", "Car tab"), "home": ("home devices", "Home Assistant"),
-        "money": ("💵", "🧾", "📊", "invoice", "paid")}
+        "money": ("💵", "🧾", "📊", "invoice", "paid"), "day": ("📅",)}
 
 
 @pytest.fixture
@@ -91,3 +105,13 @@ def test_tv_route(tv, text, keys):
     if r.get("job"):
         wait(call, r["job"])
     assert presses == keys, f"{text!r} pressed {presses}, expected {keys}"
+
+
+def test_cancel_then_undo_through_chat(seeded, store):  # build 265
+    due = store.add_todo("Call the supplier", 1_900_000_000.0)
+    out = wait(seeded, seeded("/api/chat", {"text": "cancel the supplier call"})["job"])["result"]
+    assert "Removed “Call the supplier”" in out and store.todo(due) is None
+    out = wait(seeded, seeded("/api/chat", {"text": "undo"})["job"])["result"]
+    assert "Put “Call the supplier” back" in out and store.todo(due)["due"] == 1_900_000_000.0
+    r = seeded("/api/chat", {"text": "undo"})  # nothing left to undo → not a shortcut
+    assert not r.get("handled")
