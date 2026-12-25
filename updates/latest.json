@@ -1,6 +1,6 @@
 {
-  "build": 259,
-  "installer": "BRAVO-install-259.py",
-  "sha256": "bbbb9d1fa4249572a99067e9bb94a94eb0ff41af17688c1fa21293eeef3b31a8",
-  "notes": "To-do: shows what a named customer still owes."
+  "build": 260,
+  "installer": "BRAVO-install-260.py",
+  "sha256": "fa92d71a0c7294d04b3796f58e256ac55082090576885e47c7993db3ea14ab1d",
+  "notes": "Fix: reminders on a listed to-do keep their time; no copies from 'the'."
 }
