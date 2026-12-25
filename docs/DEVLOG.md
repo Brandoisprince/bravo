@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 254
+- bravo/plainerr.why(e): exception → short reason. Replaced type(e).__name__ in ~20 owner-facing messages across carchat, devicecheck, devices, fileinspect, homeassistant, modellab, obd, pc, web. Detail text kept in brackets where it helps debugging (brain test, PC action). Exempt: cli, agents, local, orchestrator, tailnet, logs/audit. tests/test_plain_errors.py scans for regressions (≤3 allowed: AI-team text + setup log). devices: missing arp/ip tool gets its own wording.
+
 ## Build 253
 - Dead-TV probe (_default_http raising OSError). smarthome.unreachable(name, action) replaces f'({type(e).__name__})' in control/launch; commands status/launch drop the class name; run() avoids 'TV: Couldn't reach TV'. Discovery errors plain. ensure_reachable: _SEARCHED_LATELY[(id, host)] cooldown 60 s after a failed relocate (cleared on success); autouse conftest fixture clears it. tests/test_tv_unplugged.py. Not verified against a real unplugged Roku.
 

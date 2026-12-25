@@ -10,6 +10,7 @@ command output; the live `ip neigh` / `arp -a` call runs on the owner's own PC).
 """
 from __future__ import annotations
 
+from . import plainerr as _plainerr
 import os
 import re
 import subprocess
@@ -71,7 +72,9 @@ def discover(_run: Runner | None = None) -> dict:
         r = run(cmd, capture_output=True, text=True, timeout=10, **NO_WINDOW)
         text = (getattr(r, "stdout", "") or "") + (getattr(r, "stderr", "") or "")
     except Exception as e:  # noqa: BLE001
-        return {"ok": False, "message": f"Couldn't read the device list: {type(e).__name__}"}
+        why = ("this PC's network-list tool isn't available" if isinstance(e, FileNotFoundError)
+               else _plainerr.why(e))
+        return {"ok": False, "message": f"Couldn't read the device list — {why}."}
     devices = sorted(parse_neighbors(text), key=lambda d: _ip_key(d["ip"]))
     return {"ok": True, "count": len(devices), "devices": devices,
             "note": "Read-only list of devices seen on your network. BRAVO doesn't control them."}

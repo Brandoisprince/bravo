@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 254
+- Plain words everywhere: messages from the truck, OBD reader, Home Assistant, TV setup, device check, PC tab and update check used to end in computer error names like "(TimeoutError)" or "(gaierror)". They now say why in words you can act on — "it timed out", "the connection was refused", "that address couldn't be found", "Windows blocked access".
+
 ## Build 253
 - TV unplugged or off the Wi-Fi: messages are in plain words now (no more "(OSError)"), chat says the TV's name once instead of twice, and "turn off the TV" says that if it's unplugged it's already off.
 - Faster when the TV's gone: the first tap searches the Wi-Fi for it; taps in the next minute skip that search, so pressing volume five times doesn't stack up five waits.

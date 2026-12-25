@@ -10,6 +10,7 @@ No VIN is read or stored. The adapter must be on a private/home address.
 """
 from __future__ import annotations
 
+from . import plainerr as _plainerr
 import re
 import socket
 import time
@@ -128,7 +129,7 @@ def check(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, _connect: Callable
     except ObdError as e:
         return {"ok": False, "message": str(e)}
     except Exception as e:  # noqa: BLE001
-        return {"ok": False, "message": f"Couldn't reach the OBD adapter at {host} ({type(e).__name__}). "
+        return {"ok": False, "message": f"Couldn't reach the OBD adapter at {host} ({_plainerr.why(e)}). "
                                         "Is it plugged in, the car's ignition ON, and this PC on the adapter's Wi-Fi?"}
     try:
         for c in SETUP:
@@ -151,7 +152,7 @@ def check(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, _connect: Callable
     except ObdError as e:
         return {"ok": False, "message": f"{e} Nothing was saved — check the adapter is pushed in fully and try again."}
     except Exception as e:  # noqa: BLE001
-        return {"ok": False, "message": f"The check stopped part-way ({type(e).__name__}). Try again."}
+        return {"ok": False, "message": f"The check stopped part-way ({_plainerr.why(e)}). Try again."}
     finally:
         elm.close()
     codes = [{"code": c, "meaning": MEANINGS.get(c, "Look this code up for your make/model"), "pending": False}

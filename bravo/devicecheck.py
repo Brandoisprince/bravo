@@ -9,6 +9,7 @@ Each check is {name, status: ok|warn|fail|info, detail, fix}.
 """
 from __future__ import annotations
 
+from . import plainerr as _plainerr
 from typing import Any, Callable
 
 from . import smarthome
@@ -32,7 +33,7 @@ def run(store: Any, _find_rokus: Callable[[], dict] | None = None,
         try:
             info = smarthome.roku_info(host, _http=_http)
         except Exception as e:  # noqa: BLE001
-            checks.append(_c(name, "fail", f"Didn't answer at {host} ({type(e).__name__}).",
+            checks.append(_c(name, "fail", f"Didn't answer at {host} ({_plainerr.why(e)}).",
                              "Make sure the TV is plugged in and on the same Wi-Fi. If it moved to a "
                              "new address, tap Find my Roku and add it again."))
             continue
@@ -57,7 +58,7 @@ def run(store: Any, _find_rokus: Callable[[], dict] | None = None,
     try:
         found = (_find_rokus or (lambda: smarthome.find_rokus(wait=2.5)))()
     except Exception as e:  # noqa: BLE001
-        found = {"ok": False, "message": type(e).__name__}
+        found = {"ok": False, "message": _plainerr.why(e)}
     if found.get("ok"):
         have = {d.get("host") for d in devs}
         new = [r for r in found.get("rokus", []) if r["host"] not in have]
@@ -76,7 +77,7 @@ def run(store: Any, _find_rokus: Callable[[], dict] | None = None,
     try:
         ps = (_find_ps or smarthome.find_playstations)()
     except Exception as e:  # noqa: BLE001
-        ps = {"ok": False, "message": type(e).__name__}
+        ps = {"ok": False, "message": _plainerr.why(e)}
     if ps.get("ok") and ps.get("consoles"):
         for c in ps["consoles"]:
             what = {"on": "on", "resting": "in rest mode"}.get(c["state"], "unknown state")

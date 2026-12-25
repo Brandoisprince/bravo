@@ -7,6 +7,7 @@ Car tab, where every command asks first and is verified. Readings show in US uni
 """
 from __future__ import annotations
 
+from . import plainerr as _plainerr
 import re
 import time
 from typing import Any
@@ -188,7 +189,7 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     try:
         s = au.status(store, v["id"], now=now)
     except Exception as e:  # noqa: BLE001
-        return f"🚗 Couldn't check {v.get('name', 'the car')} ({type(e).__name__})."
+        return f"🚗 Couldn't check {v.get('name', 'the car')} ({_plainerr.why(e)})."
     if not s.get("ok"):
         return "🚗 " + s.get("message", "Couldn't check the car.")
     now = now or time.time()

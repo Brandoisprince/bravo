@@ -9,6 +9,7 @@ queued and decided with buttons on the page.
 """
 from __future__ import annotations
 
+from . import plainerr as _plainerr
 import hmac
 import itertools
 import os
@@ -123,7 +124,7 @@ def check_key(key: str, model: str) -> str:
     except anthropic.APIConnectionError:
         return "Couldn't reach Anthropic. Check this computer's internet connection."
     except Exception as e:  # noqa: BLE001
-        return f"Unexpected problem: {type(e).__name__}: {str(e)[:200]}"
+        return f"Unexpected problem — {_plainerr.why(e)}. ({str(e)[:200]})"
 
 
 KEY_FORM = """<div style="background:#161b22;border:1px solid #f0883e;border-radius:14px;padding:20px;max-width:560px;margin:0 auto 20px;text-align:left">
@@ -377,7 +378,7 @@ class Updates:
             except Exception as e:  # noqa: BLE001 - offline is normal
                 self.error = ("the PC has no internet right now (check its Wi-Fi)"
                               if type(e).__name__ in ("URLError", "TimeoutError", "socket.timeout", "gaierror")
-                              else f"couldn't check for updates ({type(e).__name__})")
+                              else f"couldn't check for updates ({_plainerr.why(e)})")
         return {"current": BUILD, "available": self.info, "error": self.error,
                 "status": self.status, "feed": bool(updater.feed_url()),
                 "stalled": self.stalled}
@@ -851,7 +852,7 @@ class Jobs:
             if isinstance(llm, AnthropicLLM) and local.is_claude_account_problem(e):
                 return ("✗ Claude said no (" + ("no credit" if self.claude == "nocredit" else "key rejected") +
                         "). Set up the free local brain above, or fix the key.")
-            return f"✗ {name} didn't answer: {type(e).__name__}: {str(e)[:200]}"
+            return f"✗ {name} didn't answer — {_plainerr.why(e)}. ({str(e)[:200]})"
 
     def _worker(self) -> None:
         """Runs jobs one at a time. A job that hangs or runs too long is let go, so one stuck
@@ -1175,7 +1176,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     try:
                         out.update(ha_.inventory(c.states(), ha_.perms(store)))
                     except Exception as e:  # noqa: BLE001
-                        out["message"] = (f"Couldn't reach Home Assistant ({type(e).__name__}). "
+                        out["message"] = (f"Couldn't reach Home Assistant ({_plainerr.why(e)}). "
                                           "Is it running?")
                 return self._json(out)
             if path in ("/api/month", "/api/month/last"):  # the calendar month: collected, billed, won, leads, owed
@@ -1272,7 +1273,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 out = tailnet.secure_link_on(self.server.server_address[1])
                 _TS_CACHE["st"] = None  # show the new secure-link QR right away
             except Exception as e:  # noqa: BLE001
-                out = f"Couldn't turn on the secure link: {type(e).__name__}"
+                out = f"Couldn't turn on the secure link: {_plainerr.why(e)}"
             Store(settings.db_path).audit(None, "owner", "tailnet.secure_on", out[:120])
             safe = re.sub(r"(https://login\.tailscale\.com/[^\s<&\"']+)",
                           r'<a href="\1" target="_blank">\1</a>', _h.escape(out))  # the one-time Enable link
@@ -1582,7 +1583,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     try:
                         ping = ha_.HA(url, token).ping()
                     except Exception as e:  # noqa: BLE001
-                        ping = {"ok": False, "message": f"Couldn't reach it ({type(e).__name__})."}
+                        ping = {"ok": False, "message": f"Couldn't reach it ({_plainerr.why(e)})."}
                     if not ping["ok"]:
                         return self._json(ping)
                     vault.set_secret(ha_.TOKEN_NAME, token)
@@ -1622,7 +1623,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         r = c.run(eid, service)
                     except Exception as e:  # noqa: BLE001
                         r = {"ok": False, "verified": False,
-                             "message": f"Couldn't reach Home Assistant ({type(e).__name__})."}
+                             "message": f"Couldn't reach Home Assistant ({_plainerr.why(e)})."}
                     store.audit(None, "owner", "ha.do",
                                 f"{eid} {service} -> {'verified' if r.get('verified') else 'sent, not checked' if r.get('sent') else r.get('ok')}")
                     return self._json(r)
@@ -1714,7 +1715,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         info = smarthome.roku_info(dev["host"])
                     except Exception as e:  # noqa: BLE001
                         return self._json({"ok": False, "message": smarthome.roku_problem(e) or
-                                           f"Couldn't reach it ({type(e).__name__}). Is the TV on, "
+                                           f"Couldn't reach it ({_plainerr.why(e)}). Is the TV on, "
                                            "and is 'Control by mobile apps' allowed in its settings?"})
                     return self._json({"ok": True, "message":
                                        f"✓ Found {info['name'] or 'your TV'} {info['model']} "
@@ -1728,7 +1729,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     except Exception as e:  # noqa: BLE001
                         return self._json({"ok": False, "message": smarthome.roku_problem(e) or
                                            f"Couldn't reach {dev['name']} "
-                                           f"({type(e).__name__}). Is it on and on the same Wi-Fi?"})
+                                           f"({_plainerr.why(e)}). Is it on and on the same Wi-Fi?"})
                     if path == "/api/smart/apps":
                         return self._json({"ok": True, "apps": apps})
                     app = next((a for a in apps if a["id"] == str(data.get("app", ""))), None)
@@ -1841,7 +1842,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 try:
                     return self._json({"message": pc.act(action, arg)})
                 except Exception as e:  # noqa: BLE001
-                    return self._json({"message": f"Didn't work: {type(e).__name__}: {e}"})
+                    return self._json({"message": f"Didn't work — {_plainerr.why(e)}. ({str(e)[:200]})"})
             if path == "/api/lab":
                 q = str(data.get("text", "")).strip()
                 if not q:
@@ -1892,7 +1893,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 except ValueError as e:
                     return self._json({"message": str(e)})
                 except Exception as e:  # noqa: BLE001
-                    return self._json({"message": f"Couldn't reach that PC ({type(e).__name__})."})
+                    return self._json({"message": f"Couldn't reach that PC ({_plainerr.why(e)})."})
             if path == "/api/brain/remote":  # think with another PC's brain (or stop)
                 from . import fleet, local
                 env = settings.env_path or Path(".env").resolve()

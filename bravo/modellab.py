@@ -13,6 +13,7 @@ against every architecture; the common decoder-only + mixture-of-experts shapes 
 """
 from __future__ import annotations
 
+from . import plainerr as _plainerr
 import json
 import re
 import urllib.request
@@ -158,7 +159,7 @@ def assess(text: str, vram_gb: float = 0.0, ram_gb: float = 0.0, _http: Http | N
     try:
         cfg = fetch_config(repo, _http=_http)
     except Exception as e:  # noqa: BLE001
-        return {"ok": False, "message": f"Couldn't read that model's config ({type(e).__name__}). "
+        return {"ok": False, "message": f"Couldn't read that model's config ({_plainerr.why(e)}). "
                                         "Check the name — private or gated models can't be read."}
     a = architecture(cfg)
     p = estimate_params(a)

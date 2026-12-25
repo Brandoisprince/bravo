@@ -9,6 +9,7 @@ doubt, don't open it.
 """
 from __future__ import annotations
 
+from . import plainerr as _plainerr
 import hashlib
 import os
 from pathlib import Path
@@ -68,7 +69,7 @@ def inspect_file(path: str) -> dict:
         size = p.stat().st_size
         digest = _sha256(p)
     except OSError as e:
-        return {"ok": False, "message": f"Couldn't read it: {type(e).__name__}"}
+        return {"ok": False, "message": f"Couldn't read it: {_plainerr.why(e)}"}
 
     name = p.name
     ext = p.suffix.lower()

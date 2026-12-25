@@ -9,6 +9,7 @@ users' data. "Optimize" means safe, reversible-or-harmless tune-ups.
 """
 from __future__ import annotations
 
+from . import plainerr as _plainerr
 import os
 import shutil
 import subprocess
@@ -226,7 +227,7 @@ def act(action: str, arg: str = "", run: Runner = subprocess.run) -> str:
         try:
             subprocess.Popen(notify_command(text), **NO_WINDOW)  # fire-and-forget: don't block BRAVO
         except Exception as e:  # noqa: BLE001
-            return f"Couldn't show it: {type(e).__name__}"
+            return f"Couldn't show it: {_plainerr.why(e)}"
         return "💬 Popped it up on the PC screen."
     if action == "open":
         if not arg.startswith(("http://", "https://")):
@@ -249,7 +250,7 @@ def open_folder(path: str) -> str:
         os.makedirs(path, exist_ok=True)
         os.startfile(path)  # noqa: S606 - a folder path BRAVO chose, never phone input
     except Exception as e:  # noqa: BLE001
-        return f"Couldn't open the folder: {type(e).__name__}"
+        return f"Couldn't open the folder: {_plainerr.why(e)}"
     return f"📂 Opened {path} on the PC."
 
 

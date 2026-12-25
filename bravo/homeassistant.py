@@ -15,6 +15,7 @@ Not verified against a live Home Assistant from the build box; the HTTP layer is
 """
 from __future__ import annotations
 
+from . import plainerr as _plainerr
 import json
 import os
 import re
@@ -155,7 +156,7 @@ class HA:
         except Exception as e:  # noqa: BLE001
             if _never_sent(e):
                 return {"ok": False, "verified": False,
-                        "message": f"Couldn't reach Home Assistant ({type(e).__name__}) — nothing was sent."}
+                        "message": f"Couldn't reach Home Assistant ({_plainerr.why(e)}) — nothing was sent."}
             # timed out / dropped AFTER sending: Home Assistant may well have done it (a garage door is
             # slow). Saying "couldn't reach" would invite a second tap — which reverses a garage door.
             status = 200

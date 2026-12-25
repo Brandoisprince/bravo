@@ -74,7 +74,7 @@ def test_discover_handles_command_failure():
         raise FileNotFoundError("arp")
 
     out = devices.discover(_run=boom)
-    assert out["ok"] is False and "FileNotFoundError" in out["message"]
+    assert out["ok"] is False and "network-list tool isn't available" in out["message"]  # plain words (254)
 
 
 def test_devices_route(web, monkeypatch):
