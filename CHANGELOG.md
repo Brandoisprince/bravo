@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 259
+- To-do tab: a to-do that names a customer who still owes you shows it in green underneath — "Call Bob Smith about the deck" → "💵 Still owes you $4,500". Same rule as the morning brief; ticked-off items and the "Get paid" items themselves don't get it.
+
 ## Build 258
 - Morning brief: when a call or email due today names someone who still owes you, the amount rides along — "Call Bob Smith (9 AM) — still owes you $2,500". Read aloud too, so you know before you dial.
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 259
+- /api/todos adds owes (morning._owed_by_name + _owes_note) to open, non-'Get paid' items; loadTodos shows a 12px green sub-line. Playwright 320px: fits, 0 overflow, 0 small buttons. tests/test_todo_owes_line.py.
+
 ## Build 258
 - Busy-weekday spoken brief probe: 53–59 words (~25 s), nothing said twice. Gap found: due to-do naming a debtor didn't mention the debt. morning._owed_by_name (open invoices summed per customer) + _owes_note (whole-word match, longest name first, skips 'Get paid:' items). tests/test_morning_owes_on_call.py.
 

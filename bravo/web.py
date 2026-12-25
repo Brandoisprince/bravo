@@ -1134,7 +1134,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/todos":  # open tasks + ones ticked in the last day (so a mis-tap can be unticked)
                 cut = time.time() - 86400
                 recent = [t for t in store.todos(include_done=True) if t.get("done") and (t.get("done_at") or 0) > cut]
-                return self._json({"todos": [_todo_view(t) for t in store.todos() + recent]})
+                from . import morning
+                owes = morning._owed_by_name(store)  # "Call Bob Smith" → "still owes you $2,500" (build 259)
+                out = [_todo_view(t) for t in store.todos() + recent]
+                for t in out:
+                    note = "" if t.get("done") else morning._owes_note(t.get("text", ""), owes)
+                    if note:
+                        t["owes"] = note.replace(" — ", "", 1)
+                return self._json({"todos": out})
             if path == "/api/earn/kinds":
                 from . import earn
                 return self._json({"kinds": earn.kinds()})
@@ -3133,6 +3140,7 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";chk.onclick=async()=>{await api("/api/todo/done",{id:t.id,done:!t.done});loadTodos();
    if(!t.done)undoBar("✅ Ticked off “"+t.text+"”",async()=>{await api("/api/todo/done",{id:t.id,done:false});loadTodos();});};
   const txt=el("div",null,t.text);txt.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere"+(t.done?";opacity:.5;text-decoration:line-through":"");
+  if(t.owes){const ow=el("div",null,"💵 "+t.owes.charAt(0).toUpperCase()+t.owes.slice(1));ow.style.cssText="font-size:12px;color:var(--ok);margin-top:2px";txt.appendChild(ow);}
   const db=el("button","btn alt","⏰");db.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";db.title="Set a due time";
   db.onclick=async()=>{const w=prompt("When is “"+t.text+"” due? e.g. tomorrow 3pm, in 2 hours, Friday — blank = no due time",t.due_label||"");if(w===null||(t.due_label&&w.trim()==t.due_label))return;  // unchanged: leave it
    const y=await api("/api/todo/due",{id:t.id,when:w});if(!y.ok)alert(y.message);loadTodos();refresh();};
