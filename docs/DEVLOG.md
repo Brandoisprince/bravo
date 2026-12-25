@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 267
+- Day-one probe of Mind + PC tabs (320px, fresh install): clean. 'Temp files: counting…' looked stuck in one capture but polling showed it fills on the next 3 s pcRefresh — not a bug. sizeMB() in PAGE + pc.size_mb() for the text summary; ≥2000 MB adds the Clean temp hint. tests/test_temp_size_words.py (runs the JS helper in node).
+
 ## Build 266
 - /api/state 'idle' = no objectives, no pending approvals, no memory rows. Page: #idlex card shown and briefx/statusx cards hidden while idle. Playwright 320px fresh install: one card, no overflow, no errors. tests/test_brief_day_one.py.
 

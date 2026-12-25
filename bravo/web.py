@@ -2747,6 +2747,8 @@ function renderMind(m){if(!m)return;weeklyOn=m.weekly_scan;$("weeklybtn").textCo
   const d=el("button","btn alt","💬 Talk about this");d.style.cssText="margin-top:10px;padding:8px 12px";
   d.onclick=()=>{$("box").value="About your thought \""+x.title+"\": ";openTab("chat");$("box").focus();};c.appendChild(d);t.appendChild(c);});}
 // "on for 0 h" read like a glitch: say it the way you would
+// "1635 MB" is hard to read at a glance: 1.6 GB (build 267)
+function sizeMB(mb){mb=+mb||0;return mb>=1000?(Math.round(mb/100)/10)+" GB":mb+" MB";}
 function upFor(h){h=+h||0;if(h<1)return "just turned on";if(h<48)return "on for "+Math.round(h)+" h";return "on for "+Math.round(h/24)+" days";}
 function bar(label,pct,txt){const w=el("div");w.style.cssText="margin:8px 0";
  const t=el("div","meta",label+" · "+txt);w.appendChild(t);const b=el("div");b.style.cssText="height:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:4px";
@@ -2757,7 +2759,7 @@ async function pcRefresh(){if(!$("pc").classList.contains("on")||document.hidden
  B.appendChild(bar("Disk",s.disk_pct,Math.round(s.disk_free_gb)+" GB free of "+Math.round(s.disk_total_gb)+" GB"));
  if(s.gpu&&s.gpu.name)B.appendChild(bar("Graphics card",s.gpu.util,s.gpu.util+"% busy · "+s.gpu.temp+"°C · "+s.gpu.mem_used_gb+"/"+s.gpu.mem_total_gb+" GB"));
  if(s.battery)B.appendChild(bar("Battery",s.battery.pct,s.battery.pct+"% · "+(s.battery.plugged?"plugged in":"on battery")));
- B.appendChild(el("div","meta","Temp files: "+(s.temp_mb==null?"counting…":s.temp_mb+" MB")));
+ B.appendChild(el("div","meta","Temp files: "+(s.temp_mb==null?"counting…":sizeMB(s.temp_mb)+(s.temp_mb>=2000?" — 🧹 Clean temp below clears the old ones":""))));
  const P=$("pcprocs");P.textContent="";s.top.forEach(x=>{const r=el("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0";
   const nm=el("span",null,x.name+" · "+x.mem_mb+" MB");nm.style.cssText="min-width:0;overflow-wrap:anywhere";r.appendChild(nm);if(!x.protected){const k=el("button","btn alt","Close");k.style.cssText="padding:4px 12px;min-height:44px;min-width:64px;flex:0 0 auto";
   k.onclick=()=>pcAct("end",String(x.pid),"Close "+x.name+"? Unsaved work in it will be lost.");r.appendChild(k);}else r.appendChild(el("span","meta","🛡️"));P.appendChild(r);});}catch(e){}}

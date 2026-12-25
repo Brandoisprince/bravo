@@ -105,7 +105,7 @@ def summary() -> str:
     lines = [f"CPU {s['cpu']}% of {s['cores']} cores · RAM {s['ram_used_gb']}/{s['ram_total_gb']} GB "
              f"({s['ram_pct']}%) · disk {s['disk_free_gb']} GB free of {s['disk_total_gb']} GB",
              f"uptime {s['uptime_h']} h · temp files "
-             + (f"{s['temp_mb']} MB" if s['temp_mb'] is not None else "still counting")]
+             + (size_mb(s['temp_mb']) if s['temp_mb'] is not None else "still counting")]
     if g:
         lines.append(f"GPU {g['name']}: {g['util']}% busy, {g['temp']}°C, {g['mem_used_gb']}/{g['mem_total_gb']} GB")
     if s["battery"]:
@@ -120,6 +120,11 @@ def temp_dirs() -> list[Path]:
     if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
         dirs.add(Path(os.environ["LOCALAPPDATA"]) / "Temp")
     return [d for d in dirs if d.is_dir()]
+
+
+def size_mb(mb: float) -> str:
+    """1635 → "1.6 GB", 840 → "840 MB" (build 267)."""
+    return f"{round(mb / 1000, 1):g} GB" if mb >= 1000 else f"{int(mb)} MB"
 
 
 _TEMP_CACHE: list = [0.0, None]  # [when counted, MB] — None until the first count finishes

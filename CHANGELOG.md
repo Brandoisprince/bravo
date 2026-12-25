@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 267
+- PC tab: temp files read "1.6 GB" instead of "1635 MB", and when there's 2 GB or more it points you at 🧹 Clean temp right below.
+- Checked the Mind and PC tabs on a fresh install at phone size: no overflow, no tiny buttons, no errors; with no brain, the Mind tab's buttons already send you to set one up.
+
 ## Build 266
 - Brief tab on day one: instead of two cards full of "nothing completed / none / nothing / $0.00" and a block of computer-style text, it shows one plain line — "BRAVO's own work: nothing yet. Once BRAVO has a brain and starts on things for you, what it did in the last 24 hours shows up here." The full report comes back as soon as there's something in it.
 
