@@ -516,6 +516,40 @@ def _close_match(query: str, text: str) -> bool:
     q = {w for w in _words(query) if w not in _FILLER}
     return len(q) >= 2 and q <= {w for w in _words(text) if w not in _FILLER}
 
+
+def _one_typo(a: str, b: str) -> bool:
+    """True if a and b differ by one letter added, dropped or changed ("cal"/"call", "suplier"/"supplier")."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    s, l = (a, b) if len(a) < len(b) else (b, a)
+    return any(l[:k] + l[k + 1:] == s for k in range(len(l)))
+
+
+def _near_dupe(item: str, store: Any, skip: int | None = None) -> dict | None:
+    """An open to-do that's the same words with one small typo — "Cal the supplier" vs "Call the supplier".
+    Names and numbers don't count ("Call Bob" / "Call Rob", "Order 2x4s" / "Order 2x6s" are different jobs)."""
+    words = _todo_key(item).split()
+    for t in store.todos():
+        if t["id"] == skip:
+            continue
+        other = _todo_key(t["text"]).split()
+        if len(other) != len(words) or len(words) < 2:
+            continue
+        diff = [(x, y) for x, y in zip(words, other) if x != y]
+        if len(diff) != 1:
+            continue
+        x, y = diff[0]
+        if any(c.isdigit() for c in x + y) or not (x.isalpha() and y.isalpha()):
+            continue
+        mid = item.split()[1:] + t["text"].split()[1:]  # first words are capitalized anyway
+        if any(w[:1].isupper() and w.lower() in (x, y) for w in mid):  # a Name mid-sentence
+            continue
+        if min(len(x), len(y)) >= 3 and _one_typo(x, y):
+            return t
+    return None
+
 def run(cmd: dict, store: Any) -> str:
     if cmd.get("say"):
         return cmd["say"]
@@ -571,10 +605,16 @@ def run(cmd: dict, store: Any) -> str:
         return f"✅ Ticked off: “{hits[0]['text']}”. (Mis-tap? Untick it in the ✅ To-do tab today.)"
     if cmd.get("undo"):
         import time as _t
-        row = _LAST_REMOVED.get("row")
-        if not row or _t.time() - _LAST_REMOVED.get("at", 0) > 15 * 60:
+        row, added = _LAST_REMOVED.get("row"), _LAST_REMOVED.get("added")
+        if not (row or added) or _t.time() - _LAST_REMOVED.get("at", 0) > 15 * 60:
             return ""  # nothing of mine to undo → the AI (it may be about something else)
         _LAST_REMOVED.clear()
+        if added:  # build 269: undo an add made by chat (e.g. a typo'd copy)
+            gone = store.todo(added)
+            if not gone or gone.get("done"):
+                return ""
+            store.delete_todo(added)
+            return f"↩️ Took “{gone['text']}” back off your list."
         store.restore_todo(row)
         return f"↩️ Put “{row['text']}” back on your list" + (" with its due time." if row.get("due") else ".")
     if cmd.get("day"):
@@ -614,7 +654,11 @@ def run(cmd: dict, store: Any) -> str:
             store.set_todo_due(same["id"], due)
             return (f"⏰ “{same['text']}” was already on your list — now due {when.say(due)}. It shows at the top "
                     "of BRAVO on your phone and in the morning brief when it's due.")
-    store.add_todo(item, due)
+    new_id = store.add_todo(item, due)
+    import time as _t
+    _LAST_REMOVED.clear()
+    _LAST_REMOVED.update(added=new_id, at=_t.time())
+    near = _near_dupe(item, store, new_id)
     if due:
         note = (f" ⏰ Due {when.say(due)} — when it's due it shows at the top of BRAVO on your phone "
                 f"and in the morning brief. (Your phone won't buzz if BRAVO isn't open.)")
@@ -622,4 +666,6 @@ def run(cmd: dict, store: Any) -> str:
         note = " I couldn't tell the exact time, so it has no due time — it's on your list in the ✅ To-do tab."
     else:
         note = ""
+    if near:
+        note += (f" Looks a lot like “{near['text']}” — already on your list. Same thing? Say “undo”.")
     return f"✅ Added to your to-do list: “{item}”.{note}"

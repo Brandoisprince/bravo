@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 269
+- todochat._near_dupe: same word count, exactly one differing word, both alphabetic ≥3 letters, one edit apart (_one_typo), not a capitalized mid-sentence word in either text, no digits. Never blocks the add. _LAST_REMOVED now holds either row (removed) or added (id); undo deletes an undone add only if still open. tests/test_todo_near_dupe.py (8).
+
 ## Build 268
 - New bravo/chatfix.tidy: narrow regex fixes + spelled-out money (units/tens × hundred/thousand/grand). /api/chat routes on the tidied text; chat_append / add_done / the AI job get raw. Guarded: 'turn of' only before tv/lights/it…, 'has paid' only at the end. 35-sentence typo probe before/after. tests/test_chatfix.py (24).
 
