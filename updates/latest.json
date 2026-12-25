@@ -1,6 +1,6 @@
 {
-  "build": 256,
-  "installer": "BRAVO-install-256.py",
-  "sha256": "db32634753391cbd86490c1a3a858263d62ad758ac16fe0e7d2f2f916121013b",
-  "notes": "To-do: delete with Undo instead of a pop-up."
+  "build": 257,
+  "installer": "BRAVO-install-257.py",
+  "sha256": "8ac43154c80e23807406f85a1419000c6be4f1e88dabf250c05fb77c9a2bad68",
+  "notes": "Leads: delete with Undo instead of a pop-up."
 }
