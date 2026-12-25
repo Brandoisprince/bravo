@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 271
+- Car tab: the same ⚠️ Heads up as chat now shows at the top of the car's card — a door or tailgate open, a low tire (and which one), battery or fuel under 20%. You see it without asking.
+
 ## Build 270
 - Truck chat: "how's my truck?" and "any problems with the truck?" now add a ⚠️ Heads up when a door is open, a tire is low (and which one — "front right tire low (26 psi)"), or battery/fuel is under 20%. Before, it said "service alerts: none" and missed all three.
 - "how are the tires?" now reaches the truck and names the low one.

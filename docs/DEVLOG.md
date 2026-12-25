@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 271
+- /api/automotive/status adds heads_up = carchat.heads_up(readings) when ok. carShow draws an orange .carwarn line under the name/pretend-car note. tests/test_car_tab_heads_up.py (3); node --check + ES2017 gate.
+
 ## Build 270
 - Odd-readings probe on the simulated car. carchat.heads_up(readings): door_states not 'all closed', tire < 207 kPa (30 psi) or < 85% of the highest (positions FL/FR/RL/RR), battery/fuel < 20%; only supported+permitted readings. Shown on overview/problems; tires question keeps tire warnings only. _CAR_ONLY += 'how are the tires', 'tires low/flat'. EV gas question → battery+range with 'it's electric, no gas tank'. conftest autouse clears automotive._LIVE (process-wide adapter cache leaked a pretend truck between tests). Updated test_carchat + test_carchat_gas_truck for the EV wording. tests/test_car_heads_up.py.
 

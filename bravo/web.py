@@ -1664,7 +1664,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     store.audit(None, "owner", "auto.enroll", f"{v['name']} ({v['adapter']})")
                     return self._json({"ok": True, "vehicle": v})
                 if path == "/api/automotive/status":
-                    return self._json(au.status(store, vid))
+                    st = au.status(store, vid)
+                    if st.get("ok"):  # build 271: same ⚠️ warnings as chat, shown at the top of the Car tab
+                        from . import carchat
+                        st["heads_up"] = carchat.heads_up(st.get("readings") or {})
+                    return self._json(st)
                 if path == "/api/automotive/permission":
                     try:
                         au.set_permission(store, vid, str(data.get("perm", "")), bool(data.get("on")))
@@ -2605,6 +2609,7 @@ async function carShow(v){const g=++carGen;const s=await api("/api/automotive/st
  const V=$("carview");V.innerHTML="";const c=el("div","card");V.appendChild(c);c.appendChild(el("b","",v.name));
  if(!s.ok){c.appendChild(el("div","meta","⚠️ "+(s.message||"Couldn't reach it.")));}
  else{if(s.simulated)c.appendChild(el("div","meta","🧪 Pretend car — none of this is a real vehicle."));
+  if((s.heads_up||[]).length){const w=el("div","carwarn","⚠️ Heads up: "+s.heads_up.join("; ")+".");w.style.cssText="margin:8px 0;padding:10px;border-radius:10px;background:#fff3e0;color:#8a4b00;font-weight:600";c.appendChild(w);}
   Object.keys(CARLBL).forEach(k=>{const x=s.readings[k];if(!x)return;const row=el("div","meta");let t;
    if(!x.supported)t="— not available on this car";else if(!x.permitted)t="🔒 not allowed (switch on below)";
    else{let val=x.value;if(typeof val=="number"&&(k=="estimated_range"||k=="odometer_km"))val=Math.round(val*0.621371);if(typeof val=="number"&&k=="cabin_temp_c")val=Math.round(val*9/5+32);if(Array.isArray(val)&&k=="tire_pressure_kpa")val=val.map(n=>Math.round(n*0.145038));t=carVal(val)+(x.value!==null&&CARLBL[k][1]?(CARLBL[k][1]=="%"||CARLBL[k][1]=="°F"?"":" ")+CARLBL[k][1]:"");if(x.stale&&x.at)t+=" · as of "+Math.round((Date.now()/1000-x.at)/60)+" min ago";}
