@@ -1,6 +1,6 @@
 {
-  "build": 269,
-  "installer": "BRAVO-install-269.py",
-  "sha256": "e7499098922735a7446827a09d62e97ae5f378b73c555ebcee2f4f4bb8a5c208",
-  "notes": "To-do typo catch, and 'undo' takes back the last add."
+  "build": 270,
+  "installer": "BRAVO-install-270.py",
+  "sha256": "908bc3ea4dac72cf76cd03ee905ddf618663f5079d63b4b020ff443d791904bf",
+  "notes": "Truck chat: heads-up for open door, low tire, low battery."
 }
