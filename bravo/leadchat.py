@@ -40,6 +40,10 @@ _MOVE = [
     (re.compile(r"^(.+?) (?:said yes|signed|hired us|hired me|accepted|booked us|booked me|is a go|is a yes)$"), "won"),
     (re.compile(r"^(.+?) (?:is a no|backed out|cancell?ed|ghosted (?:me|us))$"), "lost"),
     (re.compile(r"^(?:i |we )(?:called|texted|left a message for|left a voicemail for) (.+)$"), "contacted"),
+    # "met with Johnson today", "talked to Johnson" — a real conversation: noted on the lead (build 264)
+    (re.compile(r"^(?:i |we )?(?:just )?(?:met with|met up with|talked to|talked with|spoke to|spoke with|visited|"
+                r"went to see|stopped by|had a meeting with|had a call with) (.+?)"
+                r"(?: today| yesterday| this morning| this afternoon| earlier| tonight)?$"), "met"),
     (re.compile(r"^(?:i |we )?(?:pitched|contacted|emailed|messaged|reached out to) (.+)$"), "contacted"),
     # sending a price is pitching it: "sent the quote to Bob", "emailed Bob the estimate"
     (re.compile(r"^(?:i |we )?(?:sent|emailed|texted|gave|mailed|dropped off) (?:the |a |my |our )?"
@@ -48,6 +52,14 @@ _MOVE = [
                 r"(?:quote|estimate|bid|proposal|price|pricing)$"), "contacted"),
     (re.compile(r"^(.+?) signed (?:the |our |my )?(?:contract|deal|paperwork|estimate|quote|proposal)$"), "won"),
     (re.compile(r"^lost (?:the )?(.+?)(?: job| deal| contract| bid)?$"), "lost"),
+    # build 264: more everyday ways to say won / lost
+    (re.compile(r"^(.+?) (?:accepted|approved|okayed|ok'?d|took|agreed to|went for) (?:the |our |my )?"
+                r"(?:quote|estimate|bid|proposal|price|offer|number)$"), "won"),
+    (re.compile(r"^(.+?) (?:wants to|is ready to|decided to) (?:go ahead|move forward|do it|start|book)$"), "won"),
+    (re.compile(r"^(.+?) gave (?:us|me) the (?:job|go-?ahead|green light|contract)$"), "won"),
+    (re.compile(r"^(.+?) (?:turned (?:us|me) down|declined(?: the (?:quote|estimate|bid|proposal))?|"
+                r"is not interested|said no thanks|(?:went|is going) with (?:another|a different|some other|a cheaper) "
+                r"(?:contractor|company|guy|crew|outfit|bid)|(?:found|hired|picked) someone else)$"), "lost"),
     # "I closed the deal with Ace Plumbing", "we signed the contract with Bob", "landed the job for Ace"
     (re.compile(r"^(?:i |we |just )?(?:closed|signed|sealed|won|landed|got|booked) (?:the |a )?"
                 r"(?:deal|contract|job|work|sale) (?:with|for|from) (.+)$"), "won"),
@@ -223,7 +235,10 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
             hits = match_lead(leads, m.group(1))
             if hits:
                 st = stage or _STAGE[m.group(2)]
-                cmd = {"move": [h["id"] for h in hits], "status": st}
+                met = st == "met"
+                cmd = {"move": [h["id"] for h in hits], "status": "contacted" if met else st}
+                if met:
+                    cmd["met"] = True
                 if stage is None:
                     cmd["explicit"] = True  # "mark X won" — the owner chose the stage on purpose
                 if value is not None:
@@ -315,6 +330,13 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         ld = store.lead(ids[0])
         if not ld:
             return "📇 That lead is gone."
+        if cmd.get("met"):  # a conversation happened: note it, and only move a lead that was still "new"
+            store.add_lead_note(ids[0], "Talked with them")
+            if ld["status"] != "new":
+                return (f"📇 Noted on “{ld['name']}”: talked with them today. It stays at {ld['status']}"
+                        + (" 🔥" if ld["status"] == "replied" else "") + "."
+                        + ("" if ld["status"] in ("won", "lost") else
+                           f" Next step — send a quote? Say “I quoted {ld['name']} 4500”."))
         if ld["status"] == cmd["status"]:
             return f"📇 “{ld['name']}” is already marked {cmd['status']}."
         if ld["status"] in ("won", "lost") and not cmd.get("explicit"):

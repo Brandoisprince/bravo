@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 264
+- leadchat _MOVE: won/lost phrasings + 'met' pseudo-stage (met with/talked to/spoke with/visited/…, optional time tail) → move contacted + met flag; run notes 'Talked with them', moves only from new, no quote hint for won/lost. Needs a single lead match, so 'talked to my wife' / 'met with the inspector' stay with the AI. tests/test_lead_everyday_more.py (19).
+
 ## Build 263
 - _REMOVE += cancel|call off|skip with strict flag → _close_match (same _todo_key, or ≥2 non-filler query words ⊆ to-do words). _UNDO → {undo}; _LAST_REMOVED (module-level, 15 min, one shot, cleared by autouse conftest fixture) + store.restore_todo. test_todo_everyday's 'cancel the order' → AI caught the first loose version. tests/test_chat_cancel_undo.py (11).
 

@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 264
+- Leads by chat, more everyday words: "Johnson accepted the quote", "approved the estimate", "wants to go ahead", "gave us the job" → WON. "Johnson turned us down", "declined the quote", "went with another contractor", "hired someone else" → LOST.
+- "Met with Johnson today" / "talked to Johnson" adds a dated note to the lead and moves a brand-new lead to contacted. A lead that's further along keeps its status, and BRAVO suggests the next step (send a quote).
+
 ## Build 263
 - Chat: "cancel the supplier call", "call off the inspection", "skip the drywall order" take that to-do off your list. To be safe these need a close match — "cancel the order" won't touch "Order lumber for the deck".
 - Chat undo: after removing a to-do by chat, say "undo" or "put it back" (within 15 minutes) and it comes back exactly as it was, due time included. Before, it told you to re-add it by hand, which lost the time.
