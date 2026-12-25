@@ -104,3 +104,12 @@ def _fresh_tv_search_memory():
     smarthome._SEARCHED_LATELY.clear()
     yield
     smarthome._SEARCHED_LATELY.clear()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_chat_undo():
+    """todochat remembers the last to-do chat removed, for "undo" (build 263) — start every test clean."""
+    from bravo import todochat
+    todochat._LAST_REMOVED.clear()
+    yield
+    todochat._LAST_REMOVED.clear()

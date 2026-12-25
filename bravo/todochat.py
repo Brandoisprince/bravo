@@ -74,7 +74,10 @@ _MOVE = [  # "push the supplier call to friday", "snooze the lumber", "move dryw
                r" (?:to|till|until|back to|out to) (.+)$"),
     re.compile(r"^snooze (.+?)" + _ITEM_TAIL + r"(?: (?:for|till|until) (.+))?$"),
 ]
-_REMOVE = re.compile(r"^(?:delete|remove|forget(?: about)?|never ?mind|nevermind|scratch) "
+_UNDO = re.compile(r"^(?:oops,? |whoops,? )?(?:undo(?: that| it)?|put it back|bring it back|i didn'?t mean (?:to|that))$")
+# the to-do removed by chat most recently — "undo" puts it back exactly (build 263); kept for 15 minutes
+_LAST_REMOVED: dict = {}
+_REMOVE = re.compile(r"^(?:delete|remove|forget(?: about)?|never ?mind|nevermind|scratch|cancel|call off|skip) "
                      r"(.+?)" + _ITEM_TAIL + r"$")
 
 
@@ -355,10 +358,13 @@ def parse(text: str) -> dict | None:
             w = (m.group(2) or "").strip() or ("in 1 hour" if i == 1 else "")
             if w and not re.match(r"^(?:the|a|my|me|won|lost|replied|contacted|pitched)\b", w):  # "move the truck to the shop" isn't a time
                 return {"move": m.group(1).strip(" :,-\"'"), "when": w, "loose": True}
+    if _UNDO.match(low.rstrip(".!? ")):
+        return {"undo": True}
     m = _REMOVE.match(low)
     if m and 2 <= len(m.group(1).strip()) <= 120 and m.group(1).strip() not in (
             "it", "that", "this", "everything", "all", "all of it", "them", "the list", "my list"):
-        return {"remove": m.group(1).strip(" :,-\"'"), "loose": True}
+        strict = bool(re.match(r"^(?:cancel|call off|skip) ", low))  # everyday words: need a close match (263)
+        return {"remove": m.group(1).strip(" :,-\"'"), "loose": True, **({"strict": True} if strict else {})}
     for rx in _ADD:
         m = rx.match(low)
         if m:
@@ -499,6 +505,17 @@ def _day_list(day: str, store: Any, now: float | None = None) -> str:
     lines = [f"• {t['text']} — {when.say(float(t['due']), now)}" for t in items[:15]]
     return f"📅 {len(items)} {label}:\n" + "\n".join(lines)
 
+
+_FILLER = {"the", "a", "an", "my", "our", "that", "this", "to", "for", "with", "and", "of", "on", "at", "in"}
+
+
+def _close_match(query: str, text: str) -> bool:
+    """The whole to-do, or at least two of its real words — enough to act on "cancel …" / "skip …"."""
+    if _todo_key(query) == _todo_key(text):
+        return True
+    q = {w for w in _words(query) if w not in _FILLER}
+    return len(q) >= 2 and q <= {w for w in _words(text) if w not in _FILLER}
+
 def run(cmd: dict, store: Any) -> str:
     if cmd.get("say"):
         return cmd["say"]
@@ -518,6 +535,8 @@ def run(cmd: dict, store: Any) -> str:
         hits = find(store, q)
         if "paid" not in q.lower():
             hits = [h for h in hits if not h["text"].lower().startswith("get paid:")]
+        if cmd.get("strict"):  # "cancel the order" must not delete "Order lumber for the deck"
+            hits = [h for h in hits if _close_match(q, h["text"])]
         if not hits:
             return ""  # not something on the list ("move the truck to Friday") → the AI
         if len(hits) > 1:
@@ -525,8 +544,11 @@ def run(cmd: dict, store: Any) -> str:
             return f"✅ Which one? {opts}. Say it a bit more exactly."
         t = hits[0]
         if cmd.get("remove"):
+            import time as _t
+            _LAST_REMOVED.clear()
+            _LAST_REMOVED.update(row=dict(t), at=_t.time())
             store.delete_todo(int(t["id"]))
-            return f"🗑 Removed “{t['text']}” from your list. (Wrong one? Say “add {t['text']}” to put it back.)"
+            return f"🗑 Removed “{t['text']}” from your list. (Wrong one? Say “undo”.)"
         import time as _t
         from . import when
         due = when.due_from(cmd["when"])
@@ -547,6 +569,14 @@ def run(cmd: dict, store: Any) -> str:
             return f"✅ Which one? {opts}. Say it a bit more exactly."
         store.complete_todo(int(hits[0]["id"]))
         return f"✅ Ticked off: “{hits[0]['text']}”. (Mis-tap? Untick it in the ✅ To-do tab today.)"
+    if cmd.get("undo"):
+        import time as _t
+        row = _LAST_REMOVED.get("row")
+        if not row or _t.time() - _LAST_REMOVED.get("at", 0) > 15 * 60:
+            return ""  # nothing of mine to undo → the AI (it may be about something else)
+        _LAST_REMOVED.clear()
+        store.restore_todo(row)
+        return f"↩️ Put “{row['text']}” back on your list" + (" with its due time." if row.get("due") else ".")
     if cmd.get("day"):
         return _day_list(cmd["day"], store)
     if cmd.get("due"):

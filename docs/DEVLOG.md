@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 263
+- _REMOVE += cancel|call off|skip with strict flag → _close_match (same _todo_key, or ≥2 non-filler query words ⊆ to-do words). _UNDO → {undo}; _LAST_REMOVED (module-level, 15 min, one shot, cleared by autouse conftest fixture) + store.restore_todo. test_todo_everyday's 'cancel the order' → AI caught the first loose version. tests/test_chat_cancel_undo.py (11).
+
 ## Build 262
 - todochat._DAY_SHOW → {day}; _day_list uses when.due_from('x '+day) for the date (this week = next 7 days). Excludes 'what's on tv tomorrow', weather, 'what are you doing friday'. Through /api/chat with a Roku present: handled before the TV router. HELP_TEXT gets the example (so test_help_examples_work covers it). tests/test_day_list.py (11).
 
