@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 255
+- Probe: 60 to-dos, Show more ×2, tick #45 at 320px — scroll held, item silently moved to the done section. Added undoBar(text, undo): fixed bottom snackbar (safe-area aware), 44px Undo, 6 s. Tick (not untick) shows it; Undo PUTs done:false and reloads. Playwright: bar visible 500–556 of 568, within 320 width, Undo restored ⬜, no page errors. tests/test_todo_undo_bar.py.
+
 ## Build 254
 - bravo/plainerr.why(e): exception → short reason. Replaced type(e).__name__ in ~20 owner-facing messages across carchat, devicecheck, devices, fileinspect, homeassistant, modellab, obd, pc, web. Detail text kept in brackets where it helps debugging (brain test, PC action). Exempt: cli, agents, local, orchestrator, tailnet, logs/audit. tests/test_plain_errors.py scans for regressions (≤3 allowed: AI-team text + setup log). devices: missing arp/ip tool gets its own wording.
 

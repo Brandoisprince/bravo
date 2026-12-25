@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 255
+- To-do: when you tick something off, a green bar pops up at the bottom of the screen — "✅ Ticked off “Call the supplier”" — with a big Undo button for 6 seconds. On a long list the ticked item drops to the bottom out of sight, so now you can see it worked and take it back if you mis-tapped.
+
 ## Build 254
 - Plain words everywhere: messages from the truck, OBD reader, Home Assistant, TV setup, device check, PC tab and update check used to end in computer error names like "(TimeoutError)" or "(gaierror)". They now say why in words you can act on — "it timed out", "the connection was refused", "that address couldn't be found", "Windows blocked access".
 

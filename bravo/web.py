@@ -3117,7 +3117,8 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   m.style.cssText="width:100%;margin-top:8px;min-height:44px";m.onclick=()=>{todoShow+=TODO_PAGE;loadTodos();};L.appendChild(m);},0);
  shown.forEach(t=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
   const row=el("div");row.style.cssText="display:flex;align-items:center;gap:8px";
-  const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";chk.onclick=async()=>{await api("/api/todo/done",{id:t.id,done:!t.done});loadTodos();};
+  const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";chk.onclick=async()=>{await api("/api/todo/done",{id:t.id,done:!t.done});loadTodos();
+   if(!t.done)undoBar("✅ Ticked off “"+t.text+"”",async()=>{await api("/api/todo/done",{id:t.id,done:false});loadTodos();});};
   const txt=el("div",null,t.text);txt.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere"+(t.done?";opacity:.5;text-decoration:line-through":"");
   const db=el("button","btn alt","⏰");db.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";db.title="Set a due time";
   db.onclick=async()=>{const w=prompt("When is “"+t.text+"” due? e.g. tomorrow 3pm, in 2 hours, Friday — blank = no due time",t.due_label||"");if(w===null||(t.due_label&&w.trim()==t.due_label))return;  // unchanged: leave it
@@ -3150,6 +3151,14 @@ async function copyCode(){const t=$("mycode");try{await navigator.clipboard.writ
 async function remoteBrain(off){$("remotemsg").textContent=off?"Switching back…":"Connecting to that PC's brain…";
  const r=await api("/api/brain/remote",off?{off:true}:{code:$("remotecode").value});$("remotemsg").textContent=r.message;if(r.message.startsWith("✓"))$("remotecode").value="";refresh();}
 // any button tapped while the PC is unreachable: say so, instead of silently doing nothing
+// build 255: a ticked to-do drops to the bottom of a long list — say so where the thumb is, with Undo
+function undoBar(text,undo){let u=$("undobar");if(!u){u=el("div");u.id="undobar";
+ u.style.cssText="position:fixed;left:8px;right:8px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:10px;background:#12391f;color:#aff5b4;padding:6px 6px 6px 14px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.45);font-size:14px";
+ document.body.appendChild(u);}
+ u.textContent="";const s=el("div",null,text);s.style.cssText="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+ const b=el("button","btn alt","Undo");b.style.cssText="min-height:44px;padding:8px 16px;flex:0 0 auto";
+ b.onclick=async()=>{u.style.display="none";await undo();};u.appendChild(s);u.appendChild(b);u.style.display="flex";
+ clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{u.style.display="none";},6000);}
 function toast(text,ms){const u=$("upd");u.style.display="block";u.style.background="#3d1d0a";u.style.color="#ffd8a8";u.textContent=text;
  clearTimeout(toast.t);toast.t=setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},ms||8000);}
 window.addEventListener("unhandledrejection",e=>{const m=e.reason&&e.reason.message;
