@@ -1,6 +1,6 @@
 {
-  "build": 263,
-  "installer": "BRAVO-install-263.py",
-  "sha256": "2ab7217cbe16c7480986c216501dde4ea044ba67d4c8113de75cf120cbbc330b",
-  "notes": "Chat: cancel/call off/skip a to-do, and 'undo' puts it back."
+  "build": 264,
+  "installer": "BRAVO-install-264.py",
+  "sha256": "c8516534845843891f715ebe898d3b68ee22ee9e0ae9a198ca46d13d432e0540",
+  "notes": "Leads: more ways to say won/lost; meetings noted on the lead."
 }
