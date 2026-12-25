@@ -1,6 +1,6 @@
 {
-  "build": 258,
-  "installer": "BRAVO-install-258.py",
-  "sha256": "79312e112f2fc194ac55a137e6461d0128ba9ec56ca96f5088700eb43a5962d7",
-  "notes": "Brief: calls due today show what that customer still owes."
+  "build": 259,
+  "installer": "BRAVO-install-259.py",
+  "sha256": "bbbb9d1fa4249572a99067e9bb94a94eb0ff41af17688c1fa21293eeef3b31a8",
+  "notes": "To-do: shows what a named customer still owes."
 }
