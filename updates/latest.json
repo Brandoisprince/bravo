@@ -1,6 +1,6 @@
 {
-  "build": 268,
-  "installer": "BRAVO-install-268.py",
-  "sha256": "4d56e45440632ef226e8c66af08739c1f2ca72af7ab55f83d0cd7676342da93d",
-  "notes": "Chat forgives typos and dictation slips."
+  "build": 269,
+  "installer": "BRAVO-install-269.py",
+  "sha256": "e7499098922735a7446827a09d62e97ae5f378b73c555ebcee2f4f4bb8a5c208",
+  "notes": "To-do typo catch, and 'undo' takes back the last add."
 }
