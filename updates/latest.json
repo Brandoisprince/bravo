@@ -1,6 +1,6 @@
 {
-  "build": 262,
-  "installer": "BRAVO-install-262.py",
-  "sha256": "02f32769f21f0bde3843f10d5bda6f071e17133a0014c0b1c0a112632ca87dc8",
-  "notes": "Ask what's on any day: tomorrow, Friday, this week."
+  "build": 263,
+  "installer": "BRAVO-install-263.py",
+  "sha256": "2ab7217cbe16c7480986c216501dde4ea044ba67d4c8113de75cf120cbbc330b",
+  "notes": "Chat: cancel/call off/skip a to-do, and 'undo' puts it back."
 }
