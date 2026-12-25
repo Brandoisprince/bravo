@@ -252,7 +252,24 @@ _SAY = {"contacted": "contacted (waiting on them)", "replied": "replied 🔥 —
         "won": "WON 🏆", "lost": "lost — on to the next"}
 
 
+def _same_name_pick(ids: list, store: Any) -> list:
+    """Two leads with exactly the same name — a repeat customer: last year's job (won) and this one (new).
+    Updates go to the open one instead of asking "Which lead? “Ace Plumbing”; “Ace Plumbing”" (build 250)."""
+    if len(ids) < 2:
+        return ids
+    rows = [store.lead(i) for i in ids]
+    if any(r is None for r in rows) or len({" ".join(str(r["name"]).split()).lower() for r in rows}) != 1:
+        return ids
+    open_ = [r["id"] for r in rows if r["status"] not in ("won", "lost")]
+    if len(open_) == 1:
+        return open_
+    return [max(rows, key=lambda r: (r.get("updated") or 0, r["id"]))["id"]] if not open_ else ids
+
+
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
+    for k in ("for", "move"):
+        if isinstance(cmd.get(k), list):
+            cmd = dict(cmd, **{k: _same_name_pick(cmd[k], store)})
     if cmd.get("wants"):
         return _wants(cmd["wants"], cmd["what"], store, now or time.time())
     if cmd.get("ghost"):

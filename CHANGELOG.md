@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 250
+- Fixed: repeat customers. If an old job for Ace Plumbing was already won and you added Ace Plumbing again as a new lead, every update ("Ace Plumbing replied", "I quoted Ace Plumbing 4500", "signed the contract") got stuck asking "Which lead? Ace Plumbing; Ace Plumbing". Now updates go to the open one, and the old won job is left alone.
+
 ## Build 249
 - Checked BRAVO against the calendar: the whole test suite was run as if it were New Year's Day, July 4th, the daylight-saving night in March and 11:50 PM on New Year's Eve. Everything date-related held up — no surprises waiting on those days. The check is now a reusable tool, so it gets rerun before big dates.
 

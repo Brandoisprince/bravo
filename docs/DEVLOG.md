@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 250
+- Read every HELP_TEXT example's answer in order through /api/chat. Billing marks the lead won, so the next example's "new lead: Ace Plumbing" legitimately made a second lead and every move/for dead-ended on 'Which lead?'. leadchat._same_name_pick at run(): identical normalized names → the single open one, or the latest if all closed; different names still ask. tests/test_repeat_customer.py.
+
 ## Build 249
 - release/date_sweep.py + release/dateshift/sitecustomize.py: shifts time.time/localtime/gmtime/strftime/ctime via BRAVO_SHIFT (bravo uses only the time module; no datetime.now). Deselects the two tests that age real files on disk (test_pc clean_temp, test_vault phone_flow — security check reads backup st_mtime). Sweep: 2027-01-01 09:00, 07-04 10:00, 03-14 02:30, 12-31 23:50 → all green apart from those two. libfaketime was tried first and abandoned: a frozen clock hangs the job workers, and an offset clock stalled pytest at 13%.
 
