@@ -1,6 +1,6 @@
 {
-  "build": 247,
-  "installer": "BRAVO-install-247.py",
-  "sha256": "8f78ec56da7f0a908c515f94eddb8cf657b620db0b0259f2e9390698a44ad335",
-  "notes": "TV safety net: exact button presses checked on every update."
+  "build": 248,
+  "installer": "BRAVO-install-248.py",
+  "sha256": "9dbd94bf74fdf6a950fc758c72554db36e2332a44c7b875ab7b910dd3bb0fed9",
+  "notes": "Brief: spoken line fixed; gentler on the holiday itself."
 }
