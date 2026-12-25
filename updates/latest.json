@@ -1,6 +1,6 @@
 {
-  "build": 255,
-  "installer": "BRAVO-install-255.py",
-  "sha256": "3b2b8537800c878c91e69bd1c8d5aedbe8104d1af8e26dc316012b3f369b936c",
-  "notes": "To-do: ticked-off bar with Undo."
+  "build": 256,
+  "installer": "BRAVO-install-256.py",
+  "sha256": "db32634753391cbd86490c1a3a858263d62ad758ac16fe0e7d2f2f916121013b",
+  "notes": "To-do: delete with Undo instead of a pop-up."
 }
