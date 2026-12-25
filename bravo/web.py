@@ -1770,7 +1770,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"error": "not found"}, 404)
             if path.startswith("/api/lead"):  # sales pipeline: businesses the owner wants to pitch
                 from . import earn
-                if path != "/api/lead/add":
+                if path not in ("/api/lead/add", "/api/lead/restore"):
                     try:
                         data["id"] = int(data.get("id"))
                     except (TypeError, ValueError):
@@ -1796,8 +1796,14 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     store.set_lead_value(int(data["id"]), v)
                     return self._json({"ok": True, "value": v})
                 if path == "/api/lead/delete":
+                    gone = store.lead(int(data["id"]))  # handed back so the phone can offer Undo
                     store.delete_lead(int(data["id"]))
-                    return self._json({"ok": True})
+                    return self._json({"ok": True, "undo": gone})
+                if path == "/api/lead/restore":
+                    try:
+                        return self._json({"id": store.restore_lead(data.get("row") or {})})
+                    except (ValueError, TypeError, KeyError):
+                        return self._json({"error": "nothing to restore"}, 400)
                 if path == "/api/lead/pitch":  # write an outreach pitch for this lead (saved + popped)
                     ld = store.lead(int(data["id"]))
                     if not ld:
@@ -3093,7 +3099,8 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
   if(!done){const lo=el("button","btn alt","✗ lost");lo.title="They said no / went elsewhere";lo.onclick=async()=>{await api("/api/lead/status",{id:d.id,status:"lost"});loadLeads();};row.appendChild(lo);}
   const pv=LEAD_PREV[d.status];
   if(pv){const back=el("button","btn alt","↩ "+pv);back.title="Move back to "+pv;back.onclick=async()=>{await api("/api/lead/status",{id:d.id,status:pv});loadLeads();};row.appendChild(back);}
-  const del=el("button","btn alt","🗑️");del.onclick=async()=>{if(!confirm("Delete the lead “"+d.name+"”? This can't be undone."))return;await api("/api/lead/delete",{id:d.id});loadLeads();};row.appendChild(del);
+  const del=el("button","btn alt","🗑️");del.onclick=async()=>{const r=await api("/api/lead/delete",{id:d.id});loadLeads();  // Undo, not a pop-up (257)
+   if(r&&r.undo)undoBar("🗑️ Deleted lead “"+d.name+"”",async()=>{await api("/api/lead/restore",{row:r.undo});loadLeads();});};row.appendChild(del);
   // one line per button, thumb-sized; on a small iPhone "→ contacted" used to stack into 3-line blocks
   [...row.children].forEach(b=>{b.style.whiteSpace="nowrap";b.style.minHeight="44px";b.style.padding="10px 10px";b.style.flex="1 1 auto";});
   del.style.flex="0 0 52px";del.style.padding="10px 0";

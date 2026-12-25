@@ -9,7 +9,7 @@ from tests.test_web import web  # noqa: F401
 
 def test_page_guards_delete_and_offers_back_and_lost():
     js = w.PAGE
-    assert 'confirm("Delete the lead' in js
+    assert 'undoBar("🗑️ Deleted lead “"+d.name+"”"' in js  # build 257: Undo replaced the pop-up
     assert "const LEAD_PREV={contacted:\"new\",replied:\"contacted\",won:\"replied\",lost:\"contacted\"}" in js
     assert '"✗ lost"' in js
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 257
+- Same pattern as 256 for leads: /api/lead/delete returns undo row; /api/lead/restore → store.restore_lead (columns from PRAGMA, same id when free, status whitelisted, 400 on junk). confirm() removed; test_leads_ui updated. Playwright 320px: no dialog, delete hid Deck Co, Undo restored it. Lesson from 256: commit+push only after make publish succeeds.
+
 ## Build 256
 - /api/todo/delete returns the deleted row as undo; new /api/todo/restore → store.restore_todo(row) re-inserts with the same id when free (else a new id), created/done/done_at/due preserved; 400 on junk. Page: confirm() removed, undoBar with restore. Playwright 320px with 60 to-dos: no dialog, 60→59, bar shown, Undo restored #45. tests/test_todo_delete_undo.py.
 

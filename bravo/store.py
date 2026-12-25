@@ -383,6 +383,25 @@ class Store:
     def delete_lead(self, lid: int) -> None:
         self.db.execute("DELETE FROM leads WHERE id=?", (lid,))
 
+    def restore_lead(self, row: dict) -> int:
+        """Put a just-deleted lead back as it was — id, status, notes, value, dates (Undo, build 257)."""
+        name = str(row.get("name", "")).strip()[:200]
+        if not name:
+            raise ValueError("empty")
+        cols = [r[1] for r in self.db.execute("PRAGMA table_info(leads)").fetchall()]
+        vals = {c: row.get(c) for c in cols if c in row}
+        vals["name"] = name
+        vals["status"] = vals.get("status") if vals.get("status") in ("new", "contacted", "replied", "won", "lost") \
+            else "new"
+        vals["created"] = float(vals.get("created") or _now())
+        vals["updated"] = float(vals.get("updated") or _now())
+        vals["note"] = str(vals.get("note") or "")[:5000]
+        if not (str(vals.get("id", "")).isdigit() and not self.lead(int(vals["id"]))):
+            vals.pop("id", None)
+        keys = list(vals)
+        return self._insert(f"INSERT INTO leads({', '.join(keys)}) VALUES ({', '.join('?' * len(keys))})",
+                            *[vals[k] for k in keys])
+
     def lead_counts(self) -> dict[str, int]:
         """How many leads sit at each stage — for the pipeline summary."""
         rows = self._all("SELECT status, COUNT(*) AS n FROM leads GROUP BY status")
