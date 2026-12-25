@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 258
+- Morning brief: when a call or email due today names someone who still owes you, the amount rides along — "Call Bob Smith (9 AM) — still owes you $2,500". Read aloud too, so you know before you dial.
+
 ## Build 257
 - Leads: deleting a lead (🗑️) no longer pops up "This can't be undone". It goes right away and the green bar says "🗑️ Deleted lead “Ace Plumbing”" with Undo for 6 seconds. Undo brings it back whole — status, notes, job value and its place in the list.
 

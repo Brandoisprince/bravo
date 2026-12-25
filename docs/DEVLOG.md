@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 258
+- Busy-weekday spoken brief probe: 53–59 words (~25 s), nothing said twice. Gap found: due to-do naming a debtor didn't mention the debt. morning._owed_by_name (open invoices summed per customer) + _owes_note (whole-word match, longest name first, skips 'Get paid:' items). tests/test_morning_owes_on_call.py.
+
 ## Build 257
 - Same pattern as 256 for leads: /api/lead/delete returns undo row; /api/lead/restore → store.restore_lead (columns from PRAGMA, same id when free, status whitelisted, 400 on junk). confirm() removed; test_leads_ui updated. Playwright 320px: no dialog, delete hid Deck Co, Undo restored it. Lesson from 256: commit+push only after make publish succeeds.
 

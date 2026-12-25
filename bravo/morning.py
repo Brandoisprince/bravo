@@ -149,8 +149,10 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         parts.append(line)
     if due:
         from . import when
+        owes = _owed_by_name(store)
         parts.append("Due today: " + "; ".join(
             f"{d['text']} ({_overdue(d['due'], now) if d['due'] < now - 3600 else when.say(d['due'], now).replace('today at ', '')})"
+            + _owes_note(d["text"], owes)
             for d in due[:4]) + ".")
     money = money_nudge(store, now)
     if money and hol and hol[1] >= 1:
@@ -362,6 +364,31 @@ def _shorten(p: str, room: int) -> str:
 
 
 # Read-aloud order: greeting, security, approvals, money, then the rest in their written order.
+def _owed_by_name(store) -> dict:  # noqa: ANN001
+    """{customer name (lower case): open invoice total} — so "Call Bob Smith" can say Bob still owes you."""
+    try:
+        from .todochat import open_invoices
+        out: dict = {}
+        for x in open_invoices(store):
+            k = " ".join(str(x.get("who", "")).split()).lower()
+            if len(k) >= 3 and x.get("amount"):
+                out[k] = out.get(k, 0) + float(x["amount"])
+        return out
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _owes_note(text: str, owes: dict) -> str:
+    """" — still owes you $2,500" when a due to-do names a customer with an open invoice (build 258)."""
+    low = " ".join(text.split()).lower()
+    if low.startswith("get paid:"):
+        return ""
+    for who, amt in sorted(owes.items(), key=lambda kv: -len(kv[0])):  # longest name first
+        if re.search(r"(?<![a-z0-9])" + re.escape(who) + r"(?![a-z0-9])", low):
+            return f" — still owes you ${amt:,.0f}"
+    return ""
+
+
 _RANK = (("Good ", 0), ("Security:", 1), ("Unpaid:", 2), ("Still unpaid, for after", 4), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
 
 
