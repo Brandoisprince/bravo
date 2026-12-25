@@ -1,6 +1,6 @@
 {
-  "build": 260,
-  "installer": "BRAVO-install-260.py",
-  "sha256": "fa92d71a0c7294d04b3796f58e256ac55082090576885e47c7993db3ea14ab1d",
-  "notes": "Fix: reminders on a listed to-do keep their time; no copies from 'the'."
+  "build": 261,
+  "installer": "BRAVO-install-261.py",
+  "sha256": "8be4b6647e8d6a84b68c542545b5cee0a5b80afe998503e4ca9dbeceae1ab8d3",
+  "notes": "Money by chat: invoice/bill/check/deposit phrasings work without the AI."
 }
