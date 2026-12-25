@@ -1,6 +1,6 @@
 {
-  "build": 248,
-  "installer": "BRAVO-install-248.py",
-  "sha256": "9dbd94bf74fdf6a950fc758c72554db36e2332a44c7b875ab7b910dd3bb0fed9",
-  "notes": "Brief: spoken line fixed; gentler on the holiday itself."
+  "build": 249,
+  "installer": "BRAVO-install-249.py",
+  "sha256": "bd01d37037a482e91acc1efbf88b442e9d1d7df87bd1d336c1e6760bd5d57fe8",
+  "notes": "Calendar check: BRAVO tested as if it were New Year's, July 4th, DST night and New Year's Eve."
 }
