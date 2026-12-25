@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 251
+- Repeat customers stand out: when you add a lead you've already won a job with, BRAVO says so — "🔁 Repeat customer: you won a job with them in December 2026 ($4,500). Mention it when you call."
+
 ## Build 250
 - Fixed: repeat customers. If an old job for Ace Plumbing was already won and you added Ace Plumbing again as a new lead, every update ("Ace Plumbing replied", "I quoted Ace Plumbing 4500", "signed the contract") got stuck asking "Which lead? Ace Plumbing; Ace Plumbing". Now updates go to the open one, and the old won job is left alone.
 

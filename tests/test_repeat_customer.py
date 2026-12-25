@@ -30,3 +30,18 @@ def test_different_names_still_ask(store):
     store.add_lead("Ace Roofing")
     cmd = leadchat.parse("Ace replied", store.leads())
     assert cmd is None or "Which lead" in leadchat.run(cmd, store)  # never guesses between two real names
+
+
+def test_welcome_back_on_a_returning_customer(store):  # build 251
+    old = store.add_lead("Ace Plumbing")
+    store.set_lead_value(old, 4500)
+    store.set_lead_status(old, "won")
+    out = say(store, "new lead: ace plumbing — kitchen remodel")
+    assert "🔁 Repeat customer: you won a job with them in" in out and "($4,500)" in out
+    assert "jobs with them" not in out
+
+
+def test_no_welcome_for_lost_or_new_names(store):
+    lost = store.add_lead("Bob Smith"); store.set_lead_status(lost, "lost")
+    assert "Repeat customer" not in say(store, "new lead: Bob Smith")
+    assert "Repeat customer" not in say(store, "new lead: Deck Co")

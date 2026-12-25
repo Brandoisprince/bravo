@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 251
+- leadchat._welcome_back on add: same normalized name with status won → month/year of the latest win (updated), its value, and a count when >1. Lost leads don't count. Tests appended to test_repeat_customer.py.
+
 ## Build 250
 - Read every HELP_TEXT example's answer in order through /api/chat. Billing marks the lead won, so the next example's "new lead: Ace Plumbing" legitimately made a second lead and every move/for dead-ended on 'Which lead?'. leadchat._same_name_pick at run(): identical normalized names → the single open one, or the latest if all closed; different names still ask. tests/test_repeat_customer.py.
 

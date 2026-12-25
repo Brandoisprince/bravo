@@ -350,7 +350,22 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     if same:
         return f"📇 “{same['name']}” is already in your leads."
     store.add_lead(name, note)
-    return f"📇 Added lead: “{name}”" + (f" — {note}" if note else "") + ". Write the pitch from 💰 Money → Leads."
+    return (f"📇 Added lead: “{name}”" + (f" — {note}" if note else "") + "." + _welcome_back(name, store)
+            + " Write the pitch from 💰 Money → Leads.")
+
+
+def _welcome_back(name: str, store: Any) -> str:
+    """A repeat customer is the warmest lead there is — say so when one comes back (build 251)."""
+    key = " ".join(name.split()).lower()
+    won = [d for d in store.leads(limit=1000) if d["status"] == "won"
+           and " ".join(str(d["name"]).split()).lower() == key]
+    if not won:
+        return ""
+    last = max(won, key=lambda d: d.get("updated") or 0)
+    when = time.strftime("%B %Y", time.localtime(last.get("updated") or time.time()))
+    worth = f" (${float(last['value']):,.0f})" if last.get("value") else ""
+    more = f" — {len(won)} jobs with them so far" if len(won) > 1 else ""
+    return f" 🔁 Repeat customer: you won a job with them in {when}{worth}{more}. Mention it when you call."
 
 
 def _ghost(lid: int, store: Any, now: float) -> str:
