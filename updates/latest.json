@@ -1,6 +1,6 @@
 {
-  "build": 252,
-  "installer": "BRAVO-install-252.py",
-  "sha256": "44c3937b3dcd0c31c888db5a56c100580eca89fbccab1b077b8b42627d509da6",
-  "notes": "Leads list: repeat customers get a \ud83d\udd01 badge."
+  "build": 253,
+  "installer": "BRAVO-install-253.py",
+  "sha256": "0e21d0e92240f7511ca9cd28eea741373c23620f6314b29539d1082f08f9b8e7",
+  "notes": "TV unplugged: plain-word messages and no stacked-up waits."
 }
