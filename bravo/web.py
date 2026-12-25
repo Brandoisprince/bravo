@@ -1105,6 +1105,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 st = {
                     "status": status_text(store),
                     "brief": briefing(store),
+                    # day one: no work, no memory, nothing waiting — the phone shows one plain line instead of
+                    # two cards full of "none" (build 266)
+                    "idle": not store.objectives(1) and not store.approvals("pending")
+                    and not store._all("SELECT 1 FROM memory LIMIT 1"),
                     "approvals": store.approvals(),
                     "objectives": [{k: o[k] for k in ("id", "text", "status", "cost_usd", "updated")}
                                    for o in store.objectives(30)],
@@ -2356,7 +2360,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <button class="btn alt" id="updbtn" style="width:100%;padding:14px;margin:6px 0" onclick="checkNow()">🔄 Check for updates</button>
 <div id="updmsg" class="meta" style="margin:4px 2px 10px"></div>
 <div id="diagbox" style="display:none" class="card"><div class="meta" id="diagmsg"></div><textarea id="diagtext" readonly style="width:100%;height:220px;margin-top:8px;font:12px ui-monospace,monospace"></textarea></div>
-<div class="card"><div id="briefx"></div></div><div class="card"><pre id="statusx"></pre></div><div class="card"><details id="newbox" ontoggle="if(this.open)loadNew()"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">🆕 What's new in BRAVO&nbsp;▸</summary>
+<div class="card" id="idlex" style="display:none"><div style="font-weight:700;margin-bottom:6px">🗂️ BRAVO's own work</div><div class="meta" style="font-size:14px">Nothing yet. Once BRAVO has a brain and starts on things for you, what it did in the last 24 hours shows up here.</div></div><div class="card"><div id="briefx"></div></div><div class="card"><pre id="statusx"></pre></div><div class="card"><details id="newbox" ontoggle="if(this.open)loadNew()"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">🆕 What's new in BRAVO&nbsp;▸</summary>
 <div id="newlist" class="meta" style="margin-top:8px"></div></details></div>
 </section>
 <section id="mind">
@@ -2692,6 +2696,7 @@ async function refresh1(){try{const s=await api("/api/state"+(stateV?"?v="+state
  if(was&&s.build>was){const u=$("upd");u.style.display="block";u.style.background="#12391f";u.style.color="#aff5b4";
   u.textContent="✓ BRAVO updated: build "+was+" → build "+s.build;setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},12000);}
  mdLite($("briefx"),s.brief);$("statusx").textContent=s.status;
+ $("idlex").style.display=s.idle?"block":"none";$("briefx").parentElement.style.display=$("statusx").parentElement.style.display=s.idle?"none":"";
  $("nb").innerHTML=s.approvals.length?'<span class="badge">'+s.approvals.length+"</span>":"";
  const a=$("apps");a.textContent="";if(!s.approvals.length)a.appendChild(el("div","empty","Nothing waiting for you."));
  s.approvals.forEach(x=>{const c=el("div","card");c.appendChild(el("div",null,"#"+x.id+" · "+x.agent+" wants to: "+x.action));

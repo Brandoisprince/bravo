@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 266
+- /api/state 'idle' = no objectives, no pending approvals, no memory rows. Page: #idlex card shown and briefx/statusx cards hidden while idle. Playwright 320px fresh install: one card, no overflow, no errors. tests/test_brief_day_one.py.
+
 ## Build 265
 - test_chat_routes_e2e: +13 cases (260–264) with a 'day' 📅 signature, + cancel→undo→undo sequence through /api/chat (second undo must not be handled). All green first run.
 

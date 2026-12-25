@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 266
+- Brief tab on day one: instead of two cards full of "nothing completed / none / nothing / $0.00" and a block of computer-style text, it shows one plain line — "BRAVO's own work: nothing yet. Once BRAVO has a brain and starts on things for you, what it did in the last 24 hours shows up here." The full report comes back as soon as there's something in it.
+
 ## Build 265
 - Safety net grows: today's new chat sentences (reminder times, "what do I have tomorrow", cancel + undo, "invoice Bob 5500", "got a check from…", "accepted the quote", "met with…", "went with another contractor") now run through BRAVO's real chat on every update, plus three that must stay with the AI. All 42 pass; any future change that breaks one is blocked before it reaches you.
 
