@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 262
+- Ask about any day: "what do I have tomorrow?", "what's on for Friday?", "anything due next Monday?", "what's my day look like tomorrow?", "what's happening this week?" — BRAVO lists those to-dos in time order, no AI needed. If nothing's scheduled it says so and tells you how many to-dos have no day yet. Added to the help list.
+
 ## Build 261
 - Money by chat, more ways to say it — no AI needed: "invoice Johnson 5500", "bill Johnson $5,500", "send an invoice to Johnson for 5500", "got a check from Ace Plumbing for 1200", "got a 1200 check from Ace", "Ace sent a check for 1200", "got a deposit from Johnson for 2k".
 - Fixed: "got a check from Ace Plumbing for 1200" used to look for a customer called "Ace Plumbing for 1200" and find nobody.

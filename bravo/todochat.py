@@ -29,6 +29,11 @@ _ADD_TIMED = [
 ]
 _DUE_SHOW = re.compile(r"^(?:what(?:'?s| is)|anything|is anything|whats) due(?: today| now| soon)?\??$"
                        r"|^what(?:'?s| is) (?:due|coming up) (?:today|on my (?:to-?do|todo|to do)(?: list)?)\??$")
+_DAYW = r"(tomorrow|this week|(?:(?:this|next|on) )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))"
+_DAY_SHOW = re.compile(  # "what do I have tomorrow?", "what's on for Friday", "anything due next Monday?" (build 262)
+    r"^(?:so |and )?(?:what(?:'?s| is| do i have| have i got| is there)|whats|anything|is anything|"
+    r"what(?:'?s| is) (?:my day|the day) (?:look(?:ing)?|like)(?: like)?)"
+    r"(?: (?:on|due|planned|happening|coming up|scheduled|going on|for|left))*(?: for)? " + _DAYW + r"\??$")
 _SHOW = re.compile(rf"^(?:what(?:'?s| is) on |show(?: me)? |read(?: me)? |check )(?:my|the) (?:{_LIST})"
                    r"(?: for today| today)?\??$|^what do i (?:have|need) to do(?: today)?\??$|^my (?:to-?dos?|todo list)\??$"
                    rf"|^what(?:'?s| is| are) (?:my (?:{_LIST})|the (?:to-?do|todo|to do)(?: list)?s?)(?: for today| today)?\??$"
@@ -309,6 +314,9 @@ def parse(text: str) -> dict | None:
         return None
     if _SHOW.match(low):
         return {"show": True}
+    m = _DAY_SHOW.match(low.rstrip("?! "))
+    if m:
+        return {"day": m.group(1)}
     if _DUE_SHOW.match(low):
         return {"show": True, "due": True}
     # "mark all done", "clear my list", "delete everything": never tick or delete a whole list from one sentence
@@ -464,6 +472,33 @@ def _same_todo(item: str, store: Any) -> dict | None:
     key = _todo_key(item)
     return next((t for t in store.todos() if _todo_key(t["text"]) == key), None)
 
+
+def _day_list(day: str, store: Any, now: float | None = None) -> str:
+    """To-dos due on one day (or the next 7 days) — "what do I have tomorrow?" without the AI."""
+    import time as _t
+    from . import when
+    now = now or _t.time()
+    if day == "this week":
+        lt = _t.localtime(now)
+        start = _t.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+        end, label = start + 7 * 86400, "in the next 7 days"
+    else:
+        hit = when.due_from("x " + day, now)
+        if not hit:
+            return ""
+        lt = _t.localtime(hit)
+        start = _t.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+        end = _t.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 23, 59, 59, 0, 0, -1))
+        label = "tomorrow" if day == "tomorrow" else "on " + _t.strftime("%A, %B ", lt) + str(lt.tm_mday)
+    items = sorted((t for t in store.todos() if t.get("due") and start <= float(t["due"]) <= end),
+                   key=lambda t: t["due"])
+    if not items:
+        loose = sum(1 for t in store.todos() if not t.get("due"))
+        return (f"📅 Nothing scheduled {label}." + (f" {loose} to-do{'s' if loose != 1 else ''} on your list "
+                "have no day yet — say “what's on my to-do list?”." if loose else ""))
+    lines = [f"• {t['text']} — {when.say(float(t['due']), now)}" for t in items[:15]]
+    return f"📅 {len(items)} {label}:\n" + "\n".join(lines)
+
 def run(cmd: dict, store: Any) -> str:
     if cmd.get("say"):
         return cmd["say"]
@@ -512,6 +547,8 @@ def run(cmd: dict, store: Any) -> str:
             return f"✅ Which one? {opts}. Say it a bit more exactly."
         store.complete_todo(int(hits[0]["id"]))
         return f"✅ Ticked off: “{hits[0]['text']}”. (Mis-tap? Untick it in the ✅ To-do tab today.)"
+    if cmd.get("day"):
+        return _day_list(cmd["day"], store)
     if cmd.get("due"):
         import time as _t
         from . import when

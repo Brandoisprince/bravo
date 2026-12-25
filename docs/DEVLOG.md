@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 262
+- todochat._DAY_SHOW → {day}; _day_list uses when.due_from('x '+day) for the date (this week = next 7 days). Excludes 'what's on tv tomorrow', weather, 'what are you doing friday'. Through /api/chat with a Roku present: handled before the TV router. HELP_TEXT gets the example (so test_help_examples_work covers it). tests/test_day_list.py (11).
+
 ## Build 261
 - todochat._SAY_AS/_money_say rewrites imperative billing and check/deposit phrasings into 'billed X N' / 'got N from X' before the _INVOICE/_PART/_PAID loops. Amount required for imperatives so 'invoice the client' / 'bill Johnson' stay with the AI. tests/test_money_everyday_say.py (13). Backlog left from 260's probe: what do I have tomorrow / what's on for friday, cancel the supplier call, X accepted the quote, met with X today.
 
