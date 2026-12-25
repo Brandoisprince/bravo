@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 261
+- todochat._SAY_AS/_money_say rewrites imperative billing and check/deposit phrasings into 'billed X N' / 'got N from X' before the _INVOICE/_PART/_PAID loops. Amount required for imperatives so 'invoice the client' / 'bill Johnson' stay with the AI. tests/test_money_everyday_say.py (13). Backlog left from 260's probe: what do I have tomorrow / what's on for friday, cancel the supplier call, X accepted the quote, met with X today.
+
 ## Build 260
 - 26-sentence construction probe through /api/chat. Fixed in todochat add: _todo_key (lower, collapse spaces, strip punctuation and leading the/a/an/my) + _same_todo; a due on an existing match now set_todo_due instead of being dropped. Still to AI (backlog): 'invoice X 5500', 'got a check from X for 1200', 'X sent the deposit', 'what do I have tomorrow', "what's on for friday", 'cancel the supplier call', 'X accepted the quote', 'met with X today'. tests/test_todo_add_existing.py.
 

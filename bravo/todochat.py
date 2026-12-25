@@ -240,6 +240,32 @@ def _payer(t: str, low: str, rx: re.Pattern) -> tuple[str, float | None] | None:
 from . import when as _when  # noqa: E402
 
 
+
+_AMT = r"\$?\s?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?\s?(?:k|thousand)?)"
+_SAY_AS = [  # everyday ways to say "billed" / "got paid" → the forms the parsers above already understand (build 261)
+    # "invoice Johnson 5500", "bill the Johnsons 3k", "send an invoice to Johnson for 5500" — only with an amount,
+    # so "invoice the client" or "bill Johnson" (maybe asking me to write one) still go to the AI
+    (re.compile(r"^(?:please )?(?:invoice|bill) (.+?) (?:for )?" + _AMT + r"(?: for (?:the )?[a-z][a-z ]{1,30})?$", re.I),
+     lambda m: f"billed {m.group(1)} {m.group(2)}"),
+    (re.compile(r"^(?:please )?send (?:an |the )?(?:invoice|bill) (?:to|for) (.+?) (?:for )?" + _AMT + r"$", re.I),
+     lambda m: f"billed {m.group(1)} {m.group(2)}"),
+    # "got a check from Ace for 1200", "got a 1200 check from Ace", "Ace sent a check for 1200"
+    (re.compile(r"^(?:i |we )?(?:just )?(?:got|received) (?:a |the |their |his |her )?(?:check|payment|deposit) "
+                r"(?:from|for) (.+?) (?:for|of) " + _AMT + r"$", re.I), lambda m: f"got {m.group(2)} from {m.group(1)}"),
+    (re.compile(r"^(?:i |we )?(?:just )?(?:got|received) (?:a |an )?" + _AMT + r" (?:check|payment|deposit) "
+                r"(?:from|for) (.+)$", re.I), lambda m: f"got {m.group(1)} from {m.group(2)}"),
+    (re.compile(r"^(.+?) (?:just )?(?:sent|gave|mailed|dropped off) (?:me |us )?(?:a |the |their |his |her )?"
+                r"(?:check|payment|deposit) (?:for|of) " + _AMT + r"$", re.I), lambda m: f"got {m.group(2)} from {m.group(1)}"),
+]
+
+
+def _money_say(t: str) -> str:
+    for rx, to in _SAY_AS:
+        m = rx.match(t.strip())
+        if m:
+            return to(m)
+    return t
+
 def parse(text: str) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
@@ -254,6 +280,9 @@ def parse(text: str) -> dict | None:
     if _OWED.match(low.rstrip(".!")):
         return {"owed": True}
     if t and len(t.split()) <= MAX_WORDS:
+        t2 = _money_say(t.rstrip(".!"))
+        if t2 != t.rstrip(".!"):
+            t, low = t2, t2.lower()
         td = _dollarize(t.rstrip("."))
         for rx in _INVOICE:
             hit = _payer(td, td.lower(), rx)
