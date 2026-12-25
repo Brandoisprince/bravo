@@ -1,6 +1,6 @@
 {
-  "build": 265,
-  "installer": "BRAVO-install-265.py",
-  "sha256": "7ff9ce86dc22c31192eb7126bf374d72a22e02044eb2e54b0ea0842edd46d69f",
-  "notes": "Chat safety net: today's new sentences checked on every update."
+  "build": 266,
+  "installer": "BRAVO-install-266.py",
+  "sha256": "bf5173ebb9336e9cf47a199d2967a7f242d0968af927208cffcd0c817c197f97",
+  "notes": "Brief tab: plain day-one message instead of empty report cards."
 }
