@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 253
+- TV unplugged or off the Wi-Fi: messages are in plain words now (no more "(OSError)"), chat says the TV's name once instead of twice, and "turn off the TV" says that if it's unplugged it's already off.
+- Faster when the TV's gone: the first tap searches the Wi-Fi for it; taps in the next minute skip that search, so pressing volume five times doesn't stack up five waits.
+- "Find my Roku" errors are in plain words too.
+
 ## Build 252
 - Leads list: an open lead you've won a job with before now shows "🔁 Repeat customer — a job won before" in green under the name (or "2 jobs" when there's more than one).
 

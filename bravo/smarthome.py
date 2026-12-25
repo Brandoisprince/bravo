@@ -23,6 +23,7 @@ import ipaddress
 import json
 import re
 import socket
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from typing import Any, Callable
@@ -215,6 +216,12 @@ def relocate(store: Any, dev: dict, _find: Callable[..., dict] | None = None) ->
     return new
 
 
+# A TV that's unplugged mid-use: the first tap searches the Wi-Fi for it (~2 s); taps in the next minute
+# skip that search so mashing volume doesn't stack up waits (build 253).
+SEARCH_COOLDOWN = 60
+_SEARCHED_LATELY: dict = {}
+
+
 def ensure_reachable(store: Any, dev: dict, _http: Http | None = None,
                      _find: Callable[..., dict] | None = None) -> tuple[dict, str]:
     """(device, note). Read-only check that the TV answers at its saved address; if not, try to
@@ -229,10 +236,17 @@ def ensure_reachable(store: Any, dev: dict, _http: Http | None = None,
         return dev, ""
     except Exception:  # noqa: BLE001
         pass
+    key = (dev.get("id"), dev.get("host"))
+    if time.time() - _SEARCHED_LATELY.get(key, 0) < SEARCH_COOLDOWN:  # searched a moment ago and it wasn't
+        return dev, ""                                              # there — don't make every tap wait again
     try:
         new = relocate(store, dev, _find=_find)
     except Exception:  # noqa: BLE001
         new = None
+    if not new or new.get("host") == dev.get("host"):
+        _SEARCHED_LATELY[key] = time.time()
+    else:
+        _SEARCHED_LATELY.pop(key, None)
     if new and new.get("host") != dev.get("host"):
         return new, f" (Your TV had moved to {new['host']} — found it and updated it.)"
     return dev, ""
@@ -272,8 +286,15 @@ def control(dev: dict, action: str, _http: Http | None = None,
     except ValueError as e:
         return {"ok": False, "message": str(e)}
     except Exception as e:  # noqa: BLE001 — a dead TV must not crash the phone app
-        return {"ok": False, "message": f"Couldn't reach {name} ({type(e).__name__}). "
-                                        "Is it on and on the same Wi-Fi?"}
+        return {"ok": False, "message": unreachable(name, action)}
+
+
+def unreachable(name: str, action: str = "") -> str:
+    """Plain words for "the TV didn't answer" — no error-class names like (OSError) (build 253)."""
+    if action == "power_off":
+        return (f"Couldn't reach {name} — it isn't answering on the Wi-Fi. If it's unplugged or the power "
+                "went out, it's already off.")
+    return f"Couldn't reach {name} — it isn't answering. Is it plugged in and on the same Wi-Fi?"
 
 
 # ---------- one-tap setup: find Roku TVs on the home network ----------
@@ -305,7 +326,7 @@ def find_rokus(_sock: Callable[[], Any] | None = None, _http: Http | None = None
     try:
         s = (_sock or (lambda: socket.socket(socket.AF_INET, socket.SOCK_DGRAM)))()
     except Exception as e:  # noqa: BLE001
-        return {"ok": False, "rokus": [], "message": f"Couldn't search the network ({type(e).__name__})."}
+        return {"ok": False, "rokus": [], "message": "Couldn't search the network — is this PC connected to your home Wi-Fi?"}
     try:
         s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
         s.settimeout(0.5)
@@ -321,7 +342,7 @@ def find_rokus(_sock: Callable[[], Any] | None = None, _http: Http | None = None
             if host and host not in hosts:
                 hosts.append(host)
     except Exception as e:  # noqa: BLE001
-        return {"ok": False, "rokus": [], "message": f"Couldn't search the network ({type(e).__name__})."}
+        return {"ok": False, "rokus": [], "message": "Couldn't search the network — is this PC connected to your home Wi-Fi?"}
     finally:
         try:
             s.close()
@@ -395,7 +416,7 @@ def find_playstations(_sock: Callable[[], Any] | None = None, wait: float = 2.0,
     try:
         s = (_sock or (lambda: socket.socket(socket.AF_INET, socket.SOCK_DGRAM)))()
     except Exception as e:  # noqa: BLE001
-        return {"ok": False, "consoles": [], "message": f"Couldn't search ({type(e).__name__})."}
+        return {"ok": False, "consoles": [], "message": "Couldn't search the network — is this PC connected to your home Wi-Fi?"}
     try:
         s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         s.settimeout(0.5)
@@ -412,7 +433,7 @@ def find_playstations(_sock: Callable[[], Any] | None = None, wait: float = 2.0,
             if info and is_home_address(ip) and ip not in found:
                 found[ip] = dict(info, host=ip)
     except Exception as e:  # noqa: BLE001
-        return {"ok": False, "consoles": [], "message": f"Couldn't search ({type(e).__name__})."}
+        return {"ok": False, "consoles": [], "message": "Couldn't search the network — is this PC connected to your home Wi-Fi?"}
     finally:
         try:
             s.close()
@@ -469,7 +490,7 @@ def roku_launch(dev: dict, app: dict, _http: Http | None = None,
         status, _ = http("POST", f"http://{host}:{ROKU_PORT}/launch/{app['id']}", 8)
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "verified": False,
-                "message": f"Couldn't reach {name} ({type(e).__name__}). Is it on and on the same Wi-Fi?"}
+                "message": unreachable(name)}
     if not 200 <= status < 300:
         return {"ok": False, "verified": False, "message": f"{name} refused to open {app['name']} ({status})."}
     now = ""

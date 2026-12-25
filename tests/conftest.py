@@ -95,3 +95,12 @@ def team():
 @pytest.fixture
 def llm(settings, store, team):
     return ScriptedLLM(settings=settings, store=store, handler=team)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_tv_search_memory():
+    """smarthome remembers a failed TV search for a minute (build 253) — start every test clean."""
+    from bravo import smarthome
+    smarthome._SEARCHED_LATELY.clear()
+    yield
+    smarthome._SEARCHED_LATELY.clear()

@@ -249,7 +249,7 @@ def run(cmd: dict, _http: Any = None, _sleep: Any = None) -> str:
             info = smarthome.roku_info(host, _http=_http)
         except Exception as e:  # noqa: BLE001
             return (f"📺 {name}: {smarthome.roku_problem(e)}" if smarthome.roku_problem(e) else
-                    f"📺 {name} isn't answering ({type(e).__name__}). Is it plugged in and on the Wi-Fi?")
+                    f"📺 {name} isn't answering. Is it plugged in and on the Wi-Fi?")
         if info.get("power") != "PowerOn":
             return f"📺 {name} is in standby (screen off)."
         try:
@@ -262,7 +262,7 @@ def run(cmd: dict, _http: Any = None, _sleep: Any = None) -> str:
             apps = smarthome.roku_apps(host, _http=_http)
         except Exception as e:  # noqa: BLE001
             return (f"📺 {name}: {smarthome.roku_problem(e)}" if smarthome.roku_problem(e) else
-                    f"📺 {name} isn't answering ({type(e).__name__}). Is it plugged in and on the Wi-Fi?")
+                    f"📺 {name} isn't answering. Is it plugged in and on the Wi-Fi?")
         app = smarthome.match_app(cmd.get("app", ""), apps)
         if not app:
             some = ", ".join(a["name"] for a in apps[:8])
@@ -273,7 +273,8 @@ def run(cmd: dict, _http: Any = None, _sleep: Any = None) -> str:
     for _ in range(cmd.get("repeat", 1)):
         r = smarthome.control(dev, action, _http=_http)
         if not r["ok"]:
-            return f"📺 {name}: {r['message']}" + (f" ({done} sent before that.)" if done else "")
+            msg = r["message"] if r["message"].startswith(f"Couldn't reach {name}") else f"{name}: {r['message']}"
+            return f"📺 {msg}" + (f" ({done} sent before that.)" if done else "")
         done += 1
     times = f" ×{done}" if done > 1 else ""
     if action in ("power_on", "power_off"):  # never claim the screen changed without reading it back

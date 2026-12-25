@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 253
+- Dead-TV probe (_default_http raising OSError). smarthome.unreachable(name, action) replaces f'({type(e).__name__})' in control/launch; commands status/launch drop the class name; run() avoids 'TV: Couldn't reach TV'. Discovery errors plain. ensure_reachable: _SEARCHED_LATELY[(id, host)] cooldown 60 s after a failed relocate (cleared on success); autouse conftest fixture clears it. tests/test_tv_unplugged.py. Not verified against a real unplugged Roku.
+
 ## Build 252
 - loadLeads: WON map of normalized names from r.leads; open leads with a hit get a green sub-line in the name cell. Playwright on iPhone SE (320px): badge on the open card only, 0 overflow, 0 small buttons, no page errors.
 
