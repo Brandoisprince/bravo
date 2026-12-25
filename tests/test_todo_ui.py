@@ -42,7 +42,7 @@ def test_busy_todos_helper():
 
 
 def test_page_guards():
-    assert 'confirm("Delete “"+t.text.slice(0,60)' in w.PAGE
+    assert 'undoBar("🗑️ Deleted “"+t.text+"”"' in w.PAGE  # build 256: Undo replaced the "are you sure?" pop-up
     assert "b.disabled=true;setTimeout" in w.PAGE
 
 
