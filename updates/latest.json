@@ -1,6 +1,6 @@
 {
-  "build": 257,
-  "installer": "BRAVO-install-257.py",
-  "sha256": "8ac43154c80e23807406f85a1419000c6be4f1e88dabf250c05fb77c9a2bad68",
-  "notes": "Leads: delete with Undo instead of a pop-up."
+  "build": 258,
+  "installer": "BRAVO-install-258.py",
+  "sha256": "79312e112f2fc194ac55a137e6461d0128ba9ec56ca96f5088700eb43a5962d7",
+  "notes": "Brief: calls due today show what that customer still owes."
 }
