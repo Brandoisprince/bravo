@@ -1,6 +1,6 @@
 {
-  "build": 250,
-  "installer": "BRAVO-install-250.py",
-  "sha256": "3e204f9e25ea2d4a08ba1f38e242a2b3a6f7b6f9f2f7ef66ab5c097cf2bf653c",
-  "notes": "Fix: repeat customers no longer get stuck on 'Which lead?'."
+  "build": 251,
+  "installer": "BRAVO-install-251.py",
+  "sha256": "2770ba8a8e4ed04d14a5394337237851c0fcd8a0e07c8279f9e489efc29572ac",
+  "notes": "Repeat customers flagged when you add them as a lead."
 }
