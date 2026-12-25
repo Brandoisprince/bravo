@@ -24,7 +24,7 @@ _CAR_ONLY = (r"\btire pressures?\b|\btyre pressures?\b|\bcheck engine(?: light)?
              # build 218 — said without "my truck" but only ever about the car (when one is added)
              r"\bmileage\b|\bwhere did (?:i|we) park$|\b(?:warning|dash(?:board)?) lights?\b|\boil change\b|"
              r"\bdo i need (?:gas|fuel)\b|\bhow far can i (?:go|get|drive)\b|\bmiles (?:do i have )?left (?:in|on) (?:the|this|my) tank\b|"
-             r"\bmy tires\b|\bis the engine (?:on|running|off)\b|\bengine still (?:on|running)\b|^(?:honk|beep)(?: the)?(?: horn)?$|^flash (?:the )?headlights$")
+             r"\bmy tires\b|\bhow are (?:the|my) tires\b|\b(?:the|my) tires? (?:ok|okay|low|flat|good)\b|\bflat tire\b|\bis the engine (?:on|running|off)\b|\bengine still (?:on|running)\b|^(?:honk|beep)(?: the)?(?: horn)?$|^flash (?:the )?headlights$")
 # the ENGINE's heat — never answer with the cabin thermometer (a comfy cabin says nothing about coolant)
 _ENGINE_HOT = re.compile(r"\brunning hot\b|\boverheat\w*|\bengine (?:temp\w*|hot|heat|is hot)\b|\bcoolant\b|"
                          r"\btemp(?:erature)? gauge\b|\bsteam\w*\b|\bsmok\w+\b")
@@ -179,6 +179,35 @@ def _last_codes(store: Any, now: float | None) -> str:
     return f" Last engine check ({when}) found: {shown}."
 
 
+
+_TIRE_POS = ("front left", "front right", "rear left", "rear right")
+LOW_TIRE_KPA = 207   # 30 psi — below this, or 15% under the others, is worth a look
+LOW_ENERGY_PCT = 20
+
+
+def heads_up(readings: dict) -> list[str]:
+    """Things worth knowing even when you only asked "how's my truck?" — a door open, a low tire, low battery
+    or fuel (build 270). Only from readings this car reports and you allowed; never guessed."""
+    def val(k):
+        r = readings.get(k) or {}
+        return r.get("value") if r.get("supported") and r.get("permitted") else None
+    out = []
+    doors = val("door_states")
+    if isinstance(doors, str) and doors.strip() and not re.search(r"\ball (?:doors )?closed\b|^closed$", doors.lower()):
+        out.append(doors.strip())
+    tires = val("tire_pressure_kpa")
+    if isinstance(tires, list) and tires and all(isinstance(x, (int, float)) for x in tires):
+        top = max(tires)
+        for i, x in enumerate(tires):
+            if x < LOW_TIRE_KPA or x < 0.85 * top:
+                where = _TIRE_POS[i] if len(tires) == 4 else f"tire {i + 1}"
+                out.append(f"{where} tire low ({round(x * 0.145038)} psi)")
+    for k, word in (("battery_level", "battery"), ("fuel_level", "fuel")):
+        x = val(k)
+        if isinstance(x, (int, float)) and x < LOW_ENERGY_PCT:
+            out.append(f"{word} low ({x:g}%)")
+    return out
+
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
     """Read-only answer. Never raises; never sends a command to the car."""
     if "ask" in cmd:
@@ -193,6 +222,10 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     if not s.get("ok"):
         return "🚗 " + s.get("message", "Couldn't check the car.")
     now = now or time.time()
+    rd = s["readings"]
+    if list(cmd["readings"]) == ["fuel_level"] and not (rd.get("fuel_level") or {}).get("supported") \
+            and (rd.get("battery_level") or {}).get("supported"):
+        cmd = dict(cmd, readings=["battery_level", "estimated_range"], electric=True)  # "do I need gas?" on an EV
     parts, stale_at = [], None
     for k in cmd["readings"]:
         r = s["readings"].get(k) or {}
@@ -207,6 +240,16 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
             if r.get("stale") and r.get("at"):
                 stale_at = r["at"]
     head = f"🚗 {s.get('vehicle', v.get('name'))}" + (" (test car)" if s.get("simulated") else "")
+    if tuple(cmd["readings"]) == STATUS or "maintenance_alerts" in cmd["readings"] or \
+            "tire_pressure_kpa" in cmd["readings"] or "door_states" in cmd["readings"]:
+        warn = heads_up(s["readings"])
+        if tuple(cmd["readings"]) != STATUS and "maintenance_alerts" not in cmd["readings"]:
+            # "how are the tires?" → which tire is low; a doors question already shows the doors
+            keep = (" tire low",) if "tire_pressure_kpa" in cmd["readings"] else ()
+            warn = [w for w in warn if any(k in w for k in keep)]
+    else:
+        warn = []
     tail = f" (as of {max(1, round((now - stale_at) / 60))} min ago)" if stale_at else ""
-    return (f"{head} — " + "; ".join(parts) + "." + tail
+    return (f"{head} — " + ("it's electric, no gas tank: " if cmd.get("electric") else "") + "; ".join(parts) + "." + tail
+            + (" ⚠️ Heads up: " + "; ".join(warn) + "." if warn else "")
             + (_last_codes(store, now) + CODES_TIP if cmd.get("codes_tip") else ""))

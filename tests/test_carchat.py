@@ -53,7 +53,7 @@ def test_run_answers_with_gates_units_and_staleness(store):
     loc = carchat.run(carchat.parse("where's my car", au.vehicles(store)), store)
     assert "not allowed" in loc and "See location" in loc
     fuel = carchat.run(carchat.parse("how much gas in my car", au.vehicles(store)), store)
-    assert "not available" in fuel
+    assert "it's electric, no gas tank: battery:" in fuel  # build 270: a gas question on an EV answers with the battery
     ad = au.adapter_for(au.vehicle(store, v["id"]))
     ad.clock = lambda: 1000.0
     old = carchat.run(cmd, store, now=1000.0 + 3600)

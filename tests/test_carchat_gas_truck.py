@@ -29,4 +29,4 @@ def test_overview_skips_unsupported(store):
     out = carchat.run(carchat.parse("is my truck ok", au.vehicles(store)), store)
     assert "not available" not in out and "not allowed" not in out
     assert "locks: locked" in out and "service alerts:" in out
-    assert "not available" in carchat.run(carchat.parse("do I need gas", au.vehicles(store)), store)
+    assert "it's electric, no gas tank" in carchat.run(carchat.parse("do I need gas", au.vehicles(store)), store)

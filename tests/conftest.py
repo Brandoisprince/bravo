@@ -113,3 +113,13 @@ def _fresh_chat_undo():
     todochat._LAST_REMOVED.clear()
     yield
     todochat._LAST_REMOVED.clear()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_car_adapters():
+    """automotive keeps one live adapter per vehicle id while BRAVO runs — tests share a process, so a
+    pretend truck from one test must not answer in the next (found in build 270)."""
+    from bravo import automotive
+    automotive._LIVE.clear()
+    yield
+    automotive._LIVE.clear()

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 270
+- Odd-readings probe on the simulated car. carchat.heads_up(readings): door_states not 'all closed', tire < 207 kPa (30 psi) or < 85% of the highest (positions FL/FR/RL/RR), battery/fuel < 20%; only supported+permitted readings. Shown on overview/problems; tires question keeps tire warnings only. _CAR_ONLY += 'how are the tires', 'tires low/flat'. EV gas question → battery+range with 'it's electric, no gas tank'. conftest autouse clears automotive._LIVE (process-wide adapter cache leaked a pretend truck between tests). Updated test_carchat + test_carchat_gas_truck for the EV wording. tests/test_car_heads_up.py.
+
 ## Build 269
 - todochat._near_dupe: same word count, exactly one differing word, both alphabetic ≥3 letters, one edit apart (_one_typo), not a capitalized mid-sentence word in either text, no digits. Never blocks the add. _LAST_REMOVED now holds either row (removed) or added (id); undo deletes an undone add only if still open. tests/test_todo_near_dupe.py (8).
 
