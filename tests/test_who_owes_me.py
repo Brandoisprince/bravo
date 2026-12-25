@@ -30,7 +30,9 @@ def test_list_and_total(store):
     assert tc.run({"owed": True}, store).startswith("💵 Nobody owes you")
 
 
-def test_brief_keeps_very_late_invoices(store):
+def test_brief_keeps_very_late_invoices(store, monkeypatch):
+    from bravo import clock
+    monkeypatch.setattr(clock, "next_holiday", lambda now: None)  # real clock: on a holiday the wording softens
     tc.run({"invoice": "Bob Smith", "amount": 4500}, store)
     t = store.todos()[0]
     store.set_todo_due(t["id"], time.time() - 30 * DAY)          # a month late: past the to-do week window

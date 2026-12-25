@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 248
+- Christmas-morning probe. _say drops the '<name> paid' hint (the >-strip garbled it). hol[1]==0: unpaid prefix softened (rank 4), quiet-night nag dropped. test_leads.test_morning_money_nudge + test_who_owes_me.test_brief_keeps_very_late_invoices used the real clock and failed on Dec 25 (build 225's wording) — now patch clock.next_holiday. Tests in test_morning_on_the_holiday.py.
+
 ## Build 247
 - test_chat_routes_e2e: TV_CASES with a fake smarthome._default_http recording POST keypresses (exact sequence asserted, [] for must-not-press). All 8 green first time.
 

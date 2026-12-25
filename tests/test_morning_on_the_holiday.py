@@ -35,3 +35,23 @@ def test_spoken_on_christmas_keeps_it_last(store):
     setup(store)
     said = morning.spoken(morning.compose(store, now=at(2026, 12, 25, 7)))
     assert said.startswith("Good morning. It's Friday, December 25th. Merry Christmas!")
+
+
+def test_christmas_unpaid_softened_and_spoken_clean(store, monkeypatch):  # build 248
+    from bravo import todochat as tc
+    monkeypatch.setattr(time, "time", lambda: at(2026, 12, 5, 12))
+    tc.run(tc.parse("billed Bob Smith 4500"), store)
+    monkeypatch.undo()
+    b = morning.compose(store, now=at(2026, 12, 25, 7))
+    assert "Still unpaid, for after the holiday: Bob Smith $4,500 (6 days late)." in b and "Say “" not in b
+    said = morning.spoken(b)
+    assert "<name" not in said and "Say “" not in said
+    normal = morning.compose(store, now=at(2027, 1, 5, 7))
+    assert "Unpaid: Bob Smith" in normal and "Say “<name> paid”" in normal  # typed hint stays on the screen…
+    assert "<name" not in morning.spoken(normal)                             # …but is never read aloud
+
+
+def test_quiet_christmas_no_nag(store):
+    b = morning.compose(store, now=at(2026, 12, 25, 7))
+    assert "Merry Christmas!" in b and "free thinking" not in b
+    assert "free thinking" in morning.compose(store, now=at(2027, 1, 12, 7))

@@ -142,7 +142,11 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
     if late_inv:
         late_ids = {x["id"] for x in late_inv}
         due = [d for d in due if d["id"] not in late_ids]
-        parts.append(_unpaid_line(late_inv, now))
+        line = _unpaid_line(late_inv, now)
+        if hol and hol[1] == 0:  # on the holiday: the list stays, the push to chase doesn't
+            line = line.replace("Unpaid: ", "Still unpaid, for after the holiday: ", 1).replace(
+                " Say “<name> paid” when it comes in.", "")
+        parts.append(line)
     if due:
         from . import when
         parts.append("Due today: " + "; ".join(
@@ -168,7 +172,8 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
     if not (thoughts or found or done or running or waiting or alerts):
         # only "quiet" about BRAVO's own overnight work — never "nothing new" above a due to-do or a hot lead
         quiet = ("Nothing new from me overnight." if (due or money or late_inv) else "Quiet night: nothing new.")
-        parts.insert(1, quiet + " Turn on free thinking in the Mind tab and I'll have something for you tomorrow.")
+        parts.insert(1, quiet + ("" if hol and hol[1] == 0 else
+                                 " Turn on free thinking in the Mind tab and I'll have something for you tomorrow."))
     if pc_line:
         parts.append(pc_line)
     parts.append("Question for you: " + random.Random(int(now // 86400)).choice(QUESTIONS))
@@ -357,7 +362,7 @@ def _shorten(p: str, room: int) -> str:
 
 
 # Read-aloud order: greeting, security, approvals, money, then the rest in their written order.
-_RANK = (("Good ", 0), ("Security:", 1), ("Unpaid:", 2), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
+_RANK = (("Good ", 0), ("Security:", 1), ("Unpaid:", 2), ("Still unpaid, for after", 4), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
 
 
 def _speak_rank(p: str) -> int:
@@ -368,6 +373,7 @@ def _speak_rank(p: str) -> int:
 
 def _say(p: str) -> str:
     """Text that sounds right aloud: '3+ days' → '3 days or more'."""
+    p = p.replace(" Say “<name> paid” when it comes in.", "")  # a typing hint — read aloud it came out garbled
     p = re.sub(r"(\d+)\+ (\w+)", r"\1 \2 or more", p)
     p = re.sub(r" \((\d{1,2}(?::\d\d)?) ?(AM|PM)\)", r" at \1 \2", p)  # "Call the supplier (9:00 AM)" → "… at 9 AM"
     p = re.sub(r"\b(\d{1,2}):00 (AM|PM)\b", r"\1 \2", p)          # "9:00 AM" is read "nine oh-oh"; "9 AM" isn't

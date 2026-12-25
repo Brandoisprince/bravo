@@ -91,7 +91,9 @@ def test_write_pitch_runs_a_job_and_saves_it(web, settings):
     assert web("/api/lead/pitch", {"id": 99999})["message"] == "That lead is gone."
 
 
-def test_morning_money_nudge(store):
+def test_morning_money_nudge(store, monkeypatch):
+    from bravo import clock
+    monkeypatch.setattr(clock, "next_holiday", lambda now: None)  # real clock: on a holiday the wording softens
     from bravo import morning
     assert morning.money_nudge(store) == ""          # nothing to chase, no line
     store.add_todo("call supplier")

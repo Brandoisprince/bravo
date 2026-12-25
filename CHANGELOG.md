@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 248
+- Morning brief, read aloud: fixed a garbled line — it said "Say <name paid when it comes in". That typing hint stays on screen but is no longer read out.
+- On the holiday itself: unpaid invoices are listed as "Still unpaid, for after the holiday" without the push to chase, and a quiet morning skips the "turn on free thinking" reminder.
+
 ## Build 247
 - Safety net for the TV: 8 everyday TV sentences now run through BRAVO's real chat on every update, against a pretend Roku that records every button press. "Pause the TV" must press exactly Play, "it's too loud" exactly three Volume Downs — and "my TV won't turn on", "stop the TV" or "the neighbors are too loud" must press nothing at all. If an update breaks that, it's blocked before it reaches you.
 
