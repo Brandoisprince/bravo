@@ -1,6 +1,6 @@
 {
-  "build": 253,
-  "installer": "BRAVO-install-253.py",
-  "sha256": "0e21d0e92240f7511ca9cd28eea741373c23620f6314b29539d1082f08f9b8e7",
-  "notes": "TV unplugged: plain-word messages and no stacked-up waits."
+  "build": 254,
+  "installer": "BRAVO-install-254.py",
+  "sha256": "10ccd504a1c72226bfe2b43ada4907f103f30a4c230c91c676fc2d7e80ea5276",
+  "notes": "Plain-word error messages across the truck, home, TV and PC tabs."
 }
