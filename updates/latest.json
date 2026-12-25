@@ -1,6 +1,6 @@
 {
-  "build": 264,
-  "installer": "BRAVO-install-264.py",
-  "sha256": "c8516534845843891f715ebe898d3b68ee22ee9e0ae9a198ca46d13d432e0540",
-  "notes": "Leads: more ways to say won/lost; meetings noted on the lead."
+  "build": 265,
+  "installer": "BRAVO-install-265.py",
+  "sha256": "7ff9ce86dc22c31192eb7126bf374d72a22e02044eb2e54b0ea0842edd46d69f",
+  "notes": "Chat safety net: today's new sentences checked on every update."
 }
