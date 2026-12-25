@@ -1,6 +1,6 @@
 {
-  "build": 266,
-  "installer": "BRAVO-install-266.py",
-  "sha256": "bf5173ebb9336e9cf47a199d2967a7f242d0968af927208cffcd0c817c197f97",
-  "notes": "Brief tab: plain day-one message instead of empty report cards."
+  "build": 267,
+  "installer": "BRAVO-install-267.py",
+  "sha256": "3291b47ba79c70b22b5fb9141a61d8f970507475a008df7c51ebe637e7c79b9c",
+  "notes": "PC tab: temp files in GB with a Clean temp hint."
 }
