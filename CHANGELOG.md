@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 252
+- Leads list: an open lead you've won a job with before now shows "🔁 Repeat customer — a job won before" in green under the name (or "2 jobs" when there's more than one).
+
 ## Build 251
 - Repeat customers stand out: when you add a lead you've already won a job with, BRAVO says so — "🔁 Repeat customer: you won a job with them in December 2026 ($4,500). Mention it when you call."
 

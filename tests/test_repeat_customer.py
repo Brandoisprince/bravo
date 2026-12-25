@@ -45,3 +45,10 @@ def test_no_welcome_for_lost_or_new_names(store):
     lost = store.add_lead("Bob Smith"); store.set_lead_status(lost, "lost")
     assert "Repeat customer" not in say(store, "new lead: Bob Smith")
     assert "Repeat customer" not in say(store, "new lead: Deck Co")
+
+
+def test_leads_list_badge_bits():  # build 252 — checked on a 320px phone screen in Playwright
+    from bravo import web as webmod
+    p = webmod.PAGE
+    assert 'if(x.status=="won")WON[nkey(x.name)]' in p
+    assert "if(!done&&wonB)" in p and "🔁 Repeat customer — " in p and "??" not in p

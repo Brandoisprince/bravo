@@ -3060,11 +3060,15 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
  const all=r.leads.slice().sort((a,b)=>(a.status in RANK?RANK[a.status]:5)-(b.status in RANK?RANK[b.status]:5));const shownL=all.slice(0,leadShow);
  if(all.length>shownL.length)setTimeout(()=>{const m=el("button","btn alt","Show "+Math.min(LEAD_PAGE,all.length-shownL.length)+" more leads ("+(all.length-shownL.length)+" left)");
   m.style.cssText="width:100%;margin-top:8px;min-height:44px";m.onclick=()=>{leadShow+=LEAD_PAGE;loadLeads();};L.appendChild(m);},0);
+ const nkey=n=>String(n||"").trim().replace(/\s+/g," ").toLowerCase();const WON={};  // build 252: repeat customers
+ r.leads.forEach(x=>{if(x.status=="won")WON[nkey(x.name)]=(WON[nkey(x.name)]||0)+1;});
  shownL.forEach(d=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0"+(d.status=="replied"?";border-color:var(--acc)":"");
   const done=d.status=="won"||d.status=="lost";
   const head=el("div");head.style.cssText="display:flex;align-items:center;gap:8px";
   const tag=el("span",null,d.status.toUpperCase());tag.style.cssText="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:"+(d.status=="won"?"var(--ok)":d.status=="lost"?"var(--line)":d.status=="replied"?"var(--acc)":"rgba(255,255,255,.08)")+";color:"+(d.status=="won"?"#04210f":"#fff");
   const nm=el("div",null,d.name);nm.style.cssText="flex:1;font-weight:600"+(done?";opacity:.55":"");
+  const wonB=WON[nkey(d.name)]||0;if(!done&&wonB){const rp=el("div",null,"🔁 Repeat customer — "+(wonB>1?wonB+" jobs":"a job")+" won before");
+   rp.style.cssText="font-size:12px;font-weight:400;color:var(--ok);margin-top:2px";nm.appendChild(rp);}
   const val=+d.value||0;const vb=el("button","btn alt",val?"$"+Math.round(val).toLocaleString():"＋ $");
   vb.style.cssText="padding:4px 10px;font-size:13px;flex:0 0 auto;min-height:44px;min-width:44px"+(val?";font-weight:700":";opacity:.7");vb.title="What's this job worth?";
   vb.onclick=async()=>{const x=prompt("What's the "+d.name+" job worth? (e.g. 4500 or 4.5k — blank to clear)",val?String(Math.round(val)):"");if(x===null)return;
