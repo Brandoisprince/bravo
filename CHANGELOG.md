@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 260
+- Fixed: "remind me in 2 hours to call the supplier" when it was already on your list just said "already on your list" and threw the time away — so no reminder. Now it keeps the time: "“Call the supplier” was already on your list — now due today at 4:45 PM."
+- Fixed: "don't let me forget the inspection Friday" made a second to-do ("The inspection") next to "Inspection". "The", "a" and "my" no longer make a copy.
+
 ## Build 259
 - To-do tab: a to-do that names a customer who still owes you shows it in green underneath — "Call Bob Smith about the deck" → "💵 Still owes you $4,500". Same rule as the morning brief; ticked-off items and the "Get paid" items themselves don't get it.
 

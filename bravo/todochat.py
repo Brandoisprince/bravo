@@ -424,6 +424,17 @@ def _part_paid(inv: dict, part, who: str, store: Any) -> str:
     return f"💵 Got it — {money(got)} in from {who}. {money(left)} still owed; it stays on your list."
 
 
+
+def _todo_key(text: str) -> str:
+    """"The inspection" and "Inspection" are the same to-do; so are "call the supplier." and "Call the supplier"."""
+    t = " ".join(str(text).lower().split()).strip(" .!?,;:")
+    return re.sub(r"^(?:the|a|an|my)\s+", "", t)
+
+
+def _same_todo(item: str, store: Any) -> dict | None:
+    key = _todo_key(item)
+    return next((t for t in store.todos() if _todo_key(t["text"]) == key), None)
+
 def run(cmd: dict, store: Any) -> str:
     if cmd.get("say"):
         return cmd["say"]
@@ -492,17 +503,21 @@ def run(cmd: dict, store: Any) -> str:
         more = f"\n…and {len(todos) - 15} more in the ✅ To-do tab." if len(todos) > 15 else ""
         return f"✅ {len(todos)} on your list:\n" + "\n".join(lines) + more
     item = cmd["add"]
-    same = next((t for t in store.todos() if t["text"].strip().lower() == item.lower()), None)
+    same = _same_todo(item, store)
     if same:
-        return f"✅ “{item}” is already on your to-do list."
+        return f"✅ “{same['text']}” is already on your to-do list."
     from . import when
     due = when.due_from(item)
     if due:
         item = when.strip(item)
         item = item[:1].upper() + item[1:]
-        same = next((t for t in store.todos() if t["text"].strip().lower() == item.lower()), None)
-        if same:
-            return f"✅ “{item}” is already on your to-do list."
+        same = _same_todo(item, store)
+        if same:  # "remind me in 2 hours to call the supplier" when it's already listed: keep the time (build 260)
+            if same.get("due") and abs(float(same["due"]) - due) < 60:
+                return f"✅ “{same['text']}” is already on your list, due {when.say(due)}."
+            store.set_todo_due(same["id"], due)
+            return (f"⏰ “{same['text']}” was already on your list — now due {when.say(due)}. It shows at the top "
+                    "of BRAVO on your phone and in the morning brief when it's due.")
     store.add_todo(item, due)
     if due:
         note = (f" ⏰ Due {when.say(due)} — when it's due it shows at the top of BRAVO on your phone "

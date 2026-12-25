@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 260
+- 26-sentence construction probe through /api/chat. Fixed in todochat add: _todo_key (lower, collapse spaces, strip punctuation and leading the/a/an/my) + _same_todo; a due on an existing match now set_todo_due instead of being dropped. Still to AI (backlog): 'invoice X 5500', 'got a check from X for 1200', 'X sent the deposit', 'what do I have tomorrow', "what's on for friday", 'cancel the supplier call', 'X accepted the quote', 'met with X today'. tests/test_todo_add_existing.py.
+
 ## Build 259
 - /api/todos adds owes (morning._owed_by_name + _owes_note) to open, non-'Get paid' items; loadTodos shows a 12px green sub-line. Playwright 320px: fits, 0 overflow, 0 small buttons. tests/test_todo_owes_line.py.
 
