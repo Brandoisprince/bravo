@@ -1,6 +1,6 @@
 {
-  "build": 251,
-  "installer": "BRAVO-install-251.py",
-  "sha256": "2770ba8a8e4ed04d14a5394337237851c0fcd8a0e07c8279f9e489efc29572ac",
-  "notes": "Repeat customers flagged when you add them as a lead."
+  "build": 252,
+  "installer": "BRAVO-install-252.py",
+  "sha256": "44c3937b3dcd0c31c888db5a56c100580eca89fbccab1b077b8b42627d509da6",
+  "notes": "Leads list: repeat customers get a \ud83d\udd01 badge."
 }
