@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 282
+- Money fix: "billed Bob Smith 128,450.75" saved the invoice as $128,451 — then paying the exact $128,450.75 left "$0.25 still owed" on your list. Invoices now keep their cents (whole-dollar ones look the same as before), so an exact payment closes them.
+- A link added to your to-do list no longer gets a capital "Https://".
+- Checked the To-do tab on a 320-px phone with very long names and links: nothing runs off the screen, every button is full size.
+
 ## Build 281
 - Morning brief fix: on a busy day it listed the first 4 things due today and silently dropped the rest. Now it says "Plus 2 more — see the ✅ To-do tab", in the written and the spoken brief.
 

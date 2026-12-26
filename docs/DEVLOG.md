@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 282
+- todochat._cash (cents only when non-integer) for invoice text, owed lines/totals, logged payments; morning._owes_note uses it. _cap skips http(s)://, www. Long-text probe at 320 px (long.js): no overflow, no small buttons. tests/test_invoice_cents.py (3).
+
 ## Build 281
 - Busy-day probe (3 late invoices, 6 to-dos today, low tire + tailgate open, an unanswered quote): spoken brief 75 words, order safety → money → today. Found due[:4] with no remainder count; added 'Plus N more'. tests/test_morning_busy_day.py (2).
 

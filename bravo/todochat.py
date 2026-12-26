@@ -149,6 +149,18 @@ _OWED = re.compile(r"^(?:so )?(?:who (?:still )?owes (?:me|us)(?: money)?(?: rig
 _AMT_IN = re.compile(r"\$([\d,]+(?:\.\d{1,2})?)")
 
 
+def _cash(v: float) -> str:
+    """$128,450.75 keeps its cents; $4,500 stays $4,500 (build 282: an invoice rounded to the dollar left a fake
+    25¢ owing when the exact amount was paid)."""
+    v = round(float(v), 2)
+    return f"${v:,.2f}" if v != int(v) else f"${v:,.0f}"
+
+
+def _cap(item: str) -> str:
+    """Capital first letter — but never on a link ("Https://…")."""
+    return item if re.match(r"(?:https?://|www\.)", item, re.I) else item[:1].upper() + item[1:]
+
+
 def open_invoices(store: Any) -> list[dict]:
     """Open 'Get paid: …' to-dos with the amount pulled out of the text (0 if none was given)."""
     out = []
@@ -249,7 +261,7 @@ def _owe_q(who: str, store: Any) -> str:
     open_ = [x for x in open_invoices(store) if w and w <= _words(x["who"])]
     if open_:
         total = sum(x["amount"] for x in open_)
-        return ("💵 " + (f"${total:,.0f} in all — " if total and len(open_) > 1 else "") + "; ".join(owed_line(x, now) for x in open_) +
+        return ("💵 " + (f"{_cash(total)} in all — " if total and len(open_) > 1 else "") + "; ".join(owed_line(x, now) for x in open_) +
                 f". Say “{open_[0]['who']} paid” when it comes in.")
     leads = _who_lead(who, store)
     if not leads:
@@ -283,7 +295,7 @@ def late_days(due: float | None, now: float) -> int | None:
 def owed_line(inv: dict, now: float) -> str:
     late = late_days(inv["due"], now)
     when = ("not due yet" if late is None else "due today" if late == 0 else f"{late} day{'s' * (late != 1)} late")
-    return inv["who"] + (f" ${inv['amount']:,.0f}" if inv["amount"] else "") + f" ({when})"
+    return inv["who"] + (f" {_cash(inv['amount'])}" if inv["amount"] else "") + f" ({when})"
 
 
 def _owed(store: Any) -> str:
@@ -294,7 +306,7 @@ def _owed(store: Any) -> str:
                 "“sent the invoice to Ace Plumbing for $4,500” and I'll track it.")
     total = sum(x["amount"] for x in inv)
     late = [x for x in inv if (x["due"] or now) < now]
-    head = f"💵 {len(inv)} open invoice{'s' * (len(inv) > 1)}" + (f" — ${total:,.0f} owed" if total else "")
+    head = f"💵 {len(inv)} open invoice{'s' * (len(inv) > 1)}" + (f" — {_cash(total)} owed" if total else "")
     head += f", {len(late)} late" if late else ""
     unpriced = sum(1 for x in inv if not x["amount"])
     tail = f"\n({unpriced} without an amount, not in the total.)" if unpriced and total else ""
@@ -473,7 +485,7 @@ def parse(text: str) -> dict | None:
             start = m.start(1)
             item = t[start:start + len(m.group(1))].strip(" :,-\"'")   # keep the owner's own capitals
             if 2 <= len(item) <= 300 and not re.match(r"remind you\b", item.lower()):
-                return {"add": item[0].upper() + item[1:]}
+                return {"add": _cap(item)}
     # "called Bob", "I ordered the drywall", "picked up the permits" — ticks off a matching to-do, else the AI
     m = _PAST.match(low.rstrip(".!"))
     if m and 2 <= len(m.group(2).strip()) <= 120 and not re.fullmatch(
@@ -489,7 +501,7 @@ def parse(text: str) -> dict | None:
             if re.match(r"(?:call|text|email|meet) me\b", item.lower()):
                 continue  # "email me the estimate tomorrow" asks BRAVO for something → the AI
             if 2 <= len(item) <= 300 and when.due_from(item):
-                return {"add": item[0].upper() + item[1:]}
+                return {"add": _cap(item)}
     return None
 
 
@@ -510,7 +522,7 @@ def _invoice(cmd: dict, store: Any) -> str:
         if ld["status"] not in ("won", "lost"):  # you only invoice work you got
             store.set_lead_status(ld["id"], "won")
             note = f" Marked “{who}” WON in Leads."
-    text = f"Get paid: {who}" + (f" ${amt:,.0f}" if amt else "") + \
+    text = f"Get paid: {who}" + (f" {_cash(amt)}" if amt else "") + \
         time.strftime(" (invoiced %b ", time.localtime(now)) + str(time.localtime(now).tm_mday) + ")"
     lt = time.localtime(now + INVOICE_DAYS * 86400)
     due = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 9, 0, 0, 0, 0, -1))
@@ -545,7 +557,7 @@ def _paid(cmd: dict, store: Any) -> str:
                     f"“billed {who} {int(part) if part == int(part) else part}”.")
         if isinstance(part, (int, float)) and part > 0:  # build 273: money in with no invoice still counts
             store.audit(None, "owner", "money.in", json.dumps({"who": who[:60], "amt": round(float(part), 2)}))
-            return (f"💵 Nice — ${part:,.0f} in from {who}. Logged — it counts in “how much did I make this month?”. "
+            return (f"💵 Nice — {_cash(part)} in from {who}. Logged — it counts in “how much did I make this month?”. "
                     f"(No open invoice for them, so nothing to tick off.)")
         return (f"💵 Nice — {who} paid. (There was no open invoice for them and no amount, so it isn't in your totals yet — "
                 f"say “{who} paid 4500” to log it, or “billed {who} 4500” first next time.)")
@@ -767,7 +779,7 @@ def run(cmd: dict, store: Any) -> str:
     due = when.due_from(item)
     if due:
         item = when.strip(item)
-        item = item[:1].upper() + item[1:]
+        item = _cap(item)
         same = _same_todo(item, store)
         if same:  # "remind me in 2 hours to call the supplier" when it's already listed: keep the time (build 260)
             if same.get("due") and abs(float(same["due"]) - due) < 60:

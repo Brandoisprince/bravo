@@ -404,7 +404,8 @@ def _owes_note(text: str, owes: dict) -> str:
         return ""
     for who, amt in sorted(owes.items(), key=lambda kv: -len(kv[0])):  # longest name first
         if re.search(r"(?<![a-z0-9])" + re.escape(who) + r"(?![a-z0-9])", low):
-            return f" — still owes you ${amt:,.0f}"
+            from .todochat import _cash
+            return f" — still owes you {_cash(amt)}"
     return ""
 
 
