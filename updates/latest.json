@@ -1,6 +1,6 @@
 {
-  "build": 277,
-  "installer": "BRAVO-install-277.py",
-  "sha256": "c3d1e26764da0d6439b2a54a6fe9e50800e24a3538ca9c8a2671891222277db2",
-  "notes": "'Paid half' with no invoice uses the quote, or asks."
+  "build": 278,
+  "installer": "BRAVO-install-278.py",
+  "sha256": "1d1ea2d234dd6a296628ef9cfa9476c11b6f034e274d8b7ca4be303f125601ec",
+  "notes": "'open netflix' works without saying 'on the TV'."
 }
