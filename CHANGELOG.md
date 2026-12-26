@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 285
+- Home in chat: "is anything left on?" / "did I leave anything on?" list what's on, unlocked or open; "what's the temperature inside?" / "how warm is it in the house?" read your thermostat (now and set point) — straight from Home Assistant, read-only. "turn everything off" gets the honest "tap it in the Home Assistant card" answer instead of going to the AI.
+- Construction talk no longer gets mistaken for a home command: "set the doors on the second floor", "switch the outlets to GFCI".
+
 ## Build 284
 - Weekly recap, "how much did I make this month?", the month wrap-up and the morning brief's unpaid total now keep cents on real money — collected, billed, still owed — instead of rounding to the dollar (so they match your invoices). Quotes and job values stay in whole dollars.
 

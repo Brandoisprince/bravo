@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 285
+- homechat: _ANY → look_any (light/switch/fan on, lock unlocked, cover open), _TEMP → look_temp (climate current/target + temperature sensors), _ALL_OFF → change; 'set' moved to _SET (thermostat/heat/ac/temp/alarm only); _NOT += gfci/afci/wiring/to led/supplier/order/buy/pick up. Still nothing is ever sent to a device from chat. tests/test_home_anything_temp.py (13).
+
 ## Build 284
 - recap/morning _cash wrappers → todochat._cash for Collected / Billed / Still owed (month), weekly collected/owed, month_wrap collected/billed, _unpaid_line total. Lead-value lines untouched (estimates). tests/test_recap_cents.py (3).
 
