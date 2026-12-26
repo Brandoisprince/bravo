@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 276
+- "What's my pipeline?", "show me my pipeline", "how much money is out there?", "what quotes do I have out?", "open quotes", "who am I waiting to hear back from?" now get your open-quotes answer (they used to go to the AI). The answer now lists them too — replied 🔥 first, then biggest — with each amount and where it stands.
+
 ## Build 275
 - Change orders in chat: "Bob Smith wants a change order for 1500", "change order for Bob Smith 1,500", "add a 2k change order for Bob Smith". If you've already billed them, it's added to the open invoice ("now $5,000 owed", with "+$500 change order" noted on it). If not, it's added to the job value on the lead and noted there. Names you don't have still go to the AI.
 

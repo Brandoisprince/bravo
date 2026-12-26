@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 276
+- leadchat._PIPELINE += everyday phrasings (plumbing-pipeline questions excluded by the anchored match). Pipeline reply lists up to 8 open leads (replied first, then value desc) and puts the no-price tip on its own line. test_lead_quotes updated for the new layout. tests/test_pipeline_list.py (13).
+
 ## Build 275
 - todochat _CO (two shapes, amount required, k suffix) → _change_order: open invoice by name words (raise amount, '+$X change order' note, audit money.change_order) else lead (set_lead_value + note, audit lead.change_order) else '' → AI. Verified through /api/chat (leadchat doesn't grab it). tests/test_change_order.py (10).
 

@@ -44,7 +44,7 @@ def test_pipeline_phrases(s):
 
 
 def test_pipeline_answer(leads, store):
-    assert "3 open leads. 3 have no price yet" in say(leads, "what's my pipeline worth")
+    assert "3 open leads." in say(store, "what's my pipeline worth") and "\n3 have no price yet" in say(leads, "what's my pipeline worth")
     say(leads, "I quoted Bob Smith 6500")
     say(leads, "gave Ace Plumbing a quote of $12k")
     say(leads, "Ace Plumbing replied")

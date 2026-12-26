@@ -166,7 +166,13 @@ _QUOTED = [  # "I quoted Bob Smith 6500", "gave Ace a quote of $12k" → pitched
 _PIPELINE = re.compile(r"^(?:so )?(?:what(?:'?s| is) (?:my |the )?(?:pipeline|open leads?) worth|"
                        r"how much (?:is|money is|'?s) (?:in )?(?:my |the )?pipeline(?: worth)?|"
                        r"(?:my |total )?pipeline (?:value|total|worth)|"
-                       r"(?:what|how much) are my (?:open )?leads worth|how big is my pipeline)\??$")
+                       r"(?:what|how much) are my (?:open )?leads worth|how big is my pipeline|"
+                       # build 276: everyday ways to ask
+                       r"(?:what(?:'?s| is)|show(?: me)?|how(?:'?s| is)|check) (?:my |the )?pipeline(?: look(?:ing)?(?: like)?)?|"
+                       r"(?:my |the )?pipeline|how much (?:money |work )?is (?:out there|pending|out)(?: in (?:quotes|bids))?|"
+                       r"what (?:quotes|bids|estimates) (?:are|do i have|have i got) (?:out|open|pending)(?: right now)?|"
+                       r"(?:my |any )?(?:open|pending|outstanding) (?:quotes|bids|estimates)|"
+                       r"what jobs am i waiting (?:on|to hear (?:back )?(?:on|about))|who am i waiting (?:on|to hear back from))\??$")
 
 
 # "Ace Plumbing is ghosting me", "haven't heard from Bob Smith", "Bob Smith never got back to me" (build 232)
@@ -301,9 +307,15 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         if hot:
             out += f" — ${hot:,.0f} of it has replied 🔥, follow up there first"
         out += "."
+        stage = {"new": "not contacted yet", "contacted": "waiting on them", "replied": "replied 🔥"}
+        order = sorted(open_, key=lambda d: (d["status"] != "replied", -(d.get("value") or 0)))
+        out += "\n" + "\n".join(f"• {d['name']}" + (f" ${float(d['value']):,.0f}" if d.get("value") else "")
+                                 + f" — {stage.get(d['status'], d['status'])}" for d in order[:8])
+        if len(order) > 8:
+            out += f"\n…and {len(order) - 8} more in 💰 Money → Leads."
         if len(priced) < len(open_):
             n = len(open_) - len(priced)
-            out += (f" {n} {'have' if n != 1 else 'has'} no price yet — say “I quoted "
+            out += (f"\n{n} {'have' if n != 1 else 'has'} no price yet — say “I quoted "
                     f"{next(d['name'] for d in open_ if not d.get('value'))} 4500” to add one.")
         return out
     if cmd.get("earnings"):
