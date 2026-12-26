@@ -1,6 +1,6 @@
 {
-  "build": 287,
-  "installer": "BRAVO-install-287.py",
-  "sha256": "4c440ed80cd29db70a7642f9d29b9888ccebf875e707213c46cb81db5c80915f",
-  "notes": "Undo comes back if it didn't reach the PC."
+  "build": 288,
+  "installer": "BRAVO-install-288.py",
+  "sha256": "cbf0c337a4d57ab7a0cca7f1c521e678813504c5eda88d21bfe01317abd105ad",
+  "notes": "Buttons come back if the PC didn't answer."
 }
