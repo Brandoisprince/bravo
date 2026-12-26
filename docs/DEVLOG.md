@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 275
+- todochat _CO (two shapes, amount required, k suffix) → _change_order: open invoice by name words (raise amount, '+$X change order' note, audit money.change_order) else lead (set_lead_value + note, audit lead.change_order) else '' → AI. Verified through /api/chat (leadchat doesn't grab it). tests/test_change_order.py (10).
+
 ## Build 274
 - todochat _OWE_Q / _QUOTE_Q (multi-alternative, first matched group) → _owe_q (open invoices by name words, else lead → 'Nothing open', else '' → AI) and _quote_q (lead value + stage). tests/test_owe_quote_q.py (6). Remaining from the 273 probe: change orders, 'paid half' with no invoice, 'what's my pipeline'.
 

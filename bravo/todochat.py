@@ -197,6 +197,47 @@ _QUOTE_Q = re.compile(r"^(?:so |hey )?(?:what|how much) did (?:i|we) (?:quote|bi
                       r"^what (?:was|is|'s) (?:my |our |the )?(?:quote|bid|price|estimate) (?:for|to|on) (.+?)$")
 
 
+# "Bob Smith wants a change order for 1500", "change order for Bob Smith 1,500", "add a 2k change order for Bob" (build 275)
+_AMT = r"\$?\d[\d,]*(?:\.\d\d)?k?"
+_CO = re.compile(r"^(?:so )?(?P<w1>.+?) (?:wants|asked for|approved|signed|ok'?d|okayed|added) (?:a |an |the )?change order "
+                 rf"(?:for |of )?(?P<a1>{_AMT})$|"
+                 rf"^(?:add )?(?:a |an )?(?:(?P<a2>{_AMT}) )?change order (?:for|to|on) (?P<w2>.+?)(?: (?:for |of )?(?P<a3>{_AMT}))?$")
+
+
+def _change_order(who: str, amount: float, store: Any) -> str:
+    """Add a change order to the open invoice if there is one, else to the lead's job value. Never guesses a name."""
+    w = _words(who) - {"mr", "mrs", "ms"}
+    money = (lambda v: f"${v:,.2f}".replace(".00", "") if v != int(v) else f"${v:,.0f}")  # noqa: E731
+    open_ = [x for x in open_invoices(store) if w and w <= _words(x["who"])]
+    if len(open_) > 1:
+        return "🧾 Which invoice? " + "; ".join(f"“{x['text']}”" for x in open_[:4]) + ". Change it in the ✅ To-do tab."
+    if open_:
+        inv = open_[0]
+        m = _AMT_IN.search(inv["text"])
+        if m:
+            new = inv["amount"] + amount
+            text = inv["text"][:m.start()] + money(new) + inv["text"][m.end():]
+        else:
+            new, text = amount, inv["text"].replace(inv["who"], f"{inv['who']} {money(amount)}", 1)
+        note = f"+{money(amount)} change order"
+        text = text[:-1] + f"; {note})" if text.endswith(")") else f"{text} ({note})"
+        store.set_todo_text(int(inv["id"]), text)
+        store.audit(None, "owner", "money.change_order", json.dumps({"todo": int(inv["id"]), "amt": amount}))
+        return (f"🧾 Added a change order of {money(amount)} to {inv['who']}'s invoice — now {money(new)} owed. "
+                f"(Wrong? Fix it in the ✅ To-do tab.)")
+    leads = _who_lead(who, store)
+    if not leads:
+        return ""  # not a customer I know — let the AI answer
+    d = next((x for x in leads if x["status"] not in ("lost",)), leads[0])
+    new = (d.get("value") or 0) + amount
+    store.set_lead_value(int(d["id"]), new)
+    store.add_lead_note(int(d["id"]), f"Change order +{money(amount)}")
+    store.audit(None, "owner", "lead.change_order", json.dumps({"lead": int(d["id"]), "amt": amount}))
+    was = f" (was {money(d['value'])})" if d.get("value") else ""
+    return (f"📇 Added a change order of {money(amount)} to {d['name']} — job value now {money(new)}{was}. "
+            f"Not billed yet: when you bill it, say “billed {d['name']} {int(new) if new == int(new) else new}”.")
+
+
 def _who_lead(who: str, store: Any) -> list[dict]:
     from . import leadchat
     return leadchat.match_lead(store.leads(limit=2000), re.sub(r"^(?:the )", "", who))
@@ -328,6 +369,18 @@ def parse(text: str) -> dict | None:
         return {"paid_q": t[m.start(g):m.end(g)].strip()}
     if _OWED.match(low.rstrip(".!")):
         return {"owed": True}
+    m = _CO.match(low.rstrip(".!? "))
+    amt = m and next((g for g in (m.group("a1"), m.group("a2"), m.group("a3")) if g), None)
+    if m and amt:
+        who = m.group("w1") or m.group("w2")
+        k = amt.lower().endswith("k")
+        try:
+            n = float(amt.rstrip("kK").replace(",", "").lstrip("$")) * (1000 if k else 1)
+        except ValueError:
+            n = 0
+        if n > 0:
+            i = low.find(who)
+            return {"change_order": t[i:i + len(who)].strip(), "amount": n}
     m = _OWE_Q.match(low.rstrip(".!? "))
     if m:
         g = next(i for i in range(1, len(m.groups()) + 1) if m.group(i))
@@ -616,6 +669,8 @@ def run(cmd: dict, store: Any) -> str:
         return _paid_q(cmd["paid_q"], store)
     if cmd.get("owed"):
         return _owed(store)
+    if cmd.get("change_order"):
+        return _change_order(cmd["change_order"], cmd["amount"], store)
     if cmd.get("owe_q"):
         return _owe_q(cmd["owe_q"], store)
     if cmd.get("quote_q"):

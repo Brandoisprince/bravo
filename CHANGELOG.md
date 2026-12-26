@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 275
+- Change orders in chat: "Bob Smith wants a change order for 1500", "change order for Bob Smith 1,500", "add a 2k change order for Bob Smith". If you've already billed them, it's added to the open invoice ("now $5,000 owed", with "+$500 change order" noted on it). If not, it's added to the job value on the lead and noted there. Names you don't have still go to the AI.
+
 ## Build 274
 - Chat answers "how much does Bob Smith owe me?", "what does Ace Plumbing owe?", "does Bob still owe me?" from your open invoices, and "what did I quote Bob Smith?" / "what was the quote for …" from the lead (amount + where it stands). These used to go to the AI, which doesn't know your books. Names you don't have, and general questions like "how much does a roofer charge", still go to the AI.
 
