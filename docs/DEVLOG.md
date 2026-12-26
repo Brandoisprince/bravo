@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 295
+- Workday sweep: 41 mixed messages through /api/chat. Bug: todochat._LAST_REMOVED lived 15 min regardless of other messages. web /api/chat now clears it for every message that isn't an undo (that message's own add/remove re-sets it). tests/test_undo_only_last.py (old code fails 2/3). Sweep leftovers for later: 'change order 1200 for X' and 'the inspector call is done' → AI.
+
 ## Build 294
 - commands._EVERYDAY rewrites (streaming apps only) before parsing; _GAME → ask (needs ≥1 TV). Bare "play" deliberately NOT mapped (Roku Play is a play/pause toggle). tests/test_tv_talk_like_a_person.py incl. non-TV negatives and /api/chat with no to-do created.
 

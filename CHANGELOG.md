@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 295
+- "Undo" only undoes the very last thing you did. In a full-workday test, "undo" typed after ~25 other messages (TV, money, a question for the AI) quietly took an inspector call — added much earlier — off your list. Now any other message in between ends the chance, and BRAVO says there's nothing to undo.
+
 ## Build 294
 - Talk to the TV like a person: "put ESPN on", "throw on YouTube", "put Hulu on the TV", "put the TV on", "make it louder", "make it a bit quieter", "crank it up", "mute it", "what's playing" — these went to the AI before.
 - "Put the game on" asks which app has it (ESPN, YouTube TV, Fox Sports…) instead of guessing.

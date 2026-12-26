@@ -1380,6 +1380,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 lead_msg = leadchat.parse(text, store.leads()) if path != "/api/do" else None
                 todo_msg = (todochat.parse(text) if path != "/api/do" else None) or (
                     {"lead": lead_msg} if lead_msg else None)
+                if path == "/api/chat" and not (todo_msg and todo_msg.get("undo")):
+                    # build 295: "undo" means the LAST thing you did — any other message ends the chance, so an
+                    # "undo" after a TV command or an AI answer can't quietly remove a to-do added an hour ago
+                    todochat._LAST_REMOVED.clear()
                 if path != "/api/do" and (not todo_msg or todo_msg.get("loose")):  # "is my car locked?" — no AI
                     from . import automotive as au_, carchat
                     car = carchat.parse(text, au_.vehicles(store))
