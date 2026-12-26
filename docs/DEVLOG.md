@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 281
+- Busy-day probe (3 late invoices, 6 to-dos today, low tire + tailgate open, an unanswered quote): spoken brief 75 words, order safety → money → today. Found due[:4] with no remainder count; added 'Plus N more'. tests/test_morning_busy_day.py (2).
+
 ## Build 280
 - commands: _console() names, 'console:'/'remember:' tokens from _input_cmd; run(..., store=) handles console (setting tv_input:<dev>:<box>, else ask + tv_input_pending) and remember_input (saves, presses nothing); a launch of 'hdmi N' within 5 min of the ask saves it. web passes store. tests/test_tv_console_input.py (6); test_tv_inputs ask cases trimmed.
 

@@ -156,7 +156,7 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         parts.append("Due today: " + "; ".join(
             f"{d['text']} ({_overdue(d['due'], now) if d['due'] < now - 3600 else when.say(d['due'], now).replace('today at ', '')})"
             + _owes_note(d["text"], owes)
-            for d in due[:4]) + ".")
+            for d in due[:4]) + "." + (f" Plus {len(due) - 4} more — see the ✅ To-do tab." if len(due) > 4 else ""))
     money = money_nudge(store, now)
     if money and hol and hol[1] >= 1:
         try:  # customers vanish over a holiday: say so while there's still a working day left to reach them

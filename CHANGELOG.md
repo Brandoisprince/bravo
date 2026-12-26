@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 281
+- Morning brief fix: on a busy day it listed the first 4 things due today and silently dropped the rest. Now it says "Plus 2 more — see the ✅ To-do tab", in the written and the spoken brief.
+
 ## Build 280
 - TV remembers which HDMI your PS5 (or Xbox, cable box…) is on. Say "the PS5 is on HDMI 2" once — or answer "HDMI 2" when BRAVO asks after "switch to the ps5" — and from then on "switch to the ps5" / "put on the playstation" just switches the TV to it. It only switches the TV's input; the console itself is never controlled.
 
