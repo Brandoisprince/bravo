@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 291
+- Ask about any month or year: "how much did I make in December?", "…this year?", "…last year?", "…in 2026?" — answered from your records (collected, billed, jobs won and their value, new leads; month by month for a year). They used to go to the AI, which can't see your books.
+- Spoken brief fix: on a holiday it read "Still unpaid." and stopped — the names and amounts were cut off. It now reads who owes what.
+
 ## Build 290
 - Plain words instead of web error codes: "Home Assistant answered 401" → "the login or token is wrong or expired"; "Living room TV answered 500" → "it had a problem of its own — try again in a minute (restarting it usually fixes this)"; same for "refused to open YouTube (503)". Also 403, 404, 429 and the rest.
 

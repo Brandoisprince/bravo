@@ -378,9 +378,15 @@ def _shorten(p: str, room: int) -> str:
     if len(p) <= room:
         return p
     first = p.split(". ")[0].rstrip(".")
-    clauses = first.split(", ")
+    # never cut inside the heading: "Still unpaid, for after the holiday: Ace $4,500" must not become
+    # "Still unpaid." (build 291) — clauses are counted only after the "Heading: " part
+    head, sep, body = first.partition(": ")
+    if not sep:
+        head, body = "", first
+    joint = "; " if "; " in body else ", "  # "Ace $4,500 (13 days late); Bob $200 …" → read the first ones
+    clauses = body.split(joint)
     while clauses:
-        cut = ", ".join(clauses) + "."
+        cut = (head + sep if sep else "") + joint.join(clauses) + "."
         if len(cut) <= room:
             return cut
         clauses.pop()

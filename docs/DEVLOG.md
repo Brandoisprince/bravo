@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 291
+- New-Year sweep (Dec records, brief at 2027-01-01 07:00). todochat _PERIOD → recap.named_month (latest past occurrence; year suffix when not this year) / recap.year_summary (per-month numbers + won value; January hint toward last year). morning._shorten no longer cuts inside 'Heading:' and splits '; ' lists. tests/test_year_and_named_month.py (9).
+
 ## Build 290
 - plainerr.http_words(status). Used in HA ping/run and smarthome control/launch messages. test_roku_locked expectation updated. tests/test_http_words.py guards against '(answered|refused) {status}' in message lines.
 

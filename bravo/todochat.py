@@ -178,6 +178,13 @@ _MONTH = re.compile(r"^(?:so |hey )?(?:how (?:am i|are we) doing|how(?:'?s| is| 
                     r"(?:made|make|collected|collect|brought in|bring in|billed|bill)|what did (?:i|we) (?:make|bring in)"
                     r"|(?:my |the )?(?:month|monthly) (?:so far|summary|numbers|recap))"
                     r"(?: (?:this|so far this|for the|for this) month| so far| (?:in |for )?(last) month)?(?: so far)?$")
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+           "november", "december"]
+# "how much did I make in December?", "…this year?", "…in 2026?", "what did I bring in last year" (build 291)
+_PERIOD = re.compile(r"^(?:so |hey )?(?:how much (?:money )?(?:did|have) (?:i|we) (?:made|make|collected|collect|brought in|"
+                     r"bring in|billed|bill)|what did (?:i|we) (?:make|bring in|collect))(?: in| for| during| over)? "
+                     r"(?:(?P<mon>" + "|".join(_MONTHS) + r")(?: (?P<y1>20\d\d))?|"
+                     r"(?P<yr>this year|so far this year|last year|(?P<y2>20\d\d)))$")
 # "did Bob pay?", "has Ace Plumbing paid yet", "is Bob paid up", "did I get paid by Bob" — answered from the invoices
 _PAID_Q = re.compile(r"^(?:so |hey )?(?:did|has|have) (?!i |we |you )(.+?) (?:pay|paid)(?: (?:me|us|up|it|the invoice|"
                      r"the bill|yet|already|me yet|us yet|up yet))*$|^(?:is|are) (.+?) paid(?: up)?(?: yet)?$")
@@ -372,6 +379,13 @@ def parse(text: str) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    m = _PERIOD.match(low.rstrip(".!? "))
+    if m:
+        if m.group("mon"):
+            return {"month_of": _MONTHS.index(m.group("mon")) + 1, "year": int(m.group("y1")) if m.group("y1") else None}
+        if m.group("yr"):
+            return {"year_of": "this" if m.group("yr") in ("this year", "so far this year") else
+                    "last" if m.group("yr") == "last year" else int(m.group("y2"))}
     m = _MONTH.match(low.rstrip(".!? "))
     if m and low.rstrip(".!? ") != "how am i doing":  # bare "how am I doing" may be personal — that's for the AI
         return {"month": "last" if m.group(1) else "this"}
@@ -684,6 +698,10 @@ def run(cmd: dict, store: Any) -> str:
         return _invoice(cmd, store)
     if cmd.get("paid"):
         return _paid(cmd, store)
+    if cmd.get("month_of") or cmd.get("year_of"):
+        from . import recap
+        return (recap.named_month(store, cmd["month_of"], cmd.get("year")) if cmd.get("month_of")
+                else recap.year_summary(store, cmd["year_of"]))
     if cmd.get("month"):
         from . import recap
         return recap.month_summary(store, last=cmd["month"] == "last")

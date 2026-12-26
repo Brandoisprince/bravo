@@ -240,3 +240,57 @@ def month_summary(store: Any, now: float | None = None, last: bool = False, numb
         lines.append("Nothing recorded yet. Tell me as it happens — “billed Ace Plumbing 4500”, "
                      "“Ace Plumbing paid”, “won Bob Smith” — and this fills in.")
     return "\n".join(lines)
+
+
+def named_month(store: Any, month: int, year: int | None = None, now: float | None = None) -> str:
+    """"How much did I make in December?" — the latest December that has started (this one if it's December now)."""
+    now = now if now is not None else time.time()
+    t = time.localtime(now)
+    y = year or (t.tm_year if month <= t.tm_mon else t.tm_year - 1)
+    if (y, month) > (t.tm_year, t.tm_mon):
+        return f"📊 {time.strftime('%B', time.localtime(time.mktime((y, month, 1, 12, 0, 0, 0, 0, -1))))} {y} hasn't started yet."
+    if (y, month) == (t.tm_year, t.tm_mon):
+        return month_summary(store, now=now)
+    ny, nm = (y + 1, 1) if month == 12 else (y, month + 1)
+    after = time.mktime((ny, nm, 1, 12, 0, 0, 0, 0, -1))  # "last month" as seen from the 1st of the next one
+    out = month_summary(store, now=after, last=True)
+    return out.replace("📊 ", "📊 ", 1).replace(":\n", f" {y}:\n", 1) if y != t.tm_year else out
+
+
+def year_summary(store: Any, which: Any = "this", now: float | None = None) -> str:
+    """"How much did I make this year?" — month by month from the same records as the monthly numbers."""
+    now = now if now is not None else time.time()
+    t = time.localtime(now)
+    y = t.tm_year if which == "this" else t.tm_year - 1 if which == "last" else int(which)
+    if y > t.tm_year:
+        return f"📊 {y} hasn't started yet."
+    last_m = t.tm_mon if y == t.tm_year else 12
+    rows, tot = [], {"collected": 0.0, "billed": 0.0, "won": 0, "new": 0}
+    for m in range(1, last_m + 1):
+        if (y, m) == (t.tm_year, t.tm_mon):
+            n = month_summary(store, now=now, numbers=True)
+        else:
+            ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
+            n = month_summary(store, now=time.mktime((ny, nm, 1, 12, 0, 0, 0, 0, -1)), last=True, numbers=True)
+        if not n:
+            return "Couldn't read your money records right now — try again in a moment."
+        for k in tot:
+            tot[k] += n[k]
+        if n["collected"] or n["billed"]:
+            rows.append(f"• {n['name'][:3]}: {_cash(n['collected'])} in" + (f", {_cash(n['billed'])} billed" if n["billed"] else ""))
+    head = f"📊 {y}{' so far' if y == t.tm_year else ''}: {_cash(tot['collected'])} collected"
+    head += f", {_cash(tot['billed'])} billed" if tot["billed"] else ""
+    start = time.mktime((y, 1, 1, 0, 0, 0, 0, 0, -1))
+    end = time.mktime((y + 1, 1, 1, 0, 0, 0, 0, 0, -1))
+    try:
+        won_val = sum(float(d["value"]) for d in store.leads(limit=5000) if d.get("status") == "won"
+                      and d.get("value") and start <= (d.get("updated") or 0) < end)
+    except Exception:  # noqa: BLE001
+        won_val = 0.0
+    head += (f", {tot['won']} job{'s' * (tot['won'] != 1)} won" + (f" worth ${won_val:,.0f}" if won_val else "")
+             + f", {tot['new']} new lead{'s' * (tot['new'] != 1)}.")
+    if not rows and y == t.tm_year and t.tm_mon == 1:
+        return head + f"\nThe year just started. For {y - 1}, say “how much did I make last year”."
+    if not rows:
+        return head + "\nNothing marked paid or billed yet — tell me as it happens (“billed Ace Plumbing 4500”, “Ace Plumbing paid”)."
+    return head + "\n" + "\n".join(rows)
