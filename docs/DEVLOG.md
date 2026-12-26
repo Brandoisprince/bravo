@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 288
+- 5 'X.disabled=true;await api(…)' → try/finally re-enable; update (x, f) and setupBrain → catch: re-enable + rethrow (toast still shows). Playwright old vs new on Paid: old disabled=true after failed tap, new re-enabled, retry marks paid. tests/test_buttons_recover.py bans the pattern.
+
 ## Build 287
 - undoBar: try/catch around undo(); on failure re-show with the same callback for 20 s. Existing unhandledrejection toast gated on a trusted click within 130 s (lastTap). First draft added a second global handler — removed once the existing one was found. Playwright (iPhone SE): bg failure quiet, tap failure toasts, failed undo → bar back → retry restores. tests/test_tap_offline.py.
 

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 288
+- Buttons come back when your PC drops: tapping "💵 Paid" while the PC wasn't answering greyed the button out for good — the note said "try again" but you couldn't tap it. Same for ✅ Done in the due bar, Snooze, Stop, Update and Set up brain. They all come back now, so a second tap works.
+
 ## Build 287
 - Undo is safe when your PC drops: if tapping Undo doesn't reach the PC, the Undo bar comes back ("Undo didn't reach your PC — tap Undo again") instead of disappearing — before, a deleted to-do or lead could be lost for good.
 - The "That didn't go through" note now only shows right after you tap something; a background refresh failing no longer pops it up (the "can't reach your PC" banner already says so).

@@ -2658,7 +2658,7 @@ function renderChat(chat,job){const m=$("msgs");m.textContent="";
  if(job){m.appendChild(el("div","msg user",job.input));
   const p=el("div","progress",(job.status=="queued"?"queued…":"working…")+(job.log.length?"\n"+job.log.slice(-12).join("\n"):""));m.appendChild(p);
   if(job.status=="running"||job.status=="queued"){const st=el("button","btn alt","⏹ Stop");st.style.cssText="padding:8px 14px;margin:4px 0";
-   st.onclick=async()=>{st.disabled=true;await api("/api/job/stop",{id:job.id});refresh();};m.appendChild(st);}
+   st.onclick=async()=>{st.disabled=true;try{await api("/api/job/stop",{id:job.id});}finally{st.disabled=false;}refresh();};m.appendChild(st);}
   if(job.partial&&(job.status=="running"||job.status=="queued")){const w=linked("msg assistant",job.partial);w.style.opacity=".85";m.appendChild(w);m.scrollTop=m.scrollHeight;}
   if(job.status=="done"&&job.kind!="chat")m.appendChild(linked("msg assistant",job.result));
   if(job.status=="error")m.appendChild(el("div","msg assistant","⚠ "+job.error));}
@@ -2669,9 +2669,9 @@ function renderDue(list){const b=$("duebar");b.textContent="";list=list.filter(t
   const tx=el("span",null,"⏰ "+t.text+(t.overdue?" — "+t.overdue:""));tx.style.cssText="flex:1 1 100%;min-width:0;overflow-wrap:anywhere";r.appendChild(tx);
   // thumb-sized (they were 28 px); an invoice gets Paid (asks first) and a 3-day snooze, not "Done / 1 hr"
   const ok=el("button","btn alt",inv?"💵 Paid":"✓ Done");ok.style.cssText="padding:6px 10px;font-size:13px;min-height:44px;white-space:nowrap;flex:1 1 0";
-  ok.onclick=async()=>{if(inv&&!confirm(t.text.replace(/^get paid:\s*/i,"").replace(/\s*\(invoiced[^)]*\)\s*$/,"")+" paid?"))return;ok.disabled=true;await api("/api/todo/done",{id:t.id,done:true});refresh();};
+  ok.onclick=async()=>{if(inv&&!confirm(t.text.replace(/^get paid:\s*/i,"").replace(/\s*\(invoiced[^)]*\)\s*$/,"")+" paid?"))return;ok.disabled=true;try{await api("/api/todo/done",{id:t.id,done:true});}finally{ok.disabled=false;}refresh();};
   const zz=el("button","btn alt",inv?"Snooze 3 days":"Snooze 1 hr");zz.style.cssText="padding:6px 10px;font-size:13px;min-height:44px;white-space:nowrap;flex:1 1 0";
-  zz.onclick=async()=>{zz.disabled=true;await api("/api/todo/due",{id:t.id,when:inv?"in 3 days":"in 1 hour"});refresh();};
+  zz.onclick=async()=>{zz.disabled=true;try{await api("/api/todo/due",{id:t.id,when:inv?"in 3 days":"in 1 hour"});}finally{zz.disabled=false;}refresh();};
   r.appendChild(zz);r.appendChild(ok);b.appendChild(r);});
  b.style.display="block";}
 let lastingTried=false;
@@ -2735,9 +2735,9 @@ async function checkUpdate(){if(Date.now()-updChecked<60000)return;updChecked=Da
   if(u.status=="updating"){b.style.display="block";b.textContent="Updating BRAVO… it will be back in a minute or two.";return;}
   if(u.available){b.style.display="block";b.appendChild(el("span",null,"New BRAVO build "+u.available.build+" is ready (you have "+u.current+"). "));
    const x=el("button","btn",'Update now');x.style.cssText="padding:6px 12px;margin-left:6px";
-   x.onclick=async()=>{x.disabled=true;const r=await api("/api/update",{});b.textContent=r.message;
+   x.onclick=async()=>{x.disabled=true;let r;try{r=await api("/api/update",{});}catch(e){x.disabled=false;throw e;}b.textContent=r.message;
     if(r.message.includes("Update anyway")){const f=el("button","btn",'Update anyway');f.style.cssText="padding:6px 12px;margin-left:6px";
-     f.onclick=async()=>{f.disabled=true;const q=await api("/api/update",{force:true});b.textContent=q.message;};b.appendChild(f);}};b.appendChild(x);}
+     f.onclick=async()=>{f.disabled=true;let q;try{q=await api("/api/update",{force:true});}catch(e){f.disabled=false;throw e;}b.textContent=q.message;};b.appendChild(f);}};b.appendChild(x);}
   else b.style.display="none";}catch(e){}}
 const BRAINS={claude:"✨ Claude",local:"🖥️ Free local brain",none:"Nothing yet"};
 let mindOn=false,seenThought=0;
@@ -2801,7 +2801,7 @@ function renderBrain(b){if(!b.using)return;const none=b.using=="none";noBrain=no
  $("cloudst").textContent=b.cloud?(b.local_ready?"✓ in use":"connecting…"):"";$("cloudbtn").style.display=b.cloud?"none":"block";$("pcbtn").style.display=b.cloud?"block":"none";
  $("cloudbtn").textContent="Use Ollama Cloud brain ("+b.cloud_model+")";
  document.querySelectorAll("#choice button").forEach(x=>x.className="btn"+(x.dataset.c==b.choice?"":" alt"));}
-async function setupBrain(){$("brainbtn").disabled=true;const r=await api("/api/brain/setup",{});$("brainlog").textContent=r.message;setTimeout(refresh,1000);}
+async function setupBrain(){$("brainbtn").disabled=true;let r;try{r=await api("/api/brain/setup",{});}catch(e){$("brainbtn").disabled=false;throw e;}$("brainlog").textContent=r.message;setTimeout(refresh,1000);}
 async function choose(c){const r=await api("/api/brain/choice",{choice:c});$("testmsg").textContent=r.message;refresh();}
 async function pickModel(w){const r=await api("/api/brain/model",{which:w});$("brainlog").textContent=r.message;openTab("brain");setTimeout(refresh,1000);}
 async function healthCheck(){const h=$("healthbox");h.style.display="block";h.textContent="Checking everything…";
@@ -3073,7 +3073,7 @@ async function loadOwed(){try{const r=await api("/api/owed");const L=$("owedlist
   const w=el("div","meta",x.late_days>0?x.late_days+" day"+(x.late_days>1?"s":"")+" late":x.due_today?"due today":"not due yet");if(x.late_days>0||x.due_today)w.style.color="var(--acc)";
   const box=el("div");box.style.cssText="flex:1 1 140px;min-width:0";box.append(t,w);
   const pd=el("button","btn","💵 Paid");pd.style.cssText="flex:0 0 auto;min-height:44px;padding:10px 14px;white-space:nowrap";pd.title="Mark this invoice paid";
-  pd.onclick=async()=>{if(!confirm(x.who+" paid"+(x.amount?" "+cash(x.amount):"")+"?"))return;pd.disabled=true;await api("/api/todo/done",{id:x.id,done:true});loadOwed();};
+  pd.onclick=async()=>{if(!confirm(x.who+" paid"+(x.amount?" "+cash(x.amount):"")+"?"))return;pd.disabled=true;try{await api("/api/todo/done",{id:x.id,done:true});}finally{pd.disabled=false;}loadOwed();};
   const btns=el("div");btns.style.cssText="display:flex;gap:8px;flex:0 0 auto";
   if(x.amount){const pt=el("button","btn alt","Part");pt.style.cssText="min-height:44px;padding:10px 14px;white-space:nowrap";pt.title="Some of it came in";
    pt.onclick=async()=>{const a=prompt("How much came in from "+x.who+"? ("+cash(x.amount)+" owed)");if(a===null||!a.trim())return;pt.disabled=true;
@@ -3174,7 +3174,7 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   // an invoice reminder ("Get paid: …") is waiting on a customer, not work for BRAVO's team: Paid, not Do it
   const inv=/^get paid:/i.test(t.text);let main=dob;
   if(inv){c.style.borderLeft="4px solid var(--ok)";main=el("button","btn","💵 Paid");main.title="They paid — tick it off";
-   main.onclick=async()=>{if(!confirm(t.text.replace(/^get paid:\s*/i,"").replace(/\s*\(invoiced[^)]*\)\s*$/,"")+" paid?"))return;main.disabled=true;await api("/api/todo/done",{id:t.id,done:true});loadTodos();refresh();};
+   main.onclick=async()=>{if(!confirm(t.text.replace(/^get paid:\s*/i,"").replace(/\s*\(invoiced[^)]*\)\s*$/,"")+" paid?"))return;main.disabled=true;try{await api("/api/todo/done",{id:t.id,done:true});}finally{main.disabled=false;}loadTodos();refresh();};
    main.style.whiteSpace="nowrap";main.style.minHeight="44px";main.style.minWidth="0";main.style.padding="10px 6px";}
   if(t.done)act.append(del);else act.append(push,main,del);c.appendChild(act);L.appendChild(c);});}catch(e){}}
 async function fleetAdd(){$("fleetmsg").textContent="Checking that PC…";const r=await api("/api/fleet/add",{code:$("fleetcode").value});$("fleetmsg").textContent=r.message;if(r.message.startsWith("✓"))$("fleetcode").value="";fleetLoad();}
