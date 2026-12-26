@@ -487,7 +487,7 @@ def parse(text: str) -> dict | None:
             if w and not re.match(r"^(?:the|a|my|me|won|lost|replied|contacted|pitched)\b", w):  # "move the truck to the shop" isn't a time
                 return {"move": m.group(1).strip(" :,-\"'"), "when": w, "loose": True}
     if _UNDO.match(low.rstrip(".!? ")):
-        return {"undo": True}
+        return {"undo": True, "bare": bool(re.match(r"^undo(?: that| it)?$", low.rstrip(".!? ")))}
     m = _REMOVE.match(low)
     if m and 2 <= len(m.group(1).strip()) <= 120 and m.group(1).strip() not in (
             "it", "that", "this", "everything", "all", "all of it", "them", "the list", "my list"):
@@ -758,7 +758,10 @@ def run(cmd: dict, store: Any) -> str:
         import time as _t
         row, added = _LAST_REMOVED.get("row"), _LAST_REMOVED.get("added")
         if not (row or added) or _t.time() - _LAST_REMOVED.get("at", 0) > 15 * 60:
-            return ""  # nothing of mine to undo → the AI (it may be about something else)
+            if cmd.get("bare"):  # build 292: a plain "undo" — the AI can't take anything back, so say so here
+                return ("↩️ Nothing for me to undo right now. I can take back a to-do I just added or removed by chat "
+                        "(for 15 minutes). For money, say e.g. “Ace Plumbing didn't pay”, or fix it in the 💰 Money tab.")
+            return ""  # "I didn't mean that" with nothing of mine to undo → the AI (it may be about something else)
         _LAST_REMOVED.clear()
         if added:  # build 269: undo an add made by chat (e.g. a typo'd copy)
             gone = store.todo(added)

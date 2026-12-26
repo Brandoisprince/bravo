@@ -142,9 +142,10 @@ HELP_TEXT = (
     "• “did Ace Plumbing pay?” · “how am I doing this month?”\n"
     "• “new lead: Ace Plumbing — no website” · “who do I need to follow up with?” · “Ace Plumbing replied”\n"
     "• “I quoted Ace Plumbing 4500” · “Ace Plumbing signed the contract” · “what's my pipeline worth?” · "
-    "“how much did I make this year?”\n"
-    "• “turn off the TV” · “pause” · “volume up 3” · “open YouTube on the TV” · “rewind the TV” · “is the TV on?”\n"
-    "• “is my truck locked?” · “is the truck running hot?” · “any codes on the truck?” (once your car is added)\n"
+    "“how much did I make this year?” · “how much did I make in December?”\n"
+    "• “how much does Ace Plumbing owe me?” · “what did I quote Ace Plumbing?” · “undo”\n"
+    "• “turn off the TV” · “pause” · “volume up 3” · “open YouTube on the TV” · “rewind the TV” · “switch the TV to HDMI 2” · “is the TV on?”\n"
+    "• “is my truck locked?” · “is the truck running hot?” · “how are the tires?” · “any codes on the truck?” (once your car is added)\n"
     "• “what's new?” — the latest BRAVO improvements\n"
     "Anything else goes to BRAVO's brain — set one up in the orange bar if you haven't.")
 

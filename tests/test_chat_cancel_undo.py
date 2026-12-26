@@ -20,7 +20,7 @@ def test_cancel_then_undo(store, text):
     assert out.startswith("🗑 Removed “Call the supplier”") and "Say “undo”" in out and store.todo(tid) is None
     assert say(store, "undo") == "↩️ Put “Call the supplier” back on your list with its due time."
     assert store.todo(tid) == before
-    assert say(store, "undo") == ""  # only once — a second "undo" isn't mine to answer
+    assert say(store, "undo").startswith("↩️ Nothing for me to undo")  # only once (292: said here, not the AI)
 
 
 def test_undo_expires(store, monkeypatch):

@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 292
+- "What can you do?" now lists the newer things: "how much did I make in December?", "how much does Ace Plumbing owe me?", "what did I quote Ace Plumbing?", "undo", "how are the tires?", "switch the TV to HDMI 2" — and every one is tested to really work.
+- Checking them found two misses: a plain "undo" with nothing to undo went to the AI (which can't take anything back) — it now says what it can undo. And "switch to HDMI 2" on a Roku stick said "Couldn't find hdmi 2. Installed: YouTube" — it now explains a stick has no inputs, use the TV's own remote.
+
 ## Build 291
 - Ask about any month or year: "how much did I make in December?", "…this year?", "…last year?", "…in 2026?" — answered from your records (collected, billed, jobs won and their value, new leads; month by month for a year). They used to go to the AI, which can't see your books.
 - Spoken brief fix: on a holiday it read "Still unpaid." and stopped — the names and amounts were cut off. It now reads who owes what.

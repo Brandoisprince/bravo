@@ -30,4 +30,4 @@ def test_different_jobs_are_not_typos(store, have, typed):
 def test_undo_after_a_plain_add(store):
     say(store, "add buy screws to my list")
     assert say(store, "undo") == "↩️ Took “Buy screws” back off your list." and not store.todos()
-    assert say(store, "undo") == ""
+    assert say(store, "undo").startswith("↩️ Nothing for me to undo")  # only once (292)

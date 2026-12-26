@@ -113,5 +113,6 @@ def test_cancel_then_undo_through_chat(seeded, store):  # build 265
     assert "Removed “Call the supplier”" in out and store.todo(due) is None
     out = wait(seeded, seeded("/api/chat", {"text": "undo"})["job"])["result"]
     assert "Put “Call the supplier” back" in out and store.todo(due)["due"] == 1_900_000_000.0
-    r = seeded("/api/chat", {"text": "undo"})  # nothing left to undo → not a shortcut
-    assert not r.get("handled")
+    r = seeded("/api/chat", {"text": "undo"})  # nothing left to undo → says so, undoes nothing twice (292)
+    assert wait(seeded, r["job"])["result"].startswith("↩️ Nothing for me to undo")
+    assert store.todo(due)["due"] == 1_900_000_000.0

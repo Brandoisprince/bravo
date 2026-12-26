@@ -25,7 +25,7 @@ def ready(web, store, monkeypatch):  # noqa: F811
         if url.endswith("/query/device-info"):
             return 200, "<device-info><power-mode>PowerOn</power-mode></device-info>"
         if url.endswith("/query/apps"):
-            return 200, '<apps><app id="837">YouTube</app></apps>'
+            return 200, '<apps><app id="837">YouTube</app><app id="tvinput.hdmi2" type="tvin">HDMI 2</app></apps>'
         if url.endswith("/query/active-app"):
             return 200, '<active-app><app id="837">YouTube</app></active-app>'
         return 200, ""

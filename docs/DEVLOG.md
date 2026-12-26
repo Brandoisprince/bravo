@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 292
+- HELP_TEXT +6 examples (test_help_examples_work runs each through /api/chat; Roku stub now lists tvinput.hdmi2 like a real Roku TV). todochat undo: parse flags bare 'undo/undo that/undo it' → local 'Nothing for me to undo'; 'I didn't mean that' still → AI. commands launch: hdmi N with no tvinput.* apps → stick/box message. 3 old undo tests updated. tests/test_help_misses.py.
+
 ## Build 291
 - New-Year sweep (Dec records, brief at 2027-01-01 07:00). todochat _PERIOD → recap.named_month (latest past occurrence; year suffix when not this year) / recap.year_summary (per-month numbers + won value; January hint toward last year). morning._shorten no longer cuts inside 'Heading:' and splits '; ' lists. tests/test_year_and_named_month.py (9).
 

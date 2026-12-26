@@ -353,6 +353,10 @@ def run(cmd: dict, _http: Any = None, _sleep: Any = None, store: Any = None) -> 
                     f"📺 {name} isn't answering. Is it plugged in and on the Wi-Fi?")
         q = cmd.get("app", "")
         app = smarthome.match_app(q, apps) or (smarthome.match_app(_APP_ALIAS[q], apps) if q in _APP_ALIAS else None)
+        if not app and re.match(r"^hdmi [1-4]$", q) and not any(a["id"].startswith("tvinput.") for a in apps):
+            # build 292: a Roku stick/box has no inputs to switch — "Installed: YouTube" was no help
+            return (f"📺 {name} doesn't have HDMI inputs BRAVO can switch — that's a Roku stick or box, not a Roku TV. "
+                    "Switch inputs with the TV's own remote.")
         if not app:
             some = ", ".join(a["name"] for a in apps[:8])
             return (f"📺 Couldn't find “{cmd.get('app', '')}” on {name}."
