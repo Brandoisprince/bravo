@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 274
+- Chat answers "how much does Bob Smith owe me?", "what does Ace Plumbing owe?", "does Bob still owe me?" from your open invoices, and "what did I quote Bob Smith?" / "what was the quote for …" from the lead (amount + where it stands). These used to go to the AI, which doesn't know your books. Names you don't have, and general questions like "how much does a roofer charge", still go to the AI.
+
 ## Build 273
 - Money fix: "Bob Smith paid 6000" or "got a 3k deposit from Bob Smith" when there's no invoice on file used to say "Nice" and then vanish — "how much did I make this month?" still said $0. Now it's logged and counted in the month and week totals ("2 other payments").
 - "Bob Smith paid" with no invoice and no amount now tells you it isn't in your totals and how to log it.

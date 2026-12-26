@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 274
+- todochat _OWE_Q / _QUOTE_Q (multi-alternative, first matched group) → _owe_q (open invoices by name words, else lead → 'Nothing open', else '' → AI) and _quote_q (lead value + stage). tests/test_owe_quote_q.py (6). Remaining from the 273 probe: change orders, 'paid half' with no invoice, 'what's my pipeline'.
+
 ## Build 273
 - Probe: quotes/deposits/change orders. todochat._paid without an open invoice + amount → audit money.in {who, amt}. recap.month_summary counts money.in as `direct`; part_payments returns them with todo=None; money_lines adds them ("N other payments"). Collected wording now comma-joined. Backlog from the probe: change orders, "how much does X owe me", "what did I quote X", "X paid half" without invoice, "what's my pipeline". tests/test_money_without_invoice.py (3).
 

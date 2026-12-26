@@ -189,6 +189,47 @@ def _paid_q(who: str, store: Any) -> str:
             "keep track — then I can tell you if they've paid.")
 
 
+# "how much does Bob Smith owe me?", "what does Ace Plumbing owe", "does Bob still owe me" (build 274)
+_OWE_Q = re.compile(r"^(?:so |hey )?(?:how much (?:does|do) (.+?) (?:still )?owe(?: me| us)?(?: still)?|"
+                    r"what (?:does|do) (.+?) (?:still )?owe(?: me| us)?|(?:does|do) (.+?) still owe(?: me| us)?(?: anything| money)?)$")
+# "what did I quote Bob Smith?", "how much did I quote Ace Plumbing", "what was the quote for Bob Smith"
+_QUOTE_Q = re.compile(r"^(?:so |hey )?(?:what|how much) did (?:i|we) (?:quote|bid|price|estimate) (.+?)(?: for)?$|"
+                      r"^what (?:was|is|'s) (?:my |our |the )?(?:quote|bid|price|estimate) (?:for|to|on) (.+?)$")
+
+
+def _who_lead(who: str, store: Any) -> list[dict]:
+    from . import leadchat
+    return leadchat.match_lead(store.leads(limit=2000), re.sub(r"^(?:the )", "", who))
+
+
+def _owe_q(who: str, store: Any) -> str:
+    now = time.time()
+    w = _words(who) - {"mr", "mrs", "ms"}
+    open_ = [x for x in open_invoices(store) if w and w <= _words(x["who"])]
+    if open_:
+        total = sum(x["amount"] for x in open_)
+        return ("💵 " + (f"${total:,.0f} in all — " if total and len(open_) > 1 else "") + "; ".join(owed_line(x, now) for x in open_) +
+                f". Say “{open_[0]['who']} paid” when it comes in.")
+    leads = _who_lead(who, store)
+    if not leads:
+        return ""  # not someone I know — maybe a general question; let the AI answer
+    d = leads[0]
+    tip = f" When you bill them, say “billed {d['name']} {int(d['value']) if d.get('value') else 4500}” and I'll track it."
+    return f"💵 Nothing open for {d['name']} — no unpaid invoice on your list." + (tip if d["status"] != "lost" else "")
+
+
+def _quote_q(who: str, store: Any) -> str:
+    leads = _who_lead(who, store)
+    if not leads:
+        return ""
+    d = leads[0]
+    stage = {"new": "not contacted yet", "contacted": "waiting to hear back", "replied": "they replied",
+             "won": "you won it", "lost": "lost"}.get(d["status"], d["status"])
+    if d.get("value"):
+        return f"📇 {d['name']}: ${d['value']:,.0f} — {stage}."
+    return (f"📇 {d['name']}: no amount saved yet ({stage}). Say “quoted {d['name']} 12000” and I'll keep it.")
+
+
 def late_days(due: float | None, now: float) -> int | None:
     """Calendar days late (local dates): None = not due yet, 0 = due today (and past the time), 1 = due yesterday…"""
     if not due or due > now:
@@ -287,6 +328,14 @@ def parse(text: str) -> dict | None:
         return {"paid_q": t[m.start(g):m.end(g)].strip()}
     if _OWED.match(low.rstrip(".!")):
         return {"owed": True}
+    m = _OWE_Q.match(low.rstrip(".!? "))
+    if m:
+        g = next(i for i in range(1, len(m.groups()) + 1) if m.group(i))
+        return {"owe_q": t[m.start(g):m.end(g)].strip(" ?")}
+    m = _QUOTE_Q.match(low.rstrip(".!? "))
+    if m:
+        g = next(i for i in range(1, len(m.groups()) + 1) if m.group(i))
+        return {"quote_q": t[m.start(g):m.end(g)].strip(" ?")}
     if t and len(t.split()) <= MAX_WORDS:
         t2 = _money_say(t.rstrip(".!"))
         if t2 != t.rstrip(".!"):
@@ -567,6 +616,10 @@ def run(cmd: dict, store: Any) -> str:
         return _paid_q(cmd["paid_q"], store)
     if cmd.get("owed"):
         return _owed(store)
+    if cmd.get("owe_q"):
+        return _owe_q(cmd["owe_q"], store)
+    if cmd.get("quote_q"):
+        return _quote_q(cmd["quote_q"], store)
     if cmd.get("move") or cmd.get("remove"):
         q = cmd.get("move") or cmd.get("remove")
         hits = find(store, q)
