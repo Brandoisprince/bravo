@@ -14,7 +14,7 @@ def test_parse(t, app):
     assert r["action"] == "launch" and r["app"] == app
 
 
-@pytest.mark.parametrize("t", ["switch to the ps5", "put on the playstation", "change the input", "switch to hdmi"])
+@pytest.mark.parametrize("t", ["change the input", "switch to hdmi"])
 def test_asks_which_hdmi(t):
     assert "HDMI 1" in c.parse(t, TV)["ask"]
 

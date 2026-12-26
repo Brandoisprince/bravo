@@ -1424,7 +1424,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     note = ""
                     if cmd.get("device"):
                         cmd["device"], note = smarthome.ensure_reachable(store, cmd["device"])
-                    reply = commands.run(cmd) + note
+                    reply = commands.run(cmd, store=store) + note
                     store.chat_append("user", raw)
                     store.chat_append("assistant", reply)
                     store.audit(None, "owner", "chat.device",

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 280
+- TV remembers which HDMI your PS5 (or Xbox, cable box…) is on. Say "the PS5 is on HDMI 2" once — or answer "HDMI 2" when BRAVO asks after "switch to the ps5" — and from then on "switch to the ps5" / "put on the playstation" just switches the TV to it. It only switches the TV's input; the console itself is never controlled.
+
 ## Build 279
 - TV inputs without saying "the TV": "switch to hdmi 2", "change input to hdmi 1", "input hdmi1", "hdmi 3" now switch your Roku TV's input (only "switch the TV to hdmi 2" worked before). Works with inputs you've renamed on the TV, like "PlayStation".
 - "switch to the ps5" / "put on the playstation" asks which HDMI it's plugged into — BRAVO switches the TV's input, it never controls the console. "change the input" asks which number.

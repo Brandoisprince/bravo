@@ -100,6 +100,18 @@ _GAMING = r"(?:the )?(?:ps5|ps4|playstation(?: 5| 4)?|xbox|nintendo switch|cable
 _INPUT_VERB = r"(?:switch|change|set|flip|turn|put|go)(?: (?:the )?(?:tv|television|roku))?(?: (?:the )?input)?(?: over)? to "
 
 
+def _console(name: str) -> str:
+    """One name per box: 'the playstation 5' / 'ps5' → 'ps5'."""
+    n = re.sub(r"^the ", "", name.strip())
+    n = {"playstation": "ps5", "playstation 5": "ps5", "playstation 4": "ps4", "cable": "cable box",
+         "fire stick": "firestick", "bluray": "blu ray"}.get(n, n)
+    return n
+
+
+_SAY = {"ps5": "the PS5", "ps4": "the PS4", "xbox": "the Xbox", "nintendo switch": "the Switch"}
+INPUT_ASK_WINDOW = 5 * 60  # "switch to the ps5" → "which HDMI?" → "hdmi 2" within 5 min = remember it
+
+
 def _input_cmd(t: str) -> str:
     """'switch to hdmi 2' → 'hdmi 2' (opened like an app); 'switch to the ps5' → 'ask:…' (which HDMI?); '' if not an input change."""
     t = re.sub(r"\s+(?:on|for) (?:the |my )?(?:tv|television|roku)$", "", t)
@@ -108,10 +120,13 @@ def _input_cmd(t: str) -> str:
         return f"hdmi {m.group(1)}"  # a Roku TV lists its inputs as apps (tvinput.hdmiN), renamed or not
     if re.match(rf"^{_INPUT_VERB}hdmi(?: input)?$|^(?:change|switch) (?:the )?input$", t):
         return "ask:Which HDMI number? Say “switch to HDMI 1” (it's printed next to the plug on the back of the TV)."
-    g = re.match(rf"^(?:{_INPUT_VERB}|put on |turn on |put the tv on ){_GAMING}$", t)
+    g = re.match(rf"^(?:{_INPUT_VERB}|put on |turn on |put the tv on )({_GAMING})$", t)
     if g:
-        return ("ask:Which HDMI is it plugged into? Say “switch to HDMI 1” (or 2, 3, 4 — it's printed next to the plug "
-                "on the TV). I can switch the TV's input; I don't control the console itself.")
+        return "console:" + _console(g.group(1))
+    r = re.match(rf"^(?:the |my )?({_GAMING}) (?:is|'s|goes) (?:on|in|plugged into|plugged in to|hooked (?:up )?to|connected to) "
+                 r"(?:the )?(?:tv'?s )?hdmi ?([1-4])$", t)
+    if r:
+        return f"remember:{_console(r.group(1))}:{r.group(2)}"
     return ""
 
 
@@ -234,6 +249,11 @@ def parse(text: str, devices: list[dict]) -> dict | None:
             return {"ask": "Which TV — " + " or ".join(f"“{d['name']}”" for d in tvs) + "? Say its name."}
         if inp.startswith("ask:"):
             return {"ask": inp[4:]}
+        if inp.startswith("console:"):
+            return {"device": dev, "action": "console", "console": inp[8:], "repeat": 1}
+        if inp.startswith("remember:"):
+            _, box, n = inp.split(":")
+            return {"device": dev, "action": "remember_input", "console": box, "hdmi": int(n), "repeat": 1}
         return {"device": dev, "action": "launch", "app": inp, "repeat": 1}
     app = _launch_query(t, tvs)
     if app:
@@ -288,11 +308,29 @@ _SAID = {"power_on": "turned on", "power_off": "turned off", "home": "went to th
          "channel_up": "channel up (antenna/Live TV only)", "channel_down": "channel down (antenna/Live TV only)"}
 
 
-def run(cmd: dict, _http: Any = None, _sleep: Any = None) -> str:
+def run(cmd: dict, _http: Any = None, _sleep: Any = None, store: Any = None) -> str:
     """Carry out a parsed command and say plainly what happened. Never raises."""
     if "ask" in cmd:
         return cmd["ask"]
     dev, action = cmd["device"], cmd["action"]
+    if action in ("console", "remember_input"):  # build 280: remember which HDMI the PS5 (etc.) is on
+        box = cmd["console"]
+        key = f"tv_input:{dev.get('id')}:{box}"
+        who = _SAY.get(box, "the " + box)
+        if action == "remember_input":
+            if store is not None:
+                store.set_setting(key, str(cmd["hdmi"]))
+            return (f"📺 Got it — {who} is on HDMI {cmd['hdmi']}. Next time just say “switch to {box}”. "
+                    "(I only switch the TV's input — I don't control the console.)")
+        saved = store.get_setting(key, "") if store is not None else ""
+        if saved:
+            out = run({"device": dev, "action": "launch", "app": f"hdmi {saved}", "repeat": 1}, _http=_http, _sleep=_sleep)
+            return out + f" ({who} is on HDMI {saved} — if that's changed, say “{box} is on HDMI 3”.)"
+        if store is not None:
+            import time as _t
+            store.set_setting("tv_input_pending", f"{dev.get('id')}|{box}|{_t.time():.0f}")
+        return (f"Which HDMI is {who} plugged into? Say “HDMI 1” (or 2, 3, 4 — it's printed next to the plug on the TV) "
+                "and I'll switch to it and remember it. I switch the TV's input; I don't control the console itself.")
     name, host = dev.get("name", "TV"), dev.get("host", "")
     if action == "status":
         try:
@@ -319,7 +357,16 @@ def run(cmd: dict, _http: Any = None, _sleep: Any = None) -> str:
             some = ", ".join(a["name"] for a in apps[:8])
             return (f"📺 Couldn't find “{cmd.get('app', '')}” on {name}."
                     + (f" Installed: {some}." if some else ""))
-        return "📺 " + smarthome.roku_launch(dev, app, _http=_http)["message"]
+        said = "📺 " + smarthome.roku_launch(dev, app, _http=_http)["message"]
+        m = re.match(r"^hdmi ([1-4])$", q)
+        if m and store is not None:  # answering "which HDMI is the PS5 on?" → remember it
+            import time as _t
+            pend = (store.get_setting("tv_input_pending", "") or "").split("|")
+            if len(pend) == 3 and pend[0] == str(dev.get("id")) and _t.time() - float(pend[2]) < INPUT_ASK_WINDOW:
+                store.set_setting(f"tv_input:{pend[0]}:{pend[1]}", m.group(1))
+                store.set_setting("tv_input_pending", "")
+                said += f" I'll remember {_SAY.get(pend[1], 'the ' + pend[1])} is on HDMI {m.group(1)}."
+        return said
     done = 0
     for _ in range(cmd.get("repeat", 1)):
         r = smarthome.control(dev, action, _http=_http)

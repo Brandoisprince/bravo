@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 280
+- commands: _console() names, 'console:'/'remember:' tokens from _input_cmd; run(..., store=) handles console (setting tv_input:<dev>:<box>, else ask + tv_input_pending) and remember_input (saves, presses nothing); a launch of 'hdmi N' within 5 min of the ask saves it. web passes store. tests/test_tv_console_input.py (6); test_tv_inputs ask cases trimmed.
+
 ## Build 279
 - commands._input_cmd: bare hdmi forms → launch 'hdmi N' (existing tvinput.hdmiN app path, match_app handles renamed inputs); console names / bare 'change the input' → ask. Marks the single TV as mentioned. First tried separate ECP InputHDMI keys — dropped: the launch path already existed (test_tv_phrases), so no duplicate route. tests/test_tv_inputs.py (13).
 
