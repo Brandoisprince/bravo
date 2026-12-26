@@ -1,6 +1,6 @@
 {
-  "build": 279,
-  "installer": "BRAVO-install-279.py",
-  "sha256": "cd522f45955ac0601e54fd542cccf104faf354d554ae33b200e28ab73c93567e",
-  "notes": "'switch to hdmi 2' works without saying 'the TV'."
+  "build": 280,
+  "installer": "BRAVO-install-280.py",
+  "sha256": "a312c672e0cc24cdd2286b31005c542e2d3b1b2273796e008a39509338632be2",
+  "notes": "TV remembers which HDMI the PS5 is on."
 }
