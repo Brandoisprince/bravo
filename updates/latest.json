@@ -1,6 +1,6 @@
 {
-  "build": 276,
-  "installer": "BRAVO-install-276.py",
-  "sha256": "3d6bd0ffb9227a8fd7361e148e3cf2e2249ff3a7cb07c5ce90ffe95b0473735d",
-  "notes": "Ask about your pipeline any way; it lists your open quotes."
+  "build": 277,
+  "installer": "BRAVO-install-277.py",
+  "sha256": "c3d1e26764da0d6439b2a54a6fe9e50800e24a3538ca9c8a2671891222277db2",
+  "notes": "'Paid half' with no invoice uses the quote, or asks."
 }
