@@ -1,6 +1,6 @@
 {
-  "build": 283,
-  "installer": "BRAVO-install-283.py",
-  "sha256": "8d6189b75e44e5ac63736b812294274a7e91491e4851a0c5a68a3843a695cd70",
-  "notes": "Money tab shows cents instead of rounding."
+  "build": 284,
+  "installer": "BRAVO-install-284.py",
+  "sha256": "17dd37989ed23a55f8de1ac44cd183bb5122eee4faac79680dc54c3312d4eee2",
+  "notes": "Recaps and the brief keep cents on real money."
 }
