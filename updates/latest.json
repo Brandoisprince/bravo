@@ -1,6 +1,6 @@
 {
-  "build": 273,
-  "installer": "BRAVO-install-273.py",
-  "sha256": "204e336877be05dac1fd16f91fa3cdec42fe717711f70b90faf3029021a7720a",
-  "notes": "Payments with no invoice now count in your totals."
+  "build": 274,
+  "installer": "BRAVO-install-274.py",
+  "sha256": "15e03dbf1d693b422b164c7187365ca154389ececbc4fc36bcec1f010301c4ab",
+  "notes": "Ask what someone owes or what you quoted them."
 }
