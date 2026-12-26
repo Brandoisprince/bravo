@@ -1,6 +1,6 @@
 {
-  "build": 281,
-  "installer": "BRAVO-install-281.py",
-  "sha256": "be2d1351225419ec9c7c5bf9f59dd8e155df4af13f762e603c55f89b8f2c9524",
-  "notes": "Brief says how many more to-dos are due when it lists only 4."
+  "build": 282,
+  "installer": "BRAVO-install-282.py",
+  "sha256": "c02faaa89201e2d6d2d6d626e43ed876de8e080ae8f9e595e0a361b43db11b1c",
+  "notes": "Invoices keep their cents; exact payments close them."
 }
