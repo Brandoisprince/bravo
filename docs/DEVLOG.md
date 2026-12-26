@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 287
+- undoBar: try/catch around undo(); on failure re-show with the same callback for 20 s. Existing unhandledrejection toast gated on a trusted click within 130 s (lastTap). First draft added a second global handler — removed once the existing one was found. Playwright (iPhone SE): bg failure quiet, tap failure toasts, failed undo → bar back → retry restores. tests/test_tap_offline.py.
+
 ## Build 286
 - PAGE: queued {kind,t,at} set in sendFail only on a network error; refresh1 success → sendQueued (≤120 s, box unchanged) → send(kind) + toast. Verified in Playwright (iPhone SE) with /api routes aborted then restored: banner text, auto-send, answer shown. test_send_offline updated for sendFail(e,kind,t). tests/test_send_when_back.py runs sendQueued's rules in node.
 

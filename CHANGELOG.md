@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 287
+- Undo is safe when your PC drops: if tapping Undo doesn't reach the PC, the Undo bar comes back ("Undo didn't reach your PC — tap Undo again") instead of disappearing — before, a deleted to-do or lead could be lost for good.
+- The "That didn't go through" note now only shows right after you tap something; a background refresh failing no longer pops it up (the "can't reach your PC" banner already says so).
+
 ## Build 286
 - Phone: if you send a message while your PC can't be reached (asleep, off Wi-Fi), BRAVO now sends it by itself the moment the PC answers again — no second tap. Only for 2 minutes (so an old "turn on the TV" doesn't fire much later), only if the box still has that message, and never after a timeout (your PC may already have it, and twice would be worse).
 

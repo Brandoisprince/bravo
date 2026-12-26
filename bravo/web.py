@@ -3195,11 +3195,16 @@ function undoBar(text,undo){let u=$("undobar");if(!u){u=el("div");u.id="undobar"
  document.body.appendChild(u);}
  u.textContent="";const s=el("div",null,text);s.style.cssText="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
  const b=el("button","btn alt","Undo");b.style.cssText="min-height:44px;padding:8px 16px;flex:0 0 auto";
- b.onclick=async()=>{u.style.display="none";await undo();};u.appendChild(s);u.appendChild(b);u.style.display="flex";
+ b.onclick=async()=>{u.style.display="none";try{await undo();}
+  catch(e){if(e&&e.message=="key")return;undoBar("⚠ Undo didn't reach your PC — tap Undo again",undo);clearTimeout(undoBar.t);  // keep the chance (287)
+   undoBar.t=setTimeout(()=>{u.style.display="none";},20000);}};u.appendChild(s);u.appendChild(b);u.style.display="flex";
  clearTimeout(undoBar.t);undoBar.t=setTimeout(()=>{u.style.display="none";},6000);}
 function toast(text,ms){const u=$("upd");u.style.display="block";u.style.background="#3d1d0a";u.style.color="#ffd8a8";u.textContent=text;
  clearTimeout(toast.t);toast.t=setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},ms||8000);}
+// build 287: only right after a real tap — a background refresh failing isn't news (the offline banner covers it)
+let lastTap=0;document.addEventListener("click",ev=>{if(ev.isTrusted)lastTap=Date.now();},true);
 window.addEventListener("unhandledrejection",e=>{const m=e.reason&&e.reason.message;
+ if((m=="network"||m=="timeout")&&Date.now()-lastTap>130000){e.preventDefault();return;}
  if(m=="network"){e.preventDefault();toast("⚠ That didn't go through — your PC isn't answering. Try again once it's back.");}
  else if(m=="timeout"){e.preventDefault();toast("⚠ Your PC didn't answer in time. It MAY have done it — check before tapping again.");}});
 let sending=false;
