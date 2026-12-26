@@ -29,7 +29,7 @@ def test_summary(store):
     out = tc.run(tc.parse("how am I doing this month"), store)
     month = time.strftime("%B")
     assert out.startswith(f"📊 {month} so far:")
-    assert "💵 Collected: $3,000 (1 invoice paid, plus 1 part-payment)" in out
+    assert "💵 Collected: $3,000 (1 invoice paid, 1 part-payment)" in out
     assert "🧾 Billed: $6,500 on 2 invoices" in out
     assert "🏆 Won: 1 job" in out and "📇 New leads: 1" in out
     assert "⏳ Still owed (all months): $3,500 on 1 invoice" in out

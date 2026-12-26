@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 273
+- Money fix: "Bob Smith paid 6000" or "got a 3k deposit from Bob Smith" when there's no invoice on file used to say "Nice" and then vanish — "how much did I make this month?" still said $0. Now it's logged and counted in the month and week totals ("2 other payments").
+- "Bob Smith paid" with no invoice and no amount now tells you it isn't in your totals and how to log it.
+
 ## Build 272
 - Morning brief: if the truck needs a look — a door open, a low tire (which one), battery or fuel under 20% — it says "Before you drive: …" near the top, and it's read aloud early. Nothing is said when everything's fine. If the car can't be reached, the brief still comes.
 

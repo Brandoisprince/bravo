@@ -131,10 +131,11 @@ def part_payments(store, now: float) -> list[dict]:
     import json as _json
     out = []
     for a in store.audit_log(since=now - WEEK, limit=1000):
-        if a.get("event") == "money.part":
+        if a.get("event") in ("money.part", "money.in"):
             try:
                 d = _json.loads(a.get("detail") or "{}")
-                out.append({"todo": int(d["todo"]), "amt": float(d["amt"])})
+                out.append({"todo": int(d["todo"]), "amt": float(d["amt"])} if a["event"] == "money.part"
+                           else {"todo": None, "amt": float(d["amt"]), "who": d.get("who", "")})
             except (ValueError, KeyError, TypeError):
                 continue
     return out
@@ -153,12 +154,14 @@ def money_lines(todos: list[dict], now: float, parts: list[dict] | None = None) 
     owed = [t for t in inv if not t.get("done")]
     late = [t for t in owed if t.get("due") and t["due"] < now]
     lines = []
+    direct = [p for p in (parts or []) if p["todo"] is None]  # "Bob paid 6000" with no invoice (build 273)
     parts = [p for p in (parts or []) if p["todo"] in {t.get("id") for t in inv}]
-    if paid or parts:
-        got = sum(amt(t) for t in paid) + sum(p["amt"] for p in parts)
+    if paid or parts or direct:
+        got = sum(amt(t) for t in paid) + sum(p["amt"] for p in parts + direct)
         n = len({t.get("id") for t in paid} | {p["todo"] for p in parts})
-        lines.append(f"✅ {'$' + format(got, ',.0f') + ' collected' if got else 'Paid'} this week "
-                     f"({_plural(n, 'invoice')}).")
+        what = ", ".join(x for x in (_plural(n, 'invoice') if n else "",
+                                      _plural(len(direct), 'other payment') if direct else "") if x)
+        lines.append(f"✅ {'$' + format(got, ',.0f') + ' collected' if got else 'Paid'} this week ({what}).")
     if owed:
         due = sum(amt(t) for t in owed)
         lines.append(f"🧾 {'$' + format(due, ',.0f') + ' still owed' if due else 'Still owed'} on "
@@ -194,14 +197,15 @@ def month_summary(store: Any, now: float | None = None, last: bool = False, numb
         return None if numbers else "Couldn't read your money records right now — try again in a moment."
     inv = [t for t in todos if (t.get("text") or "").lower().startswith("get paid:")]
     paid = [t for t in inv if t.get("done") and start <= (t.get("done_at") or 0) < end]
-    parts = []
+    parts, direct = [], []
     for a in audit:
-        if a.get("event") == "money.part" and (a.get("created") or 0) < end:
+        if a.get("event") in ("money.part", "money.in") and (a.get("created") or 0) < end:
             try:
-                parts.append(float(_json.loads(a.get("detail") or "{}")["amt"]))
+                (parts if a["event"] == "money.part" else direct).append(
+                    float(_json.loads(a.get("detail") or "{}")["amt"]))
             except (ValueError, KeyError, TypeError):
                 continue
-    got = sum(amt(t) for t in paid) + sum(parts)
+    got = sum(amt(t) for t in paid) + sum(parts) + sum(direct)
     billed = [t for t in inv if start <= (t.get("created") or 0) < end]
     won = [d for d in leads if d.get("status") == "won" and start <= (d.get("updated") or 0) < end]
     new = [d for d in leads if start <= (d.get("created") or 0) < end]
@@ -213,9 +217,10 @@ def month_summary(store: Any, now: float | None = None, last: bool = False, numb
         return {"name": name, "collected": got, "billed": sum(billed_amt(t) for t in billed), "won": len(won),
                 "new": len(new)}
     lines = [f"📊 {name}{' so far' if not last else ''}:"]
-    lines.append(f"• 💵 Collected: ${got:,.0f}" + (f" ({_plural(len(paid), 'invoice')} paid"
-                                                   + (f", plus {_plural(len(parts), 'part-payment')}" if parts else "")
-                                                   + ")" if paid or parts else " — nothing marked paid yet"))
+    bits = [b for b in (f"{_plural(len(paid), 'invoice')} paid" if paid else "",
+                        _plural(len(parts), 'part-payment') if parts else "",
+                        _plural(len(direct), 'other payment') if direct else "") if b]
+    lines.append(f"• 💵 Collected: ${got:,.0f}" + (f" ({', '.join(bits)})" if bits else " — nothing marked paid yet"))
     if billed:
         lines.append(f"• 🧾 Billed: ${sum(billed_amt(t) for t in billed):,.0f} on {_plural(len(billed), 'invoice')}")
     if won:

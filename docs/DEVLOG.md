@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 273
+- Probe: quotes/deposits/change orders. todochat._paid without an open invoice + amount → audit money.in {who, amt}. recap.month_summary counts money.in as `direct`; part_payments returns them with todo=None; money_lines adds them ("N other payments"). Collected wording now comma-joined. Backlog from the probe: change orders, "how much does X owe me", "what did I quote X", "X paid half" without invoice, "what's my pipeline". tests/test_money_without_invoice.py (3).
+
 ## Build 272
 - morning.car_line(store): up to 3 vehicles, au.status + carchat.heads_up, never raises; inserted after Security in compose; _RANK 'Before you drive:' = 1. tests/test_morning_car.py (3).
 

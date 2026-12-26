@@ -431,9 +431,12 @@ def _paid(cmd: dict, store: Any) -> str:
         if not leadchat.match_lead(store.leads(), who):
             return ""  # "my wife paid the bill" — not a customer of yours: let the AI answer
         part = cmd.get("part")
-        got = f"${part:,.0f} in from {who}" if isinstance(part, (int, float)) else f"{who} paid"
-        return (f"💵 Nice — {got}. (There was no open invoice for them on your list, so nothing to tick off; "
-                f"next time say “billed {who} 4500” and I'll track what's owed.)")
+        if isinstance(part, (int, float)) and part > 0:  # build 273: money in with no invoice still counts
+            store.audit(None, "owner", "money.in", json.dumps({"who": who[:60], "amt": round(float(part), 2)}))
+            return (f"💵 Nice — ${part:,.0f} in from {who}. Logged — it counts in “how much did I make this month?”. "
+                    f"(No open invoice for them, so nothing to tick off.)")
+        return (f"💵 Nice — {who} paid. (There was no open invoice for them and no amount, so it isn't in your totals yet — "
+                f"say “{who} paid 4500” to log it, or “billed {who} 4500” first next time.)")
     inv = open_inv[0]
     if cmd.get("part") is not None:
         return _part_paid(inv, cmd["part"], who, store)
