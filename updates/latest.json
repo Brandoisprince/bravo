@@ -1,6 +1,6 @@
 {
-  "build": 285,
-  "installer": "BRAVO-install-285.py",
-  "sha256": "e893f77c19882e1ef69b745b378e33c964a2f16b83bccc76ac9d0b0f84a711d3",
-  "notes": "Ask if anything's left on, or the temperature inside."
+  "build": 286,
+  "installer": "BRAVO-install-286.py",
+  "sha256": "75f52e72009aa18a3a51954d43349edb09595981dd1dce50de8890a3d22a97c1",
+  "notes": "Messages sent while the PC was unreachable go through by themselves when it's back."
 }
