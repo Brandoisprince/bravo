@@ -1,6 +1,6 @@
 {
-  "build": 272,
-  "installer": "BRAVO-install-272.py",
-  "sha256": "95e0418baf498598064a06042a8099e9dd7ceb4d02814578f2962d56df4203d0",
-  "notes": "Morning brief warns about the truck before you drive."
+  "build": 273,
+  "installer": "BRAVO-install-273.py",
+  "sha256": "204e336877be05dac1fd16f91fa3cdec42fe717711f70b90faf3029021a7720a",
+  "notes": "Payments with no invoice now count in your totals."
 }
