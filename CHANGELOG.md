@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 283
+- 💰 Money tab shows cents when there are some: a $0.25 balance read "$0 owed" and a $128,450.75 invoice "$128,451" — on the list, the total, the Paid confirm and the Part question. Whole-dollar amounts look the same as before.
+
 ## Build 282
 - Money fix: "billed Bob Smith 128,450.75" saved the invoice as $128,451 — then paying the exact $128,450.75 left "$0.25 still owed" on your list. Invoices now keep their cents (whole-dollar ones look the same as before), so an exact payment closes them.
 - A link added to your to-do list no longer gets a capital "Https://".

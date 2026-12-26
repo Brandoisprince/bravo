@@ -2756,6 +2756,7 @@ function renderMind(m){if(!m)return;weeklyOn=m.weekly_scan;$("weeklybtn").textCo
   d.onclick=()=>{$("box").value="About your thought \""+x.title+"\": ";openTab("chat");$("box").focus();};c.appendChild(d);t.appendChild(c);});}
 // "on for 0 h" read like a glitch: say it the way you would
 // "1635 MB" is hard to read at a glance: 1.6 GB (build 267)
+function cash(v){v=Math.round((+v||0)*100)/100;return "$"+(v===Math.round(v)?v.toLocaleString("en-US"):v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));} // build 283: $0.25 is not "$0"
 function sizeMB(mb){mb=+mb||0;return mb>=1000?(Math.round(mb/100)/10)+" GB":mb+" MB";}
 function upFor(h){h=+h||0;if(h<1)return "just turned on";if(h<48)return "on for "+Math.round(h)+" h";return "on for "+Math.round(h/24)+" days";}
 function bar(label,pct,txt){const w=el("div");w.style.cssText="margin:8px 0";
@@ -3065,17 +3066,17 @@ async function loadNew(){try{const r=await api("/api/whatsnew");const L=$("newli
 async function loadOwed(){try{const r=await api("/api/owed");const L=$("owedlist");L.textContent="";
  if(!r.invoices.length){L.appendChild(el("div","empty","Nobody owes you right now."));return;}
  const late=r.invoices.filter(x=>x.late_days>0||x.due_today).length;
- const sum=el("div","meta",r.invoices.length+" open"+(r.total?" · $"+Math.round(r.total).toLocaleString()+" owed":"")+(late?" · "+late+" late":""));
+ const sum=el("div","meta",r.invoices.length+" open"+(r.total?" · "+cash(r.total)+" owed":"")+(late?" · "+late+" late":""));
  sum.style.cssText="font-weight:600;margin-bottom:6px"+(late?";color:var(--acc)":"");L.appendChild(sum);
  r.invoices.forEach(x=>{const row=el("div");row.style.cssText="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 0;border-top:1px solid var(--line)";
-  const t=el("div",null,x.who+(x.amount?" · $"+Math.round(x.amount).toLocaleString():""));t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600";
+  const t=el("div",null,x.who+(x.amount?" · "+cash(x.amount):""));t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600";
   const w=el("div","meta",x.late_days>0?x.late_days+" day"+(x.late_days>1?"s":"")+" late":x.due_today?"due today":"not due yet");if(x.late_days>0||x.due_today)w.style.color="var(--acc)";
   const box=el("div");box.style.cssText="flex:1 1 140px;min-width:0";box.append(t,w);
   const pd=el("button","btn","💵 Paid");pd.style.cssText="flex:0 0 auto;min-height:44px;padding:10px 14px;white-space:nowrap";pd.title="Mark this invoice paid";
-  pd.onclick=async()=>{if(!confirm(x.who+" paid"+(x.amount?" $"+Math.round(x.amount).toLocaleString():"")+"?"))return;pd.disabled=true;await api("/api/todo/done",{id:x.id,done:true});loadOwed();};
+  pd.onclick=async()=>{if(!confirm(x.who+" paid"+(x.amount?" "+cash(x.amount):"")+"?"))return;pd.disabled=true;await api("/api/todo/done",{id:x.id,done:true});loadOwed();};
   const btns=el("div");btns.style.cssText="display:flex;gap:8px;flex:0 0 auto";
   if(x.amount){const pt=el("button","btn alt","Part");pt.style.cssText="min-height:44px;padding:10px 14px;white-space:nowrap";pt.title="Some of it came in";
-   pt.onclick=async()=>{const a=prompt("How much came in from "+x.who+"? ($"+Math.round(x.amount).toLocaleString()+" owed)");if(a===null||!a.trim())return;pt.disabled=true;
+   pt.onclick=async()=>{const a=prompt("How much came in from "+x.who+"? ("+cash(x.amount)+" owed)");if(a===null||!a.trim())return;pt.disabled=true;
     const q=await api("/api/owed/part",{id:x.id,amount:a}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));pt.disabled=false;
     if(!q.ok){alert(q.message||"Couldn't record that.");return;}toast(q.message,6000);loadOwed();};btns.appendChild(pt);}
   btns.appendChild(pd);row.append(box,btns);L.appendChild(row);});}catch(e){}}
@@ -3088,7 +3089,7 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
  const cc=r.counts||{};const parts=[];
  if(cc.replied)parts.push("🔥 "+cc.replied+" replied — follow up!");
  if(cc.new)parts.push(cc.new+" new");if(cc.contacted)parts.push(cc.contacted+" waiting");if(cc.won)parts.push("✅ "+cc.won+" won");
- const wonUsd=r.leads.filter(d=>d.status=="won").reduce((a,d)=>a+(+d.value||0),0);if(wonUsd)parts.push("💵 $"+Math.round(wonUsd).toLocaleString()+" won");
+ const wonUsd=r.leads.filter(d=>d.status=="won").reduce((a,d)=>a+(+d.value||0),0);if(wonUsd)parts.push("💵 "+cash(wonUsd)+" won");
  if(parts.length){const sum=el("div","meta",parts.join("  ·  "));sum.style.cssText="margin-bottom:10px;font-weight:600"+(cc.replied?";color:var(--acc)":"");L.appendChild(sum);}
  // replied (hot) first, then waiting and new, closed last; a long list shows LEAD_PAGE at a time
  const RANK={replied:0,contacted:1,new:2,won:3,lost:4};
@@ -3104,7 +3105,7 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
   const nm=el("div",null,d.name);nm.style.cssText="flex:1;font-weight:600"+(done?";opacity:.55":"");
   const wonB=WON[nkey(d.name)]||0;if(!done&&wonB){const rp=el("div",null,"🔁 Repeat customer — "+(wonB>1?wonB+" jobs":"a job")+" won before");
    rp.style.cssText="font-size:12px;font-weight:400;color:var(--ok);margin-top:2px";nm.appendChild(rp);}
-  const val=+d.value||0;const vb=el("button","btn alt",val?"$"+Math.round(val).toLocaleString():"＋ $");
+  const val=+d.value||0;const vb=el("button","btn alt",val?cash(val):"＋ $");
   vb.style.cssText="padding:4px 10px;font-size:13px;flex:0 0 auto;min-height:44px;min-width:44px"+(val?";font-weight:700":";opacity:.7");vb.title="What's this job worth?";
   vb.onclick=async()=>{const x=prompt("What's the "+d.name+" job worth? (e.g. 4500 or 4.5k — blank to clear)",val?String(Math.round(val)):"");if(x===null)return;
    const y=await api("/api/lead/value",{id:d.id,value:x}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));if(!y.ok)alert(y.message||"Couldn't save that.");loadLeads();};

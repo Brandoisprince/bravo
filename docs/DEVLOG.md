@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 283
+- PAGE cash(v) (en-US, cents only when non-integer) replaces all 6 '"$"+Math.round(x).toLocaleString()' (owed list/total/confirm/prompt, won sum, lead value button). test_lead_value_ui updated. tests/test_money_tab_cents.py runs cash() in node and bans the old pattern. node --check + ES2017 gate.
+
 ## Build 282
 - todochat._cash (cents only when non-integer) for invoice text, owed lines/totals, logged payments; morning._owes_note uses it. _cap skips http(s)://, www. Long-text probe at 320 px (long.js): no overflow, no small buttons. tests/test_invoice_cents.py (3).
 

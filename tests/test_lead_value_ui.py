@@ -24,4 +24,4 @@ def test_set_value_over_api(web):  # noqa: F811
 
 
 def test_page_has_value_button():
-    assert '"/api/lead/value"' in w.PAGE and '"💵 $"' in w.PAGE
+    assert '"/api/lead/value"' in w.PAGE and '"💵 "+cash(wonUsd)' in w.PAGE
