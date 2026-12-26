@@ -1,6 +1,6 @@
 {
-  "build": 288,
-  "installer": "BRAVO-install-288.py",
-  "sha256": "cbf0c337a4d57ab7a0cca7f1c521e678813504c5eda88d21bfe01317abd105ad",
-  "notes": "Buttons come back if the PC didn't answer."
+  "build": 289,
+  "installer": "BRAVO-install-289.py",
+  "sha256": "c503d32ef6760e4e2ff3c4cceb779cddb025e15d276499d912f52fe55ca85478",
+  "notes": "Car tab: no stuck 'Sending\u2026' when the PC drops; plain permission names."
 }
