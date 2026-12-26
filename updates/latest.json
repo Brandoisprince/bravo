@@ -1,6 +1,6 @@
 {
-  "build": 280,
-  "installer": "BRAVO-install-280.py",
-  "sha256": "a312c672e0cc24cdd2286b31005c542e2d3b1b2273796e008a39509338632be2",
-  "notes": "TV remembers which HDMI the PS5 is on."
+  "build": 281,
+  "installer": "BRAVO-install-281.py",
+  "sha256": "be2d1351225419ec9c7c5bf9f59dd8e155df4af13f762e603c55f89b8f2c9524",
+  "notes": "Brief says how many more to-dos are due when it lists only 4."
 }
