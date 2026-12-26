@@ -1,6 +1,6 @@
 {
-  "build": 289,
-  "installer": "BRAVO-install-289.py",
-  "sha256": "c503d32ef6760e4e2ff3c4cceb779cddb025e15d276499d912f52fe55ca85478",
-  "notes": "Car tab: no stuck 'Sending\u2026' when the PC drops; plain permission names."
+  "build": 290,
+  "installer": "BRAVO-install-290.py",
+  "sha256": "92d59ebd3ae9ce30ad611825452071b6407bb11f1234a558411921b3cb58a702",
+  "notes": "Plain words instead of web error codes."
 }
