@@ -1,6 +1,6 @@
 {
-  "build": 271,
-  "installer": "BRAVO-install-271.py",
-  "sha256": "1d8b629329c86da6169a46d448843e8e979e907856f42b09db15ea1c7048ff18",
-  "notes": "Car tab shows heads-up warnings at the top."
+  "build": 272,
+  "installer": "BRAVO-install-272.py",
+  "sha256": "95e0418baf498598064a06042a8099e9dd7ceb4d02814578f2962d56df4203d0",
+  "notes": "Morning brief warns about the truck before you drive."
 }
