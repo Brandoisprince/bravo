@@ -533,6 +533,16 @@ def _paid(cmd: dict, store: Any) -> str:
         if not leadchat.match_lead(store.leads(), who):
             return ""  # "my wife paid the bill" — not a customer of yours: let the AI answer
         part = cmd.get("part")
+        if part == "half":  # build 277: half of the job value on the lead — never a guessed number
+            d = next((x for x in leadchat.match_lead(store.leads(), who) if x.get("value")), None)
+            if not d:
+                return (f"💵 Half of what? I don't have an invoice or a job price for {who}. "
+                        f"Say “{who} paid 3000” and I'll log it.")
+            part = round(float(d["value"]) / 2, 2)
+            store.audit(None, "owner", "money.in", json.dumps({"who": who[:60], "amt": part}))
+            return (f"💵 Nice — ${part:,.0f} in from {who} (half of the ${float(d['value']):,.0f} job). Logged — "
+                    f"it counts in “how much did I make this month?”. To track the other half, say "
+                    f"“billed {who} {int(part) if part == int(part) else part}”.")
         if isinstance(part, (int, float)) and part > 0:  # build 273: money in with no invoice still counts
             store.audit(None, "owner", "money.in", json.dumps({"who": who[:60], "amt": round(float(part), 2)}))
             return (f"💵 Nice — ${part:,.0f} in from {who}. Logged — it counts in “how much did I make this month?”. "

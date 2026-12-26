@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 277
+- todochat._paid no-invoice branch: part == 'half' → half of the matched lead's value (audit money.in), else ask. tests/test_paid_half_no_invoice.py (3).
+
 ## Build 276
 - leadchat._PIPELINE += everyday phrasings (plumbing-pipeline questions excluded by the anchored match). Pipeline reply lists up to 8 open leads (replied first, then value desc) and puts the no-price tip on its own line. test_lead_quotes updated for the new layout. tests/test_pipeline_list.py (13).
 

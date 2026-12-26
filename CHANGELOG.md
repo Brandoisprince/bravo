@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 277
+- "Bob Smith paid half" with no invoice used to say "Bob Smith paid" and drop the half. Now, if you quoted the job, it logs half of the quote ("$6,000 in from Bob Smith, half of the $12,000 job") and it counts in your month total. With no quote either, it asks "Half of what?" instead of guessing.
+
 ## Build 276
 - "What's my pipeline?", "show me my pipeline", "how much money is out there?", "what quotes do I have out?", "open quotes", "who am I waiting to hear back from?" now get your open-quotes answer (they used to go to the AI). The answer now lists them too — replied 🔥 first, then biggest — with each amount and where it stands.
 
