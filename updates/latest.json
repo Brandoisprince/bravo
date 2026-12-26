@@ -1,6 +1,6 @@
 {
-  "build": 275,
-  "installer": "BRAVO-install-275.py",
-  "sha256": "f19c5298ce9b4d9475e5f70172b6d44c69f9aa7ef4e4c2a1786ab86de746248b",
-  "notes": "Change orders in chat."
+  "build": 276,
+  "installer": "BRAVO-install-276.py",
+  "sha256": "3d6bd0ffb9227a8fd7361e148e3cf2e2249ff3a7cb07c5ce90ffe95b0473735d",
+  "notes": "Ask about your pipeline any way; it lists your open quotes."
 }
