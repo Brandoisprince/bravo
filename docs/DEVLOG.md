@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 279
+- commands._input_cmd: bare hdmi forms → launch 'hdmi N' (existing tvinput.hdmiN app path, match_app handles renamed inputs); console names / bare 'change the input' → ask. Marks the single TV as mentioned. First tried separate ECP InputHDMI keys — dropped: the launch path already existed (test_tv_phrases), so no duplicate route. tests/test_tv_inputs.py (13).
+
 ## Build 278
 - commands._BARE_APP (fixed streaming list) marks the single TV as mentioned; _APP_ALIAS tried only if the first match fails; 'select' action (ECP Select); _BARE_REMOTE += channel up/down, next/previous channel, skip ahead, press ok. test_commands' 'open netflix must not launch' case replaced with 'open notepad' (deliberate change: one TV = the only target). tests/test_tv_bare_apps.py (20).
 

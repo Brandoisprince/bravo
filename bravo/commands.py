@@ -96,6 +96,25 @@ _BARE_APP = re.compile(rf"^(?:open|launch|start|put on|throw on|pull up|go to|tu
                        rf"(?:the )?(?:{_STREAMING})(?: app)?$")
 
 
+_GAMING = r"(?:the )?(?:ps5|ps4|playstation(?: 5| 4)?|xbox|nintendo switch|cable box|cable|firestick|fire stick|apple tv box|dvd player|blu ?ray)"
+_INPUT_VERB = r"(?:switch|change|set|flip|turn|put|go)(?: (?:the )?(?:tv|television|roku))?(?: (?:the )?input)?(?: over)? to "
+
+
+def _input_cmd(t: str) -> str:
+    """'switch to hdmi 2' → 'hdmi 2' (opened like an app); 'switch to the ps5' → 'ask:…' (which HDMI?); '' if not an input change."""
+    t = re.sub(r"\s+(?:on|for) (?:the |my )?(?:tv|television|roku)$", "", t)
+    m = re.match(rf"^(?:{_INPUT_VERB}|(?:the )?input |(?:tv|television|roku) (?:to |on )?)?hdmi ?([1-4])(?: input)?$", t)
+    if m:
+        return f"hdmi {m.group(1)}"  # a Roku TV lists its inputs as apps (tvinput.hdmiN), renamed or not
+    if re.match(rf"^{_INPUT_VERB}hdmi(?: input)?$|^(?:change|switch) (?:the )?input$", t):
+        return "ask:Which HDMI number? Say “switch to HDMI 1” (it's printed next to the plug on the back of the TV)."
+    g = re.match(rf"^(?:{_INPUT_VERB}|put on |turn on |put the tv on ){_GAMING}$", t)
+    if g:
+        return ("ask:Which HDMI is it plugged into? Say “switch to HDMI 1” (or 2, 3, 4 — it's printed next to the plug "
+                "on the TV). I can switch the TV's input; I don't control the console itself.")
+    return ""
+
+
 def _pick_device(t: str, tvs: list[dict]) -> tuple[dict | None, bool]:
     """(device, mentioned): the TV the message refers to. A device's own name wins."""
     for d in sorted(tvs, key=lambda d: -len(d.get("name", ""))):
@@ -182,6 +201,8 @@ def parse(text: str, devices: list[dict]) -> dict | None:
         return None
     tvs = [d for d in devices if d.get("protocol") == "roku"]
     dev, mentioned = _pick_device(t, tvs)
+    if not mentioned and len(tvs) == 1 and _input_cmd(t):  # "switch to hdmi 2": only a TV has HDMI inputs
+        dev, mentioned = tvs[0], True
     if not mentioned and len(tvs) == 1 and _BARE_APP.match(t.replace("disney+", "disney plus")):
         dev, mentioned = tvs[0], True
     if not mentioned and tvs and _BARE_REMOTE.match(t):
@@ -203,6 +224,17 @@ def parse(text: str, devices: list[dict]) -> dict | None:
                        "so I didn't press anything. Say “turn the TV up 5” or “turn the TV down 5” instead."}
     if re.match(r"^(?:please )?(?:stop|kill|end) (?:the |my |that )?(?:(?!about|talking|watching|buying|using|looking)\w+ ){0,3}?(?:tv|television|roku)(?: please)?$", t):
         return {"ask": "Pause it or turn it off? Say “pause the TV” or “turn off the TV” and I'll press it."}
+    inp = _input_cmd(t)
+    if inp and (mentioned or len(tvs) == 1) and not _QUESTION.match(t):
+        if not tvs:
+            return {"ask": "You haven't added a TV yet. PC tab → 🔎 Find my Roku automatically → ＋ Add."}
+        if dev is None:
+            dev = tvs[0] if len(tvs) == 1 else None
+        if dev is None:
+            return {"ask": "Which TV — " + " or ".join(f"“{d['name']}”" for d in tvs) + "? Say its name."}
+        if inp.startswith("ask:"):
+            return {"ask": inp[4:]}
+        return {"device": dev, "action": "launch", "app": inp, "repeat": 1}
     app = _launch_query(t, tvs)
     if app:
         if not tvs:
