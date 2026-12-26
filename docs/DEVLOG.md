@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 286
+- PAGE: queued {kind,t,at} set in sendFail only on a network error; refresh1 success → sendQueued (≤120 s, box unchanged) → send(kind) + toast. Verified in Playwright (iPhone SE) with /api routes aborted then restored: banner text, auto-send, answer shown. test_send_offline updated for sendFail(e,kind,t). tests/test_send_when_back.py runs sendQueued's rules in node.
+
 ## Build 285
 - homechat: _ANY → look_any (light/switch/fan on, lock unlocked, cover open), _TEMP → look_temp (climate current/target + temperature sensors), _ALL_OFF → change; 'set' moved to _SET (thermostat/heat/ac/temp/alarm only); _NOT += gfci/afci/wiring/to led/supplier/order/buy/pick up. Still nothing is ever sent to a device from chat. tests/test_home_anything_temp.py (13).
 

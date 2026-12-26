@@ -17,7 +17,7 @@ def test_box_cleared_only_after_the_pc_has_it():
     assert src.count('$("box").value=""') == 3
     shortcut = src[src.index("WANT_REMOTE.test(t)"):src.index("return;}", src.index("WANT_REMOTE.test(t)"))]
     assert "api(" not in shortcut and '$("box").value=""' in shortcut
-    assert "catch(e)" in src and "sendFail(e)" in src
+    assert "catch(e)" in src and "sendFail(e,kind,t)" in src
 
 
 def test_double_tap_guard_and_timeout_message():

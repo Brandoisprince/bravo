@@ -2696,7 +2696,7 @@ function offlineShow(on){const b=$("offline");if(!on){offSince=0;b.style.display
 async function refresh(){if(refreshing||document.hidden)return;  // hidden tab: don't burn data/battery
  refreshing=true;try{await refresh1();}finally{refreshing=false;}}
 let stateV="";
-async function refresh1(){try{const s=await api("/api/state"+(stateV?"?v="+stateV:""));offlineShow(false);
+async function refresh1(){try{const s=await api("/api/state"+(stateV?"?v="+stateV:""));offlineShow(false);if(queued)setTimeout(sendQueued,0);
  if(s.same)return;stateV=s.v||"";  // nothing changed on the PC: keep the screen as it is
  $("state").textContent="build "+s.build+" · "+(s.busy.length?"working…":"online");renderBrain(s.brain||{});renderMind(s.mind);renderMorning(s.morning);tryLasting(s.lasting);renderDue(s.due||[]);
  if(PAGE_BUILD&&s.build!=PAGE_BUILD){location.reload();return;}  // BRAVO updated: load the new screen
@@ -3203,9 +3203,15 @@ window.addEventListener("unhandledrejection",e=>{const m=e.reason&&e.reason.mess
  if(m=="network"){e.preventDefault();toast("⚠ That didn't go through — your PC isn't answering. Try again once it's back.");}
  else if(m=="timeout"){e.preventDefault();toast("⚠ Your PC didn't answer in time. It MAY have done it — check before tapping again.");}});
 let sending=false;
-function sendFail(e){const u=$("upd");u.style.display="block";u.style.background="#3d1d0a";u.style.color="#ffd8a8";
- u.textContent=e&&e.message=="timeout"?"⚠ Your PC didn't answer in time. It MAY have got your message — look at the chat before sending again. (Your text is still in the box.)"
-  :"⚠ Couldn't send — your PC isn't answering. Your message is still in the box; tap send again once it's back.";
+// build 286: a message that surely never reached the PC is sent by itself when the PC answers again (2 min max, and
+// only if the box still holds it). Never after a timeout — the PC may have got that one, and twice is worse.
+let queued=null;const QUEUE_MS=120000;
+function sendQueued(){if(!queued)return;const q=queued;queued=null;
+ if(Date.now()-q.at<QUEUE_MS&&$("box").value.trim()==q.t){send(q.kind).then(()=>toast("📨 Your PC is back — sent your message.",5000));}}
+function sendFail(e,kind,t){const u=$("upd");u.style.display="block";u.style.background="#3d1d0a";u.style.color="#ffd8a8";
+ const net=!(e&&e.message=="timeout");if(net&&t)queued={kind:kind,t:t,at:Date.now()};
+ u.textContent=!net?"⚠ Your PC didn't answer in time. It MAY have got your message — look at the chat before sending again. (Your text is still in the box.)"
+  :"⚠ Couldn't send — your PC isn't answering. I'll send it by myself as soon as it's back (for the next 2 minutes); it stays in the box.";
  setTimeout(()=>{u.style.display="none";u.style.background="";u.style.color="";},10000);}
 // "remote", "open the remote", "I lost the remote" → the on-screen TV remote (no brain, no PC round-trip)
 const WANT_REMOTE=/^(?:(?:please |can you |could you )?(?:open|show|show me|give me|pull up|bring up|get|get me|where'?s|where is) )?(?:the |my )?(?:tv |roku )?remote(?: control)?(?: please)?[.!?]*$|^i (?:lost|can'?t find|cannot find|misplaced) (?:the |my )?(?:tv |roku )?remote/i;
@@ -3219,7 +3225,7 @@ async function send(kind){const t=$("box").value.trim();if(!t||sending)return;
  const r=await api(kind=="do"?"/api/do":kind=="council"?"/api/council":"/api/chat",{text:t},45000);
  if($("box").value.trim()==t){$("box").value="";saveDraft();}  // only clear once the PC has it (and only if you didn't start typing again)
  pending=r.job;lastJob=null;refresh();
- }catch(e){if(e.message!="key")sendFail(e);}finally{sending=false;}}
+ }catch(e){if(e.message!="key")sendFail(e,kind,t);}finally{sending=false;}}
 // a half-typed message survives BRAVO updating (the page reloads itself) or Safari dropping the tab
 function saveDraft(){try{const v=$("box").value;if(v.trim())localStorage.setItem("bravoDraft",v);else localStorage.removeItem("bravoDraft");}catch(e){}}
 $("box").addEventListener("input",saveDraft);

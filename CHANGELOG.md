@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 286
+- Phone: if you send a message while your PC can't be reached (asleep, off Wi-Fi), BRAVO now sends it by itself the moment the PC answers again — no second tap. Only for 2 minutes (so an old "turn on the TV" doesn't fire much later), only if the box still has that message, and never after a timeout (your PC may already have it, and twice would be worse).
+
 ## Build 285
 - Home in chat: "is anything left on?" / "did I leave anything on?" list what's on, unlocked or open; "what's the temperature inside?" / "how warm is it in the house?" read your thermostat (now and set point) — straight from Home Assistant, read-only. "turn everything off" gets the honest "tap it in the Home Assistant card" answer instead of going to the AI.
 - Construction talk no longer gets mistaken for a home command: "set the doors on the second floor", "switch the outlets to GFCI".
