@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 278
+- TV: "open netflix", "put on hulu", "watch netflix", "start max" now open the app on your TV without saying "on the TV" (they used to go to the AI). Only well-known TV streaming apps, and only when you have exactly one TV added — music apps like Spotify are left alone, since they might mean the PC or your phone.
+- "amazon prime" finds Prime Video, "hbo max" finds Max, "disney+" finds Disney Plus.
+- New bare buttons: "press ok", "next channel", "channel down", "skip ahead".
+
 ## Build 277
 - "Bob Smith paid half" with no invoice used to say "Bob Smith paid" and drop the half. Now, if you quoted the job, it logs half of the quote ("$6,000 in from Bob Smith, half of the $12,000 job") and it counts in your month total. With no quote either, it asks "Half of what?" instead of guessing.
 

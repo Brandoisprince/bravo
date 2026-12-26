@@ -137,7 +137,7 @@ def test_parse_open_app(msg, app):
     assert r["action"] == "launch" and r["app"] == app
 
 
-@pytest.mark.parametrize("msg", ["open netflix", "start the tv",
+@pytest.mark.parametrize("msg", ["open notepad", "start the tv",
                                  "open the big quarterly report on my tv screen"])
 def test_not_app_commands(msg):
     r = commands.parse(msg, [TV])

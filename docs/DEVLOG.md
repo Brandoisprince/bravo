@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 278
+- commands._BARE_APP (fixed streaming list) marks the single TV as mentioned; _APP_ALIAS tried only if the first match fails; 'select' action (ECP Select); _BARE_REMOTE += channel up/down, next/previous channel, skip ahead, press ok. test_commands' 'open netflix must not launch' case replaced with 'open notepad' (deliberate change: one TV = the only target). tests/test_tv_bare_apps.py (20).
+
 ## Build 277
 - todochat._paid no-invoice branch: part == 'half' → half of the matched lead's value (audit money.in), else ask. tests/test_paid_half_no_invoice.py (3).
 

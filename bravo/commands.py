@@ -34,6 +34,7 @@ _ACTIONS = [
     ("play", r"\bpause\b|\bplay\b|\bresume\b|\bunpause\b"),
     ("home", r"\bhome\b|\bhome screen\b"),
     ("back", r"\bgo back\b|\bback\b"),
+    ("select", r"^(?:press |hit |push )?(?:ok|select)(?: button)?$|\bpress (?:ok|select)\b"),
     # "turn on …" / "turn the TV on" (must END with on) — never "turn the volume on the TV up"
     ("power_on", r"\b(?:turn|switch|power) on\b|\b(?:turn|switch|power) (?:\w+ ){1,4}on$|^ztvz on$"),
     ("power_off", r"\b(?:turn|switch|power|shut) off\b|\b(?:turn|switch|power|shut) (?:\w+ ){1,4}off$|^ztvz off$"),
@@ -75,9 +76,24 @@ def _elsewhere(t: str, tvs: list[dict]) -> bool:
 
 _BARE_REMOTE = re.compile(r"^(?:(?:hey |ok )?bravo,? )?(?:please )?(?:pause|unpause|resume|mute|unmute|"
                           r"(?:volume|turn it|turn the volume) (?:up|down)(?: (?:\d{1,2}|a bit|a little|some))?|"
-                          r"louder|quieter|softer|rewind|fast forward|go home|home screen|go back|"
+                          r"louder|quieter|softer|rewind|fast forward|skip ahead|go home|home screen|go back|"
+                          r"channel (?:up|down)(?: \d{1,2})?|next channel|previous channel|press (?:ok|select)|ok button|select button|"
                           r"(?:it'?s |that'?s |this is |the tv is |tv'?s )?(?:way |a bit |a little |kinda |so )?too "
                           r"(?:loud|quiet)|i can'?t hear (?:it|that|anything|the show|the game))(?: please)?$")
+
+
+# build 278: "open netflix" with no "on the TV" — only well-known TV streaming apps (never a music app or
+# anything that could mean the PC or the phone), only when the owner has a TV
+_STREAMING = (r"netflix|youtube(?: tv)?|hulu|disney(?: plus|\+)?|(?:amazon )?prime(?: video)?|hbo(?: max)?|max|espn|"
+              r"peacock(?: tv)?|paramount(?: plus|\+)?|pluto(?: tv)?|tubi|sling(?: tv)?|apple tv|the roku channel|"
+              r"roku channel|crunchyroll|fubo(?: tv)?|starz|showtime|discovery plus|vudu|fandango at home|plex|philo|"
+              r"frndly(?: tv)?|britbox|acorn tv|amc plus|bet plus|nba app|nfl(?: app| plus)?|mlb(?: tv| app)?|nhl app")
+# what people say → what the app is called on the Roku now (tried only if the first name isn't installed)
+_APP_ALIAS = {"amazon prime": "prime video", "amazon": "prime video", "prime": "prime video", "hbo max": "max",
+              "hbo": "max", "disney": "disney plus", "paramount": "paramount plus", "discovery": "discovery plus",
+              "roku channel": "the roku channel", "vudu": "fandango at home"}
+_BARE_APP = re.compile(rf"^(?:open|launch|start|put on|throw on|pull up|go to|turn on|switch to|watch) "
+                       rf"(?:the )?(?:{_STREAMING})(?: app)?$")
 
 
 def _pick_device(t: str, tvs: list[dict]) -> tuple[dict | None, bool]:
@@ -166,6 +182,8 @@ def parse(text: str, devices: list[dict]) -> dict | None:
         return None
     tvs = [d for d in devices if d.get("protocol") == "roku"]
     dev, mentioned = _pick_device(t, tvs)
+    if not mentioned and len(tvs) == 1 and _BARE_APP.match(t.replace("disney+", "disney plus")):
+        dev, mentioned = tvs[0], True
     if not mentioned and tvs and _BARE_REMOTE.match(t):
         # the whole message is a remote button ("pause", "volume up 3", "mute") and the owner has a TV:
         # the TV is the only thing it can mean. Never power (could be anything), never with 0 TVs.
@@ -232,7 +250,7 @@ def parse(text: str, devices: list[dict]) -> dict | None:
 
 
 _SAID = {"power_on": "turned on", "power_off": "turned off", "home": "went to the home screen",
-         "back": "went back", "play": "play/pause pressed", "mute": "mute toggled",
+         "back": "went back", "select": "pressed OK", "play": "play/pause pressed", "mute": "mute toggled",
          "volume_up": "volume up", "volume_down": "volume down",
          "rewind": "rewind pressed", "fast_forward": "fast-forward pressed",
          "channel_up": "channel up (antenna/Live TV only)", "channel_down": "channel down (antenna/Live TV only)"}
@@ -263,7 +281,8 @@ def run(cmd: dict, _http: Any = None, _sleep: Any = None) -> str:
         except Exception as e:  # noqa: BLE001
             return (f"📺 {name}: {smarthome.roku_problem(e)}" if smarthome.roku_problem(e) else
                     f"📺 {name} isn't answering. Is it plugged in and on the Wi-Fi?")
-        app = smarthome.match_app(cmd.get("app", ""), apps)
+        q = cmd.get("app", "")
+        app = smarthome.match_app(q, apps) or (smarthome.match_app(_APP_ALIAS[q], apps) if q in _APP_ALIAS else None)
         if not app:
             some = ", ".join(a["name"] for a in apps[:8])
             return (f"📺 Couldn't find “{cmd.get('app', '')}” on {name}."
