@@ -1,6 +1,6 @@
 {
-  "build": 274,
-  "installer": "BRAVO-install-274.py",
-  "sha256": "15e03dbf1d693b422b164c7187365ca154389ececbc4fc36bcec1f010301c4ab",
-  "notes": "Ask what someone owes or what you quoted them."
+  "build": 275,
+  "installer": "BRAVO-install-275.py",
+  "sha256": "f19c5298ce9b4d9475e5f70172b6d44c69f9aa7ef4e4c2a1786ab86de746248b",
+  "notes": "Change orders in chat."
 }
