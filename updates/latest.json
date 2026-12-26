@@ -1,6 +1,6 @@
 {
-  "build": 286,
-  "installer": "BRAVO-install-286.py",
-  "sha256": "75f52e72009aa18a3a51954d43349edb09595981dd1dce50de8890a3d22a97c1",
-  "notes": "Messages sent while the PC was unreachable go through by themselves when it's back."
+  "build": 287,
+  "installer": "BRAVO-install-287.py",
+  "sha256": "4c440ed80cd29db70a7642f9d29b9888ccebf875e707213c46cb81db5c80915f",
+  "notes": "Undo comes back if it didn't reach the PC."
 }
