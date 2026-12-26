@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 293
+- Money talk the way you'd say it: "Ace sent 2000", "Ace gave me 500", "Ace zelled me 800", "venmoed me 300", "wired me 5k for the kitchen", "paid 2000 yesterday" — logged and taken off what they owe. Money you paid out ("I gave the supplier 500") or things that aren't money ("sent me 3 photos") are left alone.
+- "Has everyone paid?", "is anyone late paying?", "does anybody owe me money?" → the list of who still owes you.
+- "Ace sent the deposit" (no amount) → asks how much, instead of the AI guessing.
+
 ## Build 292
 - "What can you do?" now lists the newer things: "how much did I make in December?", "how much does Ace Plumbing owe me?", "what did I quote Ace Plumbing?", "undo", "how are the tires?", "switch the TV to HDMI 2" — and every one is tested to really work.
 - Checking them found two misses: a plain "undo" with nothing to undo went to the AI (which can't take anything back) — it now says what it can undo. And "switch to HDMI 2" on a Roku stick said "Couldn't find hdmi 2. Installed: YouTube" — it now explains a stick has no inputs, use the TV's own remote.

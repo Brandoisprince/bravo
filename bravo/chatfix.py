@@ -45,6 +45,11 @@ _FIXES = [
     (r"\bto-do-list\b", "to-do list"),
     (r"\bpayed\b", "paid"), (r"\b(?:has|have) paid(?=(?: me| us| up| in full| the (?:invoice|bill))?[?!.]?$)", "paid"),
     (r"\bwho owe me\b", "who owes me"),
+    # build 293: everyday ways money arrives → "paid" (only with an amount for sent/gave — "Ace sent the plans")
+    # never when YOU paid out ("I gave the supplier 500", "I sent 500") or it's not money ("sent me 3 photos")
+    (r"(?<!\bi )(?<!\bwe )\b(?:zelle?d|venmo(?:e)?d|cash ?app(?:p)?ed)(?= (?:me|us)\b)", "paid"),
+    (r"(?<!\bi )(?<!\bwe )\b(?:sent|gave|wired|e-?transferred)(?: me| us)?"
+     r"(?= \$?\d[\d,]*(?:\.\d\d)?k?(?: (?:today|yesterday|for .+|on .+))?[.!]?$)", "paid me"),
     (r"^i'?m done with\b", "done with"), (r"^(?:i )?finished with\b", "done with"), (r"^i(?:'?m| am) finished with\b", "done with"),
     (r"^(?:i |we )?(?:just )?(?:finished|completed|wrapped up)\s+(?!with\b)", "done with "),
     (r"\b(volume (?:up|down)) (\d+) times\b", r"\1 \2"),

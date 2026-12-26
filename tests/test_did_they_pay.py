@@ -18,9 +18,13 @@ def test_answers(store):
     assert "I don't have an invoice for Joe" in say(store, "did Joe pay me")
 
 
-@pytest.mark.parametrize("s", ["did I pay the supplier", "did it pay off", "Did you pay attention", "has everyone paid"])
+@pytest.mark.parametrize("s", ["did I pay the supplier", "did it pay off", "Did you pay attention"])
 def test_not_questions_about_a_customer(s):
     assert tc.parse(s) is None
+
+
+def test_has_everyone_paid_is_the_owed_list():  # build 293: answered with who still owes you, not the AI
+    assert tc.parse("has everyone paid") == {"owed": True}
 
 
 def test_via_chat(web):  # noqa: F811

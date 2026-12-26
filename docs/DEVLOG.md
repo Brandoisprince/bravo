@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 293
+- chatfix: sent/gave/wired/e-transferred + amount → 'paid me N'; zelled/venmoed/cashapped me → paid; lookbehinds skip 'i '/'we '. todochat: _OWED + has everyone paid / anyone late / anybody owe; _DEPOSIT → deposit_q (skipped when an amount is present); _PART[0] allows 'for the X' and today/yesterday. 2 old tests updated. tests/test_money_everyday_words.py (23).
+
 ## Build 292
 - HELP_TEXT +6 examples (test_help_examples_work runs each through /api/chat; Roku stub now lists tvinput.hdmi2 like a real Roku TV). todochat undo: parse flags bare 'undo/undo that/undo it' → local 'Nothing for me to undo'; 'I didn't mean that' still → AI. commands launch: hdmi N with no tvinput.* apps → stick/box message. 3 old undo tests updated. tests/test_help_misses.py.
 

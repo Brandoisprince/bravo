@@ -134,7 +134,8 @@ _PAID = [
 _N = r"\$?\s?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s?(k|thousand)?"
 _PART = [  # partial payments: "Bob paid 2000 of the 4500", "Bob paid half", "got $500 from Bob"
     re.compile(r"^(.+?) (?:just )?paid(?: me| us)? " + _N + r"(?: (?:of|out of|toward|towards|on) "
-               r"(?:the |their |his |her |that )?(?:\$?[\d,.]+k?|invoice|bill|balance))?(?: so far)?$"),
+               r"(?:the |their |his |her |that )?(?:\$?[\d,.]+k?|invoice|bill|balance))?(?: so far)?"
+               r"(?: for (?:the |their |his |her )?[a-z][a-z ]{1,30}?)?(?: today| yesterday| this morning)?$"),  # 293
     re.compile(r"^(.+?) (?:just )?paid(?: me| us)? (half)(?: of (?:it|the (?:invoice|bill|balance)))?$"),
     re.compile(r"^(?:i |we )?(?:just )?(?:got|received) " + _N + r" from (.+)$"),
 ]
@@ -145,7 +146,14 @@ _NOT_A_PAYER = re.compile(r"^(?:i|we|you|they|he|she|it|who|how|what|when|have i
 _OWED = re.compile(r"^(?:so )?(?:who (?:still )?owes (?:me|us)(?: money)?(?: right now)?|what am i owed|"
                    r"how much (?:am i|are we|is) owed(?: to me)?|who (?:hasn'?t|has not|didn'?t|did not) paid?"
                    r"(?: me| us)?(?: yet)?|(?:any |my |show (?:me )?(?:my )?)?(?:outstanding|unpaid|open) "
-                   r"(?:invoices|bills)|who do i (?:need to|have to) collect from|any money owed)\??$")
+                   r"(?:invoices|bills)|who do i (?:need to|have to) collect from|any money owed|"
+                   # build 293: "has everyone paid?", "is anyone late paying?", "does anybody owe me money?"
+                   r"(?:has|have) every(?:one|body) paid(?: me| us)?(?: yet)?|(?:is|are) any(?:one|body) "
+                   r"(?:late|behind)(?: (?:on )?paying)?(?: me| us)?|(?:does )?any(?:one|body) (?:still )?owes? "
+                   r"(?:me|us)(?: money| anything)?)\??$")
+# "Ace sent the deposit" / "got the deposit from Ace" — money came in, but how much? (build 293)
+_DEPOSIT = re.compile(r"^(?:(?P<a>.+?) (?:sent|paid|gave me|dropped off) (?:me |us )?(?:the|a|their|his|her) deposit|"
+                      r"(?:i |we )?(?:got|received|picked up) (?:the|a) deposit from (?P<b>.+?))(?: today| yesterday)?$")
 _AMT_IN = re.compile(r"\$([\d,]+(?:\.\d{1,2})?)")
 
 
@@ -395,6 +403,13 @@ def parse(text: str) -> dict | None:
         return {"paid_q": t[m.start(g):m.end(g)].strip()}
     if _OWED.match(low.rstrip(".!")):
         return {"owed": True}
+    m = _DEPOSIT.match(low.rstrip(".!? "))
+    if m:
+        g = "a" if m.group("a") else "b"
+        who = t[m.start(g):m.end(g)].strip(" ,")
+        # "got a deposit from Ace for 1.2k" has its amount → the part-payment rule below handles it
+        if 2 <= len(who) <= 60 and not re.search(r"\d", who) and not re.match(r"^(?:i|we|they|he|she|it)$", who.lower()):
+            return {"deposit_q": who}
     m = _CO.match(low.rstrip(".!? "))
     amt = m and next((g for g in (m.group("a1"), m.group("a2"), m.group("a3")) if g), None)
     if m and amt:
@@ -698,6 +713,11 @@ def run(cmd: dict, store: Any) -> str:
         return _invoice(cmd, store)
     if cmd.get("paid"):
         return _paid(cmd, store)
+    if cmd.get("deposit_q"):
+        w = cmd["deposit_q"]
+        w = w[:1].upper() + w[1:]
+        return (f"💵 Nice — how much was {w}'s deposit? Say “{w} paid 2000” (with the real amount) and I'll log it "
+                "and take it off what they owe.")
     if cmd.get("month_of") or cmd.get("year_of"):
         from . import recap
         return (recap.named_month(store, cmd["month_of"], cmd.get("year")) if cmd.get("month_of")

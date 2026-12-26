@@ -32,7 +32,7 @@ def test_check_for_the_full_amount_closes_it(store):
     assert not tc.open_invoices(store)
 
 
-@pytest.mark.parametrize("text", ["invoice the client", "bill Johnson", "Ace Plumbing sent the deposit",
-                                  "send an invoice template"])
+@pytest.mark.parametrize("text", ["invoice the client", "bill Johnson",
+                                  "send an invoice template"])  # "sent the deposit" → asks how much (293)
 def test_no_amount_still_goes_to_the_ai(text):
     assert tc.parse(text) is None
