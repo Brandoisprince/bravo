@@ -15,6 +15,11 @@ WEEK = 7 * 24 * 3600
 _OPEN = ("new", "contacted", "replied")
 
 
+
+def _cash(v: float) -> str:  # exact money (collected / billed / owed) keeps its cents — build 284
+    from .todochat import _cash as c
+    return c(v)
+
 def _plural(n: int, word: str) -> str:
     return f"{n} {word}" + ("" if n == 1 else "s")
 
@@ -161,10 +166,10 @@ def money_lines(todos: list[dict], now: float, parts: list[dict] | None = None) 
         n = len({t.get("id") for t in paid} | {p["todo"] for p in parts})
         what = ", ".join(x for x in (_plural(n, 'invoice') if n else "",
                                       _plural(len(direct), 'other payment') if direct else "") if x)
-        lines.append(f"✅ {'$' + format(got, ',.0f') + ' collected' if got else 'Paid'} this week ({what}).")
+        lines.append(f"✅ {_cash(got) + ' collected' if got else 'Paid'} this week ({what}).")
     if owed:
         due = sum(amt(t) for t in owed)
-        lines.append(f"🧾 {'$' + format(due, ',.0f') + ' still owed' if due else 'Still owed'} on "
+        lines.append(f"🧾 {_cash(due) + ' still owed' if due else 'Still owed'} on "
                      f"{_plural(len(owed), 'invoice')}" + (f" — {len(late)} late, chase today." if late else "."))
     return lines
 
@@ -220,16 +225,16 @@ def month_summary(store: Any, now: float | None = None, last: bool = False, numb
     bits = [b for b in (f"{_plural(len(paid), 'invoice')} paid" if paid else "",
                         _plural(len(parts), 'part-payment') if parts else "",
                         _plural(len(direct), 'other payment') if direct else "") if b]
-    lines.append(f"• 💵 Collected: ${got:,.0f}" + (f" ({', '.join(bits)})" if bits else " — nothing marked paid yet"))
+    lines.append(f"• 💵 Collected: {_cash(got)}" + (f" ({', '.join(bits)})" if bits else " — nothing marked paid yet"))
     if billed:
-        lines.append(f"• 🧾 Billed: ${sum(billed_amt(t) for t in billed):,.0f} on {_plural(len(billed), 'invoice')}")
+        lines.append(f"• 🧾 Billed: {_cash(sum(billed_amt(t) for t in billed))} on {_plural(len(billed), 'invoice')}")
     if won:
         val = sum(d["value"] for d in won if isinstance(d.get("value"), (int, float)))
         lines.append(f"• 🏆 Won: {_plural(len(won), 'job')}" + (f" worth ${val:,.0f}" if val else ""))
     lines.append(f"• 📇 New leads: {len(new)}")
     if not last and owed:
         late = [t for t in owed if t.get("due") and t["due"] < now]
-        lines.append(f"• ⏳ Still owed (all months): ${sum(amt(t) for t in owed):,.0f} on {_plural(len(owed), 'invoice')}"
+        lines.append(f"• ⏳ Still owed (all months): {_cash(sum(amt(t) for t in owed))} on {_plural(len(owed), 'invoice')}"
                      + (f" — {len(late)} late" if late else ""))
     if not (paid or parts or billed or won or new):
         lines.append("Nothing recorded yet. Tell me as it happens — “billed Ace Plumbing 4500”, "

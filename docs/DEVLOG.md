@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 284
+- recap/morning _cash wrappers → todochat._cash for Collected / Billed / Still owed (month), weekly collected/owed, month_wrap collected/billed, _unpaid_line total. Lead-value lines untouched (estimates). tests/test_recap_cents.py (3).
+
 ## Build 283
 - PAGE cash(v) (en-US, cents only when non-integer) replaces all 6 '"$"+Math.round(x).toLocaleString()' (owed list/total/confirm/prompt, won sum, lead value button). test_lead_value_ui updated. tests/test_money_tab_cents.py runs cash() in node and bans the old pattern. node --check + ES2017 gate.
 

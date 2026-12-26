@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 284
+- Weekly recap, "how much did I make this month?", the month wrap-up and the morning brief's unpaid total now keep cents on real money — collected, billed, still owed — instead of rounding to the dollar (so they match your invoices). Quotes and job values stay in whole dollars.
+
 ## Build 283
 - 💰 Money tab shows cents when there are some: a $0.25 balance read "$0 owed" and a $128,450.75 invoice "$128,451" — on the list, the total, the Paid confirm and the Part question. Whole-dollar amounts look the same as before.
 

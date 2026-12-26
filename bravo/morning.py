@@ -60,7 +60,7 @@ def _unpaid_line(late_inv: list[dict], now: float) -> str:
     if len(late_inv) == 1:
         return "Unpaid: " + owed_line(late_inv[0], now) + "." + tail
     total = sum(x.get("amount") or 0 for x in late_inv)
-    head = f"Unpaid: {'$' + format(total, ',.0f') + ' from ' if total else ''}{len(late_inv)} customers"
+    head = f"Unpaid: {_cash(total) + ' from ' if total else ''}{len(late_inv)} customers"
     whens = [owed_line(x, now).rsplit(" (", 1) for x in late_inv]
     shown = whens[:4]
     more = f"; and {len(whens) - 4} more" if len(whens) > 4 else ""
@@ -204,6 +204,11 @@ def car_line(store: Store, now: float | None = None) -> str:
 LATE_NIGHT_END_HOUR = 4  # before 4 AM it's still "last night", not the new month's morning
 
 
+def _cash(v: float) -> str:
+    from .todochat import _cash as c
+    return c(v)
+
+
 def month_wrap(store: Store, now: float) -> str:
     """'November wrap-up: $12,400 collected, $15,000 billed, 3 jobs won, 7 new leads.' — or '' if nothing happened."""
     try:
@@ -213,9 +218,9 @@ def month_wrap(store: Store, now: float) -> str:
         return ""
     if not n or not (n["collected"] or n["billed"] or n["won"] or n["new"]):
         return ""
-    bits = [f"${n['collected']:,.0f} collected"]
+    bits = [f"{_cash(n['collected'])} collected"]
     if n["billed"]:
-        bits.append(f"${n['billed']:,.0f} billed")
+        bits.append(f"{_cash(n['billed'])} billed")
     if n["won"]:
         bits.append(f"{n['won']} job{'s' * (n['won'] != 1)} won")
     if n["new"]:
