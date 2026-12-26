@@ -1,6 +1,6 @@
 {
-  "build": 284,
-  "installer": "BRAVO-install-284.py",
-  "sha256": "17dd37989ed23a55f8de1ac44cd183bb5122eee4faac79680dc54c3312d4eee2",
-  "notes": "Recaps and the brief keep cents on real money."
+  "build": 285,
+  "installer": "BRAVO-install-285.py",
+  "sha256": "e893f77c19882e1ef69b745b378e33c964a2f16b83bccc76ac9d0b0f84a711d3",
+  "notes": "Ask if anything's left on, or the temperature inside."
 }
