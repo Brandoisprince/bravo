@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 289
+- carShow command onclick: catch → plain network/timeout message (timeout re-reads status in 3 s); 'key' rethrown. automotive.PERM_LABEL mirrors PAGE CARPERM (test keeps them in step); run_command's not-permitted message uses it. Playwright old vs new: old stuck on 'Sending…', new says nothing was sent, buttons live, locks still 'locked'. test_automotive updated. tests/test_car_tap_offline.py.
+
 ## Build 288
 - 5 'X.disabled=true;await api(…)' → try/finally re-enable; update (x, f) and setupBrain → catch: re-enable + rethrow (toast still shows). Playwright old vs new on Paid: old disabled=true after failed tap, new re-enabled, retry marks paid. tests/test_buttons_recover.py bans the pattern.
 

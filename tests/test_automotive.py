@@ -88,7 +88,7 @@ def test_stale_readings_are_flagged(store):
 def test_command_needs_permission_then_confirm_then_verifies(store):
     v = _car(store)
     r = au.run_command(store, v["id"], "unlock", confirm=True)
-    assert not r["ok"] and "CONTROL_SUPPORTED_LOCKS" in r["message"]
+    assert not r["ok"] and "“Control locks”" in r["message"]  # the switch on screen, not the code (289)
     au.set_permission(store, v["id"], "CONTROL_SUPPORTED_LOCKS", True)
     r = au.run_command(store, v["id"], "unlock", confirm=False)
     assert r["confirm"] and "UNLOCK" in r["message"]

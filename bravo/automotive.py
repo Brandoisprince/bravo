@@ -35,6 +35,11 @@ READINGS = ("battery_level", "estimated_range", "charging_state", "fuel_level", 
             "door_states", "climate_state", "cabin_temp_c", "odometer_km", "tire_pressure_kpa",
             "maintenance_alerts", "location")
 
+# what the Car tab's switches say — never show the owner an internal code like CONTROL_SUPPORTED_LOCKS (build 289)
+PERM_LABEL = {"VIEW_VEHICLE_STATUS": "See status", "VIEW_CHARGING_STATUS": "See charging",
+              "VIEW_MAINTENANCE": "See service alerts", "VIEW_DIAGNOSTICS": "See diagnostics",
+              "VIEW_VEHICLE_LOCATION": "See location", "CONTROL_SUPPORTED_CLIMATE": "Control climate",
+              "CONTROL_SUPPORTED_LOCKS": "Control locks", "CONTROL_SUPPORTED_CHARGING": "Control charging"}
 PERMISSIONS = {
     "VIEW_VEHICLE_STATUS": True, "VIEW_CHARGING_STATUS": True, "VIEW_MAINTENANCE": True,
     "VIEW_DIAGNOSTICS": True, "VIEW_VEHICLE_LOCATION": False,
@@ -254,7 +259,8 @@ def run_command(store: Any, vid: int, cmd: str, confirm: bool,
         return {"ok": False, "message": "Its integration isn't available."}
     spec = COMMANDS[cmd]
     if not v.get("permissions", {}).get(spec["perm"]):
-        return {"ok": False, "message": f"Not allowed yet — switch on {spec['perm']} for {v['name']}."}
+        return {"ok": False, "message": f"Not allowed yet — switch on “{PERM_LABEL.get(spec['perm'], spec['perm'])}” "
+                                        f"under “What BRAVO may do with {v['name']}” below."}
     if cmd not in ad.supported_commands:
         return {"ok": False, "status": NOT_SUPPORTED, "message": f"{v['name']} can't do that remotely."}
     if not confirm:

@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 289
+- Car tab: after you confirm Lock/Unlock, if your PC drops the line no longer sticks on "Sending… checking with the car" — it says plainly "That didn't reach your PC, so nothing was sent to the car", or on a timeout that the car MAY have got it and to look at the readings before tapping again.
+- "Not allowed yet — switch on CONTROL_SUPPORTED_LOCKS" now says "switch on “Control locks” under “What BRAVO may do with Truck” below" — the switch you actually see.
+
 ## Build 288
 - Buttons come back when your PC drops: tapping "💵 Paid" while the PC wasn't answering greyed the button out for good — the note said "try again" but you couldn't tap it. Same for ✅ Done in the due bar, Snooze, Stop, Update and Set up brain. They all come back now, so a second tap works.
 

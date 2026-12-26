@@ -2620,7 +2620,12 @@ async function carShow(v){const g=++carGen;const s=await api("/api/automotive/st
   b.onclick=async()=>{const all=[...cm.querySelectorAll("button")];if(all.some(x=>x.disabled))return;
    all.forEach(x=>x.disabled=true);try{let r=await api("/api/automotive/command",{id:v.id,command:k});
    if(r.confirm){if(!confirm(r.message))return;msg.textContent="Sending… checking with the car (up to ~10 seconds).";r=await api("/api/automotive/command",{id:v.id,command:k,confirm:1});}
-   msg.textContent=r.message||"";if(r.ok)setTimeout(()=>carShow(v),600);}finally{all.forEach(x=>x.disabled=false);}};cm.appendChild(b);});
+   msg.textContent=r.message||"";if(r.ok)setTimeout(()=>carShow(v),600);}
+   catch(e){if(e&&e.message=="key")throw e;  // build 289: never leave "Sending…" up when the PC dropped
+    msg.textContent=e&&e.message=="timeout"?"⚠ Your PC didn't answer in time — the car MAY have got it. Look at the readings above (they refresh in a moment) before tapping again."
+     :"⚠ That didn't reach your PC, so nothing was sent to the car. Try again once your PC is back.";
+    if(e&&e.message=="timeout")setTimeout(()=>carShow(v),3000);}
+   finally{all.forEach(x=>x.disabled=false);}};cm.appendChild(b);});
  c.appendChild(msg);
  const p=el("div","card");V.appendChild(p);p.appendChild(el("b","","What BRAVO may do with "+v.name));
  Object.keys(CARPERM).forEach(k=>{const on=!!(v.permissions||{})[k];const row=el("label","meta");row.style.cssText="display:flex;gap:8px;align-items:center;margin:6px 0";
