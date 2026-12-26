@@ -100,6 +100,28 @@ _GAMING = r"(?:the )?(?:ps5|ps4|playstation(?: 5| 4)?|xbox|nintendo switch|cable
 _INPUT_VERB = r"(?:switch|change|set|flip|turn|put|go)(?: (?:the )?(?:tv|television|roku))?(?: (?:the )?input)?(?: over)? to "
 
 
+# build 294: how people actually talk to the TV → the forms the parser already knows
+_EVERYDAY = [
+    (re.compile(rf"^(?:put|throw|stick) (?:the )?({_STREAMING}) on(?P<tv> (?:the )?(?:tv|television|roku))?$"), r"open \1\g<tv>"),
+    (re.compile(rf"^(?:put on|throw on|pull up|stick on) (?:the )?({_STREAMING})(?: app)?$"), r"open \1"),
+    (re.compile(r"^(?:put|turn|switch|flip) (?:the |my )?(tv|television|roku) (?:back )?on$"), r"turn on the \1"),
+    (re.compile(r"^(?:make|get) it (?:a (?:bit|little) )?(louder|quieter|softer)$"), r"\1"),
+    (re.compile(r"^crank it(?: up)?$"), "volume up 3"),
+    (re.compile(r"^(?:quiet|turn) down the (tv|television|roku)$"), r"turn the \1 down"),
+    (re.compile(r"^mute (?:it|that|this)$"), "mute"),
+    # never bare "play": a Roku has one play/pause button, so "play" during a show would PAUSE it
+    (re.compile(r"^what'?s playing(?: right now| on the tv)?$"), "what's on the tv"),
+]
+_GAME = re.compile(r"^(?:put|turn|throw|get|pull) (?:on )?the (?:game|match|fight|race)(?: on)?(?: on the tv)?$")
+
+
+def _everyday(t: str) -> str:
+    for rx, to in _EVERYDAY:
+        if rx.match(t):
+            return rx.sub(to, t)
+    return t
+
+
 def _console(name: str) -> str:
     """One name per box: 'the playstation 5' / 'ps5' → 'ps5'."""
     n = re.sub(r"^the ", "", name.strip())
@@ -211,10 +233,13 @@ def _tv_token(t: str, tvs: list[dict]) -> str:
 
 def parse(text: str, devices: list[dict]) -> dict | None:
     """{'device', 'action', 'repeat'} / {'ask': '...'} for a clear TV command; None otherwise."""
-    t = _clean(text)
+    t = _everyday(_clean(text))
     if not t or len(t.split()) > MAX_WORDS:
         return None
     tvs = [d for d in devices if d.get("protocol") == "roku"]
+    if tvs and _GAME.match(t):  # "put the game on" — which app has it is the owner's call, not a guess
+        return {"ask": "Which app has the game — ESPN, YouTube TV, Fox Sports, Peacock…? Say e.g. “open ESPN on the "
+                       "TV” and I'll put it on."}
     dev, mentioned = _pick_device(t, tvs)
     if not mentioned and len(tvs) == 1 and _input_cmd(t):  # "switch to hdmi 2": only a TV has HDMI inputs
         dev, mentioned = tvs[0], True

@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 294
+- Talk to the TV like a person: "put ESPN on", "throw on YouTube", "put Hulu on the TV", "put the TV on", "make it louder", "make it a bit quieter", "crank it up", "mute it", "what's playing" — these went to the AI before.
+- "Put the game on" asks which app has it (ESPN, YouTube TV, Fox Sports…) instead of guessing.
+- Left alone: "put the kettle on", "crank the heat", "put the game on my calendar", "mute my phone".
+
 ## Build 293
 - Money talk the way you'd say it: "Ace sent 2000", "Ace gave me 500", "Ace zelled me 800", "venmoed me 300", "wired me 5k for the kitchen", "paid 2000 yesterday" — logged and taken off what they owe. Money you paid out ("I gave the supplier 500") or things that aren't money ("sent me 3 photos") are left alone.
 - "Has everyone paid?", "is anyone late paying?", "does anybody owe me money?" → the list of who still owes you.

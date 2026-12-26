@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 294
+- commands._EVERYDAY rewrites (streaming apps only) before parsing; _GAME → ask (needs ≥1 TV). Bare "play" deliberately NOT mapped (Roku Play is a play/pause toggle). tests/test_tv_talk_like_a_person.py incl. non-TV negatives and /api/chat with no to-do created.
+
 ## Build 293
 - chatfix: sent/gave/wired/e-transferred + amount → 'paid me N'; zelled/venmoed/cashapped me → paid; lookbehinds skip 'i '/'we '. todochat: _OWED + has everyone paid / anyone late / anybody owe; _DEPOSIT → deposit_q (skipped when an amount is present); _PART[0] allows 'for the X' and today/yesterday. 2 old tests updated. tests/test_money_everyday_words.py (23).
 
