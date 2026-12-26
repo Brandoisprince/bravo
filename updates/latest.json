@@ -1,6 +1,6 @@
 {
-  "build": 278,
-  "installer": "BRAVO-install-278.py",
-  "sha256": "1d1ea2d234dd6a296628ef9cfa9476c11b6f034e274d8b7ca4be303f125601ec",
-  "notes": "'open netflix' works without saying 'on the TV'."
+  "build": 279,
+  "installer": "BRAVO-install-279.py",
+  "sha256": "cd522f45955ac0601e54fd542cccf104faf354d554ae33b200e28ab73c93567e",
+  "notes": "'switch to hdmi 2' works without saying 'the TV'."
 }
