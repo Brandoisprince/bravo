@@ -124,6 +124,9 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
     alerts = store._all("SELECT title FROM memory WHERE kind='alert' AND created>=? ORDER BY id DESC LIMIT 3", since)
     if alerts:
         parts.append("Security: " + "; ".join(a["title"] for a in alerts) + ". Details in PC, Security watch.")
+    car = car_line(store, now)
+    if car:
+        parts.append(car)
     waiting = store.approvals()
     if waiting:
         n = len(waiting)
@@ -180,6 +183,22 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         parts.append(pc_line)
     parts.append("Question for you: " + random.Random(int(now // 86400)).choice(QUESTIONS))
     return "\n\n".join(parts)
+
+
+def car_line(store: Store, now: float | None = None) -> str:
+    """"Before you drive: Truck — front right tire low (26 psi)." Only when something needs a look (build 272).
+    Read-only, from the same readings and permission switches as the Car tab; never raises."""
+    try:
+        from . import automotive as au, carchat
+        out = []
+        for v in au.vehicles(store)[:3]:
+            st = au.status(store, v["id"], now=now)
+            warn = carchat.heads_up(st.get("readings") or {}) if st.get("ok") else []
+            if warn:
+                out.append(f"{v['name']}" + (" (test car)" if st.get("simulated") else "") + " — " + "; ".join(warn))
+        return ("Before you drive: " + ". ".join(out) + ".") if out else ""
+    except Exception:  # noqa: BLE001 — the brief never fails because of the car
+        return ""
 
 
 LATE_NIGHT_END_HOUR = 4  # before 4 AM it's still "last night", not the new month's morning
@@ -389,7 +408,7 @@ def _owes_note(text: str, owes: dict) -> str:
     return ""
 
 
-_RANK = (("Good ", 0), ("Security:", 1), ("Unpaid:", 2), ("Still unpaid, for after", 4), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
+_RANK = (("Good ", 0), ("Security:", 1), ("Before you drive:", 1), ("Unpaid:", 2), ("Still unpaid, for after", 4), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
 
 
 def _speak_rank(p: str) -> int:

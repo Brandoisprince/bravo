@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 272
+- morning.car_line(store): up to 3 vehicles, au.status + carchat.heads_up, never raises; inserted after Security in compose; _RANK 'Before you drive:' = 1. tests/test_morning_car.py (3).
+
 ## Build 271
 - /api/automotive/status adds heads_up = carchat.heads_up(readings) when ok. carShow draws an orange .carwarn line under the name/pretend-car note. tests/test_car_tab_heads_up.py (3); node --check + ES2017 gate.
 

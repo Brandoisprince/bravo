@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 272
+- Morning brief: if the truck needs a look — a door open, a low tire (which one), battery or fuel under 20% — it says "Before you drive: …" near the top, and it's read aloud early. Nothing is said when everything's fine. If the car can't be reached, the brief still comes.
+
 ## Build 271
 - Car tab: the same ⚠️ Heads up as chat now shows at the top of the car's card — a door or tailgate open, a low tire (and which one), battery or fuel under 20%. You see it without asking.
 
