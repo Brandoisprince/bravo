@@ -1,6 +1,6 @@
 {
-  "build": 290,
-  "installer": "BRAVO-install-290.py",
-  "sha256": "92d59ebd3ae9ce30ad611825452071b6407bb11f1234a558411921b3cb58a702",
-  "notes": "Plain words instead of web error codes."
+  "build": 291,
+  "installer": "BRAVO-install-291.py",
+  "sha256": "513009315aede081e45ffff0f49daae89e1bf8c28787aa5a1a6224eb9a2d06df",
+  "notes": "Ask about any month or year; spoken brief reads who owes what."
 }
