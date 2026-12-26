@@ -1,6 +1,6 @@
 {
-  "build": 292,
-  "installer": "BRAVO-install-292.py",
-  "sha256": "a253f96f2c246d8db75e2e52baeb09748b2f4bccf747344dc6ebe7b6b3a275d0",
-  "notes": "Help lists the newer things; plain undo and HDMI-on-a-stick answered."
+  "build": 293,
+  "installer": "BRAVO-install-293.py",
+  "sha256": "08c4be2a5e95b2119478b875c2551c1552c710ec5b9790feeb2c0afea39038a3",
+  "notes": "Money talk the way you'd say it: sent, zelled, deposit, has everyone paid."
 }
