@@ -1,6 +1,6 @@
 {
-  "build": 291,
-  "installer": "BRAVO-install-291.py",
-  "sha256": "513009315aede081e45ffff0f49daae89e1bf8c28787aa5a1a6224eb9a2d06df",
-  "notes": "Ask about any month or year; spoken brief reads who owes what."
+  "build": 292,
+  "installer": "BRAVO-install-292.py",
+  "sha256": "a253f96f2c246d8db75e2e52baeb09748b2f4bccf747344dc6ebe7b6b3a275d0",
+  "notes": "Help lists the newer things; plain undo and HDMI-on-a-stick answered."
 }
