@@ -1,6 +1,6 @@
 {
-  "build": 294,
-  "installer": "BRAVO-install-294.py",
-  "sha256": "248282ef848ac0f07abe5fd36e7c358d18787dd21006afd347e5f9da53faf181",
-  "notes": "Talk to the TV like a person: put ESPN on, make it louder, put the game on."
+  "build": 295,
+  "installer": "BRAVO-install-295.py",
+  "sha256": "c48f5887ec1f9e4d7357623d37a51a802b965485d2ff087934bd5b22b2ed5df2",
+  "notes": "Undo only undoes the very last thing you did."
 }
