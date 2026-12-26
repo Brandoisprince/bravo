@@ -130,7 +130,7 @@ class HA:
         if status == 401:
             return {"ok": False, "message": "Home Assistant said the token is wrong or expired."}
         if status != 200:
-            return {"ok": False, "message": f"Home Assistant answered {status}."}
+            return {"ok": False, "message": f"Home Assistant didn't connect: {_plainerr.http_words(status)}."}
         return {"ok": True, "message": (body or {}).get("message", "Connected.")}
 
     def states(self) -> list[dict]:
@@ -174,7 +174,7 @@ class HA:
                                + (f" — it now reads '{now}'." if now else ".")
                                + " Look at the device before tapping again."}
         if status not in (200, 201):
-            return {"ok": False, "verified": False, "message": f"Home Assistant refused ({status})."}
+            return {"ok": False, "verified": False, "message": f"Home Assistant didn't do it: {_plainerr.http_words(status)}. Nothing changed."}
         if service == "toggle" and before in ("", "unknown", "unavailable"):
             # nothing to compare against: any state afterwards would look like "it changed"
             return {"ok": True, "verified": False, "state": before,

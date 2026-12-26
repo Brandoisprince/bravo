@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 290
+- Plain words instead of web error codes: "Home Assistant answered 401" → "the login or token is wrong or expired"; "Living room TV answered 500" → "it had a problem of its own — try again in a minute (restarting it usually fixes this)"; same for "refused to open YouTube (503)". Also 403, 404, 429 and the rest.
+
 ## Build 289
 - Car tab: after you confirm Lock/Unlock, if your PC drops the line no longer sticks on "Sending… checking with the car" — it says plainly "That didn't reach your PC, so nothing was sent to the car", or on a timeout that the car MAY have got it and to look at the readings before tapping again.
 - "Not allowed yet — switch on CONTROL_SUPPORTED_LOCKS" now says "switch on “Control locks” under “What BRAVO may do with Truck” below" — the switch you actually see.

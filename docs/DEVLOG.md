@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 290
+- plainerr.http_words(status). Used in HA ping/run and smarthome control/launch messages. test_roku_locked expectation updated. tests/test_http_words.py guards against '(answered|refused) {status}' in message lines.
+
 ## Build 289
 - carShow command onclick: catch → plain network/timeout message (timeout re-reads status in 3 s); 'key' rethrown. automotive.PERM_LABEL mirrors PAGE CARPERM (test keeps them in step); run_command's not-permitted message uses it. Playwright old vs new: old stuck on 'Sending…', new says nothing was sent, buttons live, locks still 'locked'. test_automotive updated. tests/test_car_tap_offline.py.
 

@@ -27,7 +27,7 @@ def test_launch_explains_too(tv):
 
 def test_other_failures_unchanged(tv):
     out = commands.run({"device": tv, "action": "volume_up", "repeat": 1}, _http=lambda m, u, t: (500, ""))
-    assert "answered 500" in out
+    assert "had a problem of its own" in out and "500" not in out  # plain words, not a code (290)
 
 
 def test_partial_repeat_says_how_many_got_through(tv):

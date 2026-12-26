@@ -27,3 +27,27 @@ def why(e: BaseException) -> str:
     if isinstance(e, (ValueError, KeyError)) or "json" in n.lower():
         return "it sent back something unexpected"
     return "it didn't answer"
+
+
+def http_words(status: int) -> str:
+    """A device/website's HTTP answer in plain words — "Home Assistant answered 401" means nothing to the owner
+    (build 290)."""
+    try:
+        s = int(status)
+    except (TypeError, ValueError):
+        return "it sent back an answer I didn't expect"
+    if s == 401:
+        return "it said the login or token is wrong or expired"
+    if s == 403:
+        return "it said BRAVO isn't allowed to do that"
+    if s == 404:
+        return "it couldn't find that — the address may be wrong, or the device was removed"
+    if s in (408, 504):
+        return "it timed out"
+    if s == 429:
+        return "it's getting too many requests — try again in a minute"
+    if 500 <= s < 600:
+        return "it had a problem of its own — try again in a minute (restarting it usually fixes this)"
+    if 400 <= s < 500:
+        return "it didn't accept the request"
+    return "it sent back an answer I didn't expect"

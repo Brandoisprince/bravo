@@ -26,6 +26,8 @@ import socket
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
+
+from . import plainerr as _plainerr
 from typing import Any, Callable
 
 ROKU_PORT = 8060
@@ -275,7 +277,7 @@ def control(dev: dict, action: str, _http: Http | None = None,
             ok = 200 <= status < 300
             return {"ok": ok, "message": (f"✓ Sent '{action.replace('_', ' ')}' to {name}." if ok
                                           else f"{name}: {ROKU_LOCKED}" if status == 403
-                                          else f"{name} answered {status}.")}
+                                          else f"{name} didn't do it: {_plainerr.http_words(status)}.")}
         if proto == "wol":
             if action != "wake":
                 return {"ok": False, "message": "Wake-on-LAN can only switch a device on."}
@@ -492,7 +494,7 @@ def roku_launch(dev: dict, app: dict, _http: Http | None = None,
         return {"ok": False, "verified": False,
                 "message": unreachable(name)}
     if not 200 <= status < 300:
-        return {"ok": False, "verified": False, "message": f"{name} refused to open {app['name']} ({status})."}
+        return {"ok": False, "verified": False, "message": f"{name} didn't open {app['name']}: {_plainerr.http_words(status)}."}
     now = ""
     for i in range(tries):
         if i:
