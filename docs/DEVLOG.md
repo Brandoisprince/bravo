@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 306
+- SW_JS at /sw.js (no key): navigate GETs to / only; network-first, cache.put('/') (no ?k=), offline → cached page (its own offlineShow banner) or a tiny fallback. PAGE registers it on https: or localhost. Playwright (localhost): sw active, cache keys ['/'], server killed → page title BRAVO + banner. tests/test_offline_copy.py.
+
 ## Build 305
 - away_state(st); GET /connect/away-state (this PC only, proxied → 403) → {state}. _away_html not-ready branches poll it every 10 s and reload on change; steps no longer say refresh. tests/test_away_autorefresh.py.
 

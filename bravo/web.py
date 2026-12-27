@@ -271,6 +271,23 @@ def _quick_tailnet_status() -> dict:
     return st
 
 
+# Service worker (only registered over HTTPS — Tailscale's secure link — or localhost). It answers ONE thing: opening
+# the page. Online it always fetches fresh and keeps a copy of the page; offline it shows that copy, which then says
+# "Can't reach your PC" instead of Safari's white error page. API calls are never touched and nothing else is
+# stored — no answers, no money, no key (the copy is saved under "/", without the ?k= in the address).
+SW_JS = """const C="bravo-page-v1";
+self.addEventListener("install",function(e){self.skipWaiting();});
+self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim());});
+self.addEventListener("fetch",function(e){var r=e.request;
+ if(r.mode!=="navigate"||r.method!=="GET")return;
+ var p=new URL(r.url).pathname;if(p!=="/"&&p!=="/index.html")return;
+ e.respondWith(fetch(r).then(function(res){if(res.ok){var copy=res.clone();caches.open(C).then(function(c){c.put("/",copy);});}return res;})
+  .catch(function(){return caches.open(C).then(function(c){return c.match("/");}).then(function(m){return m||new Response(
+   "<meta name=viewport content='width=device-width'><h2 style='font-family:sans-serif'>BRAVO: can't reach your PC. Is it on, and is Tailscale ON on this phone?</h2>",
+   {headers:{"Content-Type":"text/html"}});});}));});
+"""
+
+
 def away_state(st: dict) -> str:
     """'ready' (the phone QR can show), 'signed_out' (installed, not logged in) or 'missing'."""
     if st.get("running") and st.get("ip"):
@@ -1104,6 +1121,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._send(200, PAGE.replace("@@BUILD@@", str(BUILD)).encode(), "text/html; charset=utf-8")
             if path.startswith("/ollama/"):
                 return self._ollama_door()
+            if path == "/sw.js":  # build 306: keeps a copy of the PAGE ONLY (never data or the key) for when the PC is off
+                return self._send(200, SW_JS.encode(), "application/javascript; charset=utf-8")
             if path == "/icon.png":  # home-screen icon (no key needed: it's just a picture)
                 return self._send(200, icon_png(), "image/png")
             if path == "/connect/away-state":  # the PC page polls this while Tailscale is being set up
@@ -2715,6 +2734,8 @@ function tryLasting(host){  // on a number link (192.168.x.x)? see if the lastin
  img.onload=()=>fin(true);img.onerror=()=>fin(false);setTimeout(()=>fin(false),6000);
  img.src="http://"+host+"/icon.png?t="+Date.now();}
 let refreshing=false,offSince=0;
+// build 306: a saved copy of this page for when the PC is off — only where iPhones allow it (the HTTPS secure link)
+if("serviceWorker" in navigator&&(location.protocol=="https:"||location.hostname=="localhost"))navigator.serviceWorker.register("/sw.js").catch(function(){});
 function offlineShow(on){const b=$("offline");if(!on){offSince=0;b.style.display="none";return;}
  if(!offSince)offSince=Date.now();const secs=Math.round((Date.now()-offSince)/1000);if(secs<4)return;  // one blip isn't worth a banner
  b.textContent="";b.appendChild(el("b","","⚠ Can't reach your PC"+(secs>=60?" for "+Math.round(secs/60)+" min":"")+"."));

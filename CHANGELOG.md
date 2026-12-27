@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 306
+- No more white page when the PC is off — on the secure Tailscale link. The phone now keeps a copy of BRAVO's page, so tapping the Home Screen icon with the PC off opens BRAVO with "⚠ Can't reach your PC" and what to check, instead of Safari's blank error. Only the page is saved — never your answers, money or key. (iPhones only allow this on a secure https link, so it starts working once Tailscale's secure link is on; the plain home address is unchanged.)
+
 ## Build 305
 - Setting up away-from-home (Tailscale) on the PC: no more "Refresh this page". After you install Tailscale and sign in, the PC page checks by itself every 10 seconds and shows the QR code for your phone the moment it's ready — one less thing to know.
 
