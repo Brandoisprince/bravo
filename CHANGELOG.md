@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 313
+- Leads by part of the name: "sun valley replied" (lead “Sun Valley Roofing”) went to the AI. Two or more whole words from the start of the name now count — "rivera kitchen signed", "lost sun valley".
+- Fix: with “Sun Valley Pools” AND “Sun Valley Roofing”, "sun valley replied" silently moved Pools. Now it asks which one and changes nothing until you say.
+
 ## Build 312
 - Money fix: "billed Rivera 4800 for the deck" saved a customer called “Rivera $4800 for the deck” with no amount, so "Rivera paid" asked "Which Rivera?" and "who owes me" read wrong. The job words after the amount are no longer part of the name.
 - New ways to log an invoice: "new invoice Rivera 4800", "make an invoice for Bob Smith 1,200 for the roof", "send Ace a bill for 900", "charge Ace 900". "send Bob 500" (you paying Bob) is NOT logged as an invoice.

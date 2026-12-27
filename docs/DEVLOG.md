@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 313
+- leadchat.match_lead: 2+-word query also matches whole-word name prefixes, unioned with the 60% rule (so shared prefixes → several hits → 'Which lead?'). tests/test_lead_two_word_names.py (8).
+
 ## Build 312
 - todochat _FOR_JOB tail on invoice regexes; who strips 'for the X' before an amount and a leading 'the ' before a capital; _MONEY_REQ forms (new invoice / make an invoice / charge / bill / send … a bill). tests/test_invoice_job_words.py (20). Probe misses left: 'sun valley replied' (multi-word lead, lowercase), 'done calling the inspector', 'how many leads', 'how's my week looking'.
 

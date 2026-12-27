@@ -95,7 +95,12 @@ def match_lead(leads: list[dict], name: str) -> list[dict]:
         return exact
     # a SHORT form only counts when it's most of the name and starts it on a word boundary:
     # "ace plumbing" → "Ace Plumbing Co" yes; "mom" → "Mom's Bakery" / "home" → "Home Depot" NO
-    return [d for d in leads if re.match(rf"{re.escape(q)}\b", norm(d)) and len(q) >= 0.6 * len(norm(d))]
+    hits = [d for d in leads if re.match(rf"{re.escape(q)}\b", norm(d)) and len(q) >= 0.6 * len(norm(d))]
+    if len(q.split()) >= 2:
+        # build 313: two or more WHOLE words from the start — "sun valley" → "Sun Valley Roofing" (and if there's
+        # also "Sun Valley Pools", both — so chat asks which instead of picking one)
+        hits += [d for d in leads if norm(d).startswith(q + " ") and d not in hits]
+    return hits
 
 
 _EARN = re.compile(r"^(?:so )?(?:how much (?:money )?(?:did i|have i|i've|i have|i) (?:make|made|earn|earned|win|won|"
