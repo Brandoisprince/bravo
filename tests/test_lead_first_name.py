@@ -34,8 +34,23 @@ def test_one_bob_asks_to_confirm_and_the_words_work(store):
     assert "replied" in say(store, "Bob Smith replied") and store.leads()[0]["status"] == "replied"
 
 
-@pytest.mark.parametrize("q", ["I replied", "it replied", "they signed", "Bob replied", "Home replied", "Ace signed"])
+@pytest.mark.parametrize("q", ["I replied", "it replied", "they signed", "Bob replied", "home replied", "ace signed"])
 def test_no_lead_no_question(store, q):  # businesses: their first word is too often an ordinary word
     store.add_lead("Ace Plumbing")
     store.add_lead("Home Depot")
+    assert say(store, q) is None
+
+
+@pytest.mark.parametrize("q,fixed", [("Rivera signed", "Rivera Kitchens signed"),
+                                     ("I quoted Rivera 18k", "I quoted Rivera Kitchens 18k")])
+def test_business_when_typed_like_a_name(store, q, fixed):  # build 300 (health-check miss)
+    store.add_lead("Rivera Kitchens")
+    assert say(store, q) == f"📇 Did you mean Rivera Kitchens? Say “{fixed}” and I'll update it."
+    assert store.leads()[0]["status"] == "new"
+
+
+@pytest.mark.parametrize("q", ["rivera signed", "I emailed home", "I messaged ace"])
+def test_business_lowercase_is_left_alone(store, q):
+    for n in ("Rivera Kitchens", "Home Depot", "Ace Plumbing"):
+        store.add_lead(n)
     assert say(store, q) is None

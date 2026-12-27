@@ -209,7 +209,10 @@ def _first_name_ask(t: str, m: re.Match, g: int, leads: list[dict]) -> dict | No
     if not re.fullmatch(r"[a-z][a-z'.-]{1,20}", q) or q in ("i", "we", "they", "he", "she", "it", "that", "this", "the"):
         return None
     hits = [d for d in leads if 2 <= len(str(d["name"]).split()) <= 3 and str(d["name"]).split()[0].lower() == q
-            and d.get("status") not in ("lost",) and _looks_like_a_person(str(d["name"]))][:4]
+            and d.get("status") not in ("lost",)
+            # a business ("Rivera Kitchens") only when typed with a capital, like a name: "Rivera signed" asks,
+            # "I emailed home" (Home Depot) doesn't (build 300)
+            and (_looks_like_a_person(str(d["name"])) or t[m.start(g):m.start(g) + 1].isupper())][:4]
     if not hits:
         return None
     say = lambda d: t[:m.start(g)] + d["name"] + t[m.end(g):]  # noqa: E731

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 300
+- Health check: workday probe 37 msgs (34 local; 'good morning'/'thanks' → AI by design; 'Rivera signed' miss). tabfull.js on all 10 tabs: over [], smallBtns [], errors []. leadchat._first_name_ask: business leads allowed when the typed word starts with a capital in the original text. 2 build-298 cases moved to lowercase. tests/test_lead_first_name.py +5.
+
 ## Build 299
 - First-name money probe: matching already word-subset (works). _paid passes the invoice's 'who' to _part_paid; _paid_q 'Yes' line uses the done invoice's name. tests/test_paid_full_name.py.
 

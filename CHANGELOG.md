@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 300
+- Build 300 health check: a full workday of 37 mixed messages through chat (to-dos, money, leads, TV, truck, help) — 34 handled right away, and every phone tab checked on a small iPhone screen (nothing off the edge, no tiny buttons, no errors).
+- The one real miss it found: "Rivera signed" with a lead called Rivera Kitchens went to the AI. Business names now get the same "Did you mean Rivera Kitchens?" question when you type the name with a capital — "I emailed home" (lowercase) still isn't mistaken for Home Depot.
+
 ## Build 299
 - Money replies name the customer in full: "Bob paid 1000" now says "$1,000 in from Bob Smith" (it said "from Bob", so with several customers you couldn't see whose invoice it went on). Same for "did Bob pay?". First names already find the right invoice — checked paid, part, half, sent, owe and did-they-pay.
 
