@@ -1,6 +1,6 @@
 {
-  "build": 301,
-  "installer": "BRAVO-install-301.py",
-  "sha256": "cadb3d52341f595cbd1459b6353c3e54348f133484f3b979b33e59970960ae8c",
-  "notes": "Say good morning in chat for today's brief."
+  "build": 302,
+  "installer": "BRAVO-install-302.py",
+  "sha256": "384a97cdabf864ca587134278da97c183fac12d45dfad8a94d99778607313ce7",
+  "notes": "Thanks gets an instant reply."
 }
