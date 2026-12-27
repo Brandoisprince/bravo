@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 309
+- todochat._MOVE + postpone/delay, for/til; _SHIFT (relative to current due); _move_due uses when.due_from_box only when every word is a time word (_TIME_WORDS), else due_from. tests/test_move_reminders.py (13).
+
 ## Build 308
 - chatfix: tomorrow misspellings/short forms; ' @ N' → ' at N'; short weekday only before a time → 'on <day>'. when.due_from: _ON_DATE ('on|by' + m/d or month d) → that date, time from the rest (default 9 AM); _STRIP removes it. tests/test_chat_short_times.py (10).
 

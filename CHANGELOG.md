@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 309
+- Moving a reminder: "move the inspector call to dec 30 at 10" was saved for TODAY at 10 PM, without a word. Now moves read times like the ⏰ box: "to 12/30", "to dec 30 at 10", "to fri 2pm", "to next thursday at 1".
+- New ways to say it: "reschedule … for monday", "postpone … till tuesday", "push … back an hour", "push … 2 hours", "delay … 2 days" (later than it was due). "Move … to the shop" / "to bay 3" are still left alone.
+
 ## Build 308
 - Chat reminders, same fix as the ⏰ box: "call Bob tmrw 3pm" was saved for TODAY at 3pm (with "tmrw" left in the text). Now: tmrw / tmr / 2moro, "@ 3", "fri at 9", "sat 10am", and dates — "on 12/30", "by dec 30 at 3pm" (next year if it's passed). Kept careful: "sat down with the crew" and "buy 12/30 boards" are left as they are.
 

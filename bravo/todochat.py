@@ -70,10 +70,29 @@ _DONE = [
 _LOOSE_DONE = (1, 2, 4, 5, 6)
 _ITEM_TAIL = r"(?: (?:reminder|to-?do|task|item))?"
 _MOVE = [  # "push the supplier call to friday", "snooze the lumber", "move drywall to tomorrow at 9"
-    re.compile(r"^(?:push|move|bump|reschedule|change|shift) (.+?)" + _ITEM_TAIL +
-               r" (?:to|till|until|back to|out to) (.+)$"),
+    re.compile(r"^(?:push|move|bump|reschedule|change|shift|postpone|delay) (.+?)" + _ITEM_TAIL +
+               r" (?:to|till|til|until|back to|out to|for) (.+)$"),
     re.compile(r"^snooze (.+?)" + _ITEM_TAIL + r"(?: (?:for|till|until) (.+))?$"),
 ]
+# "push the inspector call back an hour", "delay the drywall 2 days" — later than it was due (build 309)
+_SHIFT = re.compile(r"^(?:push|move|bump|delay|postpone|shift) (.+?)" + _ITEM_TAIL + r"(?: back| out| later)? (?:by )?"
+                    r"(an?|one|two|three|four|\d{1,3}) ?(min|mins|minutes?|hours?|hrs?|days?)(?: later| back)?$")
+_SHIFT_N = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4}
+# every word in a move's "to …" must be a time word before the ⏰-box reader may use it ("to bay 3" is a place)
+_TIME_WORDS = set("""at on by in next this the a an of to after before around about tomorrow today tonight morning afternoon
+evening night noon midday midnight eod end day week weekend lunch am pm monday tuesday wednesday thursday friday saturday
+sunday mon tue tues wed weds thu thur thurs fri sat sun tmrw tmr hour hours hr hrs min mins minute minutes january february
+march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec""".split())
+
+
+def _move_due(words: str) -> float | None:
+    from . import when
+    toks = re.findall(r"[a-z]+", words.lower().replace("’", "'"))
+    if all(w in _TIME_WORDS or re.fullmatch(r"\d+(?:st|nd|rd|th|am|pm|a|p)?", w) for w in toks):
+        return when.due_from_box(words)  # "dec 30 at 10", "12/30", "sat 9am" — read the way the ⏰ box reads it
+    return when.due_from(words)
+
+
 _UNDO = re.compile(r"^(?:oops,? |whoops,? )?(?:undo(?: that| it)?|put it back|bring it back|i didn'?t mean (?:to|that))$")
 # the to-do removed by chat most recently — "undo" puts it back exactly (build 263); kept for 15 minutes
 _LAST_REMOVED: dict = {}
@@ -500,6 +519,12 @@ def parse(text: str) -> dict | None:
         return {"say": "⏰ I can't wake you — BRAVO can't make your phone ring or buzz. Set it in your iPhone's "
                        "Clock app (or ask Siri: “wake me up at 6”). I can put it on your to-do list if you like: "
                        "“remind me to … at 6am”."}
+    m = _SHIFT.match(low.rstrip(".!? "))
+    if m and 2 <= len(m.group(1).strip()) <= 120:
+        n = int(m.group(2)) if m.group(2).isdigit() else _SHIFT_N[m.group(2)]
+        unit = m.group(3)
+        secs = n * (60 if unit.startswith("m") else 3600 if unit.startswith("h") else 86400)
+        return {"move": m.group(1).strip(" :,-\"'"), "when": "", "shift": secs, "loose": True}
     for i, rx in enumerate(_MOVE):
         m = rx.match(low)
         if m and 2 <= len(m.group(1).strip()) <= 120:
@@ -769,7 +794,10 @@ def run(cmd: dict, store: Any) -> str:
             return f"🗑 Removed “{t['text']}” from your list. (Wrong one? Say “undo”.)"
         import time as _t
         from . import when
-        due = when.due_from(cmd["when"])
+        if cmd.get("shift"):
+            due = max(t.get("due") or _t.time(), _t.time()) + cmd["shift"]
+        else:
+            due = _move_due(cmd["when"])
         if not due:
             return ""  # "push the deck to the back yard" — not a time; let the AI answer
         store.set_todo_due(int(t["id"]), due)
