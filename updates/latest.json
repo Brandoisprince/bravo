@@ -1,6 +1,6 @@
 {
-  "build": 303,
-  "installer": "BRAVO-install-303.py",
-  "sha256": "9ddd883574d880bf9882f28fdad2d8c031b54f8ddd1fa1cabacd559d9eee8a28",
-  "notes": "Spoken brief says how many more owe you."
+  "build": 304,
+  "installer": "BRAVO-install-304.py",
+  "sha256": "7578557474143b9419fca6d6952125bf4ab203953aabec783ab786dd53170d51",
+  "notes": "Away from home: the phone says why it can't reach the PC and how to fix it."
 }
