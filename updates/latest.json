@@ -1,6 +1,6 @@
 {
-  "build": 312,
-  "installer": "BRAVO-install-312.py",
-  "sha256": "9d24f14ddb468cf867e5c10d1d5de509b34697f14d8689679ee9e5f313f4591b",
-  "notes": "Invoices with job words save the right name and amount."
+  "build": 313,
+  "installer": "BRAVO-install-313.py",
+  "sha256": "d8f6cbedf1a4d0aa13195029b5534f1f4f3e968084900e6c4f603f907aceeb09",
+  "notes": "Leads by part of the name; asks when two match."
 }
