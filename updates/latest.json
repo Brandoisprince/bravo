@@ -1,6 +1,6 @@
 {
-  "build": 309,
-  "installer": "BRAVO-install-309.py",
-  "sha256": "e819d584bcc1847c67feb396756ed29a7a344a3dc98ac5430609a5e44ff2dce8",
-  "notes": "Moving reminders reads dates right; push back an hour, postpone till Tuesday."
+  "build": 310,
+  "installer": "BRAVO-install-310.py",
+  "sha256": "bc7eca1be56e69badb6902d56038103c63494f7405e23528c3c6345c90bfcb97",
+  "notes": "Repeating reminders: every Monday, daily, 1st of the month."
 }
