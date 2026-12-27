@@ -1,6 +1,6 @@
 {
-  "build": 318,
-  "installer": "BRAVO-install-318.py",
-  "sha256": "eea8fc7a3701a740ba8441cdce7796a4f54a11cd1f6e87ddc7f153cb35d8637c",
-  "notes": "texted/called a lead, heard back, wants a quote, good night."
+  "build": 319,
+  "installer": "BRAVO-install-319.py",
+  "sha256": "23aa8fc603e1b198cb22ad1e633dcc48ed499b7208f75575f41215f36e0dd973",
+  "notes": "Missed repeating reminders roll to today instead of piling up."
 }
