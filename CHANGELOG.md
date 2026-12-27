@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 311
+- Repeating reminders by chat: "stop the invoices reminder" (also "stop reminding me to…", "no more … reminders", "don't repeat …") stops it — before, that went to the AI, which can't stop anything. "skip this week's invoices" skips one and keeps it repeating. "what repeats" lists them. Ticking one off now says when the next one is.
+- Fix: "undo" after removing a repeating reminder brought it back without its repeat.
+
 ## Build 310
 - Repeating reminders. "remind me to send invoices every monday" used to make a one-off to-do called "Send invoices every". Now it repeats: every Monday / every day / every weekday / on the 1st of every month / every 15th / weekly — with a time if you give one ("every friday at 3", "daily at 7"). Tick it off and the next one appears; untick a mis-tap and that copy goes away. The ✅ To-do tab shows 🔁 Repeats every Monday, and its add box understands it too.
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 311
+- todochat _REPEAT_STOP/_REPEAT_SKIP/_REPEAT_LIST (only repeating to-dos; else re-parse with _plain=True = pre-311 meaning, so 'cancel the order'/'stop the tv' unchanged; 'don't' only as don't repeat/remind). store.restore_todo keeps repeat; set_todo_repeat. Help line. tests/test_repeat_by_chat.py (17).
+
 ## Build 310
 - todos.repeat column (daily | weekdays | weekly:N | monthly:D). when.repeat_from / next_due (short month → last day) / repeat_label. store.complete_todo makes the next copy; untick removes it. todochat._add_repeating + 'remind me every X to Y' reorder; /api/todo/add and _todo_view repeat_label; PAGE 🔁 line. tests/test_repeating_todos.py (15). Playwright iPhone SE: label shows, no overflow, no JS errors.
 

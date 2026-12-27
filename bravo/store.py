@@ -301,6 +301,9 @@ class Store:
     def set_todo_text(self, tid: int, text: str) -> None:
         self.db.execute("UPDATE todos SET text=? WHERE id=?", (text.strip()[:500], tid))
 
+    def set_todo_repeat(self, tid: int, repeat: str | None) -> None:
+        self.db.execute("UPDATE todos SET repeat=? WHERE id=?", (repeat or None, tid))
+
     def set_todo_due(self, tid: int, due: float | None) -> None:
         self.db.execute("UPDATE todos SET due=? WHERE id=?", (due, tid))
 
@@ -343,9 +346,9 @@ class Store:
             raise ValueError("empty")
         num = lambda k: float(row[k]) if row.get(k) not in (None, "") else None  # noqa: E731
         tid = int(row["id"]) if str(row.get("id", "")).isdigit() and not self.todo(int(row["id"])) else None
-        return self._insert("INSERT INTO todos(id, text, done, created, done_at, due) VALUES (?,?,?,?,?,?)",
+        return self._insert("INSERT INTO todos(id, text, done, created, done_at, due, repeat) VALUES (?,?,?,?,?,?,?)",
                             tid, text, 1 if row.get("done") else 0, num("created") or _now(),
-                            num("done_at"), num("due"))
+                            num("done_at"), num("due"), row.get("repeat") or None)
 
     # ---- leads / sales pipeline (businesses the owner wants to pitch) ----
     def add_lead(self, name: str, note: str = "") -> int:

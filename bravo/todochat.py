@@ -77,6 +77,24 @@ _MOVE = [  # "push the supplier call to friday", "snooze the lumber", "move dryw
 # "push the inspector call back an hour", "delay the drywall 2 days" — later than it was due (build 309)
 _SHIFT = re.compile(r"^(?:push|move|bump|delay|postpone|shift) (.+?)" + _ITEM_TAIL + r"(?: back| out| later)? (?:by )?"
                     r"(an?|one|two|three|four|\d{1,3}) ?(min|mins|minutes?|hours?|hrs?|days?)(?: later| back)?$")
+# build 311: repeating reminders by chat — stop one, skip the next one, list them
+_RTAIL = r"(?: (?:reminders?|repeating|repeats?|every (?:week|day|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)))?"
+_REPEAT_STOP = re.compile(
+    r"^(?:please )?(?:(?:stop|quit|end|turn off|cancel)(?: reminding me (?:to |about )?| repeating | repeat | the | my | )|"
+    r"don'?t (?:repeat |remind me (?:to |about )?(?:every \w+ )?))"
+    r"(?:monday |tuesday |wednesday |thursday |friday |saturday |sunday |weekly |daily |monthly )?(.+?)" + _RTAIL + r"$|"
+    r"^no more (.+?)" + _RTAIL + r"$")
+_REPEAT_SKIP = re.compile(r"^skip (?:this week'?s|this month'?s|today'?s|the next|next|this) (.+?)" + _RTAIL + r"$|"
+                          r"^skip (.+?) (?:this week|this month|today|this time|once)$")
+_REPEAT_LIST = re.compile(r"^(?:what|which)(?: reminders| to-?dos)? (?:repeats?|are repeating|come back)|"
+                          r"^(?:show|list|what are)(?: me)? (?:my |the )?(?:repeating|recurring|repeat) (?:reminders|to-?dos|tasks)$")
+
+
+def _repeating_hits(store: Any, q: str) -> list[dict]:
+    q = re.sub(r"\b(?:reminder|reminders|to-?do|task)\b", "", q).strip()
+    return [h for h in find(store, q) if h.get("repeat")] if q else []
+
+
 _SHIFT_N = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4}
 # every word in a move's "to …" must be a time word before the ⏰-box reader may use it ("to bay 3" is a place)
 _TIME_WORDS = set("""at on by in next this the a an of to after before around about tomorrow today tonight morning afternoon
@@ -407,7 +425,7 @@ def _money_say(t: str) -> str:
             return to(m)
     return t
 
-def parse(text: str) -> dict | None:
+def parse(text: str, _plain: bool = False) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
@@ -519,6 +537,17 @@ def parse(text: str) -> dict | None:
         return {"say": "⏰ I can't wake you — BRAVO can't make your phone ring or buzz. Set it in your iPhone's "
                        "Clock app (or ask Siri: “wake me up at 6”). I can put it on your to-do list if you like: "
                        "“remind me to … at 6am”."}
+    q = low.rstrip(".!? ")
+    if _REPEAT_LIST.match(q) and not _plain:
+        return {"repeats": True}
+    m = None if _plain else _REPEAT_STOP.match(q)
+    if m:
+        item = next(g for g in m.groups() if g)
+        return {"stop_repeat": item.strip(" :,-\"'"), "loose": True, "said": text}
+    m = None if _plain else _REPEAT_SKIP.match(q)
+    if m:
+        item = next(g for g in m.groups() if g)
+        return {"skip_repeat": item.strip(" :,-\"'"), "loose": True, "said": text}
     m = _SHIFT.match(low.rstrip(".!? "))
     if m and 2 <= len(m.group(1).strip()) <= 120:
         n = int(m.group(2)) if m.group(2).isdigit() else _SHIFT_N[m.group(2)]
@@ -838,7 +867,49 @@ def run(cmd: dict, store: Any) -> str:
             opts = "; ".join(f"“{h['text']}”" for h in hits[:4])
             return f"✅ Which one? {opts}. Say it a bit more exactly."
         store.complete_todo(int(hits[0]["id"]))
-        return f"✅ Ticked off: “{hits[0]['text']}”. (Mis-tap? Untick it in the ✅ To-do tab today.)"
+        nxt = ""
+        if hits[0].get("repeat"):  # build 311: say when it comes back
+            from . import when
+            again = [t for t in store.todos() if t["text"] == hits[0]["text"] and t.get("repeat") and t.get("due")]
+            if again:
+                nxt = f" 🔁 Next one: {when.say(min(t['due'] for t in again))}."
+        return f"✅ Ticked off: “{hits[0]['text']}”.{nxt} (Mis-tap? Untick it in the ✅ To-do tab today.)"
+    if cmd.get("repeats"):
+        from . import when
+        rows = [t for t in store.todos() if t.get("repeat")]
+        if not rows:
+            return "🔁 Nothing repeats yet. Say e.g. “remind me to send invoices every Monday”."
+        lines = [f"• {t['text']} — {when.repeat_label(t['repeat'])}" + (f" (next: {when.say(t['due'])})" if t.get("due") else "")
+                 for t in rows[:15]]
+        return f"🔁 {len(rows)} repeating:\n" + "\n".join(lines) + "\nTo stop one, say e.g. “stop the " + \
+            rows[0]["text"].lower() + " reminder”."
+    if cmd.get("stop_repeat") or cmd.get("skip_repeat"):
+        from . import when
+        hits = _repeating_hits(store, cmd.get("stop_repeat") or cmd.get("skip_repeat"))
+        if not hits:  # not one of the repeating reminders → read it the way it was read before build 311
+            again = parse(cmd.get("said", ""), _plain=True)
+            if again:
+                return run(again, store)
+            if re.search(r"\bremind|\brepeat", cmd.get("said", "").lower()):  # clearly about a reminder: answer here
+                what = cmd.get("stop_repeat") or cmd.get("skip_repeat")
+                return (f"🔁 I don't have a repeating reminder for “{what}”. Say “what repeats” to see them — or "
+                        "remove a one-off to-do by saying e.g. “delete " + what + "”.")
+            return ""
+        if len(hits) > 1:
+            opts = "; ".join(f"“{h['text']}” ({when.repeat_label(h['repeat'])})" for h in hits[:4])
+            return f"🔁 Which one? {opts}. Say it a bit more exactly."
+        t = hits[0]
+        if cmd.get("skip_repeat"):
+            lt = time.localtime(t["due"]) if t.get("due") else None
+            nxt = when.next_due(t["repeat"], max(float(t.get("due") or 0), time.time()),
+                                lt.tm_hour if lt else when.DEFAULT_HOUR, lt.tm_min if lt else 0)
+            store.set_todo_due(int(t["id"]), nxt)
+            return f"⏭ Skipped one — “{t['text']}” is next due {when.say(nxt)}. It still repeats {when.repeat_label(t['repeat'])}."
+        _LAST_REMOVED.clear()
+        _LAST_REMOVED.update(row=dict(t), at=time.time())
+        store.delete_todo(int(t["id"]))
+        return (f"🛑 Stopped “{t['text']}” — it won't come back {when.repeat_label(t['repeat'])} any more, and it's off "
+                "your list. (Wrong one? Say “undo”.)")
     if cmd.get("undo"):
         import time as _t
         row, added = _LAST_REMOVED.get("row"), _LAST_REMOVED.get("added")
