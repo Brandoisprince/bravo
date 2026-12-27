@@ -1,6 +1,6 @@
 {
-  "build": 310,
-  "installer": "BRAVO-install-310.py",
-  "sha256": "bc7eca1be56e69badb6902d56038103c63494f7405e23528c3c6345c90bfcb97",
-  "notes": "Repeating reminders: every Monday, daily, 1st of the month."
+  "build": 311,
+  "installer": "BRAVO-install-311.py",
+  "sha256": "46090c610347567670725f2582c85035569d71377d6dfa3bf31df74189cd44b8",
+  "notes": "Stop, skip or list repeating reminders by chat."
 }
