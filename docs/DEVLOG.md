@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 319
+- store.roll_repeats(now) (called from todos()/due_todos()): open repeating to-dos move to the latest occurrence ≤ now, or today's if it comes round today. tests/test_repeat_rolls_forward.py (3). Probe: morning brief + spoken version on a busy day — otherwise clean.
+
 ## Build 318
 - leadchat._MOVE: contacted without subject (+phoned/rang/dm), heard-back → replied, wants-a-quote → replied. clock._NIGHT in thanks_answer. tests/test_lead_contact_words.py (21). Workday-probe misses from build 316 all closed.
 

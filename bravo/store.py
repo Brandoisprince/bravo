@@ -307,13 +307,37 @@ class Store:
     def set_todo_due(self, tid: int, due: float | None) -> None:
         self.db.execute("UPDATE todos SET due=? WHERE id=?", (due, tid))
 
+    def roll_repeats(self, now: float | None = None) -> int:
+        """A repeating to-do that was never ticked moves to its latest time that has come round — "check the job board,
+        every day" is due TODAY, not "6 days overdue" (and it no longer drops out of the brief after a week). Build 319."""
+        n = _now() if now is None else now
+        rows = self._all("SELECT id, due, repeat FROM todos WHERE done=0 AND repeat IS NOT NULL AND due IS NOT NULL "
+                         "AND due<?", n)
+        if not rows:
+            return 0
+        from . import when
+        moved = 0
+        for r in rows:
+            lt = time.localtime(r["due"])
+            due, nxt = r["due"], when.next_due(r["repeat"], r["due"], lt.tm_hour, lt.tm_min)
+            for _ in range(400):  # a year of days at most
+                if nxt > n and time.localtime(nxt)[:3] != time.localtime(n)[:3]:
+                    break  # the next one isn't today — keep the missed one showing (e.g. Monday's invoices)
+                due, nxt = nxt, when.next_due(r["repeat"], nxt, lt.tm_hour, lt.tm_min)
+            if due != r["due"]:
+                self.db.execute("UPDATE todos SET due=? WHERE id=?", (due, r["id"]))
+                moved += 1
+        return moved
+
     def due_todos(self, now: float | None = None, within: float = 0, back: float = 7 * 86400) -> list[dict]:
         """Open to-dos due by now+within (and not more than a week overdue), soonest first."""
         n = _now() if now is None else now
+        self.roll_repeats(n)
         return self._all("SELECT * FROM todos WHERE done=0 AND due IS NOT NULL AND due<=? AND due>=? "
                          "ORDER BY due", n + within, n - back)
 
     def todos(self, include_done: bool = False, limit: int = 100) -> list[dict]:
+        self.roll_repeats()
         where = "" if include_done else " WHERE done=0"
         return self._all(f"SELECT * FROM todos{where} ORDER BY done, id DESC LIMIT ?", limit)
 

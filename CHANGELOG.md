@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 319
+- Repeating reminders you don't tick off no longer pile up. "Check the job board, every day at 7" used to read "3 days overdue" in the morning brief — and after a week it dropped out of the brief completely. Now it's simply due today at 7. A missed weekly one (Monday's invoices) still shows as overdue until next Monday comes round.
+
 ## Build 318
 - Leads: "texted Garcia Remodeling" / "called … today" (without "I") went to the AI — even with the full name. Fixed; with only the first word ("texted Garcia") it asks "Did you mean Garcia Remodeling?". New: "heard back from …" and "… wants a quote / needs an estimate" → replied 🔥.
 - "good night" / "night" / "gn" → answered right away (it went to the AI).
