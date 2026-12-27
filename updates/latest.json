@@ -1,6 +1,6 @@
 {
-  "build": 299,
-  "installer": "BRAVO-install-299.py",
-  "sha256": "c5dd45ea8bbcd00280caf8f0bad863564db51772501b3e2b6f5bf523ba5a8976",
-  "notes": "Money replies name the customer in full."
+  "build": 300,
+  "installer": "BRAVO-install-300.py",
+  "sha256": "8cd181e3ba3e870a0cdb15bd6b05f13d2a7ad479e69bc3af060046508d6ea4a1",
+  "notes": "Build 300 health check; business first names ask which lead."
 }
