@@ -148,14 +148,25 @@ def earnings(store: Any, which: str | None, unit: str | None, now: float | None 
     now = now or time.time()
     start, end, label = _period(which, unit, now)
     won = [d for d in store.leads(limit=1000) if d["status"] == "won" and start <= (d["updated"] or 0) < end]
+    from . import recap
+    try:
+        got = recap.collected(store, start, end)
+    except Exception:  # noqa: BLE001
+        got = 0.0
+    # build 316: "how much did I make this week" said "No jobs marked won" when $1,000 had come in — money
+    # collected is what "make" means first; jobs won (from Leads) follow
+    when_ = label[3:] if label.startswith("in ") else ("in total" if label == "all-time" else label)
+    cash = f"💵 {recap._cash(got)} came in {when_}." if got else ""
     if not won:
-        return (f"💵 No jobs marked won {label}. (I count jobs you mark ✅ won in 💰 Money → Leads — "
-                "say “Ace Plumbing signed the contract” to log one.)")
+        if cash:
+            return cash + " No jobs marked won in Leads in that time."
+        return (f"💵 Nothing marked paid and no jobs marked won {label}. (Say “Ace Plumbing paid 4500” when money "
+                "comes in, or “Ace Plumbing signed the contract” when you win a job.)")
     priced = [d for d in won if (d.get("value") or 0) > 0]
     total = sum(d["value"] for d in priced)
     biggest = max(priced, key=lambda d: d["value"]) if priced else None
     n = len(won)
-    out = f"💵 {n} job{'s' * (n > 1)} won {label}"
+    out = (cash + " " if cash else "") + f"{'🏆' if cash else '💵'} {n} job{'s' * (n > 1)} won {label}"
     out += f" — ${total:,.0f}." if total else "."
     if biggest and n > 1:
         out += f" Biggest: {biggest['name']} (${biggest['value']:,.0f})."

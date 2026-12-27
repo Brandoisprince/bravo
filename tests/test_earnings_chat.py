@@ -47,7 +47,7 @@ def test_totals_by_period(store):
     assert lc.earnings(store, "last", "month", NOW).startswith("💵 1 job won in November — $12,000.")
     assert lc.earnings(store, "this", "week", NOW).startswith("💵 1 job won this week (since Monday) — $4,500.")
     assert lc.earnings(store, "last", "year", NOW).startswith("💵 1 job won in 2025 — $8,000.")
-    assert "No jobs marked won" in lc.earnings(store, "last", "week", NOW)
+    assert "no jobs marked won" in lc.earnings(store, "last", "week", NOW)
 
 
 def test_january_last_month_is_december(store):

@@ -174,6 +174,25 @@ def money_lines(todos: list[dict], now: float, parts: list[dict] | None = None) 
     return lines
 
 
+def collected(store: Any, start: float, end: float) -> float:
+    """Money that came in between start and end: invoices paid in full + part-payments + other payments (build 316)."""
+    import json as _json
+    from .todochat import _AMT_IN
+    got = 0.0
+    for t in store.todos(include_done=True, limit=2000):
+        if (t.get("text") or "").lower().startswith("get paid:") and t.get("done") \
+                and start <= (t.get("done_at") or 0) < end:
+            m = _AMT_IN.search(t.get("text") or "")
+            got += float(m.group(1).replace(",", "")) if m else 0.0
+    for a in store.audit_log(since=start, limit=5000):
+        if a.get("event") in ("money.part", "money.in") and (a.get("created") or 0) < end:
+            try:
+                got += float(_json.loads(a.get("detail") or "{}")["amt"])
+            except (ValueError, KeyError, TypeError):
+                continue
+    return got
+
+
 def _month_start(now: float, back: int = 0) -> float:
     t = time.localtime(now)
     y, m = t.tm_year, t.tm_mon - back

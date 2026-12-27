@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 316
+- Money fix: "how much did I make this week" said "No jobs marked won" even when $1,000 had come in — it only counted won leads. Now it says what came in first ("💵 $3,200 came in this week"), then jobs won.
+- "Johnson paid the rest" / "paid the balance" / "paid it off" / "is paid up" / "'s all paid" now close the invoice (they went to the AI). "Johnson is paid" alone is left alone — it could mean you paid him.
+
 ## Build 315
 - Chat answers these itself now (they went to the AI, which can't see your lists): "how many leads do I have" (says the number first — "2 open leads (plus 1 won)"), "list my leads", "what leads do I have", "any new leads", "how's my week looking", "what's my week look like", "what's coming up", "anything coming up".
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 316
+- recap.collected(store,start,end); leadchat.earnings leads with cash. todochat._PAID: the-rest/balance/off forms + 'X is paid up' before the generic form. tests/test_made_counts_cash.py (12). Probe misses left: 'what do I gotta do today', 'texted Garcia' (first name, contacted), 'got the screws', 'clear the done ones', "what's tomorrow look like", 'good night'.
+
 ## Build 315
 - leadchat._SHOW + count forms ({'show','count'} → open/won count head; empty → 'No leads yet'). todochat._DAY_SHOW + week-look / coming-up forms → 'this week'. tests/test_leads_count_and_week.py (15). Health-check misses from build 312 all closed.
 

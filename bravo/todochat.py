@@ -183,7 +183,9 @@ _PAID = [
     re.compile(r"^(?:i |we )?(?:just )?got paid (?:by|from) (.+)$"),
     re.compile(r"^(?:i |we )?(?:just )?(?:got|received) (?:the |a |their |his |her )?(?:check|payment|money) "
                r"(?:from|for) (.+)$"),
-    re.compile(r"^(.+?) (?:just )?paid(?: me| us)?(?: the invoice| the bill| in full| up)?$"),
+    re.compile(r"^(.+?)(?:'s| is| are) (?:all paid(?: up)?|paid up|paid in full|squared up|settled up)$"),
+    re.compile(r"^(.+?) (?:just |finally )?paid(?: me| us)?(?: the invoice| the bill| in full| up| off| it off| it all|"
+               r" the rest| the balance| the remainder| what (?:they|he|she) owed?| everything)?(?: off)?$"),  # 316: the rest
     re.compile(r"^(.+?)'s (?:check|payment) (?:cleared|came in|arrived|landed)$"),
 ]
 _N = r"\$?\s?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s?(k|thousand)?"
