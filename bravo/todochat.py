@@ -228,7 +228,9 @@ _QUOTE_Q = re.compile(r"^(?:so |hey )?(?:what|how much) did (?:i|we) (?:quote|bi
 _AMT = r"\$?\d[\d,]*(?:\.\d\d)?k?"
 _CO = re.compile(r"^(?:so )?(?P<w1>.+?) (?:wants|asked for|approved|signed|ok'?d|okayed|added) (?:a |an |the )?change order "
                  rf"(?:for |of )?(?P<a1>{_AMT})$|"
-                 rf"^(?:add )?(?:a |an )?(?:(?P<a2>{_AMT}) )?change order (?:for|to|on) (?P<w2>.+?)(?: (?:for |of )?(?P<a3>{_AMT}))?$")
+                 rf"^(?:add )?(?:a |an )?(?:(?P<a2>{_AMT}) )?change order (?:for|to|on) (?P<w2>.+?)(?: (?:for |of )?(?P<a3>{_AMT}))?$|"
+                 # build 296: "change order 1200 for Rivera", "add a change order of $800 to Ace"
+                 rf"^(?:add |log )?(?:a |an )?change order (?:of |for )?(?P<a4>{_AMT}) (?:for|to|on) (?P<w3>.+?)$")
 
 
 def _change_order(who: str, amount: float, store: Any) -> str:
@@ -411,9 +413,9 @@ def parse(text: str) -> dict | None:
         if 2 <= len(who) <= 60 and not re.search(r"\d", who) and not re.match(r"^(?:i|we|they|he|she|it)$", who.lower()):
             return {"deposit_q": who}
     m = _CO.match(low.rstrip(".!? "))
-    amt = m and next((g for g in (m.group("a1"), m.group("a2"), m.group("a3")) if g), None)
+    amt = m and next((g for g in (m.group("a1"), m.group("a2"), m.group("a3"), m.group("a4")) if g), None)
     if m and amt:
-        who = m.group("w1") or m.group("w2")
+        who = m.group("w1") or m.group("w2") or m.group("w3")
         k = amt.lower().endswith("k")
         try:
             n = float(amt.rstrip("kK").replace(",", "").lstrip("$")) * (1000 if k else 1)

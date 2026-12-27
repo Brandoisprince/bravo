@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 296
+- Change orders the way you'd say them: "change order 1200 for Rivera Kitchens", "add a change order of $800 to Ace", "log a change order for 2k for Ace" — they raise the job (or the open invoice). The amount-first way went to the AI before.
+
 ## Build 295
 - "Undo" only undoes the very last thing you did. In a full-workday test, "undo" typed after ~25 other messages (TV, money, a question for the AI) quietly took an inspector call — added much earlier — off your list. Now any other message in between ends the chance, and BRAVO says there's nothing to undo.
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 296
+- todochat _CO third branch (a4/w3): amount before the name. 'the inspector call is done' already works when the to-do is on the list (in the 295 sweep it had been removed by the undo bug). tests/test_change_order_forms.py (10).
+
 ## Build 295
 - Workday sweep: 41 mixed messages through /api/chat. Bug: todochat._LAST_REMOVED lived 15 min regardless of other messages. web /api/chat now clears it for every message that isn't an undo (that message's own add/remove re-sets it). tests/test_undo_only_last.py (old code fails 2/3). Sweep leftovers for later: 'change order 1200 for X' and 'the inspector call is done' → AI.
 
