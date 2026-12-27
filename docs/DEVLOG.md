@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 312
+- todochat _FOR_JOB tail on invoice regexes; who strips 'for the X' before an amount and a leading 'the ' before a capital; _MONEY_REQ forms (new invoice / make an invoice / charge / bill / send … a bill). tests/test_invoice_job_words.py (20). Probe misses left: 'sun valley replied' (multi-word lead, lowercase), 'done calling the inspector', 'how many leads', 'how's my week looking'.
+
 ## Build 311
 - todochat _REPEAT_STOP/_REPEAT_SKIP/_REPEAT_LIST (only repeating to-dos; else re-parse with _plain=True = pre-311 meaning, so 'cancel the order'/'stop the tv' unchanged; 'don't' only as don't repeat/remind). store.restore_todo keeps repeat; set_todo_repeat. Help line. tests/test_repeat_by_chat.py (17).
 

@@ -152,12 +152,22 @@ def find(store: Any, query: str) -> list[dict]:
 
 
 _MONEY = r"(?:\s+(?:(?:for|of)\s+)?\$\s?([\d,]+(?:\.\d{1,2})?)\s?(k|thousand)?)?"
+_MONEY_REQ = r"\s+(?:(?:for|of)\s+)?\$\s?([\d,]+(?:\.\d{1,2})?)\s?(k|thousand)?"
+# "… $4,800 for the deck" — the job named after the amount is not part of the customer's name (build 312)
+_FOR_JOB = r"(?: (?:for|on) (?:the |a |an |his |her |their |our |my )?[a-z][a-z0-9' -]{1,40})?"
 _INVOICE = [
     re.compile(r"^(?:i |we )?(?:just )?(?:sent|emailed|texted|mailed|gave|dropped off) (?:the |an |my |our )?"
-               r"(?:invoice|bill) (?:to|for) (.+?)" + _MONEY + r"$"),
+               r"(?:invoice|bill) (?:to|for) (.+?)" + _MONEY + _FOR_JOB + r"$"),
     re.compile(r"^(?:i |we )?(?:just )?(?:sent|emailed|texted|mailed|gave) (.+?) (?:the |an |my |our )?"
-               r"(?:invoice|bill)" + _MONEY + r"$"),
-    re.compile(r"^(?:i |we )?(?:just )?(?:invoiced|billed) (.+?)" + _MONEY + r"$"),
+               r"(?:invoice|bill)" + _MONEY + _FOR_JOB + r"$"),
+    re.compile(r"^(?:i |we )?(?:just )?(?:invoiced|billed) (.+?)" + _MONEY + _FOR_JOB + r"$"),
+    # build 312: "new invoice Rivera 4800 for the deck", "send Ace a bill for 900", "charge Ace 900" — amount required
+    re.compile(r"^(?:(?:make |add |write |start )?(?:a )?new (?:invoice|bill)|(?:make|write|add|create) (?:an |a )?(?:invoice|bill))"
+               r"(?: for| to)? (.+?)" + _MONEY_REQ + _FOR_JOB + r"$"),
+    re.compile(r"^(?:i |we )?(?:need to )?(?:charge|bill) (.+?)(?: (?:a|an|the) (?:bill|invoice))?(?: for)?" +
+               _MONEY_REQ + _FOR_JOB + r"$"),
+    # "send" only with the word bill/invoice — "send Bob 500" is YOU paying Bob, not an invoice
+    re.compile(r"^(?:i |we )?(?:need to )?send (.+?) (?:a|an|the) (?:bill|invoice)(?: for)?" + _MONEY_REQ + _FOR_JOB + r"$"),
     # "Mike owes me 300 for the fence" — money owed to you is an invoice to track
     re.compile(r"^(.+?) (?:still )?owes (?:me|us)(?: money)?" + _MONEY + r"(?: for (?:the |a |his |her |their )?[a-z][a-z ]{1,30})?$"),
 ]
@@ -384,6 +394,10 @@ def _payer(t: str, low: str, rx: re.Pattern) -> tuple[str, float | None] | None:
     if not m:
         return None
     who = t[m.start(1):m.end(1)].strip(" :,-\"'.")
+    if re.match(r"^the [A-Z]", who):  # "bill the Riveras 2k" → “Riveras”
+        who = who[4:]
+    if m.re.groups >= 3 and m.group(2):
+        who = re.sub(r"\s+(?:for|on) (?:the |a |an |his |her |their |our |my )[a-z][a-z0-9' -]{1,40}$", "", who, flags=re.I)
     if re.search(r"\b(?:hours?|time|this|last|today|yesterday|week|month|me|myself)\b|^(?:my|our) ",
                  who.lower()) and not re.match(r"^(?:my|our) (?:customer|client)\b", who.lower()):
         return None  # "billed hours this week", "my wife paid the bill" → not an invoice to a customer

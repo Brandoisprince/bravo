@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 312
+- Money fix: "billed Rivera 4800 for the deck" saved a customer called “Rivera $4800 for the deck” with no amount, so "Rivera paid" asked "Which Rivera?" and "who owes me" read wrong. The job words after the amount are no longer part of the name.
+- New ways to log an invoice: "new invoice Rivera 4800", "make an invoice for Bob Smith 1,200 for the roof", "send Ace a bill for 900", "charge Ace 900". "send Bob 500" (you paying Bob) is NOT logged as an invoice.
+- Health check this build: all 10 tabs clean on a small iPhone; a 33-message workday through chat.
+
 ## Build 311
 - Repeating reminders by chat: "stop the invoices reminder" (also "stop reminding me to…", "no more … reminders", "don't repeat …") stops it — before, that went to the AI, which can't stop anything. "skip this week's invoices" skips one and keeps it repeating. "what repeats" lists them. Ticking one off now says when the next one is.
 - Fix: "undo" after removing a repeating reminder brought it back without its repeat.
