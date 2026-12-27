@@ -1,6 +1,6 @@
 {
-  "build": 304,
-  "installer": "BRAVO-install-304.py",
-  "sha256": "7578557474143b9419fca6d6952125bf4ab203953aabec783ab786dd53170d51",
-  "notes": "Away from home: the phone says why it can't reach the PC and how to fix it."
+  "build": 305,
+  "installer": "BRAVO-install-305.py",
+  "sha256": "9a29c1e750d6f9a32d72691133af4a936e9222566cbc1447551be50a96b6f380",
+  "notes": "Tailscale setup page updates by itself."
 }
