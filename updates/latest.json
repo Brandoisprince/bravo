@@ -1,6 +1,6 @@
 {
-  "build": 314,
-  "installer": "BRAVO-install-314.py",
-  "sha256": "f14e09d8d6a55976454ae9bae60df3386fd922cc7e0cb9833ad32c6dc375a7a6",
-  "notes": "More ways to tick off a to-do by chat."
+  "build": 315,
+  "installer": "BRAVO-install-315.py",
+  "sha256": "a057705f2cab720f3983f8fc85b40a5381e41bb805dd014a4deea8b8565d51d8",
+  "notes": "How many leads, how's my week, what's coming up - answered in chat."
 }
