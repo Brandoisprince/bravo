@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 302
+- "Thanks" gets an instant "👍 Anytime." instead of waiting on the AI. "Ok", "yes", "sure" and "no thanks" still go to the AI — they're usually your answer to something it just asked.
+
 ## Build 301
 - Say "good morning" (or "brief me", "how's my day look?", "catch me up", "what's on today") in chat and BRAVO answers with today's brief from your own records — what's due, who owes you, the truck. It used to go to the AI, which can't see your list or your money. Added to "what can you do?".
 

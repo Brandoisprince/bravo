@@ -154,3 +154,15 @@ HELP_TEXT = (
 def help_answer(text: str) -> str:
     t = _re.sub(r"\s+", " ", (text or "").lower().replace("’", "'").strip()).rstrip(".!")
     return HELP_TEXT if _HELP.match(t) else ""
+
+
+# build 302: "thanks" waited on the AI (seconds, and costs a call) just to hear "you're welcome". Only thanks —
+# never "ok"/"yes"/"sure": those are often the answer to a question the AI just asked ("Want me to draft it?")
+_THANKS = _re.compile(r"^(?:(?:ok(?:ay)?|cool|great|perfect|awesome|nice|got it|sweet)[, ]+)?(?:thanks|thank you|thank u|thx|"
+                      r"ty|tysm|cheers|appreciate it|much appreciated|thanks a lot|thanks so much|thank you so much|"
+                      r"thanks a bunch|many thanks)(?: (?:bravo|buddy|man|bud|again|a lot|so much))?(?: 🙏| 👍)?[.! ]*$")
+
+
+def thanks_answer(text: str) -> str:
+    t = " ".join((text or "").lower().replace("’", "'").split())
+    return "👍 Anytime." if _THANKS.match(t) else ""

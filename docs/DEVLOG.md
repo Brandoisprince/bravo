@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 302
+- clock.thanks_answer (anchored; no ok/yes/sure/no thanks) appended to the /api/chat local chain. tests/test_thanks.py (20).
+
 ## Build 301
 - morning.chat_brief (_ASK_BRIEF, anchored; drops the Question paragraph) wired after clock/help/whatsnew in /api/chat. Checked no overlap with todochat/leadchat. HELP_TEXT +1 (test_help_examples_work runs it). tests/test_chat_brief.py.
 

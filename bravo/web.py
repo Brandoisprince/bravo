@@ -1407,7 +1407,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     from . import whatsnew
                     from . import morning as _morning
                     said = (clock.answer(text) or clock.help_answer(text) or whatsnew.answer(text)
-                            or _morning.chat_brief(text, store))
+                            or _morning.chat_brief(text, store) or clock.thanks_answer(text))
                     if not said and todo_msg:  # to-dos and leads by chat — no AI either
                         if "lead" in todo_msg:
                             said = leadchat.run(todo_msg["lead"], store)
