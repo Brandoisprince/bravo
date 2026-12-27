@@ -33,7 +33,10 @@ _DAYW = r"(tomorrow|this week|(?:(?:this|next|on) )?(?:monday|tuesday|wednesday|
 _DAY_SHOW = re.compile(  # "what do I have tomorrow?", "what's on for Friday", "anything due next Monday?" (build 262)
     r"^(?:so |and )?(?:what(?:'?s| is| do i have| have i got| is there)|whats|anything|is anything|"
     r"what(?:'?s| is) (?:my day|the day) (?:look(?:ing)?|like)(?: like)?)"
-    r"(?: (?:on|due|planned|happening|coming up|scheduled|going on|for|left))*(?: for)? " + _DAYW + r"\??$")
+    r"(?: (?:on|due|planned|happening|coming up|scheduled|going on|for|left))*(?: for)? " + _DAYW + r"\??$"
+    # build 315: "how's my week looking", "what's my week look like", "what's coming up", "anything coming up"
+    r"|^(?:so )?(?:how(?:'?s| is| does)|what(?:'?s| is| does)) (?:my |the )?(week)(?: ahead)? look(?:ing|s)?(?: like)?\??$"
+    r"|^(?:what(?:'?s| is)|anything|is anything|whats) (?:coming up|on deck|ahead)(?: for me)?(?: this (week))?\??$")
 _SHOW = re.compile(rf"^(?:what(?:'?s| is) on |show(?: me)? |read(?: me)? |check )(?:my|the) (?:{_LIST})"
                    r"(?: for today| today)?\??$|^what do i (?:have|need) to do(?: today)?\??$|^my (?:to-?dos?|todo list)\??$"
                    rf"|^what(?:'?s| is| are) (?:my (?:{_LIST})|the (?:to-?do|todo|to do)(?: list)?s?)(?: for today| today)?\??$"
@@ -523,7 +526,8 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         return {"show": True}
     m = _DAY_SHOW.match(low.rstrip("?! "))
     if m:
-        return {"day": m.group(1)}
+        g = next((x for x in m.groups() if x), "week")
+        return {"day": "this week" if g == "week" else g}
     if _DUE_SHOW.match(low):
         return {"show": True, "due": True}
     # "mark all done", "clear my list", "delete everything": never tick or delete a whole list from one sentence

@@ -17,7 +17,11 @@ _ADD = [
 _SHOW = re.compile(r"^(?:who (?:do i|should i) (?:need to )?(?:follow up with|call back|chase)|"
                    r"who(?:'?s| is| has)? (?:replied|waiting)|(?:show|check|what(?:'?s| is) in) (?:my|the) "
                    rf"{_PIPE}|my {_PIPE}|who should i (?:call|chase|ring|text)|who (?:haven'?t|have i not) i? ?heard (?:back )?from"
-                   r"|who(?:'?s| is) (?:ghosting|ignoring) me)(?: today| yet)?\??$")
+                   r"|who(?:'?s| is) (?:ghosting|ignoring) me"
+                   # build 315: "how many leads do I have", "list my leads", "what leads do I have", "any new leads"
+                   r"|how many (?:open |new )?leads(?: do i have| have i got| are there)?(?: right now| now)?"
+                   r"|(?:list|read)(?: me)? (?:my|the|all my) leads|what leads (?:do i have|have i got|are open)"
+                   r"|(?:any|got any) new leads)(?: today| yet)?\??$")
 _SPLIT = re.compile(r"\s+(?:[-–—]|because|since)\s+|[:;(]\s*|,\s+(?=(?:wants?|needs?|asked|asking|looking|"
                     r"interested|has|had|no|called|from|via|referred|said|met|saw|re|about)\b)")
 
@@ -233,7 +237,7 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
     if not t or len(t.split()) > 40:
         return None
     if _SHOW.match(low):
-        return {"show": True}
+        return {"show": True, "count": True} if re.match(r"^how many|^what leads|^(?:list|read)", low) else {"show": True}
     if _PIPELINE.match(low.replace("’", "'")):
         return {"pipeline": True}
     m = _WANTS.match(low.replace("’", "'").rstrip(".!"))
@@ -417,6 +421,16 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         waiting = [d["name"] for d in leads if d["status"] == "contacted"
                    and (d.get("updated") or 0) <= now - FOLLOW_UP_DAYS * 86400]
         new = [d["name"] for d in leads if d["status"] == "new"]
+        head = ""
+        if cmd.get("count"):  # build 315: "how many leads do I have" — say the number first
+            if not leads:
+                return "📇 No leads yet. Add one: “new lead: Ace Plumbing — no website”."
+            open_ = [d for d in leads if d["status"] not in ("won", "lost")]
+            won = sum(d["status"] == "won" for d in leads)
+            head = (f"📇 {len(open_)} open lead{'s' if len(open_) != 1 else ''}"
+                    + (f" (plus {won} won)" if won else "") + ".\n")
+            if open_ and not (replied or waiting or new):
+                return head + "All pitched and waiting to hear back — nobody to chase yet. (Details in 💰 Money → Leads.)"
         if not (replied or waiting or new):
             return "📇 Nobody to chase right now." + ("" if leads else " Add a lead: “new lead: Ace Plumbing — no website”.")
         out = []
@@ -426,7 +440,7 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
             out.append(f"⏰ No reply after {FOLLOW_UP_DAYS}+ days — nudge: " + ", ".join(waiting[:5]))
         if new:
             out.append("✍️ Not pitched yet: " + ", ".join(new[:5]))
-        return "\n".join(out) + "\n(Details in 💰 Money → Leads.)"
+        return head + "\n".join(out) + "\n(Details in 💰 Money → Leads.)"
     name, note = cmd["add"], cmd.get("note", "")
     same = store.find_open_lead(name)
     if same:

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 315
+- leadchat._SHOW + count forms ({'show','count'} → open/won count head; empty → 'No leads yet'). todochat._DAY_SHOW + week-look / coming-up forms → 'this week'. tests/test_leads_count_and_week.py (15). Health-check misses from build 312 all closed.
+
 ## Build 314
 - todochat _DONE +3 loose forms (done <thing>, <thing> done, got <thing> <past participle>) with guards. tests/test_done_more_ways.py (17).
 

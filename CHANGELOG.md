@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 315
+- Chat answers these itself now (they went to the AI, which can't see your lists): "how many leads do I have" (says the number first — "2 open leads (plus 1 won)"), "list my leads", "what leads do I have", "any new leads", "how's my week looking", "what's my week look like", "what's coming up", "anything coming up".
+
 ## Build 314
 - More ways to tick a to-do off by chat: "done calling the inspector", "done the drywall order", "drywall done", "got the drywall ordered", "we got the permit signed" — these went to the AI. Everyday talk ("I'm done for the day", "all done", "get it done") still ticks nothing off.
 
