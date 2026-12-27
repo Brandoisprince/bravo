@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 305
+- Setting up away-from-home (Tailscale) on the PC: no more "Refresh this page". After you install Tailscale and sign in, the PC page checks by itself every 10 seconds and shows the QR code for your phone the moment it's ready — one less thing to know.
+
 ## Build 304
 - When your phone loses the PC: the top line said "offline — is bravo web running?" (a command name) — now "can't reach your PC". The warning now also says: "Away from home? This address only works on your home Wi-Fi. To use BRAVO anywhere, set up Tailscale once at home: 💻 PC tab → 🌍 Away from home." If you reach BRAVO through Tailscale, it tells you to check the Tailscale app is ON instead of the Wi-Fi.
 

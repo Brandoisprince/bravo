@@ -271,6 +271,13 @@ def _quick_tailnet_status() -> dict:
     return st
 
 
+def away_state(st: dict) -> str:
+    """'ready' (the phone QR can show), 'signed_out' (installed, not logged in) or 'missing'."""
+    if st.get("running") and st.get("ip"):
+        return "ready"
+    return "signed_out" if st.get("installed") else "missing"
+
+
 def _away_html(phone_url: str, _status: Callable | None = None) -> str:
     """Away from home: set up Tailscale right here on the PC (the phone can't reach BRAVO yet)."""
     import html
@@ -299,14 +306,19 @@ def _away_html(phone_url: str, _status: Callable | None = None) -> str:
                          f"border-radius:10px'>🔒 Turn on secure link</button></form>")
                       + "</div>")
     if st.get("installed"):
-        step = "Tailscale is installed on this PC but not signed in. Open Tailscale (icon near the clock) → Log in. Then refresh this page."
+        step = ("Tailscale is installed on this PC but not signed in. Open Tailscale (icon near the clock) → Log in. "
+                "This page updates by itself once you're signed in.")
     else:
         step = (f"1. On this PC: install Tailscale — <a href='{tailnet.DOWNLOAD_PC}' target='_blank'>{tailnet.DOWNLOAD_PC}</a> "
                 f"— and sign in (Google or Apple account is fine). Free.<br>"
                 f"2. On the iPhone: scan this to get the Tailscale app, open it, sign in with the SAME account, turn it ON.<br>"
                 f"<span class='qr' style='padding:10px;margin:10px 0'>{qr_svg(tailnet.DOWNLOAD_IPHONE)}</span><br>"
-                f"3. Refresh this page — a new QR code for your away-from-home icon appears here.")
-    return box + f"<p>{step}</p><p style='color:#8b949e'>Private: only devices signed in to your Tailscale can open it. BRAVO is never put on the public internet.</p></div>"
+                f"3. Wait here — this page checks by itself and shows the QR code for your away-from-home icon.")
+    # build 305: no "refresh this page" — check every 10 s and reload the moment Tailscale is ready
+    watch = (f"<script>(function(){{var was='{away_state(st)}';setInterval(function(){{fetch('/connect/away-state')"
+             ".then(function(r){return r.json();}).then(function(j){if(j.state&&j.state!=was)location.reload();})"
+             ".catch(function(){});},10000);})();</script>")
+    return box + f"<p>{step}</p><p style='color:#8b949e'>Private: only devices signed in to your Tailscale can open it. BRAVO is never put on the public internet.</p></div>" + watch
 
 
 def connect_page(phone_url: str, need_key: bool = False, token: str = "", msg: str = "") -> str:
@@ -1094,6 +1106,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._ollama_door()
             if path == "/icon.png":  # home-screen icon (no key needed: it's just a picture)
                 return self._send(200, icon_png(), "image/png")
+            if path == "/connect/away-state":  # the PC page polls this while Tailscale is being set up
+                if not self._from_this_pc():
+                    return self._send(403, b"forbidden", "text/plain")
+                return self._json({"state": away_state(_quick_tailnet_status())})
             if path == "/connect":  # contains the key: this computer only
                 if not self._from_this_pc():
                     return self._send(403, b"open /connect on the computer running BRAVO", "text/plain")

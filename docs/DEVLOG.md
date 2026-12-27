@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 305
+- away_state(st); GET /connect/away-state (this PC only, proxied → 403) → {state}. _away_html not-ready branches poll it every 10 s and reload on change; steps no longer say refresh. tests/test_away_autorefresh.py.
+
 ## Build 304
 - Away probe (Playwright, /api aborted): offlineShow already clear. state text de-jargoned; tsHost (100.x / *.ts.net) swaps the Wi-Fi check for the Tailscale one; number host adds the away-from-home line. Note: a service worker would let the Home Screen icon open offline, but iOS only allows it on HTTPS — revisit once Tailscale serve (HTTPS) is set up. tests/test_offline_away.py.
 
