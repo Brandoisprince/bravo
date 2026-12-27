@@ -1,6 +1,6 @@
 {
-  "build": 311,
-  "installer": "BRAVO-install-311.py",
-  "sha256": "46090c610347567670725f2582c85035569d71377d6dfa3bf31df74189cd44b8",
-  "notes": "Stop, skip or list repeating reminders by chat."
+  "build": 312,
+  "installer": "BRAVO-install-312.py",
+  "sha256": "9d24f14ddb468cf867e5c10d1d5de509b34697f14d8689679ee9e5f313f4591b",
+  "notes": "Invoices with job words save the right name and amount."
 }
