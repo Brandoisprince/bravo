@@ -1,6 +1,6 @@
 {
-  "build": 295,
-  "installer": "BRAVO-install-295.py",
-  "sha256": "c48f5887ec1f9e4d7357623d37a51a802b965485d2ff087934bd5b22b2ed5df2",
-  "notes": "Undo only undoes the very last thing you did."
+  "build": 296,
+  "installer": "BRAVO-install-296.py",
+  "sha256": "f7dc56c0b97aa9a60d4e1bc8316ef0256514e3360d7f7cbe894e245110dbbd20",
+  "notes": "Change orders the way you'd say them."
 }
