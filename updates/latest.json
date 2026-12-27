@@ -1,6 +1,6 @@
 {
-  "build": 308,
-  "installer": "BRAVO-install-308.py",
-  "sha256": "909bd897d4070cc9fcdeddbdb6c54a23aeedd77f2f1fd0f59ed1db2df123e818",
-  "notes": "Chat reminders read tmrw, fri at 9, on 12/30 right."
+  "build": 309,
+  "installer": "BRAVO-install-309.py",
+  "sha256": "e819d584bcc1847c67feb396756ed29a7a344a3dc98ac5430609a5e44ff2dce8",
+  "notes": "Moving reminders reads dates right; push back an hour, postpone till Tuesday."
 }
