@@ -1,6 +1,6 @@
 {
-  "build": 306,
-  "installer": "BRAVO-install-306.py",
-  "sha256": "8243f78d4898e6e798193fae30b148c46246f8186f163d5605b5d5464acbf6fd",
-  "notes": "Secure link: BRAVO opens even when the PC is off, and says so."
+  "build": 307,
+  "installer": "BRAVO-install-307.py",
+  "sha256": "d8ea624908e296f5677f19c105156c49eb6f52de1d285eb42e0c4cf91d05cc52",
+  "notes": "To-do time box reads tmrw, fri, 12/30 right."
 }
