@@ -1,6 +1,6 @@
 {
-  "build": 315,
-  "installer": "BRAVO-install-315.py",
-  "sha256": "a057705f2cab720f3983f8fc85b40a5381e41bb805dd014a4deea8b8565d51d8",
-  "notes": "How many leads, how's my week, what's coming up - answered in chat."
+  "build": 316,
+  "installer": "BRAVO-install-316.py",
+  "sha256": "f77c0d1b93335c1252aefd37b9573add256c8fe3590f311776011407729b8a0b",
+  "notes": "How much did I make counts money that came in; paid the rest closes invoices."
 }
