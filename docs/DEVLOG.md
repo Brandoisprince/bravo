@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 299
+- First-name money probe: matching already word-subset (works). _paid passes the invoice's 'who' to _part_paid; _paid_q 'Yes' line uses the done invoice's name. tests/test_paid_full_name.py.
+
 ## Build 298
 - leadchat._first_name_ask on _MOVE and _QUOTED when match_lead finds nothing: whole first word of a 2-3 word person-looking lead (no _BUSINESS word, apostrophe or digit) → {'ask'} with the sentence re-written to the full name; run() returns ask. No state change. tests/test_lead_first_name.py.
 

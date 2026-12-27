@@ -211,7 +211,8 @@ def _paid_q(who: str, store: Any) -> str:
     if done:
         x = max(done, key=lambda d: d["done_at"] or 0)
         day = time.strftime("%b %-d", time.localtime(x["done_at"])) if x["done_at"] else "earlier"
-        return f"✅ Yes — you marked {who}'s invoice paid on {day}."
+        full = re.sub(r"\s*(?:\$[\d,.]+)?\s*\(invoiced [^)]*\)\s*$", "", x["text"][9:]).strip() or who
+        return f"✅ Yes — you marked {full}'s invoice paid on {day}."
     return (f"I don't have an invoice for {who}. When you bill them, say “billed {who} 4500” and I'll "
             "keep track — then I can tell you if they've paid.")
 
@@ -602,7 +603,9 @@ def _paid(cmd: dict, store: Any) -> str:
                 f"say “{who} paid 4500” to log it, or “billed {who} 4500” first next time.)")
     inv = open_inv[0]
     if cmd.get("part") is not None:
-        return _part_paid(inv, cmd["part"], who, store)
+        # build 299: say the invoice's full name — "in from Bob" didn't show WHICH Bob it went to
+        full = next((x["who"] for x in open_invoices(store) if x["id"] == inv["id"]), "") or who
+        return _part_paid(inv, cmd["part"], full, store)
     store.complete_todo(int(inv["id"]))
     return f"💵 Paid — ticked off “{open_inv[0]['text']}”. Nice."
 

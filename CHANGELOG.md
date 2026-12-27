@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 299
+- Money replies name the customer in full: "Bob paid 1000" now says "$1,000 in from Bob Smith" (it said "from Bob", so with several customers you couldn't see whose invoice it went on). Same for "did Bob pay?". First names already find the right invoice — checked paid, part, half, sent, owe and did-they-pay.
+
 ## Build 298
 - First names for leads: "Bob replied", "Bob signed", "I quoted Bob 5000" with a lead called Bob Smith went to the AI (which can't update leads). Now BRAVO asks — "Did you mean Bob Smith? Say “Bob Smith replied”", or with two: "Which lead — Bob Jones or Bob Smith?". A first name alone never changes a lead.
 - Only for people's names — business leads like Home Depot or Ace Plumbing don't trigger it, so "I emailed home" still goes to the AI.
