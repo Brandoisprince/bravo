@@ -1,6 +1,6 @@
 {
-  "build": 297,
-  "installer": "BRAVO-install-297.py",
-  "sha256": "87aab74afa7bf9b7f0ca418e1a6c16a8d6c95386b8df2812d252beb353bde069",
-  "notes": "Same-name customers: says who owes what and the exact words."
+  "build": 298,
+  "installer": "BRAVO-install-298.py",
+  "sha256": "bac088ddf3e54f6335ceba3e4066aa750827419ac3fbb5756447c7c6d073a470",
+  "notes": "First names for leads: BRAVO asks which one."
 }
