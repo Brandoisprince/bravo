@@ -1,6 +1,6 @@
 {
-  "build": 307,
-  "installer": "BRAVO-install-307.py",
-  "sha256": "d8ea624908e296f5677f19c105156c49eb6f52de1d285eb42e0c4cf91d05cc52",
-  "notes": "To-do time box reads tmrw, fri, 12/30 right."
+  "build": 308,
+  "installer": "BRAVO-install-308.py",
+  "sha256": "909bd897d4070cc9fcdeddbdb6c54a23aeedd77f2f1fd0f59ed1db2df123e818",
+  "notes": "Chat reminders read tmrw, fri at 9, on 12/30 right."
 }
