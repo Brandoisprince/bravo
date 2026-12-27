@@ -149,3 +149,54 @@ def strip(text: str) -> str:
     out = re.sub(r"\s+", " ", out).strip(" ,.-–—")
     out = re.sub(r"\s+(?:and|then|,)$", "", out, flags=re.I).strip()
     return out if len(out) >= 2 else text
+
+
+# --- the ⏰ box on a to-do (build 307) -------------------------------------------------------------------------
+# There the WHOLE text is a time, so short forms are safe to read: "tmrw 3pm", "fri 9am", "saturday 8", "12/30",
+# "dec 30 at 10", "@7". The chat reader above stays strict ("sat" / "at 2 houses" mean other things in a sentence).
+_ABBR = {"tmrw": "tomorrow", "tmr": "tomorrow", "tmw": "tomorrow", "tomorow": "tomorrow", "tommorow": "tomorrow",
+         "tommorrow": "tomorrow", "tonite": "tonight", "mon": "monday", "tue": "tuesday", "tues": "tuesday",
+         "wed": "wednesday", "weds": "wednesday", "thu": "thursday", "thur": "thursday", "thurs": "thursday",
+         "fri": "friday", "sat": "saturday", "sun": "sunday", "hr": "hour", "hrs": "hours"}
+_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+_DATE_MD = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")
+_DATE_NAME = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?\b")
+_PART = {"morning": "9am", "afternoon": "3pm", "evening": "8pm", "night": "8pm"}
+
+
+def due_from_box(words: str, now: float | None = None) -> float | None:
+    now = time.time() if now is None else now
+    t = " " + (words or "").lower().replace("’", "'").replace("@", " at ").replace(",", " ") + " "
+    t = re.sub(r"\b([a-z]+)\b", lambda m: _ABBR.get(m.group(1), m.group(1)), t)
+    t = re.sub(r"\b(\d{1,2}(?::\d\d)?) ?([ap])\b", r"\1\2m", t)  # "9a" → "9am"
+    t = re.sub(r"\b(?:the )?weekend\b", "saturday", t)
+    t = re.sub(r"\bafter lunch\b", "at 1pm", t)
+    lt = time.localtime(now)
+    target = None  # a calendar date: "12/30", "dec 30", "january 2nd"
+    m = _DATE_MD.search(t)
+    if m and 1 <= int(m.group(1)) <= 12 and 1 <= int(m.group(2)) <= 31:
+        mon, dd, yy = int(m.group(1)), int(m.group(2)), m.group(3)
+    else:
+        m = _DATE_NAME.search(t)
+        mon, dd, yy = (_MONTHS.index(m.group(1)) + 1, int(m.group(2)), None) if m else (0, 0, None)
+    if m and mon and 1 <= dd <= 31:
+        y = (int(yy) + (2000 if len(yy) == 2 else 0)) if yy else lt.tm_year
+        target = (y, mon, dd)
+        t = t[:m.start()] + " " + t[m.end():]
+        if not yy and time.mktime((y, mon, dd, 23, 59, 0, 0, 0, -1)) < now:
+            target = (y + 1, mon, dd)  # "1/2" said in December = next January
+    # a bare number is the time here: "saturday 8", "tomorrow 7", "next tuesday 2:30"
+    t = re.sub(r"(?<!at )(?<!in )(?<!by )\b(\d{1,2}(?::\d\d)?(?: ?(?:am|pm))?)(?= |$)(?! ?(?:min|mins|minutes?|hours?|days?|weeks?))",
+               r"at \1", t)
+    day_names = "|".join(_DAYS)
+    t = re.sub(rf"(?<!on )(?<!this )(?<!next )(?<!by )\b({day_names})\b", r"on \1", t)
+    for part, at_ in _PART.items():  # "monday morning" → Monday 9 AM (unless a time was given)
+        if not re.search(r"\bat \d", t):
+            t = re.sub(rf"\b((?:on|this|next|by) (?:{day_names})) {part}\b", rf"\1 at {at_}", t)
+    t = " ".join(t.split())
+    if target:
+        y, mon, dd = target
+        hm = due_from(("today " + t) if t else "", now=time.mktime((y, mon, dd, 0, 0, 1, 0, 0, -1))) if t else None
+        h, mi = (time.localtime(hm).tm_hour, time.localtime(hm).tm_min) if hm else (DEFAULT_HOUR, 0)
+        return time.mktime((y, mon, dd, h, mi, 0, 0, 0, -1))
+    return due_from(t, now) or due_from("at " + t, now)

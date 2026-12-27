@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 307
+- when.due_from_box: box-only normaliser (abbrevs, @, 9a, weekend, after lunch, bare number → 'at N', bare weekday → 'on X', '<day> morning'), m/d and month-name dates (roll to next year), then due_from. /api/todo/due uses it; chat keeps due_from. tests/test_due_box.py (29).
+
 ## Build 306
 - SW_JS at /sw.js (no key): navigate GETs to / only; network-first, cache.put('/') (no ?k=), offline → cached page (its own offlineShow banner) or a tiny fallback. PAGE registers it on https: or localhost. Playwright (localhost): sw active, cache keys ['/'], server killed → page title BRAVO + banner. tests/test_offline_copy.py.
 

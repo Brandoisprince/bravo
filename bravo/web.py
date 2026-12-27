@@ -1545,7 +1545,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     if not words:
                         store.set_todo_due(int(data["id"]), None)
                         return self._json({"ok": True, "message": "No due time."})
-                    due = when.due_from(words) or when.due_from("at " + words)
+                    due = when.due_from_box(words)  # build 307: "tmrw 3pm", "fri 9am", "12/30" read right
                     if not due:
                         return self._json({"ok": False, "message": "I couldn't read that time. Try “tomorrow 3pm”, "
                                                                    "“in 2 hours” or “Friday”."}, 400)
