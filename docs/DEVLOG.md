@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 297
+- big.js re-run (earn): 320px, no overflow/small buttons, errors []. Same-name probe: _paid and _change_order ambiguity replies now list who+remaining amount from open_invoices and the exact phrase (with the part/half amount). tests/test_which_bob.py.
+
 ## Build 296
 - todochat _CO third branch (a4/w3): amount before the name. 'the inspector call is done' already works when the to-do is on the list (in the 295 sweep it had been removed by the undo bug). tests/test_change_order_forms.py (10).
 

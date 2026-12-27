@@ -239,7 +239,9 @@ def _change_order(who: str, amount: float, store: Any) -> str:
     money = (lambda v: f"${v:,.2f}".replace(".00", "") if v != int(v) else f"${v:,.0f}")  # noqa: E731
     open_ = [x for x in open_invoices(store) if w and w <= _words(x["who"])]
     if len(open_) > 1:
-        return "🧾 Which invoice? " + "; ".join(f"“{x['text']}”" for x in open_[:4]) + ". Change it in the ✅ To-do tab."
+        owes = "; ".join(f"{x['who']} owes {_cash(x['amount'])}" for x in open_[:4])
+        return (f"🧾 Which {who}? {owes}. Say “change order {_cash(amount).lstrip('$')} for {open_[0]['who']}” "
+                "(or the other name).")
     if open_:
         inv = open_[0]
         m = _AMT_IN.search(inv["text"])
@@ -569,8 +571,14 @@ def _paid(cmd: dict, store: Any) -> str:
     open_inv = [x for x in store.todos() if x["text"].lower().startswith("get paid:")
                 and words <= _words(x["text"])]
     if len(open_inv) > 1:
-        opts = "; ".join(f"“{h['text']}”" for h in open_inv[:4])
-        return f"💵 Which one? {opts}. Tick it in the ✅ To-do tab."
+        # build 297: name them and say exactly what to type — "tick it in the To-do tab" was wrong advice for
+        # "Bob paid 1000" (a tick marks the WHOLE invoice paid)
+        ids = {h["id"] for h in open_inv}
+        inv = [x for x in open_invoices(store) if x["id"] in ids][:4]
+        part = cmd.get("part")
+        how = (" paid half" if part == "half" else f" paid {_cash(part).lstrip('$')}" if part else " paid")
+        owes = "; ".join(f"{x['who']} owes {_cash(x['amount'])}" if x["amount"] else x["who"] for x in inv)
+        return (f"💵 Which {who}? {owes}. Say “{inv[0]['who']}{how}” (or the other name) and I'll log it.")
     if not open_inv:
         from . import leadchat
         if not leadchat.match_lead(store.leads(), who):

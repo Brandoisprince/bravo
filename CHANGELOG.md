@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 297
+- Two customers with the same name: "Bob paid 1000" asked "Which one?" and said to tick it in the To-do tab — but a tick marks the whole invoice paid, so the $1,000 part-payment would have been lost. Now: "Which Bob? Bob Jones owes $5,000.50; Bob Smith owes $3,000. Say “Bob Jones paid 1,000”". Same for "paid half", "sent 500" and change orders.
+- Checked the 💰 Money tab again with 40 leads and 15 invoices on a small phone: nothing runs off the screen, no errors.
+
 ## Build 296
 - Change orders the way you'd say them: "change order 1200 for Rivera Kitchens", "add a change order of $800 to Ace", "log a change order for 2k for Ace" — they raise the job (or the open invoice). The amount-first way went to the AI before.
 
