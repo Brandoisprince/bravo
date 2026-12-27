@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 310
+- Repeating reminders. "remind me to send invoices every monday" used to make a one-off to-do called "Send invoices every". Now it repeats: every Monday / every day / every weekday / on the 1st of every month / every 15th / weekly — with a time if you give one ("every friday at 3", "daily at 7"). Tick it off and the next one appears; untick a mis-tap and that copy goes away. The ✅ To-do tab shows 🔁 Repeats every Monday, and its add box understands it too.
+
 ## Build 309
 - Moving a reminder: "move the inspector call to dec 30 at 10" was saved for TODAY at 10 PM, without a word. Now moves read times like the ⏰ box: "to 12/30", "to dec 30 at 10", "to fri 2pm", "to next thursday at 1".
 - New ways to say it: "reschedule … for monday", "postpone … till tuesday", "push … back an hour", "push … 2 hours", "delay … 2 days" (later than it was due). "Move … to the shop" / "to bay 3" are still left alone.

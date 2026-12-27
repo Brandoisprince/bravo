@@ -216,3 +216,78 @@ def due_from_box(words: str, now: float | None = None) -> float | None:
         h, mi = (time.localtime(hm).tm_hour, time.localtime(hm).tm_min) if hm else (DEFAULT_HOUR, 0)
         return time.mktime((y, mon, dd, h, mi, 0, 0, 0, -1))
     return due_from(t, now) or due_from("at " + t, now)
+
+
+# --- repeating reminders (build 310) ----------------------------------------------------------------------------
+# rule: "daily" | "weekdays" | "weekly:<0-6>" (Monday = 0) | "monthly:<1-31>"
+_REPEAT = [
+    (re.compile(r"\b(?:every|each) ?(?:single )?(?:day|morning|night|evening)\b|\bdaily\b"), lambda m, now: "daily"),
+    (re.compile(r"\b(?:every|each) weekday\b|\bon weekdays\b|\bweekdays\b|\b(?:every day )?monday (?:to|through|thru|-) friday\b"),
+     lambda m, now: "weekdays"),
+    (re.compile(r"\b(?:every|each) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b|"
+                r"\b(?:on )?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s\b"),
+     lambda m, now: f"weekly:{_DAYS.index(m.group(1) or m.group(2))}"),
+    (re.compile(r"\b(?:on )?the (\d{1,2})(?:st|nd|rd|th)? (?:of )?(?:every|each) month\b|"
+                r"\b(?:every|each) (\d{1,2})(?:st|nd|rd|th)(?: of the month)?\b"),
+     lambda m, now: f"monthly:{int(m.group(1) or m.group(2))}"),
+    (re.compile(r"\b(?:every|each) month\b|\bmonthly\b"), lambda m, now: f"monthly:{time.localtime(now).tm_mday}"),
+    (re.compile(r"\b(?:every|each) week\b|\bweekly\b"), lambda m, now: f"weekly:{time.localtime(now).tm_wday}"),
+]
+
+
+def repeat_from(text: str, now: float | None = None) -> tuple[str, str]:
+    """('weekly:0', 'send invoices') from 'send invoices every monday'; ('', text) when it doesn't repeat."""
+    now = time.time() if now is None else now
+    low = (text or "").lower().replace("’", "'")
+    for rx, rule in _REPEAT:
+        m = rx.search(low)
+        if m:
+            r = rule(m, now)
+            if r.startswith("monthly:") and not 1 <= int(r.split(":")[1]) <= 31:
+                return "", text
+            part = re.search(r"\b(?:every|each) (morning|night|evening)\b", low)
+            rest = (text[:m.start()] + " " + text[m.end():]).strip()
+            if part:  # "every morning" → 9 AM unless a time is given
+                rest += {"morning": " at 9am", "night": " at 8pm", "evening": " at 8pm"}[part.group(1)]
+            return r, re.sub(r"\s+", " ", rest).strip(" ,.-")
+    return "", text
+
+
+def _slot(y: int, mo: int, d: int, h: int, mi: int) -> float:
+    import calendar
+    while mo > 12:
+        y, mo = y + 1, mo - 12
+    d = min(d, calendar.monthrange(y, mo)[1])  # "the 31st" in a short month → its last day
+    return time.mktime((y, mo, d, h, mi, 0, 0, 0, -1))
+
+
+def next_due(rule: str, after: float, hour: int = DEFAULT_HOUR, minute: int = 0) -> float:
+    """The first time this rule comes round strictly after `after`."""
+    lt = time.localtime(after)
+    if rule.startswith("monthly:"):
+        day = int(rule.split(":")[1])
+        for k in range(0, 3):
+            t = _slot(lt.tm_year, lt.tm_mon + k, day, hour, minute)
+            if t > after:
+                return t
+    for k in range(0, 15):
+        t = _at(lt, k, hour, minute)
+        wd = time.localtime(t).tm_wday
+        if t <= after:
+            continue
+        if rule == "daily" or (rule == "weekdays" and wd < 5) or (rule.startswith("weekly:") and wd == int(rule[7:])):
+            return t
+    return after + 86400
+
+
+def repeat_label(rule: str) -> str:
+    if rule == "daily":
+        return "every day"
+    if rule == "weekdays":
+        return "every weekday"
+    if rule.startswith("weekly:"):
+        return "every " + _DAYS[int(rule[7:])].capitalize()
+    if rule.startswith("monthly:"):
+        n = int(rule[8:])
+        return f"on the {n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')} of every month"
+    return ""

@@ -174,6 +174,8 @@ def _todo_view(t: dict, now: float | None = None) -> dict:
     """A to-do for the phone, with its due time in words ('tomorrow at 3:00 PM') and whether it's due."""
     from . import when
     d = dict(t)
+    if t.get("repeat"):
+        d["repeat_label"] = when.repeat_label(t["repeat"])  # "every Monday" (build 310)
     if t.get("due"):
         d["due_label"] = when.say(float(t["due"]), now)
         d["due_now"] = float(t["due"]) <= (now or time.time())
@@ -1535,6 +1537,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     if not t:
                         return self._json({"error": "empty"}, 400)
                     from . import when
+                    rule, rest = when.repeat_from(t)  # "send invoices every monday" here too (build 310)
+                    if rule and len(when.strip(rest)) >= 2:
+                        from . import todochat
+                        msg = todochat._add_repeating(when.strip(rest), rest, rule, store)
+                        return self._json({"id": todochat._LAST_REMOVED.get("added"), "message": msg})
                     due = when.due_from(t)
                     return self._json({"id": store.add_todo(when.strip(t) if due else t, due)})
                 if path == "/api/todo/due":  # set / change / snooze / clear a to-do's due time
@@ -3211,6 +3218,7 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   db.onclick=async()=>{const w=prompt("When is “"+t.text+"” due? e.g. tomorrow 3pm, in 2 hours, Friday — blank = no due time",t.due_label||"");if(w===null||(t.due_label&&w.trim()==t.due_label))return;  // unchanged: leave it
    const y=await api("/api/todo/due",{id:t.id,when:w});if(!y.ok)alert(y.message);loadTodos();refresh();};
   if(!t.done)row.append(chk,txt,db);else row.append(chk,txt);c.appendChild(row);
+  if(t.repeat_label){const rp=el("div","meta","🔁 Repeats "+t.repeat_label+" — tick it off and the next one appears");rp.style.cssText="margin-top:4px";c.appendChild(rp);}
   if(t.due_label&&!t.done){const dl=el("div","meta",t.overdue?"⏰ "+t.overdue[0].toUpperCase()+t.overdue.slice(1)+" — was due "+t.due_label:(t.due_now?"⏰ Due now — ":"⏰ Due ")+t.due_label);dl.style.cssText="margin-top:4px"+(t.due_now?";color:var(--acc);font-weight:700":"");c.appendChild(dl);}
   const act=el("div","row");act.style.marginTop="8px";
   // short labels on one line each: on a small iPhone "Show on PC" wrapped to three lines per button

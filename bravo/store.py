@@ -108,6 +108,8 @@ class Store:
         tcols = {r[1] for r in self.db.execute("PRAGMA table_info(todos)").fetchall()}
         if "due" not in tcols:  # build 156: optional due time ("tomorrow at 3pm")
             self.db.execute("ALTER TABLE todos ADD COLUMN due REAL")
+        if "repeat" not in tcols:  # build 310: "every Monday" — the next one appears when this one is ticked off
+            self.db.execute("ALTER TABLE todos ADD COLUMN repeat TEXT")
         cols = {r[1] for r in self.db.execute("PRAGMA table_info(leads)").fetchall()}
         if "value" not in cols:  # build 144: what the job is worth (older databases get the column added)
             self.db.execute("ALTER TABLE leads ADD COLUMN value REAL NOT NULL DEFAULT 0")
@@ -292,9 +294,9 @@ class Store:
         return list(reversed(rows))
 
     # ---- to-do list (things to do; the owner can tick them off or hand one to the team) ----
-    def add_todo(self, text: str, due: float | None = None) -> int:
-        return self._insert("INSERT INTO todos(text, done, created, due) VALUES (?,0,?,?)",
-                            text.strip()[:500], _now(), due)
+    def add_todo(self, text: str, due: float | None = None, repeat: str | None = None) -> int:
+        return self._insert("INSERT INTO todos(text, done, created, due, repeat) VALUES (?,0,?,?,?)",
+                            text.strip()[:500], _now(), due, repeat or None)
 
     def set_todo_text(self, tid: int, text: str) -> None:
         self.db.execute("UPDATE todos SET text=? WHERE id=?", (text.strip()[:500], tid))
@@ -316,8 +318,20 @@ class Store:
         return self._one("SELECT * FROM todos WHERE id=?", tid)
 
     def complete_todo(self, tid: int, done: bool = True) -> None:
+        row = self.todo(tid)
         self.db.execute("UPDATE todos SET done=?, done_at=? WHERE id=?",
                         (1 if done else 0, _now() if done else None, tid))
+        if not row or not row.get("repeat"):
+            return
+        from . import when
+        lt = time.localtime(row["due"]) if row.get("due") else None
+        nxt = when.next_due(row["repeat"], max(float(row.get("due") or 0), _now()),
+                            lt.tm_hour if lt else when.DEFAULT_HOUR, lt.tm_min if lt else 0)
+        if done and not row["done"]:  # ticked off: the next one appears (build 310)
+            self.add_todo(row["text"], nxt, row["repeat"])
+        elif not done and row["done"]:  # unticked a mis-tap: take back the copy it made, if it's untouched
+            self.db.execute("DELETE FROM todos WHERE done=0 AND text=? AND repeat=? AND due=? AND id>?",
+                            (row["text"], row["repeat"], nxt, tid))
 
     def delete_todo(self, tid: int) -> None:
         self.db.execute("DELETE FROM todos WHERE id=?", (tid,))

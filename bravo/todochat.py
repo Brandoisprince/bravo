@@ -525,6 +525,9 @@ def parse(text: str) -> dict | None:
         unit = m.group(3)
         secs = n * (60 if unit.startswith("m") else 3600 if unit.startswith("h") else 86400)
         return {"move": m.group(1).strip(" :,-\"'"), "when": "", "shift": secs, "loose": True}
+    m = re.match(r"^(?:please )?remind me ((?:every|each|daily|weekly|monthly|on the \d)\b.{0,40}?) to (.+)$", low)
+    if m:
+        return parse(f"remind me to {t[m.start(2):].strip()} {t[m.start(1):m.end(1)]}")
     for i, rx in enumerate(_MOVE):
         m = rx.match(low)
         if m and 2 <= len(m.group(1).strip()) <= 120:
@@ -589,6 +592,27 @@ def _invoice(cmd: dict, store: Any) -> str:
     return (f"🧾 Got it — I'll watch for {who}'s payment. If it's not in by "
             f"{time.strftime('%A, %B ', lt)}{lt.tm_mday}, it shows up in your morning brief. "
             f"Say “{who} paid” when it comes in.{note}")
+
+
+def _add_repeating(text: str, with_time: str, rule: str, store: Any) -> str:
+    """"remind me to send invoices every monday" → one to-do that comes back each Monday (build 310)."""
+    from . import when
+    now = time.time()
+    lt = time.localtime(now)
+    midnight = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 1, 0, 0, -1))
+    at = when.due_from(with_time, midnight)  # the time of day, read without "it's already past 7 today"
+    h, mi = (time.localtime(at).tm_hour, time.localtime(at).tm_min) if at else (when.DEFAULT_HOUR, 0)
+    item = _cap(text)
+    same = _same_todo(item, store)
+    if same and same.get("repeat") == rule:
+        return f"🔁 “{same['text']}” is already on your list, {when.repeat_label(rule)}."
+    first = when.next_due(rule, now, h, mi)
+    new_id = store.add_todo(item, first, rule)
+    _LAST_REMOVED.clear()
+    _LAST_REMOVED.update(added=new_id, at=now)
+    clock = time.strftime("%I:%M %p", time.localtime(first)).lstrip("0")
+    return (f"🔁 Added “{item}” — {when.repeat_label(rule)} at {clock}. First one: {when.say(first, now)}. "
+            "Tick it off and the next one appears by itself. (Changed your mind? Say “undo”.)")
 
 
 def _paid(cmd: dict, store: Any) -> str:
@@ -854,10 +878,13 @@ def run(cmd: dict, store: Any) -> str:
         more = f"\n…and {len(todos) - 15} more in the ✅ To-do tab." if len(todos) > 15 else ""
         return f"✅ {len(todos)} on your list:\n" + "\n".join(lines) + more
     item = cmd["add"]
+    from . import when
+    rule, rest = when.repeat_from(item)
+    if rule and len(when.strip(rest)) >= 2:
+        return _add_repeating(when.strip(rest), rest, rule, store)
     same = _same_todo(item, store)
     if same:
         return f"✅ “{same['text']}” is already on your to-do list."
-    from . import when
     due = when.due_from(item)
     if due:
         item = when.strip(item)
