@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 318
+- Leads: "texted Garcia Remodeling" / "called … today" (without "I") went to the AI — even with the full name. Fixed; with only the first word ("texted Garcia") it asks "Did you mean Garcia Remodeling?". New: "heard back from …" and "… wants a quote / needs an estimate" → replied 🔥.
+- "good night" / "night" / "gn" → answered right away (it went to the AI).
+
 ## Build 317
 - Chat answers more to-do talk itself (it went to the AI): "what do I gotta do today", "what's tomorrow look like" / "how's Friday looking", "bought the screws" / "grabbed the screws" (ticks off "Pick up screws"). "got the screws" asks first — "got the permits" can mean the city issued them.
 - "clear the done ones" now explains: ticked-off to-dos drop off by themselves a day later (and paid invoices are kept so money totals stay right). Nothing is deleted.

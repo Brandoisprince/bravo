@@ -164,6 +164,12 @@ _THANKS = _re.compile(r"^(?:(?:ok(?:ay)?|cool|great|perfect|awesome|nice|got it|
                       r"thanks a bunch|many thanks)(?: (?:bravo|buddy|man|bud|again|a lot|so much))?(?: 🙏| 👍)?[.! ]*$")
 
 
+_NIGHT = _re.compile(r"^(?:(?:ok(?:ay)?|alright|thanks|thank you)[, ]+)?(?:good ?night|goodnight|nite|night|gn|"
+                     r"night night|nighty night|g'?night)(?:[, ]+(?:bravo|buddy|man|bud|all))?(?: 🌙| 😴)?[.! ]*$")
+
+
 def thanks_answer(text: str) -> str:
     t = " ".join((text or "").lower().replace("’", "'").split())
+    if _NIGHT.match(t):  # build 318: "good night" went to the AI
+        return "🌙 Good night. Your morning brief will be ready when you're up — just say “good morning”."
     return "👍 Anytime." if _THANKS.match(t) else ""

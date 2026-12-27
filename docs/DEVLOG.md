@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 318
+- leadchat._MOVE: contacted without subject (+phoned/rang/dm), heard-back → replied, wants-a-quote → replied. clock._NIGHT in thanks_answer. tests/test_lead_contact_words.py (21). Workday-probe misses from build 316 all closed.
+
 ## Build 317
 - todochat: _SHOW gotta/got; _DAY_SHOW '<day> look like'; clear-done 'say'; fetch-verb retry in done (get → ask). _PAST_BASE + grabbed/collected/fetched/dropped. tests/test_todo_misses_317.py (17); test_todo_past_tense allows the ask.
 

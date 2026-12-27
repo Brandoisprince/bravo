@@ -43,7 +43,13 @@ _MOVE = [
     (re.compile(r"^(?:i |we )lost (.+)$"), "lost"),
     (re.compile(r"^(.+?) (?:said yes|signed|hired us|hired me|accepted|booked us|booked me|is a go|is a yes)$"), "won"),
     (re.compile(r"^(.+?) (?:is a no|backed out|cancell?ed|ghosted (?:me|us))$"), "lost"),
-    (re.compile(r"^(?:i |we )(?:called|texted|left a message for|left a voicemail for) (.+)$"), "contacted"),
+    # build 318: "texted Garcia" / "called Garcia" without "I" — only moves a lead that exists, so it's safe
+    (re.compile(r"^(?:i |we )?(?:just |already )?(?:called|texted|phoned|rang|dmed|dm'?d|left a message for|"
+                r"left a voicemail for|left a vm for) (.+?)(?: today| yesterday| this morning| earlier| back)?$"), "contacted"),
+    (re.compile(r"^(?:i |we )?(?:just )?(?:heard back from|got a reply from|got a call back from|got a text back from) "
+                r"(.+?)(?: today| yesterday| this morning| earlier)?$"), "replied"),
+    (re.compile(r"^(.+?) (?:wants|asked for|is asking for|needs|requested) (?:a |an |the )?(?:quote|estimate|bid|price|"
+                r"proposal|site visit|walkthrough)$"), "replied"),
     # "met with Johnson today", "talked to Johnson" — a real conversation: noted on the lead (build 264)
     (re.compile(r"^(?:i |we )?(?:just )?(?:met with|met up with|talked to|talked with|spoke to|spoke with|visited|"
                 r"went to see|stopped by|had a meeting with|had a call with) (.+?)"
