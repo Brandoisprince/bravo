@@ -438,3 +438,23 @@ def _say(p: str) -> str:
     p = re.sub(r"[*_`#>]+", "", p)                       # markdown marks would be read out
     p = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", "", p)  # so would emoji names
     return re.sub(r"  +", " ", p).strip()
+
+
+# build 301: "good morning" / "brief me" / "how's my day look?" in chat → today's brief from your own records
+_ASK_BRIEF = re.compile(r"^(?:(?:hey|ok|okay|so) )?(?:bravo[, ]+)?(?:good ?morning|morning|mornin'?|gm|brief me|"
+                        r"(?:give me |read me |what'?s |show me )?(?:my |the |today'?s |this morning'?s )?(?:brief|briefing|rundown|run ?down)|"
+                        r"(?:what'?s|how'?s|what does) (?:my |the )?day (?:look(?:ing)?|like|look like)(?: like)?(?: today)?|"
+                        r"what'?s (?:on|up) (?:for )?today|catch me up|what did i miss)(?:,? bravo)?[?!.]*$")
+
+
+def chat_brief(text: str, store: Store, now: float | None = None) -> str:
+    """The brief, minus the daily question (that's for the morning screen), or '' if this isn't asking for it."""
+    t = " ".join((text or "").lower().replace("’", "'").split())
+    if not _ASK_BRIEF.match(t):
+        return ""
+    try:
+        body = compose(store, now=now)
+    except Exception:  # noqa: BLE001
+        return ""
+    keep = [p for p in body.split("\n\n") if p.strip() and not p.strip().startswith(QUESTION_PREFIX)]
+    return "☀️ " + "\n\n".join(keep)

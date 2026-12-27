@@ -1405,7 +1405,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if path != "/api/do":  # "what time is it?" — the PC's clock knows; no AI needed
                     from . import clock
                     from . import whatsnew
-                    said = clock.answer(text) or clock.help_answer(text) or whatsnew.answer(text)
+                    from . import morning as _morning
+                    said = (clock.answer(text) or clock.help_answer(text) or whatsnew.answer(text)
+                            or _morning.chat_brief(text, store))
                     if not said and todo_msg:  # to-dos and leads by chat — no AI either
                         if "lead" in todo_msg:
                             said = leadchat.run(todo_msg["lead"], store)

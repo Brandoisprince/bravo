@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 301
+- morning.chat_brief (_ASK_BRIEF, anchored; drops the Question paragraph) wired after clock/help/whatsnew in /api/chat. Checked no overlap with todochat/leadchat. HELP_TEXT +1 (test_help_examples_work runs it). tests/test_chat_brief.py.
+
 ## Build 300
 - Health check: workday probe 37 msgs (34 local; 'good morning'/'thanks' → AI by design; 'Rivera signed' miss). tabfull.js on all 10 tabs: over [], smallBtns [], errors []. leadchat._first_name_ask: business leads allowed when the typed word starts with a capital in the original text. 2 build-298 cases moved to lowercase. tests/test_lead_first_name.py +5.
 

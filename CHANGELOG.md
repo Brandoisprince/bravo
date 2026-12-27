@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 301
+- Say "good morning" (or "brief me", "how's my day look?", "catch me up", "what's on today") in chat and BRAVO answers with today's brief from your own records — what's due, who owes you, the truck. It used to go to the AI, which can't see your list or your money. Added to "what can you do?".
+
 ## Build 300
 - Build 300 health check: a full workday of 37 mixed messages through chat (to-dos, money, leads, TV, truck, help) — 34 handled right away, and every phone tab checked on a small iPhone screen (nothing off the edge, no tiny buttons, no errors).
 - The one real miss it found: "Rivera signed" with a lead called Rivera Kitchens went to the AI. Business names now get the same "Did you mean Rivera Kitchens?" question when you type the name with a capital — "I emailed home" (lowercase) still isn't mistaken for Home Depot.

@@ -146,6 +146,7 @@ HELP_TEXT = (
     "• “how much does Ace Plumbing owe me?” · “what did I quote Ace Plumbing?” · “undo”\n"
     "• “turn off the TV” · “pause” · “volume up 3” · “open YouTube on the TV” · “rewind the TV” · “switch the TV to HDMI 2” · “is the TV on?”\n"
     "• “is my truck locked?” · “is the truck running hot?” · “how are the tires?” · “any codes on the truck?” (once your car is added)\n"
+    "• “good morning” / “brief me” — today's brief: what's due, who owes you, the truck\n"
     "• “what's new?” — the latest BRAVO improvements\n"
     "Anything else goes to BRAVO's brain — set one up in the orange bar if you haven't.")
 
