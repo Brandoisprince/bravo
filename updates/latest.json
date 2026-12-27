@@ -1,6 +1,6 @@
 {
-  "build": 305,
-  "installer": "BRAVO-install-305.py",
-  "sha256": "9a29c1e750d6f9a32d72691133af4a936e9222566cbc1447551be50a96b6f380",
-  "notes": "Tailscale setup page updates by itself."
+  "build": 306,
+  "installer": "BRAVO-install-306.py",
+  "sha256": "8243f78d4898e6e798193fae30b148c46246f8186f163d5605b5d5464acbf6fd",
+  "notes": "Secure link: BRAVO opens even when the PC is off, and says so."
 }
