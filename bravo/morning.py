@@ -385,8 +385,12 @@ def _shorten(p: str, room: int) -> str:
         head, body = "", first
     joint = "; " if "; " in body else ", "  # "Ace $4,500 (13 days late); Bob $200 …" → read the first ones
     clauses = body.split(joint)
+    total = len(clauses)
     while clauses:
-        cut = (head + sep if sep else "") + joint.join(clauses) + "."
+        left = total - len(clauses)
+        # build 303: a cut list says so — "Ace $4,500; Bob $12,000" alone sounded like ALL who owe you
+        more = f"; and {left} more" if left and joint == "; " else ""
+        cut = (head + sep if sep else "") + joint.join(clauses) + more + "."
         if len(cut) <= room:
             return cut
         clauses.pop()

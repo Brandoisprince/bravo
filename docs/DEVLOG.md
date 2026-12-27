@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 303
+- Busy-day voice probe. morning._shorten appends '; and N more' when it drops items from a '; ' list (counted into the length). tests/test_spoken_and_more.py.
+
 ## Build 302
 - clock.thanks_answer (anchored; no ok/yes/sure/no thanks) appended to the /api/chat local chain. tests/test_thanks.py (20).
 

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 303
+- Spoken brief on a busy day: "Unpaid: $19,500 from 4 customers — Ace Plumbing $4,500; Bob Smith $12,000." stopped there, so it sounded like only two owed you. It now ends "…; and 2 more." (Checked with 4 late invoices and 7 things due today: money first, then today's list, all under the length the PC reads aloud.)
+
 ## Build 302
 - "Thanks" gets an instant "👍 Anytime." instead of waiting on the AI. "Ok", "yes", "sure" and "no thanks" still go to the AI — they're usually your answer to something it just asked.
 
