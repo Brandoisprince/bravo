@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 308
+- Chat reminders, same fix as the ⏰ box: "call Bob tmrw 3pm" was saved for TODAY at 3pm (with "tmrw" left in the text). Now: tmrw / tmr / 2moro, "@ 3", "fri at 9", "sat 10am", and dates — "on 12/30", "by dec 30 at 3pm" (next year if it's passed). Kept careful: "sat down with the crew" and "buy 12/30 boards" are left as they are.
+
 ## Build 307
 - ⏰ on a to-do saved the WRONG time without telling you: "tmrw 3pm" became today 3pm, "12/30" became today at noon, "fri 9am" became tomorrow, "saturday at 8" became tonight, "next tuesday 2:30" lost the 2:30. Fixed — the ⏰ box now reads short forms (tmrw, fri, sat, @7, 9a), dates (12/30, dec 30, jan 2 — next year if it's passed), "monday morning", "weekend" and "after lunch".
 

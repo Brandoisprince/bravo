@@ -45,6 +45,14 @@ _FIXES = [
     (r"\bto-do-list\b", "to-do list"),
     (r"\bpayed\b", "paid"), (r"\b(?:has|have) paid(?=(?: me| us| up| in full| the (?:invoice|bill))?[?!.]?$)", "paid"),
     (r"\bwho owe me\b", "who owes me"),
+    # build 308: texting short forms for WHEN — "tmrw 3pm" was saved as TODAY at 3pm
+    (r"\b(?:tmrw|tmr|tmw|2moro|2morrow|2mrw|tomorow|tommorow|tommorrow)\b", "tomorrow"),
+    (r"\s@ ?(?=\d)", " at "),
+    # "fri at 9" / "sat 10am" → "on friday at 9" — a short day name only right before a time ("sat down" stays)
+    (r"\b(?:on )?(mon|tues?|weds?|thu|thur|thurs|fri|sat|sun)\b(?= (?:at )?\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?\b)",
+     lambda m: "on " + {"mon": "monday", "tue": "tuesday", "tues": "tuesday", "wed": "wednesday", "weds": "wednesday",
+                        "thu": "thursday", "thur": "thursday", "thurs": "thursday", "fri": "friday", "sat": "saturday",
+                        "sun": "sunday"}[m.group(1).lower()]),
     # build 293: everyday ways money arrives → "paid" (only with an amount for sent/gave — "Ace sent the plans")
     # never when YOU paid out ("I gave the supplier 500", "I sent 500") or it's not money ("sent me 3 photos")
     (r"(?<!\bi )(?<!\bwe )\b(?:zelle?d|venmo(?:e)?d|cash ?app(?:p)?ed)(?= (?:me|us)\b)", "paid"),

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 308
+- chatfix: tomorrow misspellings/short forms; ' @ N' → ' at N'; short weekday only before a time → 'on <day>'. when.due_from: _ON_DATE ('on|by' + m/d or month d) → that date, time from the rest (default 9 AM); _STRIP removes it. tests/test_chat_short_times.py (10).
+
 ## Build 307
 - when.due_from_box: box-only normaliser (abbrevs, @, 9a, weekend, after lunch, bare number → 'at N', bare weekday → 'on X', '<day> morning'), m/d and month-name dates (roll to next year), then due_from. /api/todo/due uses it; chat keeps due_from. tests/test_due_box.py (29).
 

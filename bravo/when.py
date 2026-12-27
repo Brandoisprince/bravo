@@ -25,10 +25,25 @@ def _at(lt: time.struct_time, day_offset: int, hour: int, minute: int) -> float:
     return time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday + day_offset, hour, minute, 0, 0, 0, -1))
 
 
+_ON_DATE = re.compile(r"\b(?:on|by) (?:(\d{1,2})/(\d{1,2})|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? "
+                      r"(\d{1,2})(?:st|nd|rd|th)?)(?![\d/])")
+_MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
 def due_from(text: str, now: float | None = None) -> float | None:
     t = " " + (text or "").lower().replace("’", "'") + " "
     now = time.time() if now is None else now
     lt = time.localtime(now)
+    d = _ON_DATE.search(t)  # build 308: "call the inspector on 12/30", "invoice Rivera by dec 30 at 3"
+    if d:
+        mon, dd = (int(d.group(1)), int(d.group(2))) if d.group(1) else (_MON3.index(d.group(3)) + 1, int(d.group(4)))
+        if 1 <= mon <= 12 and 1 <= dd <= 31:
+            y = lt.tm_year + (time.mktime((lt.tm_year, mon, dd, 23, 59, 0, 0, 0, -1)) < now)
+            midnight = time.mktime((y, mon, dd, 0, 0, 1, 0, 0, -1))
+            hm = due_from(t[:d.start()] + " " + t[d.end():], midnight)
+            h, mi = (time.localtime(hm).tm_hour, time.localtime(hm).tm_min) \
+                if hm and time.localtime(hm).tm_mday == dd else (DEFAULT_HOUR, 0)
+            return time.mktime((y, mon, dd, h, mi, 0, 0, 0, -1))
     m = _IN.search(t)
     if m:
         n = int(m.group(1)) if m.group(1).isdigit() else _WORDNUM[m.group(1)]
@@ -126,6 +141,7 @@ _STRIP = [
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)$",
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?= (?:at |by )?\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.))",
     r"\b\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.)$",  # a bare "10am" only as the last word
+    r"\b(?:on|by) (?:\d{1,2}/\d{1,2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?)(?![\d/])",
 ]
 _AT_STRIP = re.compile(r"\b(?:at|by|around) (\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)?"
                        r"(?: sharp| latest| o'?clock)?(?![\d:])", re.I)
