@@ -29,7 +29,9 @@ def test_past_tense_ticks(lst, s, gone):
 @pytest.mark.parametrize("s", ["I called my mom", "paid the supplier", "I got a new phone", "got the permits"])
 def test_no_match_goes_to_ai(lst, s):
     c = tc.parse(s)
-    assert c is None or tc.run(c, lst) == ""
+    # build 317: "got the permits" may ASK about "Pick up permits" — it still ticks nothing
+    assert c is None or tc.run(c, lst) in ("", "✅ Did you mean “Pick up permits”? Say “done with pick up permits” and "
+                                               "I'll tick it off.")
     assert len(lst.todos()) == 6
 
 

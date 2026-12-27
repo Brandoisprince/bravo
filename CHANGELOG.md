@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 317
+- Chat answers more to-do talk itself (it went to the AI): "what do I gotta do today", "what's tomorrow look like" / "how's Friday looking", "bought the screws" / "grabbed the screws" (ticks off "Pick up screws"). "got the screws" asks first — "got the permits" can mean the city issued them.
+- "clear the done ones" now explains: ticked-off to-dos drop off by themselves a day later (and paid invoices are kept so money totals stay right). Nothing is deleted.
+
 ## Build 316
 - Money fix: "how much did I make this week" said "No jobs marked won" even when $1,000 had come in — it only counted won leads. Now it says what came in first ("💵 $3,200 came in this week"), then jobs won.
 - "Johnson paid the rest" / "paid the balance" / "paid it off" / "is paid up" / "'s all paid" now close the invoice (they went to the AI). "Johnson is paid" alone is left alone — it could mean you paid him.

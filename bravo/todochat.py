@@ -36,9 +36,10 @@ _DAY_SHOW = re.compile(  # "what do I have tomorrow?", "what's on for Friday", "
     r"(?: (?:on|due|planned|happening|coming up|scheduled|going on|for|left))*(?: for)? " + _DAYW + r"\??$"
     # build 315: "how's my week looking", "what's my week look like", "what's coming up", "anything coming up"
     r"|^(?:so )?(?:how(?:'?s| is| does)|what(?:'?s| is| does)) (?:my |the )?(week)(?: ahead)? look(?:ing|s)?(?: like)?\??$"
+    r"|^(?:so )?(?:how(?:'?s| is| does)|what(?:'?s| is| does)) (?:my )?" + _DAYW + r" look(?:ing|s)?(?: like)?(?: for me)?\??$"
     r"|^(?:what(?:'?s| is)|anything|is anything|whats) (?:coming up|on deck|ahead)(?: for me)?(?: this (week))?\??$")
 _SHOW = re.compile(rf"^(?:what(?:'?s| is) on |show(?: me)? |read(?: me)? |check )(?:my|the) (?:{_LIST})"
-                   r"(?: for today| today)?\??$|^what do i (?:have|need) to do(?: today)?\??$|^my (?:to-?dos?|todo list)\??$"
+                   r"(?: for today| today)?\??$|^what do i (?:have|need|gotta|got) (?:to )?do(?: today)?\??$|^my (?:to-?dos?|todo list)\??$"
                    rf"|^what(?:'?s| is| are) (?:my (?:{_LIST})|the (?:to-?do|todo|to do)(?: list)?s?)(?: for today| today)?\??$"
                    r"|^(?:my |the )?(?:to-?do|todo|to do)(?: list)?s?\??$"
                    # build 213 — how people actually ask
@@ -143,7 +144,8 @@ _PAST_BASE = {"called": "call", "ordered": "order", "picked up": "pick up", "got
               "texted": "text", "sent": "send", "fixed": "fix", "booked": "book", "scheduled": "schedule",
               "bought": "buy", "dropped off": "drop off", "returned": "return", "submitted": "submit",
               "filed": "file", "mailed": "mail", "finished": "finish", "paid": "pay", "rang": "ring",
-              "met with": "meet with", "signed": "sign", "renewed": "renew", "cancelled": "cancel", "canceled": "cancel"}
+              "met with": "meet with", "signed": "sign", "renewed": "renew", "cancelled": "cancel", "canceled": "cancel",
+              "grabbed": "grab", "collected": "collect", "fetched": "fetch", "dropped": "drop"}
 _PAST = re.compile(r"^(?:(?:i|we|ok|okay|so)\s+)?(?:(?:just|already|finally)\s+)?(" +
                    "|".join(sorted(map(re.escape, _PAST_BASE), key=len, reverse=True)) + r")\s+(.+)$")
 
@@ -532,6 +534,10 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         return {"day": "this week" if g == "week" else g}
     if _DUE_SHOW.match(low):
         return {"show": True, "due": True}
+    if re.match(r"^(?:please )?(?:clear|remove|delete|hide|get rid of|clean up)(?: out)? (?:all )?(?:the |my )?"
+                r"(?:done|finished|completed|ticked|checked)(?: ones| items| to-?dos| tasks| stuff)?(?: off)?$", low.rstrip(".!")):
+        return {"say": "✅ Ticked-off to-dos drop off your list by themselves a day later — nothing to clear. (They stay "
+                       "a day so you can untick a mis-tap; paid invoices are kept so your money totals stay right.)"}
     # "mark all done", "clear my list", "delete everything": never tick or delete a whole list from one sentence
     if re.match(r"^(?:please )?(?:mark|tick|check|cross)(?: off)? (?:all|everything|them all|all of (?:them|it)|"
                 r"the (?:whole )?list|my (?:whole )?list)(?: off| as)?(?: done| complete| finished)?$|^(?:please )?"
@@ -882,6 +888,14 @@ def run(cmd: dict, store: Any) -> str:
         return f"⏰ Moved “{t['text']}” — due {when.say(due, _t.time())}."
     if cmd.get("done"):
         hits = find(store, cmd["done"])
+        fm = re.match(r"^(?:get|buy|grab|pick up|collect|fetch) (.+)$", cmd["done"].lower())
+        if not hits and fm:  # build 317: "got the screws" / "bought the screws" ticks off "Pick up screws"
+            hits = [h for h in find(store, fm.group(1)) if re.match(
+                r"^(?:get|buy|grab|pick up|pickup|collect|fetch|order|go get|run to|stop by)\b", h["text"].lower())]
+            if hits and fm.group(0).startswith("get ") and len(hits) == 1:
+                # "got the permits" can mean the city issued them — ask instead of ticking (build 235's rule)
+                return (f"✅ Did you mean “{hits[0]['text']}”? Say “done with {hits[0]['text'].lower()}” and I'll "
+                        "tick it off.")
         if "paid" not in cmd["done"].lower():  # "done: bob smith" means the job, not "Bob Smith paid you"
             hits = [h for h in hits if not h["text"].lower().startswith("get paid:")]
         if not hits and cmd.get("loose"):

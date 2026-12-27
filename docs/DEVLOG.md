@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 317
+- todochat: _SHOW gotta/got; _DAY_SHOW '<day> look like'; clear-done 'say'; fetch-verb retry in done (get → ask). _PAST_BASE + grabbed/collected/fetched/dropped. tests/test_todo_misses_317.py (17); test_todo_past_tense allows the ask.
+
 ## Build 316
 - recap.collected(store,start,end); leadchat.earnings leads with cash. todochat._PAID: the-rest/balance/off forms + 'X is paid up' before the generic form. tests/test_made_counts_cash.py (12). Probe misses left: 'what do I gotta do today', 'texted Garcia' (first name, contacted), 'got the screws', 'clear the done ones', "what's tomorrow look like", 'good night'.
 
