@@ -66,8 +66,13 @@ _DONE = [
     re.compile(r"^(?:i'?m |we'?re )?(?:all )?(?:done|finished) with (.+)$"),
     re.compile(r"^(?:i |we )?(?:just )?(?:finished|completed|wrapped up) (.+)$"),
     re.compile(r"^(.+?)(?: is|'s| are) (?:all )?(?:done|finished|taken care of|handled|sorted)$"),
+    # build 314: "done calling the inspector", "done the drywall order", "drywall done", "got the drywall ordered"
+    re.compile(r"^(?:i'?m |we'?re )?(?:all )?(?:done|finished) (?!with |for |here|now|today|already|yet|it$|that$)(.+)$"),
+    re.compile(r"^(?!i'?m |we'?re |i |we |all |it |that |this |get )(.+?) (?:all )?(?:done|finished|taken care of|handled|sorted)$"),
+    re.compile(r"^(?:i |we )?(?:just )?got (.+? (?:ordered|called|sent|paid|booked|scheduled|picked up|dropped off|"
+               r"emailed|texted|signed|filed|fixed|cleaned|delivered|installed))$"),
 ]
-_LOOSE_DONE = (1, 2, 4, 5, 6)
+_LOOSE_DONE = (1, 2, 4, 5, 6, 7, 8, 9)
 _ITEM_TAIL = r"(?: (?:reminder|to-?do|task|item))?"
 _MOVE = [  # "push the supplier call to friday", "snooze the lumber", "move drywall to tomorrow at 9"
     re.compile(r"^(?:push|move|bump|reschedule|change|shift|postpone|delay) (.+?)" + _ITEM_TAIL +

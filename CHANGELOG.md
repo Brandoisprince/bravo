@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 314
+- More ways to tick a to-do off by chat: "done calling the inspector", "done the drywall order", "drywall done", "got the drywall ordered", "we got the permit signed" — these went to the AI. Everyday talk ("I'm done for the day", "all done", "get it done") still ticks nothing off.
+
 ## Build 313
 - Leads by part of the name: "sun valley replied" (lead “Sun Valley Roofing”) went to the AI. Two or more whole words from the start of the name now count — "rivera kitchen signed", "lost sun valley".
 - Fix: with “Sun Valley Pools” AND “Sun Valley Roofing”, "sun valley replied" silently moved Pools. Now it asks which one and changes nothing until you say.

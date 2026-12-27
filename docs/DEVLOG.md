@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 314
+- todochat _DONE +3 loose forms (done <thing>, <thing> done, got <thing> <past participle>) with guards. tests/test_done_more_ways.py (17).
+
 ## Build 313
 - leadchat.match_lead: 2+-word query also matches whole-word name prefixes, unioned with the 60% rule (so shared prefixes → several hits → 'Which lead?'). tests/test_lead_two_word_names.py (8).
 
