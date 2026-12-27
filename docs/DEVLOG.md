@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 298
+- leadchat._first_name_ask on _MOVE and _QUOTED when match_lead finds nothing: whole first word of a 2-3 word person-looking lead (no _BUSINESS word, apostrophe or digit) → {'ask'} with the sentence re-written to the full name; run() returns ask. No state change. tests/test_lead_first_name.py.
+
 ## Build 297
 - big.js re-run (earn): 320px, no overflow/small buttons, errors []. Same-name probe: _paid and _change_order ambiguity replies now list who+remaining amount from open_invoices and the exact phrase (with the part/half amount). tests/test_which_bob.py.
 

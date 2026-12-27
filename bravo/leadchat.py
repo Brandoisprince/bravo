@@ -189,6 +189,36 @@ _WANTS = re.compile(r"^(.+?) (wants|needs|asked for|is asking for|asked me (?:fo
                     r"said (?:they|he|she) (?:want|need)s?) (.{3,200})$")
 
 
+_BUSINESS = re.compile(r"\b(?:plumbing|roofing|depot|bakery|llc|inc|co|corp|company|construction|contracting|"
+                       r"contractors?|kitchens?|bath|builders?|homes?|services?|electric(?:al)?|hvac|landscaping|"
+                       r"painting|group|supply|supplies|properties|realty|store|shop|cafe|restaurant|church|school|"
+                       r"studio|auto|motors|garage|cleaning|solutions|enterprises|holdings|partners|design|remodel\w*|"
+                       r"lumber|hardware|market|deli|salon|dental|clinic|hotel|bar|grill|pizza|farm|ranch)\b", re.I)
+
+
+def _looks_like_a_person(name: str) -> bool:
+    """"Bob Smith" yes; "Home Depot", "Ace Plumbing", "Mom's Bakery" no — a first word of a business is too often
+    an ordinary word ("I emailed home")."""
+    return not _BUSINESS.search(name) and "'" not in name and not re.search(r"\d", name)
+
+
+def _first_name_ask(t: str, m: re.Match, g: int, leads: list[dict]) -> dict | None:
+    """"Bob replied" with leads "Bob Smith" (and "Bob Jones"): the short form isn't enough to change a lead, so ask —
+    with the exact words to say. Only a whole first word of a 2+-word lead counts; nothing is changed (build 298)."""
+    q = " ".join(m.group(g).lower().split())
+    if not re.fullmatch(r"[a-z][a-z'.-]{1,20}", q) or q in ("i", "we", "they", "he", "she", "it", "that", "this", "the"):
+        return None
+    hits = [d for d in leads if 2 <= len(str(d["name"]).split()) <= 3 and str(d["name"]).split()[0].lower() == q
+            and d.get("status") not in ("lost",) and _looks_like_a_person(str(d["name"]))][:4]
+    if not hits:
+        return None
+    say = lambda d: t[:m.start(g)] + d["name"] + t[m.end(g):]  # noqa: E731
+    if len(hits) == 1:
+        return {"ask": f"📇 Did you mean {hits[0]['name']}? Say “{say(hits[0])}” and I'll update it."}
+    names = ", ".join(d["name"] for d in hits[:-1]) + " or " + hits[-1]["name"]
+    return {"ask": f"📇 Which lead — {names}? Say “{say(hits[0])}” (or the other name)."}
+
+
 def parse(text: str, leads: list[dict] | None = None) -> dict | None:
     t = _clean(text)
     low = t.lower()
@@ -216,6 +246,10 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         if m and leads:
             hits = match_lead(leads, m.group(1))
             v = _dollars(m.group(2), m.group(3))
+            if not hits and v:
+                ask = _first_name_ask(t, m, 1, leads)
+                if ask:
+                    return ask
             if hits and v:
                 return {"move": [h["id"] for h in hits], "status": "contacted", "value": v}
     em = _EARN.match(low.replace("’", "'"))
@@ -239,6 +273,10 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         m = rx.match(low)
         if m and leads:
             hits = match_lead(leads, m.group(1))
+            if not hits and value is None:
+                ask = _first_name_ask(t, m, 1, leads)
+                if ask:
+                    return ask
             if hits:
                 st = stage or _STAGE[m.group(2)]
                 met = st == "met"
@@ -288,6 +326,8 @@ def _same_name_pick(ids: list, store: Any) -> list:
 
 
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
+    if cmd.get("ask"):
+        return cmd["ask"]
     for k in ("for", "move"):
         if isinstance(cmd.get(k), list):
             cmd = dict(cmd, **{k: _same_name_pick(cmd[k], store)})

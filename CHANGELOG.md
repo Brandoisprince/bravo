@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 298
+- First names for leads: "Bob replied", "Bob signed", "I quoted Bob 5000" with a lead called Bob Smith went to the AI (which can't update leads). Now BRAVO asks — "Did you mean Bob Smith? Say “Bob Smith replied”", or with two: "Which lead — Bob Jones or Bob Smith?". A first name alone never changes a lead.
+- Only for people's names — business leads like Home Depot or Ace Plumbing don't trigger it, so "I emailed home" still goes to the AI.
+
 ## Build 297
 - Two customers with the same name: "Bob paid 1000" asked "Which one?" and said to tick it in the To-do tab — but a tick marks the whole invoice paid, so the $1,000 part-payment would have been lost. Now: "Which Bob? Bob Jones owes $5,000.50; Bob Smith owes $3,000. Say “Bob Jones paid 1,000”". Same for "paid half", "sent 500" and change orders.
 - Checked the 💰 Money tab again with 40 leads and 15 invoices on a small phone: nothing runs off the screen, no errors.
