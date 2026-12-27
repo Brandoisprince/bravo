@@ -2702,7 +2702,9 @@ let refreshing=false,offSince=0;
 function offlineShow(on){const b=$("offline");if(!on){offSince=0;b.style.display="none";return;}
  if(!offSince)offSince=Date.now();const secs=Math.round((Date.now()-offSince)/1000);if(secs<4)return;  // one blip isn't worth a banner
  b.textContent="";b.appendChild(el("b","","⚠ Can't reach your PC"+(secs>=60?" for "+Math.round(secs/60)+" min":"")+"."));
- b.appendChild(el("div","","Check: the PC is on and awake (not asleep / lid closed), BRAVO is running on it, and this phone is on your home Wi-Fi"+(isNumberHost(location.hostname)?" (not 5G)":"")+". This page reconnects by itself."));
+ const tsHost=/^100\./.test(location.hostname)||/\.ts\.net$/.test(location.hostname);  // build 304: say what fits HOW you reach it
+ b.appendChild(el("div","","Check: the PC is on and awake (not asleep / lid closed), BRAVO is running on it, and "+(tsHost?"the Tailscale app is ON on this phone":"this phone is on your home Wi-Fi"+(isNumberHost(location.hostname)?" (not 5G)":""))+". This page reconnects by itself."));
+ if(!tsHost&&isNumberHost(location.hostname))b.appendChild(el("div","meta","Away from home? This address only works on your home Wi-Fi. To use BRAVO anywhere, set up Tailscale once at home: 💻 PC tab → 🌍 Away from home."));
  b.style.display="block";}
 async function refresh(){if(refreshing||document.hidden)return;  // hidden tab: don't burn data/battery
  refreshing=true;try{await refresh1();}finally{refreshing=false;}}
@@ -2731,7 +2733,7 @@ async function refresh1(){try{const s=await api("/api/state"+(stateV?"?v="+state
   if(job.status=="done"||job.status=="error"){pending=null;lastJob=(job.kind=="chat"&&job.status=="done")?null:job;}
   else lastJob=job;}
  renderChat(s.chat,lastJob);speakNew(s.chat);
-}catch(e){$("state").textContent=e.message=="key"?"needs key":"offline — is bravo web running?";offlineShow(e.message!="key");}}  // a key problem means the PC DID answer
+}catch(e){$("state").textContent=e.message=="key"?"needs key":"can't reach your PC";offlineShow(e.message!="key");}}  // a key problem means the PC DID answer
 async function diag(){const r=await api("/api/diagnostics");const t=$("diagtext");$("diagbox").style.display="block";
  t.value=r.text;t.focus();t.select();t.setSelectionRange(0,t.value.length);let ok=false;
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(r.text);ok=true;}}catch(e){}
