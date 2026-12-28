@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 333
+- New in 💰 Money: 🛒 Spent this month. See every expense for the month with the total, what came in, and what you kept; add one (what + $) or tap 🗑️ to delete a wrong one. Same records as “spent 300 on lumber” in chat.
+- The morning brief's month wrap-up now includes what you spent and what you kept.
+
 ## Build 332
 - New: money out next to money in. “how am I doing this month?” now shows 🛒 Spent and 💰 Kept (collected minus spent), and warns when more went out than came in. “how much did I make this week” and “this year” show it too. New questions: “what's my profit?”, “am I making money?”, “how much did I clear this month?”.
 - Fixed the last places that read only the newest 1,000–2,000 leads or to-dos (monthly summary, morning brief money lines, “did Ace pay?”), so a busy year's totals stay complete.

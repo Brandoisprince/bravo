@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 333
+- GET /api/expenses (this month, ≤100 rows, total, collected); POST /api/expense/add, /api/expense/delete (audited). PAGE #spentcard + loadSpent/addSpent (stacked inputs after the 320px check). morning.month_wrap spent bit. tests/test_expense_card.py (3).
+
 ## Build 332
 - recap.month_summary spent/kept lines + numbers['spent']; year_summary spent; leadchat.earnings wraps _earnings with a spent line; todochat _PROFIT → month. Removed store.leads(limit=1000/2000) and todos limit=1000/2000 caps; test_no_small_list_caps_left. tests/test_money_out.py (11).
 

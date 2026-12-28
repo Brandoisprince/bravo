@@ -1194,6 +1194,15 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/whatsnew":  # the last builds, one line each, from CHANGELOG.md
                 from . import whatsnew
                 return self._json({"items": [{"build": b, "text": t} for b, t in whatsnew.recent(25)]})
+            if path == "/api/expenses":  # build 333: this month's expenses for the 💰 Money card
+                import time as _time
+                from . import expenses as _ex, recap as _rc
+                s0, e0, _lbl = _ex._range("this month", _time.time())
+                rows = store.expenses(s0, e0)
+                return self._json({"items": [{"id": r["id"], "amount": r["amount"], "what": r["what"],
+                                              "day": _ex._day(r["created"])} for r in rows[:100]],
+                                   "total": sum(r["amount"] for r in rows), "count": len(rows),
+                                   "collected": _rc.collected(store, s0, e0)})
             if path == "/api/owed":  # open invoices ("Get paid: …" to-dos), oldest due first
                 from .todochat import late_days, open_invoices
                 now_ = time.time()
@@ -1517,6 +1526,26 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 set_env_value(settings.env_path or Path(".env").resolve(), "BRAVO_LOCAL_MODEL",
                               local.cloud_model() if which == "cloud" else "")
                 return self._json({"message": jobs.setup_local()})
+            if path == "/api/expense/add":  # build 333: the Money card's Add = "spent 300 on lumber" in chat
+                from . import expenses as _ex
+                what = str(data.get("what") or "").strip()[:200]
+                raw = str(data.get("amount") or "").strip().lower().replace("$", "").replace(",", "")
+                mm = re.fullmatch(r"(\d+(?:\.\d{1,2})?)\s*(k)?", raw)
+                if not what:
+                    return self._json({"ok": False, "message": "What was it for? (lumber, gas, permit…)"})
+                if not mm or float(mm.group(1)) <= 0:
+                    return self._json({"ok": False, "message": "Amount should be a number, like 300 or 1.2k."})
+                amt = float(mm.group(1)) * (1000 if mm.group(2) else 1)
+                store.audit(None, "owner", "expense.add", f"{amt} {what[:60]}")
+                return self._json({"ok": True, "message": _ex.run({"log": amt, "what": what}, store)})
+            if path == "/api/expense/delete":
+                try:
+                    eid = int(data.get("id"))
+                except (TypeError, ValueError):
+                    return self._json({"error": "missing or bad id"}, 400)
+                store.delete_expense(eid)
+                store.audit(None, "owner", "expense.delete", str(eid))
+                return self._json({"ok": True})
             if path == "/api/owed/add":  # the same as saying "sent the invoice to X for $N" in chat
                 from . import todochat
                 from .leadchat import _dollars
@@ -2652,6 +2681,11 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <p class="meta">Sent an invoice? Add it here (or tell chat “sent the invoice to Ace Plumbing for $4,500”). If it's not paid in 14 days, it shows up in your morning brief.</p>
 <div style="display:flex;gap:6px"><input id="owedwho" placeholder="Who (customer)" style="flex:1;min-width:0"><input id="owedamt" placeholder="$ amount" inputmode="decimal" style="width:96px;min-width:0"><button class="btn" onclick="addOwed()" style="padding:10px 14px;min-height:44px">Add</button></div>
 <div id="owedlist" style="margin-top:12px"></div></div>
+<div class="card" id="spentcard"><b>🛒 Spent this month</b>
+<p class="meta">Log what you spend (or tell chat “spent 300 on lumber”) and “how am I doing?” shows what you kept. Kept on your PC only.</p>
+<input id="spentwhat" placeholder="What for (lumber, gas, permit…)" style="width:100%;margin-bottom:6px">
+<div style="display:flex;gap:6px"><input id="spentamt" placeholder="$ amount" inputmode="decimal" style="flex:1;min-width:0"><button class="btn" onclick="addSpent()" style="padding:10px 14px;min-height:44px">Add</button></div>
+<div id="spentlist" style="margin-top:12px"></div></div>
 <div class="card" id="findcard"><b>🔎 Find businesses near you</b>
 <p class="meta">Searches Google Maps for local businesses and shows which ones have room for what you sell — no website, few reviews, no phone. Public business listings only. Nothing is sent to anyone: you pick who to add, BRAVO writes the pitch, you send it.</p>
 <div id="findsetup" style="display:none"><p class="meta">One-time setup (5 minutes, on a computer): 1) go to console.cloud.google.com and sign in with your Google account · 2) make a project, turn on <b>Places API (New)</b> and set up billing (Google asks for a card even inside its free monthly allowance) · 3) Credentials → Create API key → paste it here. It's kept encrypted on your PC.</p>
@@ -2696,7 +2730,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();haLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="car")carLoad();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadOwed();loadLeads();loadRecap();findLoad();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();haLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="car")carLoad();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadOwed();loadLeads();loadRecap();findLoad();loadSpent();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 
 const CARLBL={battery_level:["🔋 Battery","%"],estimated_range:["🛣️ Range","mi"],charging_state:["⚡ Charging",""],fuel_level:["⛽ Fuel","%"],lock_state:["🔒 Locks",""],door_states:["🚪 Doors",""],climate_state:["❄️ Climate",""],cabin_temp_c:["🌡️ Inside","°F"],odometer_km:["📏 Odometer","mi"],tire_pressure_kpa:["🛞 Tires","psi"],maintenance_alerts:["🔧 Service alerts",""],location:["📍 Location",""]};
 const CARCMD={lock:"🔒 Lock",unlock:"🔓 Unlock",climate_on:"❄️ Climate on",climate_off:"Climate off",charge_start:"⚡ Start charge",charge_stop:"Stop charge"};
@@ -3226,6 +3260,21 @@ async function loadOwed(){try{const r=await api("/api/owed");const L=$("owedlist
 async function addOwed(){const who=$("owedwho").value.trim();if(!who){$("owedwho").focus();return;}
  const r=await api("/api/owed/add",{who:who,amount:$("owedamt").value}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));
  if(!r.ok){alert(r.message||"Couldn't add that.");return;}$("owedwho").value="";$("owedamt").value="";toast(r.message,6000);loadOwed();loadLeads();}
+// build 333: expenses — this month's list, add, delete (the same records as "spent 300 on lumber" in chat)
+async function loadSpent(){try{const r=await api("/api/expenses");const L=$("spentlist");L.textContent="";
+ if(!r.items.length){L.appendChild(el("div","empty","Nothing logged this month."));return;}
+ const kept=r.collected-r.total;const sum=el("div","meta",cash(r.total)+" spent · "+cash(r.collected)+" came in · "+(kept<0?"-":"")+cash(Math.abs(kept))+" kept");
+ sum.style.cssText="font-weight:600;margin-bottom:6px"+(kept<0?";color:var(--acc)":"");L.appendChild(sum);
+ r.items.forEach(x=>{const row=el("div");row.style.cssText="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)";
+  const t=el("div",null,x.what);t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";const d=el("div","meta",x.day);d.style.flex="0 0 auto";
+  const a=el("b",null,cash(x.amount));a.style.flex="0 0 auto";
+  const del=el("button","btn alt","🗑️");del.title="Delete this expense";del.style.cssText="flex:0 0 auto;min-height:44px;min-width:44px;padding:8px";
+  del.onclick=async()=>{if(!confirm("Delete "+cash(x.amount)+" — "+x.what+"?"))return;del.disabled=true;try{await api("/api/expense/delete",{id:x.id});}finally{del.disabled=false;}loadSpent();};
+  row.append(t,d,a,del);L.appendChild(row);});
+ if(r.count>r.items.length)L.appendChild(el("div","meta","…and "+(r.count-r.items.length)+" more — ask chat “expenses this month”."));}catch(e){}}
+async function addSpent(){const w=$("spentwhat").value.trim();if(!w){$("spentwhat").focus();return;}
+ const r=await api("/api/expense/add",{what:w,amount:$("spentamt").value}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));
+ if(!r.ok){alert(r.message||"Couldn't add that.");return;}$("spentwhat").value="";$("spentamt").value="";toast(r.message,6000);loadSpent();}
 const LEAD_PAGE=15;let leadShow=LEAD_PAGE;
 async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadlist");L.textContent="";
  if(!r.leads.length){L.appendChild(el("div","empty","No leads yet. Add a business above."));return;}

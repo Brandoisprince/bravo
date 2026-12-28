@@ -216,9 +216,12 @@ def month_wrap(store: Store, now: float) -> str:
         n = recap.month_summary(store, now=now, last=True, numbers=True)
     except Exception:  # noqa: BLE001 — extra line; never break the brief
         return ""
-    if not n or not (n["collected"] or n["billed"] or n["won"] or n["new"]):
+    if not n or not (n["collected"] or n["billed"] or n["won"] or n["new"] or n.get("spent")):
         return ""
     bits = [f"{_cash(n['collected'])} collected"]
+    if n.get("spent"):  # build 333: money out too, and what was left
+        kept = n["collected"] - n["spent"]
+        bits.append(f"{_cash(n['spent'])} spent ({'-' if kept < 0 else ''}{_cash(abs(kept))} kept)")
     if n["billed"]:
         bits.append(f"{_cash(n['billed'])} billed")
     if n["won"]:
