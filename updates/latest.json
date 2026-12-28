@@ -1,6 +1,6 @@
 {
-  "build": 327,
-  "installer": "BRAVO-install-327.py",
-  "sha256": "2c1b91b71175a5a846ddc6daa862ed75be2e17ad2661d502e6021caec36f782f",
-  "notes": "Chat: find roofers in your town, then add 1 to save a lead."
+  "build": 328,
+  "installer": "BRAVO-install-328.py",
+  "sha256": "6c7fe803a3f0e31049e1e80c2da1962fc092119aa80ca39376380cd8bb05fd07",
+  "notes": "Chat search: no more Google searches for snow, news or houses for sale; near me uses your town."
 }
