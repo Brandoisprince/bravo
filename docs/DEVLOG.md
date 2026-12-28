@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 337
+- leadchat _PITCH → {pitch: id} (known leads only); web pitch_job() shared by /api/lead/pitch and chat; Jobs.submit(shown=) → director_turn(shown=) so history keeps the owner's words. tests/test_pitch_by_chat.py (3).
+
 ## Build 336
 - leadchat: _INFO → lead_info (status/value/phone/site/last 3 notes), _NOTE → add_lead_note, _ADD +as-a-lead / is-a-lead (pronoun guard), _MOVE bare won/landed, count head kept when nothing open. prospect: 'add X as a lead' only picks when X is in the last search. tests/test_lead_talk_336.py (9).
 

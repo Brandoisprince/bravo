@@ -23,6 +23,9 @@ _INFO = re.compile(r"^(?:tell me about|what do (?:i|we) (?:know|have) (?:about|o
                    r"when did (?:i|we) last (?:talk to|hear from|contact)|how(?:'?s| is) it going with) (?:the )?(.+?)(?: lead)?\??$"
                    r"|^what(?:'?s| is) (?:the )?(.+?)(?:'s?|’s?) (?:phone(?: number)?|number|website|site|address|info)\??$"
                    r"|^(?:what(?:'?s| is) the )?(?:phone(?: number)?|number|website) (?:for|of) (?:the )?(.+?)\??$")
+_PITCH = re.compile(r"^(?:(?:can you |could you |please )?(?:write|draft|make|do|whip up|put together)(?: me)? (?:up )?"
+                    r"(?:a |an |the )?(?:pitch|outreach(?: message| email)?|intro(?: message| email)?|cold (?:email|message))"
+                    r" (?:for|to) |pitch )(?:the )?(.+?)(?: lead)?(?: please)?\??$")
 _NOTE = re.compile(r"^(?:add (?:a )?)?note (?:for|on|to|about) (.+?)[:,\-–—] ?(.+)$|^(?:add a note to|note on) (.+?)[:,\-–—] ?(.+)$")
 _SHOW = re.compile(r"^(?:who (?:do i|should i) (?:need to )?(?:follow up with|call back|chase)|"
                    r"who(?:'?s| is| has)? (?:replied|waiting)|(?:show|check|what(?:'?s| is) in) (?:my|the) "
@@ -347,6 +350,11 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
                 return cmd
     if value is not None:
         return None  # "$" tail on something that isn't a lead move → the AI
+    pm = _PITCH.match(low)
+    if pm and leads:  # build 337: only for a lead you have — else it's a request for the AI ("pitch me an idea")
+        hits = match_lead(leads, pm.group(1))
+        if len(hits) == 1:
+            return {"pitch": hits[0]["id"]}
     nm = _NOTE.match(low)
     if nm and leads:
         who = nm.group(1) or nm.group(3)
@@ -403,6 +411,9 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     for k in ("for", "move"):
         if isinstance(cmd.get(k), list):
             cmd = dict(cmd, **{k: _same_name_pick(cmd[k], store)})
+    if cmd.get("pitch"):  # normally the web turns this into the pitch job; without it, say how
+        d = store.lead(cmd["pitch"])
+        return f"✍️ Tap ✍️ Write pitch on {d['name'] if d else 'it'} in 💰 Money → Leads."
     if cmd.get("info"):
         return lead_info(store, cmd["info"], now or time.time())
     if cmd.get("note_for"):

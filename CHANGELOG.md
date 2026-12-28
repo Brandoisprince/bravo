@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 337
+- New: “write a pitch for Sun Valley Pools” (or “pitch Sun Valley Pools”) in Chat writes the same pitch as ✍️ Write pitch — using what's saved on the lead (what you noticed, phone, rating) and your business info — and saves it to Documents. Nothing is sent to them; you read it and send it yourself.
+- Fixed: after tapping ✍️ Write pitch, your chat history showed BRAVO's long behind-the-scenes instructions as if you'd typed them. It now shows “✍️ Write a pitch for Sun Valley Pools”.
+
 ## Build 336
 - Ask about a lead: “tell me about Sun Valley Pools”, “what's Sun Valley Pools' number”, “what do I know about…” shows where it stands, what it's worth, the phone and website (saved by 🔎 Find), and the latest notes.
 - Add notes by chat: “note for Sun Valley Pools: wants it done by March”.

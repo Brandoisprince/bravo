@@ -158,6 +158,16 @@ def counts_as_visit(ip: str, headers, from_pc: bool) -> bool:
     return not (ip == _own_ip() and not any(headers.get(h) for h in PROXY_HEADERS))
 
 
+def pitch_job(jobs: Any, store: Store, ld: dict, shown: str) -> int:
+    """✍️ Write pitch (button or chat): an outreach draft from the lead's saved facts. Drafted only — saved to
+    Documents for the owner to read and send himself."""
+    from . import earn
+    detail = f"Prospect: {ld['name']}. What I noticed: {ld['note'] or '(nothing yet)'}"
+    prompt = earn.build_prompt("outreach", detail, store.get_setting("business"))
+    return jobs.submit("chat", prompt, notify=True, save="outreach", shown=shown,
+                                   ready=f"Pitch for {ld['name']} is ready and saved to your Documents folder.")
+
+
 def device_name(ua: str) -> str:
     """'iPhone' / 'iPad' / 'Android phone' / 'computer' from a browser's User-Agent."""
     u = ua or ""
@@ -688,13 +698,13 @@ class Jobs:
 
     def submit(self, kind: str, text: str, notify: bool = False, todo: int | None = None,
                ready: str | None = None, save: str | None = None, title: str | None = None,
-               invoice_no: int | None = None) -> int:
+               invoice_no: int | None = None, shown: str | None = None) -> int:
         self._prune()
         jid = next(self.ids)
         self.jobs[jid] = {"id": jid, "kind": kind, "input": text, "status": "queued",
                           "log": [], "result": None, "error": None, "created": time.time(),
                           "notify": notify, "todo": todo, "ready": ready, "save": save, "title": title,
-                          "invoice_no": invoice_no}
+                          "invoice_no": invoice_no, "shown": shown}
         self.q.put(jid)
         return jid
 
@@ -824,7 +834,7 @@ class Jobs:
             llm.on_text, llm.on_think = on_text, on_think
         try:
             if job["kind"] == "chat":
-                job["result"] = director_turn(orch, job["input"])
+                job["result"] = director_turn(orch, job["input"], shown=job.get("shown"))
             elif job["kind"] == "council":
                 from .council import convene
                 job["result"] = convene(llm, store, job["input"], lambda line, j=job: j["log"].append(line))
@@ -1475,6 +1485,13 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         if pc:
                             said = _pr.chat_run(pc, store)
                             store.audit(None, "owner", "chat.prospect", text[:80])
+                    if not said and todo_msg and "lead" in todo_msg and todo_msg["lead"].get("pitch"):
+                        # build 337: "write a pitch for Sun Valley Pools" — the same as ✍️ Write pitch, with the
+                        # lead's saved facts (phone, rating, what you noticed); nothing is sent to them
+                        ld = store.lead(todo_msg["lead"]["pitch"])
+                        if ld:
+                            store.audit(None, "owner", "chat.lead.pitch", ld["name"][:80])
+                            return self._json({"job": pitch_job(jobs, store, ld, raw)})
                     if not said and todo_msg:  # to-dos and leads by chat — no AI either
                         if "lead" in todo_msg:
                             said = leadchat.run(todo_msg["lead"], store)
@@ -1951,11 +1968,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     ld = store.lead(int(data["id"]))
                     if not ld:
                         return self._json({"message": "That lead is gone."})
-                    detail = f"Prospect: {ld['name']}. What I noticed: {ld['note'] or '(nothing yet)'}"
-                    prompt = earn.build_prompt("outreach", detail, store.get_setting("business"))
-                    return self._json({"job": jobs.submit(
-                        "chat", prompt, notify=True, save="outreach",
-                        ready=f"Pitch for {ld['name']} is ready and saved to your Documents folder.")})
+                    return self._json({"job": pitch_job(jobs, store, ld, f"✍️ Write a pitch for {ld['name']}")})
                 return self._json({"error": "unknown"}, 400)
             if path == "/api/reach/lasting":  # the phone tried the lasting (bravo.local) link
                 REACH["lasting"] = {"at": time.time(), "ok": data.get("ok") is True,

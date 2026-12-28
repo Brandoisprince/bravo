@@ -47,7 +47,7 @@ def _security_text(orch: Orchestrator) -> str:
     return security.text(security.run_checks(orch.settings.home))
 
 
-def director_turn(orch: Orchestrator, line: str) -> str:
+def director_turn(orch: Orchestrator, line: str, shown: str | None = None) -> str:
     """Send one owner message to the Director; it may launch objectives. Raises on API errors."""
     store = orch.store
 
@@ -119,6 +119,6 @@ def director_turn(orch: Orchestrator, line: str) -> str:
     run = run_agent(orch.llm, orch.ctx(None, "director"), "director", prompt, extra=extra,
                     history=_history(store), max_turns=6)
     reply = run.text or "(no reply)"
-    store.chat_append("user", line)
+    store.chat_append("user", shown or line)  # build 337: a button's long behind-the-scenes prompt isn't "you said"
     store.chat_append("assistant", reply)
     return reply
