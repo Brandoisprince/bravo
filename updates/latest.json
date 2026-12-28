@@ -1,6 +1,6 @@
 {
-  "build": 332,
-  "installer": "BRAVO-install-332.py",
-  "sha256": "f452ac302ecd78fe527144e9b44819ed1a671e97f1464ad2fbc2da3eb144010a",
-  "notes": "How am I doing now shows what you spent and what you kept."
+  "build": 333,
+  "installer": "BRAVO-install-333.py",
+  "sha256": "a6786b26b94b5112dc2e9abfc2a6f78ac10c2af5e91792c062735f558de47cac",
+  "notes": "New in Money: Spent this month - see, add and delete expenses."
 }
