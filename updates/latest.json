@@ -1,6 +1,6 @@
 {
-  "build": 334,
-  "installer": "BRAVO-install-334.py",
-  "sha256": "2186e87a8e98fc22df3223a0e7a49fd4ec5987b203b8cdc720ecee4576cac60d",
-  "notes": "Spoken brief reads 2x4s, @ and money right."
+  "build": 335,
+  "installer": "BRAVO-install-335.py",
+  "sha256": "3c693879ab4261ec56746bdbc97d8bade457470925bd58c726bea101db59d782",
+  "notes": "TV: play netflix and i want to watch youtube now work."
 }
