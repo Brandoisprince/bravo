@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 344
+- “Any lights on?”, “which lights are on”, “are any doors unlocked” went to the AI, which can't see your house and could guess. Now BRAVO checks your connected home devices itself (or tells you plainly they aren't connected yet). “Any lights on sale” and “what lights are on the truck” are left alone.
+
 ## Build 343
 - Under-the-hood fix: the database handed a deleted to-do's or lead's number to the next new one. Anything BRAVO remembers by that number — a job's costs, an invoice's part-payments, an Undo — could land on the wrong customer. New to-dos and leads now always get a number that has never been used, so that can't happen anywhere. Undo still puts things back exactly as they were.
 

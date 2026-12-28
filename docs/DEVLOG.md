@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 344
+- homechat._ANY: 'any/are any (of the) lights|doors|windows (still) on|open|unlocked', 'which/what lights … are on'. Probe of 24 home phrases. tests/test_home_any_344.py (12).
+
 ## Build 343
 - store._insert_fresh: BEGIN IMMEDIATE, id = max(high-water setting, MAX(id)) + 1, saves the mark; used by add_todo/add_lead. tests/test_fresh_ids_343.py (4, incl. 4 threads × 25 inserts); 342 test updated (b != a).
 

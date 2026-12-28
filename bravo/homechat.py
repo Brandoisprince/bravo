@@ -26,7 +26,12 @@ _ALEXA = re.compile(r"^(?:hey |ok )?(?:alexa|echo)(?:,|\s+(?:turn|switch|play|st
 _ALL_OFF = re.compile(_LEAD + r"(?:turn|switch|shut) (?:off )?(?:everything|it all|all the lights|all lights)(?: off)?(?: in the house)?$", re.I)
 # "is anything left on?", "did I leave anything on", "what's on in the house" → a read of Home Assistant
 _ANY = re.compile(r"^(?:is|did i leave|did we leave|are) (?:there )?(?:anything|any lights?|something)(?: still| left)? (?:on|open|running)"
-                  r"(?: in the house| at home)?$|^what(?:'?s| is) (?:still )?(?:on|open) (?:in the house|at home)$", re.I)
+                  r"(?: in the house| at home)?$|^what(?:'?s| is) (?:still )?(?:on|open) (?:in the house|at home)$|"
+                  # build 344: "any lights on", "which lights are on", "are any doors unlocked", "what lights are on"
+                  r"^(?:are )?any (?:of the )?(?:lights?|lamps?|doors?|windows?) (?:still |left )?(?:on|open|unlocked)"
+                  r"(?: in the house| at home| right now)?$|"
+                  r"^(?:which|what) (?:lights?|lamps?|doors?|windows?) (?:are|is) (?:still |left )?(?:on|open|unlocked)"
+                  r"(?: in the house| at home| right now)?$", re.I)
 _TEMP = re.compile(r"^(?:what(?:'?s| is) the (?:temp(?:erature)?|thermostat)(?: (?:inside|in the house|at home|set to|on))?|"
                    r"how (?:warm|cold|hot) is (?:it )?(?:inside|in the house|at home|the house)|"
                    r"what(?:'?s| is) the thermostat (?:at|set (?:to|at)))$", re.I)
