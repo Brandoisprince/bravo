@@ -1,6 +1,6 @@
 {
-  "build": 329,
-  "installer": "BRAVO-install-329.py",
-  "sha256": "4567a07be789d4823a20051a0322232c4c5d23cd26a74af48373b0327add6667",
-  "notes": "To-do: add buy screws works; ask what's overdue."
+  "build": 330,
+  "installer": "BRAVO-install-330.py",
+  "sha256": "43881296929f8aa903bdbea86b93f8d48e2639c8437312298f8ed24c9b4b7aa0",
+  "notes": "New: track expenses by chat (spent 300 on lumber). Fixed a Windows-only crash in lead notes."
 }
