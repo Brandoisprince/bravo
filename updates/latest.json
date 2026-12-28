@@ -1,6 +1,6 @@
 {
-  "build": 331,
-  "installer": "BRAVO-install-331.py",
-  "sha256": "56a164a9be1beaa731212924a160ed8025494c6205628674baac5383d901c354",
-  "notes": "Windows fixes: phone names show right on Away from home; PC checks keep odd characters."
+  "build": 332,
+  "installer": "BRAVO-install-332.py",
+  "sha256": "f452ac302ecd78fe527144e9b44819ed1a671e97f1464ad2fbc2da3eb144010a",
+  "notes": "How am I doing now shows what you spent and what you kept."
 }
