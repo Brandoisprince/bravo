@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 342
+- store.delete_lead parks expenses (lead_id=-id); restore_lead relinks; add_lead/restore without id clear -id parks; job_costs only lead_id>0. tests/test_deleted_lead_costs_342.py (3).
+
 ## Build 341
 - store.job_costs (grouped); /api/leads adds spent; /api/expenses items carry job name. PAGE lead card spent/left/over line; Spent rows 🔨 job. tests/test_job_costs_card_341.py (3). Playwright iPhone SE: clean.
 

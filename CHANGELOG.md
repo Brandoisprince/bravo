@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 342
+- Fixed: after deleting a lead, the next new lead could show the deleted job's costs (“🛒 $300 spent on this job” on a customer you'd never spent a cent on) — the database reuses the number. Now a deleted job's costs are set aside: a new lead starts clean, and tapping Undo on the delete brings the costs back with the lead. The expenses themselves are never lost.
+
 ## Build 341
 - Job costs on your phone: each lead in 💰 Money → Leads now shows “🛒 $300 spent on this job · $7,700 left” (or how much over, highlighted). The 🛒 Spent list shows which job each expense belongs to (🔨 Bob Smith job).
 - The Spent card says “$9,420 more out than in” instead of “-$9,420 kept”; “a lot of materials” keeps its “a”.

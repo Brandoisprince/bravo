@@ -306,7 +306,7 @@ class Store:
 
     def job_costs(self) -> dict[int, float]:
         """{lead id: total spent on that job} — one query for the whole Leads list (build 341)."""
-        rows = self.db.execute("SELECT lead_id, SUM(amount) FROM expenses WHERE lead_id IS NOT NULL GROUP BY lead_id")
+        rows = self.db.execute("SELECT lead_id, SUM(amount) FROM expenses WHERE lead_id > 0 GROUP BY lead_id")
         return {int(r[0]): float(r[1]) for r in rows.fetchall()}
 
     def job_expenses(self, lead_id: int) -> list[dict]:
@@ -406,8 +406,10 @@ class Store:
     # ---- leads / sales pipeline (businesses the owner wants to pitch) ----
     def add_lead(self, name: str, note: str = "") -> int:
         t = _now()
-        return self._insert("INSERT INTO leads(name, note, status, created, updated) "
-                            "VALUES (?,?, 'new', ?, ?)", name.strip()[:200], note.strip()[:1000], t, t)
+        lid = self._insert("INSERT INTO leads(name, note, status, created, updated) "
+                           "VALUES (?,?, 'new', ?, ?)", name.strip()[:200], note.strip()[:1000], t, t)
+        self.db.execute("UPDATE expenses SET lead_id=NULL WHERE lead_id=?", (-lid,))  # an old deleted job's costs
+        return lid
 
     def find_open_lead(self, name: str) -> dict | None:
         """An open (not won/lost) lead with this name, ignoring case and extra spaces."""
@@ -453,6 +455,9 @@ class Store:
 
     def delete_lead(self, lid: int) -> None:
         self.db.execute("DELETE FROM leads WHERE id=?", (lid,))
+        # build 342: the database reuses a deleted lead's id for the next new one — park the job's costs (-id) so a
+        # brand-new lead doesn't inherit them; Undo (restore_lead) links them back
+        self.db.execute("UPDATE expenses SET lead_id=? WHERE lead_id=?", (-lid, lid))
 
     def restore_lead(self, row: dict) -> int:
         """Put a just-deleted lead back as it was — id, status, notes, value, dates (Undo, build 257)."""
@@ -470,8 +475,13 @@ class Store:
         if not (str(vals.get("id", "")).isdigit() and not self.lead(int(vals["id"]))):
             vals.pop("id", None)
         keys = list(vals)
-        return self._insert(f"INSERT INTO leads({', '.join(keys)}) VALUES ({', '.join('?' * len(keys))})",
+        new_id = self._insert(f"INSERT INTO leads({', '.join(keys)}) VALUES ({', '.join('?' * len(keys))})",
                             *[vals[k] for k in keys])
+        if "id" in vals:  # Undo brings the job's costs back with it (build 342)
+            self.db.execute("UPDATE expenses SET lead_id=? WHERE lead_id=?", (new_id, -int(vals["id"])))
+        else:
+            self.db.execute("UPDATE expenses SET lead_id=NULL WHERE lead_id=?", (-new_id,))
+        return new_id
 
     def lead_counts(self) -> dict[str, int]:
         """How many leads sit at each stage — for the pipeline summary."""
