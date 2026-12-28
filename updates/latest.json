@@ -1,6 +1,6 @@
 {
-  "build": 340,
-  "installer": "BRAVO-install-340.py",
-  "sha256": "e5f7a843c795f039ca5040eb3fa4c9bfe0f6bac4b89504b6d5da18df705752af",
-  "notes": "Job costs: spent 300 on lumber for the Smith job tracks what each job cost."
+  "build": 341,
+  "installer": "BRAVO-install-341.py",
+  "sha256": "b90b06b6b33b0781d3cbe8c9ed2526a2e8bffedfdf8762952d8e71ee1d505b24",
+  "notes": "Leads show what each job has cost and what's left."
 }
