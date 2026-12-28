@@ -2385,7 +2385,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <header><h1>BRAVO<small id="state">connecting…</small><button id="voicebtn" onclick="voiceToggle()" title="Read replies out loud" style="float:right;background:none;border:0;font-size:22px;cursor:pointer">🔇</button></h1>
 <nav><button data-t="chat" class="on">Chat</button><button data-t="mind">💭 Mind</button><button data-t="pc">💻 PC</button><button data-t="brief">Brief</button>
 <button data-t="brain">🧠 Brain</button><button data-t="todo">✅ To-do</button><button data-t="earn">💰 Money</button><button data-t="car">🚗 Car</button><button data-t="approvals">Approvals<span id="nb"></span></button><button data-t="work">Work</button></nav></header>
-<div id="keybox"><p><b>This BRAVO icon doesn't have its key.</b><br>Easy fix: open BRAVO in <b>Safari</b> (where it already works), then tap Share → <b>Add to Home Screen</b> again, and delete this old icon.</p>
+<div id="keybox"><p id="keymsg"><b>This BRAVO icon doesn't have its key.</b><br>Easy fix: open BRAVO in <b>Safari</b> (where it already works), then tap Share → <b>Add to Home Screen</b> again, and delete this old icon.</p>
 <p class="meta">Or scan the QR code on the PC's BRAVO page, or paste the key here:</p>
 <input id="keyin" placeholder="key"><button class="btn" style="padding:12px 20px" onclick="saveKey()">Connect</button></div>
 <div id="upd" style="display:none;background:#12324d;color:#cfe6ff;padding:10px 14px;font-size:14px"></div>
@@ -2627,11 +2627,14 @@ let key=new URLSearchParams(location.hash.slice(1)).get("key")||new URLSearchPar
 if(key&&new URLSearchParams(location.search).get("k")!==key)history.replaceState(null,"","/?k="+encodeURIComponent(key));
 if(location.hash.includes("key=")){localStorage.setItem("bravoKey",key);history.replaceState(null,"",location.pathname);}
 let pending=null,lastJob=null;
+// build 323: a WRONG key (an old link or icon after BRAVO's key changed) used to say "doesn't have its key" — say what happened
+function keyProblem(){const b=$("keybox"),m=$("keymsg");b.style.display="block";if(!key||!m)return;
+  m.innerHTML="<b>This BRAVO link has an old key.</b><br>BRAVO on the PC has a new key now (it changes if BRAVO was set up again). Easy fix: on the PC, double-click the BRAVO icon — the page that opens shows a QR code. Scan it with this phone's camera, then add that page to your Home Screen and delete this old icon.";}
 function saveKey(){key=$("keyin").value.trim();localStorage.setItem("bravoKey",key);$("keybox").style.display="none";refresh();}
 async function api(path,body,ms){const ac=window.AbortController?new AbortController():null;const tm=setTimeout(()=>{if(ac)ac.abort();},ms||(body?120000:8000));  // a sleeping PC must not hang the phone forever
  let r;try{r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Bravo-Key":key,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,signal:ac?ac.signal:undefined});}
  catch(e){throw new Error(e.name=="AbortError"?"timeout":"network");}finally{clearTimeout(tm);}
- if(r.status==401){$("keybox").style.display="block";throw new Error("key");}return r.json();}
+ if(r.status==401){keyProblem();throw new Error("key");}return r.json();}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}

@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 323
+- Phone: opening BRAVO with an OLD key (a saved link or Home Screen icon from before BRAVO's key changed) said "This BRAVO icon doesn't have its key" — confusing, it has one, just an old one. Now: "This BRAVO link has an old key" and the fix: double-click the BRAVO icon on the PC, scan the QR code that opens with your phone's camera, add that page to your Home Screen, delete the old icon.
+- Checked this build: the offline banner (PC off / away from home) and the key screens on a small iPhone — all clear.
+
 ## Build 322
 - Home safety: "set the lights to blue", "bedroom lights 50%", "run the dishwasher", "make it warmer in here" went to the AI, which could have said "Done!" with nothing sent. They now get the plain answer: nothing was sent — tap it in 💻 PC tab → 🏠 Home Assistant.
 - Messages typed to Alexa ("alexa turn off the lights") now say plainly that BRAVO can't pass them on — it doesn't use unofficial Alexa logins — so say it to your Echo. A person named Alexa ("alexa from the bank emailed") is left alone.

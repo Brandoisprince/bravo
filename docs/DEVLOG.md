@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 323
+- PAGE keyProblem(): 401 with a key → 'old key' text in #keymsg; no key → original text. Playwright iPhone SE: no key / wrong key / short key / right key / offline. tests/test_old_key_message.py (2).
+
 ## Build 322
 - homechat: _DEV + appliances; _SET2 (light color/percent, make it warmer in here); _ALEXA (comma or command verb after alexa/echo) → reply 'alexa', checked before _NOT. tests/test_home_probe_322.py (21).
 
