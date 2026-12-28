@@ -69,7 +69,7 @@ def discover(_run: Runner | None = None) -> dict:
     run = _run or subprocess.run  # resolved at call time so the live call is always current
     cmd = ["arp", "-a"] if os.name == "nt" else ["ip", "neigh"]
     try:
-        r = run(cmd, capture_output=True, text=True, timeout=10, **NO_WINDOW)
+        r = run(cmd, capture_output=True, text=True, errors="replace", timeout=10, **NO_WINDOW)
         text = (getattr(r, "stdout", "") or "") + (getattr(r, "stderr", "") or "")
     except Exception as e:  # noqa: BLE001
         why = ("this PC's network-list tool isn't available" if isinstance(e, FileNotFoundError)

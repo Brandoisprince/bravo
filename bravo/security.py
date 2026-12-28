@@ -41,7 +41,7 @@ def _check(name: str, level: str, detail: str, fix: str = "") -> dict[str, str]:
 
 def _out(cmd: list[str], run: Runner = subprocess.run, timeout: float = 15) -> str:
     try:
-        return run(cmd, capture_output=True, text=True, timeout=timeout, **NO_WINDOW).stdout or ""
+        return run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout, **NO_WINDOW).stdout or ""
     except Exception:  # noqa: BLE001
         return ""
 

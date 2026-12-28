@@ -82,7 +82,7 @@ def gpu() -> tuple[str, int]:
         return "", 0
     try:
         out = subprocess.run([exe, "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
-                             capture_output=True, text=True, timeout=10, **NO_WINDOW).stdout.strip().splitlines()
+                             capture_output=True, text=True, errors="replace", timeout=10, **NO_WINDOW).stdout.strip().splitlines()
         name, mem = out[0].rsplit(",", 1)
         return name.strip(), int(float(mem))
     except Exception:  # noqa: BLE001

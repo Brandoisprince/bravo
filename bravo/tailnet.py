@@ -42,7 +42,8 @@ def _run(args: list[str], run: Runner = subprocess.run, timeout: float = 20) -> 
     if not path:
         return 127, "Tailscale isn't installed"
     try:
-        r = run([path, *args], capture_output=True, text=True, timeout=timeout, **NO_WINDOW)
+        r = run([path, *args], capture_output=True, text=True, encoding="utf-8", errors="replace",  # build 331
+                timeout=timeout, **NO_WINDOW)
         return r.returncode, ((r.stdout or "") + (r.stderr or "")).strip()
     except Exception as e:  # noqa: BLE001
         return 1, f"{type(e).__name__}: {e}"

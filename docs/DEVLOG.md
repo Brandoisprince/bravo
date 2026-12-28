@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 331
+- tailnet._run encoding=utf-8 errors=replace; errors=replace on devices/security/pc gpu/local gpu/reach. tests/test_windows_text_output.py: every text=True subprocess call must say errors= (9 found).
+
 ## Build 330
 - store: expenses table + add_expense/expenses/delete_expense. bravo/expenses.py parse/run (_LOG/_ASK/_UNDO, periods, by-item totals). /api/chat before prospect + to-dos; a 'bought X for N' also runs a loose done on 'buy X'. strftime('%-d') removed from store.add_lead_note and todochat paid-q (Windows ValueError); test_no_unix_only_date_formats_anywhere. recap.collected limit 2000→5000. tests/test_expenses.py (29).
 

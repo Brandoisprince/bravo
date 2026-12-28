@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 331
+- Fixed (Windows): BRAVO read Tailscale's answers in the wrong text format, so a phone named “Boss’s iPhone” (iPhones use a curly apostrophe) would show as “Bossâ€™s iPhone” on 🌍 Away from home. Now read correctly.
+- Fixed (Windows): six other PC checks (graphics card, network safety, Wi-Fi, device scan) could quietly come back empty if Windows answered with a character they didn't expect, e.g. on a non-English Windows. They now keep the answer. A test checks the whole program for this.
+
 ## Build 330
 - New: expenses by chat. “spent 300 on lumber”, “paid 80 for gas”, “bought drywall for 450”, “the permit cost me $450” — saved on your PC with a running total for the month. Ask “how much did I spend this month?”, “how much did I spend on lumber?”, “expenses last month”. Said it wrong? “delete the last expense”. “bought the lumber for 300” also ticks off “Buy lumber” if it's on your list.
 - Fixed a crash that would only happen on Windows: adding a dated note to a lead, and asking “did Ace Plumbing pay?” after it was paid, used a date format Windows doesn't accept. A test now checks the whole program for it.

@@ -63,7 +63,7 @@ def gpu_live() -> dict:
         return {}
     try:
         out = subprocess.run([exe, "--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total",
-                              "--format=csv,noheader,nounits"], capture_output=True, text=True,
+                              "--format=csv,noheader,nounits"], capture_output=True, text=True, errors="replace",
                              timeout=8, **NO_WINDOW).stdout.strip().splitlines()[0]
         name, util, temp, used, total = [x.strip() for x in out.split(",")]
         return {"name": name, "util": int(float(util)), "temp": int(float(temp)),

@@ -68,7 +68,7 @@ def _ps(cmd: str, _run: Callable | None = None) -> str:
     run = _run or subprocess.run
     try:
         r = run(["powershell", "-NoProfile", "-NonInteractive", "-Command", cmd],
-                capture_output=True, text=True, timeout=15)
+                capture_output=True, text=True, errors="replace", timeout=15)
         return r.stdout or ""
     except Exception:  # noqa: BLE001
         return ""
