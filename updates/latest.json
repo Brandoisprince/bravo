@@ -1,6 +1,6 @@
 {
-  "build": 321,
-  "installer": "BRAVO-install-321.py",
-  "sha256": "44f5cd25b7da15183e4eaa4b384641c42830f4980faf263f410ec0eb275b83ee",
-  "notes": "Car commands without the word truck never reach the AI; more car questions."
+  "build": 322,
+  "installer": "BRAVO-install-322.py",
+  "sha256": "a0ba0433acfbd9f601321575ba6f6efb2fc1bf1d2b4798ed0b4adf0faa13a3d8",
+  "notes": "Home commands never get a fake Done from the AI; Alexa messages answered plainly."
 }
