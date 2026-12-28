@@ -1,6 +1,6 @@
 {
-  "build": 319,
-  "installer": "BRAVO-install-319.py",
-  "sha256": "23aa8fc603e1b198cb22ad1e633dcc48ed499b7208f75575f41215f36e0dd973",
-  "notes": "Missed repeating reminders roll to today instead of piling up."
+  "build": 320,
+  "installer": "BRAVO-install-320.py",
+  "sha256": "d2e391b32880d8df1dfeb7bbcfddc111b9e7fb0de65c793b6e5f3485b2bf594f",
+  "notes": "TV chat: PS5 on, lower the volume, close Netflix; says plainly what a Roku can't do."
 }
