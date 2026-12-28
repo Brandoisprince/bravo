@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 329
+- todochat: _ADD_BARE (add + _ACT verb, not aimed at a draft), _OVERDUE → {show,due,overdue}; run filters due < now-60. tests/test_todo_add_overdue.py (20). Probe of 40 to-do/money phrases with AI off; remaining AI fall-throughs: expenses (no feature), "what's next".
+
 ## Build 328
 - prospect: _NOT_WHAT_ANY + non-business topics, real-estate nouns only as last word; (?P<biz>) suffix overrides the topic block; _TIME_IN_WHERE; _NEAR_ME → where "" → WHERE_SETTING (saved by search()) or ask. tests/test_prospect_chat_misfires.py (23).
 

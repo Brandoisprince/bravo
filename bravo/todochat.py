@@ -51,6 +51,15 @@ _SHOW = re.compile(rf"^(?:what(?:'?s| is) on |show(?: me)? |read(?: me)? |check 
                    r"|^how many (?:(?:things|items|to-?dos|tasks) )?(?:is |are |do i have )?"
                    r"(?:left|still open|left on my (?:list|plate|to-?do list))(?: to do)?(?: today)?\??$"
                    r"|^how much (?:stuff )?is (?:left|still) on my (?:list|plate|to-?do list)\??$")
+_OVERDUE = re.compile(r"^(?:so )?(?:what(?:'?s| is| are)|whats|anything|is anything|any(?:thing)? (?:to-?dos? )?)"
+                      r" ?(?:overdue|late|past due|behind)(?: on my (?:list|to-?do list))?\??$"
+                      r"|^what am i (?:late|behind) on\??$|^(?:what|which) (?:to-?dos?|tasks|things) (?:are|is) (?:overdue|late)\??$")
+_ACT = (r"(?:buy|call|get|grab|order|pick up|drop off|email|text|pay|book|fix|send|check|schedule|return|"
+        r"renew|file|clean|finish|ship|mail|print|sign|quote|measure|install|replace|meet|visit|follow up|"
+        r"phone|ring|cancel|collect|deposit|invoice|bill)")
+_ADD_BARE = re.compile(rf"^(?:please )?add ({_ACT} (?!.*\b(?:to|in|on|into|onto) (?:the|my|this|that|his|her|their|our|"
+                       r"your) (?:estimate|invoice|quote|proposal|bid|letter|email|message|draft|doc|document|contract|"
+                       r"pitch|list of|section|page|post|listing)\b).+)$")
 _WHEN = re.compile(r"\b(?:tomorrow|tonight|today|later|at \d{1,2}(?::\d\d)?(?: ?[ap]m)?|in \d+ "
                    r"(?:min|minutes|hours?|days?)|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|next week)\b")
 
@@ -534,6 +543,8 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         return {"day": "this week" if g == "week" else g}
     if _DUE_SHOW.match(low):
         return {"show": True, "due": True}
+    if _OVERDUE.match(low):  # build 329: "what's overdue", "anything late?", "what am I behind on"
+        return {"show": True, "due": True, "overdue": True}
     if re.match(r"^(?:please )?(?:clear|remove|delete|hide|get rid of|clean up)(?: out)? (?:all )?(?:the |my )?"
                 r"(?:done|finished|completed|ticked|checked)(?: ones| items| to-?dos| tasks| stuff)?(?: off)?$", low.rstrip(".!")):
         return {"say": "✅ Ticked-off to-dos drop off your list by themselves a day later — nothing to clear. (They stay "
@@ -608,6 +619,11 @@ def parse(text: str, _plain: bool = False) -> dict | None:
             item = t[start:start + len(m.group(1))].strip(" :,-\"'")   # keep the owner's own capitals
             if 2 <= len(item) <= 300 and not re.match(r"remind you\b", item.lower()):
                 return {"add": _cap(item)}
+    m = _ADD_BARE.match(low)  # build 329: "add buy drywall screws" — only with an action word, so "add tax" or
+    if m:                     # "add a line for cleanup" while writing an estimate stays with the AI
+        item = t[m.start(1):m.end(1)].strip(" :,-\"'")
+        if 4 <= len(item) <= 300:
+            return {"add": _cap(item)}
     # "called Bob", "I ordered the drywall", "picked up the permits" — ticks off a matching to-do, else the AI
     m = _PAST.match(low.rstrip(".!"))
     if m and 2 <= len(m.group(2).strip()) <= 120 and not re.fullmatch(
@@ -975,6 +991,13 @@ def run(cmd: dict, store: Any) -> str:
         lt = _t.localtime(now)
         end = _t.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 23, 59, 59, 0, 0, -1))
         due = store.due_todos(now=now, within=end - now)
+        if cmd.get("overdue"):
+            late = [d for d in due if d["due"] < now - 60]
+            if not late:
+                n = len(store.todos())
+                return "⏰ Nothing overdue." + (f" {n} open on your list — say “what's on my to-do list?”." if n else "")
+            lines = [f"• {d['text']} — was due {when.say(d['due'], now)}" for d in late[:15]]
+            return f"⏰ {len(late)} overdue:\n" + "\n".join(lines)
         if not due:
             n = len(store.todos())
             return "⏰ Nothing due today." + (f" {n} open on your list — say “what's on my to-do list?”." if n else "")

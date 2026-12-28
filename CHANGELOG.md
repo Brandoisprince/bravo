@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 329
+- Fixed: “add buy drywall screws” didn't add anything (it went to the AI). Now “add” + an action word (buy, call, order, pay, pick up, sign, fix…) goes straight on your to-do list. “add tax” or “add a line for cleanup to the estimate” still go to the AI, so writing an estimate doesn't fill your list.
+- New: “what's overdue?” / “anything late?” / “what am I behind on?” lists only the to-dos past their time.
+
 ## Build 328
 - Fixed: the new chat business search fired on everyday questions — “any snow in Mississauga”, “show me news in Toronto”, “any events in Toronto this weekend”, “houses for sale in Brampton”, “lumber prices in Ontario”, “any traffic near home”. Those now go to the normal answer instead of a Google Maps search.
 - Fixed: “any roofers near me” sent the word “me” to Google as the town. Now it uses the last town you searched, or asks “Which town?”.
