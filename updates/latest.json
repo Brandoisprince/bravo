@@ -1,6 +1,6 @@
 {
-  "build": 322,
-  "installer": "BRAVO-install-322.py",
-  "sha256": "a0ba0433acfbd9f601321575ba6f6efb2fc1bf1d2b4798ed0b4adf0faa13a3d8",
-  "notes": "Home commands never get a fake Done from the AI; Alexa messages answered plainly."
+  "build": 323,
+  "installer": "BRAVO-install-323.py",
+  "sha256": "81aa27acc8be67984beeb08b0d9a2e9fd08fd5992092bec518be45c1ebbd55ed",
+  "notes": "Old phone links say the key is old and how to get the new one."
 }
