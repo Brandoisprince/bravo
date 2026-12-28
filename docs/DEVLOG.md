@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 330
+- store: expenses table + add_expense/expenses/delete_expense. bravo/expenses.py parse/run (_LOG/_ASK/_UNDO, periods, by-item totals). /api/chat before prospect + to-dos; a 'bought X for N' also runs a loose done on 'buy X'. strftime('%-d') removed from store.add_lead_note and todochat paid-q (Windows ValueError); test_no_unix_only_date_formats_anywhere. recap.collected limit 2000→5000. tests/test_expenses.py (29).
+
 ## Build 329
 - todochat: _ADD_BARE (add + _ACT verb, not aimed at a draft), _OVERDUE → {show,due,overdue}; run filters due < now-60. tests/test_todo_add_overdue.py (20). Probe of 40 to-do/money phrases with AI off; remaining AI fall-throughs: expenses (no feature), "what's next".
 

@@ -179,7 +179,7 @@ def collected(store: Any, start: float, end: float) -> float:
     import json as _json
     from .todochat import _AMT_IN
     got = 0.0
-    for t in store.todos(include_done=True, limit=2000):
+    for t in store.todos(include_done=True, limit=5000):
         if (t.get("text") or "").lower().startswith("get paid:") and t.get("done") \
                 and start <= (t.get("done_at") or 0) < end:
             m = _AMT_IN.search(t.get("text") or "")

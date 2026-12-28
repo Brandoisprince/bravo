@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 330
+- New: expenses by chat. “spent 300 on lumber”, “paid 80 for gas”, “bought drywall for 450”, “the permit cost me $450” — saved on your PC with a running total for the month. Ask “how much did I spend this month?”, “how much did I spend on lumber?”, “expenses last month”. Said it wrong? “delete the last expense”. “bought the lumber for 300” also ticks off “Buy lumber” if it's on your list.
+- Fixed a crash that would only happen on Windows: adding a dated note to a lead, and asking “did Ace Plumbing pay?” after it was paid, used a date format Windows doesn't accept. A test now checks the whole program for it.
+
 ## Build 329
 - Fixed: “add buy drywall screws” didn't add anything (it went to the AI). Now “add” + an action word (buy, call, order, pay, pick up, sign, fix…) goes straight on your to-do list. “add tax” or “add a line for cleanup to the estimate” still go to the AI, so writing an estimate doesn't fill your list.
 - New: “what's overdue?” / “anything late?” / “what am I behind on?” lists only the to-dos past their time.

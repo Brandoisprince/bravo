@@ -72,6 +72,9 @@ CREATE TABLE IF NOT EXISTS todos (
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY, value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS expenses (
+  id INTEGER PRIMARY KEY, amount REAL NOT NULL, what TEXT NOT NULL DEFAULT '', created REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS leads (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'new', created REAL NOT NULL, updated REAL NOT NULL
@@ -293,6 +296,19 @@ class Store:
         rows = self._all("SELECT role, content FROM chat ORDER BY id DESC LIMIT ?", limit)
         return list(reversed(rows))
 
+    # ---- expenses (build 330): "spent 300 on lumber" ----
+    def add_expense(self, amount: float, what: str, at: float | None = None) -> int:
+        return self._insert("INSERT INTO expenses(amount, what, created) VALUES (?,?,?)",
+                            round(float(amount), 2), what.strip()[:200], _now() if at is None else at)
+
+    def expenses(self, start: float = 0, end: float = 1e12, limit: int = 5000) -> list[dict]:
+        rows = self.db.execute("SELECT * FROM expenses WHERE created >= ? AND created < ? ORDER BY created DESC, id DESC "
+                               "LIMIT ?", (start, end, limit)).fetchall()
+        return [dict(r) for r in rows]
+
+    def delete_expense(self, eid: int) -> None:
+        self.db.execute("DELETE FROM expenses WHERE id=?", (eid,))
+
     # ---- to-do list (things to do; the owner can tick them off or hand one to the team) ----
     def add_todo(self, text: str, due: float | None = None, repeat: str | None = None) -> int:
         return self._insert("INSERT INTO todos(text, done, created, due, repeat) VALUES (?,0,?,?,?)",
@@ -418,7 +434,8 @@ class Store:
         row = self.lead(lid)
         if not row:
             return
-        line = time.strftime("%b %-d: ") + note.strip()[:300]
+        lt = time.localtime()  # build 330: not "%-d" — Windows' strftime rejects it ("Invalid format string")
+        line = f"{time.strftime('%b', lt)} {lt.tm_mday}: " + note.strip()[:300]
         old = (row.get("note") or "").strip()
         self.db.execute("UPDATE leads SET note=? WHERE id=?", ((old + "\n" if old else "") + line, lid))
 

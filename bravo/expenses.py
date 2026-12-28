@@ -1,0 +1,154 @@
+"""Expenses by chat (build 330): "spent 300 on lumber", "how much did I spend this month?".
+
+Kept on the owner's PC only (BRAVO's database). Nothing is sent anywhere. Not tax or accounting advice — a running
+tally so "how am I doing" can show money out next to money in.
+"""
+from __future__ import annotations
+
+import re
+import time
+from typing import Any
+
+_AMT = r"\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s?(k\b)?(?: ?(?:dollars|bucks))?"
+_WHAT = r"(?P<what>[a-z0-9][\w &'/.-]{1,80}?)"
+_LOG = [
+    re.compile(rf"^(?:i |we )?(?:just )?(?:spent|dropped|blew) {_AMT} (?:on|at|for) (?:the |some )?{_WHAT}(?: today| yesterday)?$"),
+    re.compile(rf"^(?:i |we )?(?:just )?paid {_AMT} (?:for|on|at) (?:the |some )?{_WHAT}(?: today| yesterday)?$"),
+    re.compile(rf"^(?:i |we )?(?:just )?bought (?:the |some )?{_WHAT} for {_AMT}(?: today| yesterday)?$"),
+    re.compile(rf"^(?:i |we )?(?:just )?bought {_AMT} (?:of|worth of|in) (?:the |some )?{_WHAT}(?: today| yesterday)?$"),
+    re.compile(rf"^(?:add (?:an? )?)?expense[:,]? {_AMT}(?: for| on)? {_WHAT}$"),
+    re.compile(rf"^(?:add (?:an? )?)?expense[:,]? {_WHAT}[:,]? {_AMT}$"),
+    re.compile(rf"^{_WHAT} (?:cost|was|came to) (?:me )?{_AMT}$"),
+]
+_PERIOD = (r"(?P<p>today|yesterday|this week|last week|this month|last month|this year|last year|so far|in total|"
+           r"all time|ever|in (?:january|february|march|april|may|june|july|august|september|october|november|december))")
+_ASK = [
+    re.compile(rf"^(?:so )?how much (?:did|have) (?:i|we) (?:spend|spent|paid out)(?: on (?P<on>[\w &'/-]+?))?(?: {_PERIOD})?\??$"),
+    re.compile(rf"^(?:so )?how much (?:money )?(?:have i|did i|i) (?:spend|spent|put out)(?: on (?P<on>[\w &'/-]+?))?(?: {_PERIOD})?\??$"),
+    re.compile(rf"^(?:what(?:'?s| is| are| were)|show(?: me)?|list) (?:my |the )?(?:expenses|spending|costs)(?: {_PERIOD})?\??$"),
+    re.compile(rf"^(?:my )?(?:expenses|spending)(?: {_PERIOD})?\??$"),
+    re.compile(rf"^what did (?:i|we) spend (?:money )?on(?: {_PERIOD})?\??$"),
+]
+_UNDO = re.compile(r"^(?:delete|remove|undo|scratch|cancel) (?:the |that |my )?(?:last )?expense$")
+_TIME_WORDS = re.compile(r"\b(?:today|yesterday)\b")
+_NOT_WHAT = re.compile(r"^(?:it|that|this|them|him|her|you|me|ace\b|a lead|invoice)", re.I)
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+           "november", "december"]
+
+
+def _amount(num: str, k: str | None) -> float:
+    v = float(num.replace(",", ""))
+    return v * 1000 if k else v
+
+
+def parse(text: str) -> dict | None:
+    t = re.sub(r"\s+", " ", (text or "").strip().replace("’", "'")).rstrip(" .!")
+    low = t.lower()
+    if _UNDO.match(low):
+        return {"undo": True}
+    for rx in _ASK:
+        m = rx.match(low)
+        if m:
+            d = m.groupdict()
+            on = (d.get("on") or "").strip()
+            return {"ask": (d.get("p") or ("this year" if on else "this month")), "on": on}
+    for rx in _LOG:
+        m = rx.match(low)
+        if not m:
+            continue
+        nums = [g for g in m.groups() if g and re.fullmatch(r"[\d,]+(?:\.\d+)?", g)]
+        if not nums:
+            continue
+        ks = [g for g in m.groups() if g == "k"]
+        amt = _amount(nums[0], ks[0] if ks else None)
+        what = m.group("what").strip(" ,.")
+        if not 0 < amt < 10_000_000 or _NOT_WHAT.match(what):
+            return None
+        start = m.start("what")
+        what = t[start:start + len(m.group("what"))].strip(" ,.")  # the owner's own capitals
+        return {"log": amt, "what": what, "yesterday": " yesterday" in low}
+    return None
+
+
+def _range(p: str, now: float) -> tuple[float, float, str]:
+    from .recap import _month_start
+    lt = time.localtime(now)
+    day0 = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+    if p == "today":
+        return day0, now + 1, "today"
+    if p == "yesterday":
+        return day0 - 86400, day0, "yesterday"
+    if p in ("this week", "last week"):
+        mon = day0 - lt.tm_wday * 86400
+        return (mon, now + 1, "this week (since Monday)") if p == "this week" else (mon - 7 * 86400, mon, "last week")
+    if p == "this month":
+        return _month_start(now), now + 1, "this month"
+    if p == "last month":
+        s = _month_start(now, 1)
+        return s, _month_start(now), "in " + time.strftime("%B", time.localtime(s))
+    if p in ("this year", "last year"):
+        y = lt.tm_year - (p == "last year")
+        s, e = time.mktime((y, 1, 1, 0, 0, 0, 0, 0, -1)), time.mktime((y + 1, 1, 1, 0, 0, 0, 0, 0, -1))
+        return s, min(e, now + 1), "this year" if p == "this year" else f"in {y}"
+    if p.startswith("in ") and p[3:] in _MONTHS:
+        mon = _MONTHS.index(p[3:]) + 1
+        y = lt.tm_year if mon <= lt.tm_mon else lt.tm_year - 1
+        s = time.mktime((y, mon, 1, 0, 0, 0, 0, 0, -1))
+        e = time.mktime((y + (mon == 12), mon % 12 + 1, 1, 0, 0, 0, 0, 0, -1))
+        return s, e, f"in {p[3:].title()}" + (f" {y}" if y != lt.tm_year else "")
+    return 0, now + 1, "in total"
+
+
+def _day(ts: float) -> str:
+    lt = time.localtime(ts)  # no "%-d": Windows' strftime doesn't have it
+    return f"{time.strftime('%b', lt)} {lt.tm_mday}"
+
+
+def money(v: float) -> str:
+    return f"${v:,.2f}".replace(".00", "")
+
+
+def spent(store: Any, start: float, end: float) -> float:
+    return sum(e["amount"] for e in store.expenses(start, end))
+
+
+def run(cmd: dict, store: Any, now: float | None = None) -> str:
+    now = time.time() if now is None else now
+    if cmd.get("undo"):
+        last = store.expenses(limit=1)
+        if not last:
+            return "🧾 No expenses saved yet."
+        store.delete_expense(last[0]["id"])
+        return f"🧾 Removed the last expense: {money(last[0]['amount'])} — {last[0]['what']}."
+    if "log" in cmd:
+        at = now - 86400 if cmd.get("yesterday") else now
+        store.add_expense(cmd["log"], cmd["what"], at)
+        s, e, label = _range("this month", now)
+        total = spent(store, s, e)
+        return (f"🧾 Saved: {money(cmd['log'])} — {cmd['what']}{' (yesterday)' if cmd.get('yesterday') else ''}. "
+                f"{money(total)} spent {label}. (Wrong? Say “delete the last expense”.)")
+    s, e, label = _range(cmd["ask"], now)
+    rows = store.expenses(s, e)
+    on = cmd.get("on") or ""
+    if on:
+        key = on.lower().rstrip("s")
+        rows = [r for r in rows if key in r["what"].lower()]
+    if not rows:
+        return (f"🧾 Nothing spent on {on} {label}." if on else f"🧾 No expenses saved {label}. "
+                "Tell me as you go: “spent 300 on lumber”.")
+    total = sum(r["amount"] for r in rows)
+    head = f"🧾 {money(total)} spent{' on ' + on if on else ''} {label} ({len(rows)} expense{'s' * (len(rows) != 1)})."
+    by: dict[str, float] = {}
+    for r in rows:
+        k = r["what"].strip().lower()
+        by[k] = by.get(k, 0) + r["amount"]
+    if len(rows) == 1 or on:
+        lines = [f"• {money(r['amount'])} — {r['what']} ({_day(r['created'])})"
+                 for r in rows[:10]]
+    else:
+        top = sorted(by.items(), key=lambda kv: -kv[1])[:8]
+        names = {r["what"].strip().lower(): r["what"].strip() for r in rows}
+        lines = [f"• {names[k]}: {money(v)}" for k, v in top]
+        if len(by) > 8:
+            lines.append(f"…and {len(by) - 8} more")
+    return head + "\n" + "\n".join(lines)

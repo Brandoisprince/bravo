@@ -1448,6 +1448,18 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     from . import morning as _morning
                     said = (clock.answer(text) or clock.help_answer(text) or whatsnew.answer(text)
                             or _morning.chat_brief(text, store) or clock.thanks_answer(text))
+                    if not said:  # build 330: "spent 300 on lumber" / "how much did I spend this month?"
+                        from . import expenses as _ex
+                        xc = _ex.parse(text)
+                        if xc:
+                            said = _ex.run(xc, store)
+                            store.audit(None, "owner", "chat.expense", text[:80])
+                            if "log" in xc and todo_msg and todo_msg.get("loose") and todo_msg.get("done"):
+                                # "bought the lumber for 300" also ticks off "Buy lumber" when it's on the list
+                                verb = todo_msg["done"].split()[0]  # "buy the lumber for 300" → "buy lumber"
+                                tick = todochat.run({"done": f"{verb} {xc['what']}", "loose": True}, store)
+                                if tick and tick.startswith("✅ Ticked"):
+                                    said += "\n" + tick
                     if not said:  # build 327: "find roofers in Mississauga" / "add 2" — Google Maps search, owner-typed
                         from . import prospect as _pr
                         pc = _pr.chat_parse(text)

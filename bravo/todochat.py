@@ -278,7 +278,8 @@ def _paid_q(who: str, store: Any) -> str:
             if x["done"] and x["text"].lower().startswith("get paid:") and match(x["text"][9:])]
     if done:
         x = max(done, key=lambda d: d["done_at"] or 0)
-        day = time.strftime("%b %-d", time.localtime(x["done_at"])) if x["done_at"] else "earlier"
+        _lt = time.localtime(x["done_at"] or 0)  # build 330: no "%-d" (Windows rejects it)
+        day = f"{time.strftime('%b', _lt)} {_lt.tm_mday}" if x["done_at"] else "earlier"
         full = re.sub(r"\s*(?:\$[\d,.]+)?\s*\(invoiced [^)]*\)\s*$", "", x["text"][9:]).strip() or who
         return f"✅ Yes — you marked {full}'s invoice paid on {day}."
     return (f"I don't have an invoice for {who}. When you bill them, say “billed {who} 4500” and I'll "
