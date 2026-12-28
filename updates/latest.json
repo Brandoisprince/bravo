@@ -1,6 +1,6 @@
 {
-  "build": 326,
-  "installer": "BRAVO-install-326.py",
-  "sha256": "e069fc179673c7ca40cffb46bffbe488ba43f84a6d142c8b0ea656e0d76eece9",
-  "notes": "Leads: tap to call, short Map and Site links."
+  "build": 327,
+  "installer": "BRAVO-install-327.py",
+  "sha256": "2c1b91b71175a5a846ddc6daa862ed75be2e17ad2661d502e6021caec36f782f",
+  "notes": "Chat: find roofers in your town, then add 1 to save a lead."
 }
