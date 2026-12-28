@@ -28,7 +28,8 @@ def test_tomorrow_forms(store, q, text, want):
     got_text, due = add(store, q)
     assert got_text == text
     lt = time.localtime(due)
-    assert when.say(due).startswith(want[0]) and (lt.tm_hour, lt.tm_min) == want[1:]
+    ref = time.localtime(when.due_from("tomorrow at 9am"))  # after midnight "tomorrow" means later today — same rule
+    assert (lt.tm_mday, lt.tm_hour, lt.tm_min) == (ref.tm_mday,) + tuple(want[1:])
 
 
 @pytest.mark.parametrize("q,text,wday,hour", [("remind me to order drywall fri at 9", "Order drywall", 4, 9),

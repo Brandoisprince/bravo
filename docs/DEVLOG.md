@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 320
+- commands._EVERYDAY + gaming-on / lower|raise volume / close app → home; _CANT (set volume, rewind N sec) → ask. tests/test_tv_probe_320.py (18). Fixed time-of-day assumptions in test_chat_brief + test_chat_short_times.
+
 ## Build 319
 - store.roll_repeats(now) (called from todos()/due_todos()): open repeating to-dos move to the latest occurrence ≤ now, or today's if it comes round today. tests/test_repeat_rolls_forward.py (3). Probe: morning brief + spoken version on a busy day — otherwise clean.
 

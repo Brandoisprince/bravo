@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 320
+- TV chat: "put the PS5 on" (switches the TV's input only — never the console), "lower the volume" / "raise the volume", "close Netflix" / "exit YouTube" (→ home screen) now work.
+- Things a Roku can't do as asked are said plainly instead of guessed: "volume 20" (it can only step up/down — say "volume up 5") and "rewind 30 seconds" ("rewind" scans backwards; "play" stops it).
+- Two of my own tests failed right after midnight ("You're up late" greeting; after midnight "tomorrow" means later today) — the tests now work at any hour.
+
 ## Build 319
 - Repeating reminders you don't tick off no longer pile up. "Check the job board, every day at 7" used to read "3 days overdue" in the morning brief — and after a week it dropped out of the brief completely. Now it's simply due today at 7. A missed weekly one (Monday's invoices) still shows as overdue until next Monday comes round.
 

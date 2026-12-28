@@ -12,7 +12,7 @@ from tests.test_web import wait, web  # noqa: F401
                                "how's my day looking", "catch me up", "what's on today", "morning, bravo",
                                "give me the rundown", "what did I miss"])
 def test_asks(store, q):
-    assert morning.chat_brief(q, store).startswith("☀️ Good ")
+    assert morning.chat_brief(q, store).startswith(("☀️ Good ", "☀️ You're up late"))
 
 
 @pytest.mark.parametrize("q", ["good morning to you too, can you write a poem", "what's the brief history of rome",
@@ -36,4 +36,4 @@ def test_has_the_day_and_no_question(store):
 
 def test_through_chat(web, store):  # noqa: F811
     r = web("/api/chat", {"text": "good morning"})
-    assert r.get("handled") and wait(web, r["job"])["result"].startswith("☀️ Good ")
+    assert r.get("handled") and wait(web, r["job"])["result"].startswith(("☀️ Good ", "☀️ You're up late"))

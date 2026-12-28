@@ -111,6 +111,19 @@ _EVERYDAY = [
     (re.compile(r"^mute (?:it|that|this)$"), "mute"),
     # never bare "play": a Roku has one play/pause button, so "play" during a show would PAUSE it
     (re.compile(r"^what'?s playing(?: right now| on the tv)?$"), "what's on the tv"),
+    # build 320: everyday words from the TV probe
+    (re.compile(rf"^(?:put|throw|stick) ({_GAMING}) on$"), r"switch to \1"),  # switches the TV's input only
+    (re.compile(r"^(?:lower|drop|bring down|bring) (?:the )?(?:volume|sound)(?: down)?(?: (?:a (?:bit|little|touch)))?$"),
+     "volume down"),
+    (re.compile(r"^(?:raise|bring up) (?:the )?(?:volume|sound)(?: up)?(?: (?:a (?:bit|little|touch)))?$"), "volume up"),
+    (re.compile(rf"^(?:close|exit|quit|leave|get out of|back out of) (?:the )?({_STREAMING})(?: app)?$"), "go home"),
+]
+# build 320: things a Roku can't do as asked — say so plainly instead of guessing (or going to the AI)
+_CANT = [
+    (re.compile(r"^(?:set |turn |put )?(?:the )?(?:volume|sound)(?: to| at)? (\d{1,3})(?: percent|%)?$"),
+     "🔊 A Roku can't jump to a set volume — I can only press volume up or down. Say “volume up 5” or “volume down 3”."),
+    (re.compile(r"^(?:rewind|go back|skip back|back up|jump back) (?:\d{1,3}|a few|a couple(?: of)?) ?(?:seconds?|secs?|minutes?|mins?)$"),
+     "⏪ I can't skip back a set time. “rewind” presses ⏪ (it scans backwards — press ▶ “play” to stop)."),
 ]
 _GAME = re.compile(r"^(?:put|turn|throw|get|pull) (?:on )?the (?:game|match|fight|race)(?: on)?(?: on the tv)?$")
 
@@ -237,6 +250,9 @@ def parse(text: str, devices: list[dict]) -> dict | None:
     if not t or len(t.split()) > MAX_WORDS:
         return None
     tvs = [d for d in devices if d.get("protocol") == "roku"]
+    for rx, say in _CANT:
+        if tvs and rx.match(t):
+            return {"ask": say}
     if tvs and _GAME.match(t):  # "put the game on" — which app has it is the owner's call, not a guess
         return {"ask": "Which app has the game — ESPN, YouTube TV, Fox Sports, Peacock…? Say e.g. “open ESPN on the "
                        "TV” and I'll put it on."}
