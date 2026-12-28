@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 328
+- Fixed: the new chat business search fired on everyday questions — “any snow in Mississauga”, “show me news in Toronto”, “any events in Toronto this weekend”, “houses for sale in Brampton”, “lumber prices in Ontario”, “any traffic near home”. Those now go to the normal answer instead of a Google Maps search.
+- Fixed: “any roofers near me” sent the word “me” to Google as the town. Now it uses the last town you searched, or asks “Which town?”.
+- Still searches the customers a contractor wants: home builders, property managers, construction companies, real estate agents, roofing contractors.
+
 ## Build 327
 - Chat can find businesses now: say “find roofers in Mississauga” (or “search for hair salons in Toronto”, “any landscapers near Oakville?”) and BRAVO lists the top 5 from Google Maps, the ones with the most room for what you sell first, each with an idea. Then say “add 1” (or “add the second one”, or “add Joe's Roofing as a lead”) and it's saved to Leads with the phone, rating and map link. Nothing is sent to any business.
 - Ordinary questions are left alone: “find my keys”, “look up invoices in November”, “find Bob in my leads”, “any jobs in progress” don't search Google.

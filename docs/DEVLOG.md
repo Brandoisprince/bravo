@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 328
+- prospect: _NOT_WHAT_ANY + non-business topics, real-estate nouns only as last word; (?P<biz>) suffix overrides the topic block; _TIME_IN_WHERE; _NEAR_ME → where "" → WHERE_SETTING (saved by search()) or ask. tests/test_prospect_chat_misfires.py (23).
+
 ## Build 327
 - prospect.chat_parse/chat_run (_FIND with _NOT_WHAT/_NOT_WHERE/_NOT_WHAT_ANY guards; _ADD by number/ordinal/name; _LAST top-5 memory). Wired in /api/chat before to-dos. HELP_TEXT line. tests/test_prospect_chat.py (22).
 

@@ -129,6 +129,7 @@ def search(store: Any, what: str, where: str, _http: Http | None = None, now: fl
             return {"ok": False, "places": [], "message": "Google sent back something I couldn't read. Try again."}
         store.set_setting(ck, json.dumps({"at": now, "raw": raw}))
         fresh = True
+    store.set_setting(WHERE_SETTING, re.sub(r"\s+", " ", str(where)).strip()[:60])
     have = {re.sub(r"\W+", "", d["name"].lower()) for d in store.leads()}
     places = [_place(r) for r in raw]
     places = [p for p in places if p["name"] and p["status"] == "OPERATIONAL"]
@@ -181,14 +182,25 @@ def lead_note(p: dict) -> str:
 _FIND = re.compile(
     r"^(?:(?:can you |could you |please )?(?:find|search(?: google| maps)?(?: for)?|look (?:for|up)|show me|get me|"
     r"who are(?: the)?|any)\s+)(?:me\s+)?(?:some\s+|local\s+|all(?: the)?\s+)*"
-    r"(?P<what>[a-z][a-z &'/-]{2,40}?)\s+(?:businesses\s+|companies\s+|shops\s+)?(?:in|near|around)\s+"
+    r"(?P<what>[a-z][a-z &'/-]{2,40}?)\s+(?P<biz>businesses\s+|companies\s+|shops\s+|contractors\s+|stores\s+)?(?:in|near|around)\s+"
     r"(?P<where>[a-z0-9][a-z0-9 .,'-]{1,50}?)\s*[?.!]*$", re.I)
 _NOT_WHAT = re.compile(r"^(?:my|the|your|our|a|an|this|that|it|him|her|them|me|out|what|who|where|how|anything|something|stuff|things?)\b", re.I)
 _NOT_WHERE = re.compile(r"^(?:my|the|your|our|this|that|it|here|there|progress|stock|today|tomorrow|tonight|last|next|"
                         r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|"
                         r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|\d{4}|\d{1,2} ?(?:days?|weeks?|months?))\b(?![-'])", re.I)
 _NOT_WHAT_ANY = re.compile(r"\b(?:invoices?|leads?|to-?dos?|tasks?|reminders?|jobs?|messages?|emails?|texts?|"
-                           r"payments?|bills?|receipts?|notes?|files?|docs?|documents?|photos?|pictures?)\b", re.I)
+                           r"payments?|bills?|receipts?|notes?|files?|docs?|documents?|photos?|pictures?|"
+                           # build 328: things that aren't businesses — "any snow in Mississauga", "show me news in Toronto"
+                           r"weather|traffic|news|snow|rain|storms?|events?|deals?|sales?|prices?|costs?|rates?|scores?|"
+                           r"accidents?|closures?|listings?|permits?|for sale|for rent|games?|shows?|movies?|concerts?)\b|"
+                           # a home or a piece of land is a listing, not a business — but "home builders" and
+                           # "property managers" are exactly who a contractor pitches, so only when it's the last word
+                           r"\b(?:houses?|homes?|condos?|apartments?|rentals?|properties|property|land|lots?|construction)$",
+                           re.I)
+_TIME_IN_WHERE = re.compile(r"\b(?:today|tonight|tomorrow|this (?:week(?:end)?|month|year|morning|afternoon|evening)|"
+                            r"next (?:week|month)|right now|now)\b", re.I)
+_NEAR_ME = re.compile(r"^(?:me|us|here|home|my (?:house|place|home|area|shop|office)|where i am|my location)$", re.I)
+WHERE_SETTING = "prospect_where"  # the last town the owner searched — "roofers near me" uses it
 _ADD = re.compile(r"^(?:add|save|keep)\s+(?:#|number\s+|no\.?\s*)?(?P<n>\d{1,2}|the (?:first|second|third|fourth|fifth|"
                   r"top|last) one|(?P<name>.+?))\s*(?:(?:as|to)\s+(?:a\s+)?(?:my\s+)?leads?)?\s*[?.!]*$", re.I)
 _ORD = {"first": 1, "top": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
@@ -199,9 +211,17 @@ SHOW = 5
 def chat_parse(text: str) -> dict | None:
     t = re.sub(r"\s+", " ", str(text or "")).strip()
     m = _FIND.match(t)
-    if m and not _NOT_WHAT.match(m.group("what")) and not _NOT_WHERE.match(m.group("where")) \
-            and not _NOT_WHAT_ANY.search(m.group("what")):
+    topic_ok = bool(m) and (bool(m.group("biz")) or not _NOT_WHAT_ANY.search(m.group("what")))
+    if m and _NEAR_ME.match(m.group("where").strip(" ,.")) and not _NOT_WHAT.match(m.group("what")) and topic_ok:
         what = re.sub(r"^(?:businesses|companies)$", "", m.group("what").strip(), flags=re.I)
+        if m.group("biz") and what:
+            what += " " + m.group("biz").strip().lower()
+        return {"find": what or "businesses", "where": ""}  # filled with the last town, or BRAVO asks which town
+    if m and not _NOT_WHAT.match(m.group("what")) and not _NOT_WHERE.match(m.group("where")) \
+            and topic_ok and not _TIME_IN_WHERE.search(m.group("where")):
+        what = re.sub(r"^(?:businesses|companies)$", "", m.group("what").strip(), flags=re.I)
+        if m.group("biz") and what:
+            what += " " + m.group("biz").strip().lower()
         return {"find": what or "businesses", "where": m.group("where").strip(" ,.")}
     m = _ADD.match(t)
     if m and not _LAST and re.fullmatch(r"\d{1,2}|the (?:first|second|third|fourth|fifth|top|last) one", m.group("n").lower()):
@@ -223,7 +243,10 @@ def chat_parse(text: str) -> dict | None:
 
 def chat_run(cmd: dict, store: Any, _http: Http | None = None) -> str:
     if "find" in cmd:
-        out = search(store, cmd["find"], cmd["where"], _http=_http)
+        where = cmd["where"] or store.get_setting(WHERE_SETTING, "")
+        if not where:
+            return f"🔎 Which town? Say “find {cmd['find']} in Mississauga” (any city or zip) — I'll remember it for “near me”."
+        out = search(store, cmd["find"], where, _http=_http)
         if not out["ok"]:
             return "🔎 " + out["message"].lstrip("🔎 ")
         places = out["places"]
