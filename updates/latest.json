@@ -1,6 +1,6 @@
 {
-  "build": 335,
-  "installer": "BRAVO-install-335.py",
-  "sha256": "3c693879ab4261ec56746bdbc97d8bade457470925bd58c726bea101db59d782",
-  "notes": "TV: play netflix and i want to watch youtube now work."
+  "build": 336,
+  "installer": "BRAVO-install-336.py",
+  "sha256": "cb3cdd01127e8fc9eeb5c6d0801af242f79df13badd694da250eb78db900f430",
+  "notes": "Ask chat about a lead, add notes, add X as a lead."
 }
