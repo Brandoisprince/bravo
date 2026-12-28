@@ -1,6 +1,6 @@
 {
-  "build": 330,
-  "installer": "BRAVO-install-330.py",
-  "sha256": "43881296929f8aa903bdbea86b93f8d48e2639c8437312298f8ed24c9b4b7aa0",
-  "notes": "New: track expenses by chat (spent 300 on lumber). Fixed a Windows-only crash in lead notes."
+  "build": 331,
+  "installer": "BRAVO-install-331.py",
+  "sha256": "56a164a9be1beaa731212924a160ed8025494c6205628674baac5383d901c354",
+  "notes": "Windows fixes: phone names show right on Away from home; PC checks keep odd characters."
 }
