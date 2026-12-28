@@ -1,6 +1,6 @@
 {
-  "build": 328,
-  "installer": "BRAVO-install-328.py",
-  "sha256": "6c7fe803a3f0e31049e1e80c2da1962fc092119aa80ca39376380cd8bb05fd07",
-  "notes": "Chat search: no more Google searches for snow, news or houses for sale; near me uses your town."
+  "build": 329,
+  "installer": "BRAVO-install-329.py",
+  "sha256": "4567a07be789d4823a20051a0322232c4c5d23cd26a74af48373b0327add6667",
+  "notes": "To-do: add buy screws works; ask what's overdue."
 }
