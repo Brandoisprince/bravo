@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 341
+- store.job_costs (grouped); /api/leads adds spent; /api/expenses items carry job name. PAGE lead card spent/left/over line; Spent rows 🔨 job. tests/test_job_costs_card_341.py (3). Playwright iPhone SE: clean.
+
 ## Build 340
 - expenses.lead_id column (migrated); store.add_expense(lead_id), job_expenses. expenses.job_lead (job word → every word in one lead's name; bare words via match_lead), split_job, _margin; ask 'on X' prefers matching items over a lead. lead_info shows costs. tests/test_job_costs_340.py (4).
 

@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 341
+- Job costs on your phone: each lead in 💰 Money → Leads now shows “🛒 $300 spent on this job · $7,700 left” (or how much over, highlighted). The 🛒 Spent list shows which job each expense belongs to (🔨 Bob Smith job).
+- The Spent card says “$9,420 more out than in” instead of “-$9,420 kept”; “a lot of materials” keeps its “a”.
+
 ## Build 340
 - Job costs: “spent 300 on lumber for the Smith job” now ties the cost to that job (your lead Bob Smith) instead of saving one item called “lumber for the Smith job”. BRAVO tells you what the job has cost so far and — if you've said what it's worth — what's left after costs.
 - Ask “how much did I spend on the Smith job?” for the list, and “tell me about Bob Smith” now shows “🛒 $300 spent on it — $7,700 left”.

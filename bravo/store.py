@@ -304,6 +304,11 @@ class Store:
         return self._insert("INSERT INTO expenses(amount, what, created, lead_id) VALUES (?,?,?,?)",
                             round(float(amount), 2), what.strip()[:200], _now() if at is None else at, lead_id)
 
+    def job_costs(self) -> dict[int, float]:
+        """{lead id: total spent on that job} — one query for the whole Leads list (build 341)."""
+        rows = self.db.execute("SELECT lead_id, SUM(amount) FROM expenses WHERE lead_id IS NOT NULL GROUP BY lead_id")
+        return {int(r[0]): float(r[1]) for r in rows.fetchall()}
+
     def job_expenses(self, lead_id: int) -> list[dict]:
         rows = self.db.execute("SELECT * FROM expenses WHERE lead_id=? ORDER BY created DESC", (lead_id,)).fetchall()
         return [dict(r) for r in rows]

@@ -71,7 +71,7 @@ def parse(text: str) -> dict | None:
         if m.group("what"):
             start = m.start("what")
             what = t[start:start + len(m.group("what"))].strip(" ,.")  # the owner's own capitals
-        what = re.sub(r"^(?:an?|the|some|my|our) ", "", what, flags=re.I) or what  # "an oil change" → "oil change"
+        what = re.sub(r"^(?:an?|the|some|my|our) (?!(?:lot|bunch|couple|few|little) of\b)", "", what, flags=re.I) or what  # "an oil change" → "oil change"
         if what.isupper() and len(what) > 3:  # "SPENT 300 ON LUMBER" → "lumber"
             what = what.lower()
         if "diesel" in low and what == "gas":

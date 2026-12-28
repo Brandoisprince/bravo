@@ -1209,7 +1209,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 from . import expenses as _ex, recap as _rc
                 s0, e0, _lbl = _ex._range("this month", _time.time())
                 rows = store.expenses(s0, e0)
+                names = {d["id"]: d["name"] for d in store.leads()}
                 return self._json({"items": [{"id": r["id"], "amount": r["amount"], "what": r["what"],
+                                              "job": names.get(r.get("lead_id") or 0, ""),
                                               "day": _ex._day(r["created"])} for r in rows[:100]],
                                    "total": sum(r["amount"] for r in rows), "count": len(rows),
                                    "collected": _rc.collected(store, s0, e0)})
@@ -1227,8 +1229,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 return self._json({"linked": _pr.has_key(), "vault": vault.active() is not None})
             if path == "/api/leads":
                 from .store import LEAD_STATUSES
-                return self._json({"leads": store.leads(), "statuses": list(LEAD_STATUSES),
-                                   "counts": store.lead_counts()})
+                costs = store.job_costs()  # build 341: what each job has cost (expenses tied to it)
+                return self._json({"leads": [dict(d, spent=costs.get(d["id"], 0.0)) for d in store.leads()],
+                                   "statuses": list(LEAD_STATUSES), "counts": store.lead_counts()})
             if path == "/api/automotive/vehicles":  # OMNILINK AUTOMOTIVE: the owner's enrolled cars
                 from . import automotive as au
                 return self._json({"vehicles": au.vehicles(store), "integrations": list(au.ADAPTERS),
@@ -3276,10 +3279,11 @@ async function addOwed(){const who=$("owedwho").value.trim();if(!who){$("owedwho
 // build 333: expenses — this month's list, add, delete (the same records as "spent 300 on lumber" in chat)
 async function loadSpent(){try{const r=await api("/api/expenses");const L=$("spentlist");L.textContent="";
  if(!r.items.length){L.appendChild(el("div","empty","Nothing logged this month."));return;}
- const kept=r.collected-r.total;const sum=el("div","meta",cash(r.total)+" spent · "+cash(r.collected)+" came in · "+(kept<0?"-":"")+cash(Math.abs(kept))+" kept");
+ const kept=r.collected-r.total;const sum=el("div","meta",cash(r.total)+" spent · "+cash(r.collected)+" came in · "+(kept<0?cash(-kept)+" more out than in":cash(kept)+" kept"));
  sum.style.cssText="font-weight:600;margin-bottom:6px"+(kept<0?";color:var(--acc)":"");L.appendChild(sum);
  r.items.forEach(x=>{const row=el("div");row.style.cssText="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)";
-  const t=el("div",null,x.what);t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";const d=el("div","meta",x.day);d.style.flex="0 0 auto";
+  const t=el("div",null,x.what);t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";
+  if(x.job){const jb=el("div","meta","🔨 "+x.job+" job");jb.style.fontSize="12px";t.appendChild(jb);}const d=el("div","meta",x.day);d.style.flex="0 0 auto";
   const a=el("b",null,cash(x.amount));a.style.flex="0 0 auto";
   const del=el("button","btn alt","🗑️");del.title="Delete this expense";del.style.cssText="flex:0 0 auto;min-height:44px;min-width:44px;padding:8px";
   del.onclick=async()=>{if(!confirm("Delete "+cash(x.amount)+" — "+x.what+"?"))return;del.disabled=true;try{await api("/api/expense/delete",{id:x.id});}finally{del.disabled=false;}loadSpent();};
@@ -3316,6 +3320,8 @@ async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadli
    const y=await api("/api/lead/value",{id:d.id,value:x}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));if(!y.ok)alert(y.message||"Couldn't save that.");loadLeads();};
   head.append(nm,vb,tag);c.appendChild(head);
   if(d.note)c.appendChild(leadNote(d.note));
+  if(+d.spent>0){const left=val-d.spent;const sp=el("div","meta","🛒 "+cash(d.spent)+" spent on this job"+(val?(left>=0?" · "+cash(left)+" left":" · "+cash(-left)+" over"):""));
+   sp.style.cssText="font-weight:600"+(val&&left<0?";color:var(--acc)":"");c.appendChild(sp);}  // build 341
   const age=leadAge(d);
   if(d.status=="contacted"&&age>=3){const n=el("div","meta","⏰ Waiting "+age+" days — time to follow up.");n.style.cssText="color:var(--acc);font-weight:600";c.appendChild(n);}
   else if(d.status=="new"&&age>=7){c.appendChild(el("div","meta","Added "+age+" days ago — not contacted yet."));}
