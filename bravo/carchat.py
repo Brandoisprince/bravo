@@ -24,7 +24,13 @@ _CAR_ONLY = (r"\btire pressures?\b|\btyre pressures?\b|\bcheck engine(?: light)?
              # build 218 — said without "my truck" but only ever about the car (when one is added)
              r"\bmileage\b|\bwhere did (?:i|we) park$|\b(?:warning|dash(?:board)?) lights?\b|\boil change\b|"
              r"\bdo i need (?:gas|fuel)\b|\bhow far can i (?:go|get|drive)\b|\bmiles (?:do i have )?left (?:in|on) (?:the|this|my) tank\b|"
-             r"\bmy tires\b|\bhow are (?:the|my) tires\b|\b(?:the|my) tires? (?:ok|okay|low|flat|good)\b|\bflat tire\b|\bis the engine (?:on|running|off)\b|\bengine still (?:on|running)\b|^(?:honk|beep)(?: the)?(?: horn)?$|^flash (?:the )?headlights$")
+             r"\bmy tires\b|\bhow are (?:the|my) tires\b|\b(?:the|my) tires? (?:ok|okay|low|flat|good)\b|\bflat tire\b|\bis the engine (?:on|running|off)\b|\bengine still (?:on|running)\b|^(?:honk|beep)(?: the)?(?: horn)?$|^flash (?:the )?headlights$"
+             # build 321: car-only commands said without "the truck" went to the AI, which could answer "Done!"
+             r"|^(?:open|pop|close|shut|lock|unlock) (?:the |my )?(?:trunk|tailgate|frunk|liftgate|hatch(?:back)?)$"
+             r"|^roll (?:down|up) (?:the |my )?windows$|^(?:flash|blink) (?:the |my )?(?:headlights|hazards)$"
+             r"|^(?:defrost|defog|de-ice)\b|^(?:start|stop|pause|resume) (?:the )?charging$"
+             r"|^(?:what'?s|how'?s|check) (?:the |my )?battery(?: at| level| looking)?$"
+             r"|\bnext (?:service|oil change|maintenance)\b|\bservice due\b")
 # the ENGINE's heat — never answer with the cabin thermometer (a comfy cabin says nothing about coolant)
 _ENGINE_HOT = re.compile(r"\brunning hot\b|\boverheat\w*|\bengine (?:temp\w*|hot|heat|is hot)\b|\bcoolant\b|"
                          r"\btemp(?:erature)? gauge\b|\bsteam\w*\b|\bsmok\w+\b")
@@ -37,6 +43,7 @@ _GENERAL = re.compile(r"\b(?:mean|means|meaning|code|p[0-3]\d{3}|cost|costs|pric
                       r"replace|replacement|sensor|budget|recommended|for an?|on an?|in an?|should|"
                       r"rate|rates|reimburs\w*|deduct\w*|tax\w*|irs|log|logs)\b")
 _CONTROL = re.compile(r"^(?:remote ?start|lock|unlock|start|stop|turn|warm|cool|heat|charge|open|close|honk|beep|flash|"
+                      r"pop|shut|roll|blink|defrost|defog|de-ice|pause|resume|"
                       r"drive|move|park|pre ?heat|precondition|set)\b")
 _OFFTOPIC = re.compile(r"^(?:where should|how much (?:does|is|would|will)|how do|should i|"
                        r"why(?! (?:is|did|does) (?:my|the) (?:check engine|warning|dash(?:board)?) lights?)|when should)\b")
@@ -57,12 +64,14 @@ TOPICS = [  # (pattern, readings) — first match order is the reply order
     (r"\bdoors?\b", ("door_states",)),
     (r"\b(?:climate|heater|heat|ac|air|temperature|temp|warm|cold|hot)\b", ("climate_state", "cabin_temp_c")),
     (r"\b(?:tires?|tyres?|pressure)\b", ("tire_pressure_kpa",)),
-    (r"\b(?:service|maintenance|warnings?|alerts?|check engine|dash(?:board)? lights?|problems?|issues?)\b", ("maintenance_alerts",)),
+    (r"\b(?:service|maintenance|warnings?|alerts?|check engine|dash(?:board)? lights?|problems?|issues?)\b"
+     r"|\bneed (?:anything|any work|work)\b", ("maintenance_alerts",)),
     (r"\boil change\b", ("maintenance_alerts", "odometer_km")),
     (r"\b(?:mileage|odometer|miles on)\b", ("odometer_km",)),
     (r"\bwhere(?:'?s| is)\b|\blocation\b|\bparked\b|\bwhere did (?:i|we) (?:park|leave)\b", ("location",)),
     (r"\b(?:fuel|gas|tank)\b", ("fuel_level",)),
-    (r"\bstatus\b|^(?:how'?s|how is|check(?: on)?) (?:my|the) (?:car|truck|vehicle)|^(?:my|the) (?:car|truck)$|^is (?:my|the|our) (?:car|truck|vehicle|van) (?:ok|okay|alright|all right|good|fine)$",
+    (r"\bstatus\b|^(?:how'?s|how is|check(?: on)?) (?:my|the) (?:car|truck|vehicle)|^(?:my|the) (?:car|truck)$|^is (?:my|the|our) (?:car|truck|vehicle|van) (?:ok|okay|alright|all right|good|fine)$"
+     r"|^what'?s (?:up|going on|new) with (?:my|the|our) (?:car|truck|vehicle|van)$",
      STATUS),
 ]
 
@@ -104,7 +113,7 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
         return None
     if _OFFTOPIC.match(t) or _ADVICE.search(t):
         return None  # "where should I take my car for service?" is a chat question, not a reading
-    if re.match(r"^(?:remote ?start|start|drive|move|park)\b", t):
+    if re.match(r"^(?:remote ?start|start|drive|move|park)\b", t) and not re.match(r"^start (?:the )?charging\b", t):
         return {"ask": "BRAVO never starts the engine or moves the car — that's on purpose, for safety. "
                        "To warm it up or cool it down, use Climate on in the 🚗 Car tab (if your car allows it)."}
     if _CONTROL.match(t):

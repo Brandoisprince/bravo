@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 321
+- Car safety: commands said without "the truck" — "open the trunk", "pop the tailgate", "roll down the windows", "defrost", "stop charging", "flash the hazards" — went to the AI, which could have answered "Done!" with nothing sent. They now get the plain answer: BRAVO doesn't change the car from chat — use the 🚗 Car tab (it asks first and checks the car really did it).
+- New car questions: "what's the battery at", "what's up with the truck", "does the truck need anything", "when is my next service".
+- "start charging" no longer gets the "never starts the engine" message.
+
 ## Build 320
 - TV chat: "put the PS5 on" (switches the TV's input only — never the console), "lower the volume" / "raise the volume", "close Netflix" / "exit YouTube" (→ home screen) now work.
 - Things a Roku can't do as asked are said plainly instead of guessed: "volume 20" (it can only step up/down — say "volume up 5") and "rewind 30 seconds" ("rewind" scans backwards; "play" stops it).

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 321
+- carchat._CAR_ONLY + trunk/tailgate/windows/hazards/defrost/charging/battery/next-service; _CONTROL + pop|shut|roll|blink|defrost…; STATUS + what's up with; maintenance + need anything; start charging excluded from the engine rule. 'flash the lights' stays non-car (test_carchat_more). tests/test_car_probe_321.py (21).
+
 ## Build 320
 - commands._EVERYDAY + gaming-on / lower|raise volume / close app → home; _CANT (set volume, rewind N sec) → ask. tests/test_tv_probe_320.py (18). Fixed time-of-day assumptions in test_chat_brief + test_chat_short_times.
 
