@@ -1,6 +1,6 @@
 {
-  "build": 341,
-  "installer": "BRAVO-install-341.py",
-  "sha256": "b90b06b6b33b0781d3cbe8c9ed2526a2e8bffedfdf8762952d8e71ee1d505b24",
-  "notes": "Leads show what each job has cost and what's left."
+  "build": 342,
+  "installer": "BRAVO-install-342.py",
+  "sha256": "ff1353b48d40a8fc6f3cd54d62a4a5222871667e1a777a6c4134a86825302796",
+  "notes": "Fixed: a new lead no longer shows a deleted job's costs."
 }
