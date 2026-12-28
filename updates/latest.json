@@ -1,6 +1,6 @@
 {
-  "build": 339,
-  "installer": "BRAVO-install-339.py",
-  "sha256": "81aa0e3b786410982c2abf96baa05b4d66e680beab8cb63458b535372643804b",
-  "notes": "Chat reads phone-style typing: emoji, ??, please, Hey bravo."
+  "build": 340,
+  "installer": "BRAVO-install-340.py",
+  "sha256": "e5f7a843c795f039ca5040eb3fa4c9bfe0f6bac4b89504b6d5da18df705752af",
+  "notes": "Job costs: spent 300 on lumber for the Smith job tracks what each job cost."
 }
