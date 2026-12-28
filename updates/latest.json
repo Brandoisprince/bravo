@@ -1,6 +1,6 @@
 {
-  "build": 337,
-  "installer": "BRAVO-install-337.py",
-  "sha256": "dedb701fb55bf4452b67a497fc01c6f537e6db80a4354aa23b6cbf5b493ac25e",
-  "notes": "Chat: write a pitch for <lead> uses the lead's saved facts."
+  "build": 338,
+  "installer": "BRAVO-install-338.py",
+  "sha256": "9239aa2b5c3fcb77d4604132277927cd6e469f63cb1b3e54bc1e8f3b483343fd",
+  "notes": "Expenses: filled up the truck for 90 is saved as gas."
 }
