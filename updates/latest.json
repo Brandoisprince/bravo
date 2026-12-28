@@ -1,6 +1,6 @@
 {
-  "build": 343,
-  "installer": "BRAVO-install-343.py",
-  "sha256": "835d0634dc597d61562a598bada23fd27ca023147d2c86d19126f24c2088cca4",
-  "notes": "To-dos and leads never reuse a deleted one's number."
+  "build": 344,
+  "installer": "BRAVO-install-344.py",
+  "sha256": "9ffe4a508ca9cb7b8256c93396c2d4cd5bfde72b1cbb1e3bceafc5a928958a5e",
+  "notes": "Any lights on? is answered from your home devices, not guessed."
 }
