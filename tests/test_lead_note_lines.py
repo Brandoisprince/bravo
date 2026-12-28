@@ -10,7 +10,7 @@ def test_card_uses_leadnote():
 
 
 def test_leadnote_in_node():
-    js = re.search(r"function leadNote\(note\)\{.*?return w;\}", webmod.PAGE, re.S).group(0)
+    js = re.search(r"function linkify\(box,text\)\{.*?function leadNote\(note\)\{.*?return w;\}", webmod.PAGE, re.S).group(0)
     stub = """function el(t,c,x){const o={tag:t,className:c,textContent:x||"",style:{},kids:[],
       append(...k){this.kids.push(...k)},remove(){this.gone=true}};return o;}"""
     run = stub + js + """

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 326
+- Leads you add from 🔎 Find businesses showed a long raw Google Maps web address, and the phone number couldn't be tapped. Now lead notes show 📞 (555) 111-2222 (tap to call) and a short 🗺 Map or 🌐 Site link. Ordinary numbers (dates, prices, zip codes) stay plain.
+
 ## Build 325
 - New: 💰 Money → 🔎 Find businesses near you. Type what (roofers, salons…) and where (city or zip); BRAVO searches Google Maps and lists open local businesses, the ones with the most room for what you sell first — no website, few reviews, low rating, no phone — with an idea for each ("no website — offer a simple site with online booking"). Tap ＋ Add as lead and it lands in Leads with the listing facts, ready for ✍️ Write pitch.
 - Uses your own Google key (Google Cloud → Places API (New) → API key), kept encrypted in BRAVO's vault on your PC. Public business listings only. Nothing is sent to any business — you choose who to contact and send it yourself. Each search is saved for a day so repeats don't use your Google allowance.

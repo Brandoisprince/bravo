@@ -3139,12 +3139,19 @@ async function loadMonth(which){const O=$("recapout");O.textContent="Adding it u
  }catch(e){O.textContent="";O.appendChild(el("div","meta","Couldn't add up the month right now."));}}
 // a lead's note keeps one dated line per update ("Dec 24: wants the deck done by Friday"): show them as lines,
 // newest last; past 3, show the first (how it came in) + the latest 2, and a tap to see the rest
+// build 326: web addresses → a short 🗺 Map / 🌐 Site link, phone numbers → 📞 tap to call (text stays text: no HTML)
+function linkify(box,text){if(!/https?:\/\/|\d{3}[\s.-]\d{4}/.test(text)){box.textContent=text;return box;}box.textContent="";const rx=/(https?:\/\/[^\s·]+)|((?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4})/g;let last=0,m;
+ while((m=rx.exec(text))){box.appendChild(document.createTextNode(text.slice(last,m.index)));const a=document.createElement("a");
+  if(m[1]){a.href=m[1];a.target="_blank";a.rel="noopener";a.textContent=/google\.[a-z.]+\/(?:maps|\?cid)|maps\.google|goo\.gl\/maps|maps\.app\.goo\.gl/.test(m[1])?"🗺 Map":"🌐 Site";}
+  else{a.href="tel:"+m[2].replace(/[^\d+]/g,"");a.textContent="📞 "+m[2].trim();}
+  a.style.cssText="color:var(--acc);font-weight:600;white-space:nowrap";box.appendChild(a);last=rx.lastIndex;}
+ box.appendChild(document.createTextNode(text.slice(last)));return box;}
 function leadNote(note){const lines=String(note).split("\n").filter(x=>x.trim());const box=el("div","meta");
  box.style.cssText="white-space:pre-line;overflow-wrap:anywhere";
- if(lines.length<=3){box.textContent=lines.join("\n");return box;}
- box.textContent=[lines[0],"…"].concat(lines.slice(-2)).join("\n");const more=el("button","linkbtn","Show all "+lines.length+" notes");
+ if(lines.length<=3){linkify(box,lines.join("\n"));return box;}
+ linkify(box,[lines[0],"…"].concat(lines.slice(-2)).join("\n"));const more=el("button","linkbtn","Show all "+lines.length+" notes");
  more.style.cssText="display:block;min-height:44px;background:none;border:0;color:var(--acc);padding:0;font-size:13px";
- const w=el("div");more.onclick=()=>{box.textContent=lines.join("\n");more.remove();};w.append(box,more);return w;}
+ const w=el("div");more.onclick=()=>{linkify(box,lines.join("\n"));more.remove();};w.append(box,more);return w;}
 let leadBusy=false;
 // build 325: find local businesses (Google Places, the owner's own key) → the owner taps who to add as a lead
 async function findLoad(){try{const r=await api("/api/prospect/state");$("findsetup").style.display=r.linked?"none":"block";$("findform").style.display=r.linked?"block":"none";$("findunlink").style.display=r.linked?"block":"none";

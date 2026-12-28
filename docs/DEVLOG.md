@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 326
+- PAGE linkify(box,text) used by leadNote: http(s) URLs → 🗺 Map / 🌐 Site anchors, NANP phone → tel: anchor, rest createTextNode (no innerHTML); plain-text fast path. tests/test_lead_links.py; test_lead_note_lines extracts linkify too. Playwright iPhone SE: no overflow.
+
 ## Build 325
 - bravo/prospect.py: Places API (New) searchText, field mask, ideas()/score(), closed filtered, in_leads, 24h cache in settings, plain Google errors, lead_note. vault.SECRET_NAMES + BRAVO_GOOGLE_PLACES_KEY. web: GET /api/prospect/state; POST /api/prospect/{key,forget,search} (vault required). PAGE #findcard (setup / form / results / Unlink). tests/test_prospect.py (9). Playwright iPhone SE: setup + results (route-mocked) clean, add-as-lead lands in Leads. NOT tested against real Google (no key here).
 
