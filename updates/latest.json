@@ -1,6 +1,6 @@
 {
-  "build": 336,
-  "installer": "BRAVO-install-336.py",
-  "sha256": "cb3cdd01127e8fc9eeb5c6d0801af242f79df13badd694da250eb78db900f430",
-  "notes": "Ask chat about a lead, add notes, add X as a lead."
+  "build": 337,
+  "installer": "BRAVO-install-337.py",
+  "sha256": "dedb701fb55bf4452b67a497fc01c6f537e6db80a4354aa23b6cbf5b493ac25e",
+  "notes": "Chat: write a pitch for <lead> uses the lead's saved facts."
 }
