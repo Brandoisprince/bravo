@@ -1,6 +1,6 @@
 {
-  "build": 325,
-  "installer": "BRAVO-install-325.py",
-  "sha256": "a3cdff092fd1c5ccb147f2b8b7bc57bbd900acb39e5760632d5a85aa6c3b9702",
-  "notes": "New: Find businesses near you (Google Maps) in Money - add the best ones as leads."
+  "build": 326,
+  "installer": "BRAVO-install-326.py",
+  "sha256": "e069fc179673c7ca40cffb46bffbe488ba43f84a6d142c8b0ea656e0d76eece9",
+  "notes": "Leads: tap to call, short Map and Site links."
 }
