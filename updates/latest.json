@@ -1,6 +1,6 @@
 {
-  "build": 324,
-  "installer": "BRAVO-install-324.py",
-  "sha256": "72063b487a5bec9c983b62e8a950b5fd4d47ce702270baf0c839a2aa0f85f441",
-  "notes": "Who owes me counts every invoice, even in a busy year."
+  "build": 325,
+  "installer": "BRAVO-install-325.py",
+  "sha256": "a3cdff092fd1c5ccb147f2b8b7bc57bbd900acb39e5760632d5a85aa6c3b9702",
+  "notes": "New: Find businesses near you (Google Maps) in Money - add the best ones as leads."
 }
