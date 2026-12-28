@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 322
+- Home safety: "set the lights to blue", "bedroom lights 50%", "run the dishwasher", "make it warmer in here" went to the AI, which could have said "Done!" with nothing sent. They now get the plain answer: nothing was sent — tap it in 💻 PC tab → 🏠 Home Assistant.
+- Messages typed to Alexa ("alexa turn off the lights") now say plainly that BRAVO can't pass them on — it doesn't use unofficial Alexa logins — so say it to your Echo. A person named Alexa ("alexa from the bank emailed") is left alone.
+
 ## Build 321
 - Car safety: commands said without "the truck" — "open the trunk", "pop the tailgate", "roll down the windows", "defrost", "stop charging", "flash the hazards" — went to the AI, which could have answered "Done!" with nothing sent. They now get the plain answer: BRAVO doesn't change the car from chat — use the 🚗 Car tab (it asks first and checks the car really did it).
 - New car questions: "what's the battery at", "what's up with the truck", "does the truck need anything", "when is my next service".

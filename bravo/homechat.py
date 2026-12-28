@@ -9,12 +9,20 @@ _LEAD = r"^(?:(?:hey |ok |okay )?bravo,? )?(?:please |pls |can you |could you |w
 _DEV = (r"(?:lights?|lamps?|bulbs?|heat|heater|heating|furnace|a/?c|air(?: conditioning| conditioner)?|"
         r"thermostat|temperature|temp|fans?|garage(?: door)?|(?:front |back |side )?doors?|locks?|deadbolt|"
         r"plugs?|outlets?|switch(?:es)?|blinds|shades|sprinklers?|alarm|security system|camera|cameras|"
-        r"porch light|vacuum|roomba)")
+        r"porch light|vacuum|roomba|dishwasher|washer|dryer|washing machine|oven|stove|coffee maker|water heater|"
+        r"space heater|humidifier|dehumidifier)")
 _ACT = re.compile(_LEAD + r"(?:turn|switch|flip|shut|put|dim|brighten|raise|lower|crank|bump|kill|"
                   r"open|close|shut|lock|unlock|arm|disarm|start|stop|run|flash|blink|flicker)\b(?:\s+\w+){0,4}?\s+"
                   r"(?:the |my |all (?:the )?|both )?(?:\w+ )?" + _DEV + r"\b", re.I)
 # "set" only for things you set to a number/mode — "set the doors" is a carpenter hanging doors (build 285)
 _SET = re.compile(_LEAD + r"set (?:the |my )?(?:\w+ )?(?:thermostat|heat|heater|a/?c|air|temp|temperature|alarm|security system)\b", re.I)
+# build 322: "set the lights to blue", "bedroom lights 50%", "lights to 30", "make it warmer in here"
+_SET2 = re.compile(_LEAD + r"(?:set |make |turn )?(?:the |my )?(?:\w+ )?(?:lights?|lamps?|bulbs?) (?:to |at )?"
+                   r"(?:\d{1,3} ?(?:%|percent)|red|blue|green|white|warm|cool|yellow|purple|pink|orange|dim|bright)$|"
+                   + _LEAD + r"make it (?:warmer|cooler|colder|hotter) (?:in here|in the house|inside|at home)$", re.I)
+_ALEXA = re.compile(r"^(?:hey |ok )?(?:alexa|echo)(?:,|\s+(?:turn|switch|play|stop|pause|set|what|whats|what's|"
+                    r"who|how|tell|open|close|lock|unlock|dim|start|shuffle|volume|resume|skip|add|remind|call|"
+                    r"announce|drop in|show|can you|please)\b)", re.I)
 _ALL_OFF = re.compile(_LEAD + r"(?:turn|switch|shut) (?:off )?(?:everything|it all|all the lights|all lights)(?: off)?(?: in the house)?$", re.I)
 # "is anything left on?", "did I leave anything on", "what's on in the house" → a read of Home Assistant
 _ANY = re.compile(r"^(?:is|did i leave|did we leave|are) (?:there )?(?:anything|any lights?|something)(?: still| left)? (?:on|open|running)"
@@ -35,7 +43,11 @@ _NOT = re.compile(r"\b(?:tv|television|roku|truck|car|van|jeep|engine|remind|rem
 
 def parse(text: str) -> dict | None:
     t = re.sub(r"\s+", " ", (text or "").strip().lower().replace("’", "'")).rstrip("?.! ")
-    if not t or len(t) > 90 or _NOT.search(t):
+    if not t or len(t) > 90:
+        return None
+    if _ALEXA.match(t + " "):  # build 322: typed to Alexa — BRAVO can't pass it on (no unofficial Alexa logins)
+        return {"ask": "alexa"}
+    if _NOT.search(t):
         return None
     if _ANY.search(t):
         return {"ask": "check", "mode": "anything"}
@@ -43,7 +55,7 @@ def parse(text: str) -> dict | None:
         return {"ask": "check", "mode": "temp"}
     if _ASK.search(t) or _DID.search(t):
         return {"ask": "check"}
-    if _ACT.search(t) or _ACT2.search(t) or _SET.search(t) or _ALL_OFF.search(t):
+    if _ACT.search(t) or _ACT2.search(t) or _SET.search(t) or _SET2.search(t) or _ALL_OFF.search(t):
         return {"ask": "change"}
     return None
 
@@ -129,6 +141,10 @@ def look_temp(states: list[dict]) -> str:
 
 def reply(msg: dict, ha_connected: bool, text: str = "", client=None) -> str:
     where = "💻 PC tab → 🏠 Home Assistant"
+    if msg.get("ask") == "alexa":
+        return ("🗣 I can't pass things on to Alexa — BRAVO doesn't use unofficial Alexa logins, so nothing was sent. "
+                "Say it out loud to your Echo. (A device that's also in Home Assistant shows in "
+                f"{where}.)")
     if msg.get("ask") == "check" and client is not None:
         try:  # reading is safe: the same states the PC tab already shows; nothing is sent to a device
             states = client.states()

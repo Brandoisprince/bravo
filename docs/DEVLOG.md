@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 322
+- homechat: _DEV + appliances; _SET2 (light color/percent, make it warmer in here); _ALEXA (comma or command verb after alexa/echo) → reply 'alexa', checked before _NOT. tests/test_home_probe_322.py (21).
+
 ## Build 321
 - carchat._CAR_ONLY + trunk/tailgate/windows/hazards/defrost/charging/battery/next-service; _CONTROL + pop|shut|roll|blink|defrost…; STATUS + what's up with; maintenance + need anything; start charging excluded from the engine rule. 'flash the lights' stays non-car (test_carchat_more). tests/test_car_probe_321.py (21).
 
