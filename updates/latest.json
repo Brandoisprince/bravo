@@ -1,6 +1,6 @@
 {
-  "build": 342,
-  "installer": "BRAVO-install-342.py",
-  "sha256": "ff1353b48d40a8fc6f3cd54d62a4a5222871667e1a777a6c4134a86825302796",
-  "notes": "Fixed: a new lead no longer shows a deleted job's costs."
+  "build": 343,
+  "installer": "BRAVO-install-343.py",
+  "sha256": "835d0634dc597d61562a598bada23fd27ca023147d2c86d19126f24c2088cca4",
+  "notes": "To-dos and leads never reuse a deleted one's number."
 }
