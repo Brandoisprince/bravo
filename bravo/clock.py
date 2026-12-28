@@ -141,6 +141,7 @@ HELP_TEXT = (
     "• “billed Ace Plumbing 4500” · “Ace Plumbing paid 2000” · “Ace Plumbing paid” · “who owes me money?”\n"
     "• “did Ace Plumbing pay?” · “how am I doing this month?”\n"
     "• “new lead: Ace Plumbing — no website” · “who do I need to follow up with?” · “Ace Plumbing replied”\n"
+    "• “find roofers in Mississauga” (Google Maps — link it in 💰 Money → 🔎 Find) · then “add 1” to save one as a lead\n"
     "• “I quoted Ace Plumbing 4500” · “Ace Plumbing signed the contract” · “what's my pipeline worth?” · "
     "“how much did I make this year?” · “how much did I make in December?”\n"
     "• “how much does Ace Plumbing owe me?” · “what did I quote Ace Plumbing?” · “undo”\n"

@@ -1448,6 +1448,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     from . import morning as _morning
                     said = (clock.answer(text) or clock.help_answer(text) or whatsnew.answer(text)
                             or _morning.chat_brief(text, store) or clock.thanks_answer(text))
+                    if not said:  # build 327: "find roofers in Mississauga" / "add 2" — Google Maps search, owner-typed
+                        from . import prospect as _pr
+                        pc = _pr.chat_parse(text)
+                        if pc:
+                            said = _pr.chat_run(pc, store)
+                            store.audit(None, "owner", "chat.prospect", text[:80])
                     if not said and todo_msg:  # to-dos and leads by chat — no AI either
                         if "lead" in todo_msg:
                             said = leadchat.run(todo_msg["lead"], store)

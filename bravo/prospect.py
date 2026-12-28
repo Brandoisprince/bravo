@@ -175,3 +175,88 @@ def lead_note(p: dict) -> str:
     if p.get("maps"):
         bits.append(p["maps"])
     return " · ".join(b for b in bits if b)[:500]
+
+
+# ---- chat (build 327): "find roofers in Mississauga" → the same search; "add 2" / "add Joe's Roofing as a lead" ----
+_FIND = re.compile(
+    r"^(?:(?:can you |could you |please )?(?:find|search(?: google| maps)?(?: for)?|look (?:for|up)|show me|get me|"
+    r"who are(?: the)?|any)\s+)(?:me\s+)?(?:some\s+|local\s+|all(?: the)?\s+)*"
+    r"(?P<what>[a-z][a-z &'/-]{2,40}?)\s+(?:businesses\s+|companies\s+|shops\s+)?(?:in|near|around)\s+"
+    r"(?P<where>[a-z0-9][a-z0-9 .,'-]{1,50}?)\s*[?.!]*$", re.I)
+_NOT_WHAT = re.compile(r"^(?:my|the|your|our|a|an|this|that|it|him|her|them|me|out|what|who|where|how|anything|something|stuff|things?)\b", re.I)
+_NOT_WHERE = re.compile(r"^(?:my|the|your|our|this|that|it|here|there|progress|stock|today|tomorrow|tonight|last|next|"
+                        r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|"
+                        r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|\d{4}|\d{1,2} ?(?:days?|weeks?|months?))\b(?![-'])", re.I)
+_NOT_WHAT_ANY = re.compile(r"\b(?:invoices?|leads?|to-?dos?|tasks?|reminders?|jobs?|messages?|emails?|texts?|"
+                           r"payments?|bills?|receipts?|notes?|files?|docs?|documents?|photos?|pictures?)\b", re.I)
+_ADD = re.compile(r"^(?:add|save|keep)\s+(?:#|number\s+|no\.?\s*)?(?P<n>\d{1,2}|the (?:first|second|third|fourth|fifth|"
+                  r"top|last) one|(?P<name>.+?))\s*(?:(?:as|to)\s+(?:a\s+)?(?:my\s+)?leads?)?\s*[?.!]*$", re.I)
+_ORD = {"first": 1, "top": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
+_LAST: list[dict] = []  # the last chat search's results, in the order shown (the PC's memory only)
+SHOW = 5
+
+
+def chat_parse(text: str) -> dict | None:
+    t = re.sub(r"\s+", " ", str(text or "")).strip()
+    m = _FIND.match(t)
+    if m and not _NOT_WHAT.match(m.group("what")) and not _NOT_WHERE.match(m.group("where")) \
+            and not _NOT_WHAT_ANY.search(m.group("what")):
+        what = re.sub(r"^(?:businesses|companies)$", "", m.group("what").strip(), flags=re.I)
+        return {"find": what or "businesses", "where": m.group("where").strip(" ,.")}
+    m = _ADD.match(t)
+    if m and not _LAST and re.fullmatch(r"\d{1,2}|the (?:first|second|third|fourth|fifth|top|last) one", m.group("n").lower()):
+        return {"pick": 0}  # "add 1" with no search yet
+    if m and _LAST:
+        n = m.group("n").lower()
+        if n.isdigit():
+            return {"pick": int(n)}
+        if n.startswith("the "):
+            word = n.split()[1]
+            return {"pick": len(_LAST) if word == "last" else _ORD[word]}
+        name = (m.group("name") or "").strip().lower()
+        if re.search(r"\b(?:as|to)\s+(?:a\s+)?(?:my\s+)?leads?\b", t, re.I):
+            return {"pick_name": name}
+        if any(re.sub(r"\W+", "", name) == re.sub(r"\W+", "", p["name"].lower()) for p in _LAST):
+            return {"pick_name": name}
+    return None
+
+
+def chat_run(cmd: dict, store: Any, _http: Http | None = None) -> str:
+    if "find" in cmd:
+        out = search(store, cmd["find"], cmd["where"], _http=_http)
+        if not out["ok"]:
+            return "🔎 " + out["message"].lstrip("🔎 ")
+        places = out["places"]
+        _LAST[:] = places[:SHOW]
+        if not places:
+            return out["message"]
+        lines = [out["message"]]
+        for i, p in enumerate(_LAST, 1):
+            tag = " (already a lead)" if p["in_leads"] else ""
+            facts = [f"{p['rating']:.1f}★ ({p['reviews']})" if p.get("rating") is not None else "no reviews",
+                     "no website" if not p.get("website") else "", p.get("phone", "")]
+            lines.append(f"{i}. {p['name']}{tag} — " + " · ".join(f for f in facts if f) + f"\n   💡 {p['ideas'][0]}")
+        more = len(places) - len(_LAST)
+        lines.append((f"…and {more} more in 💰 Money → 🔎 Find businesses. " if more > 0 else "")
+                     + "Say “add 1” (or a name) to save one as a lead — nothing is sent to them.")
+        return "\n".join(lines)
+    if "pick" in cmd:
+        if not _LAST:
+            return "🔎 Search first — say “find roofers in Mississauga” (your trade and town), then “add 1”."
+        if not 1 <= cmd["pick"] <= len(_LAST):
+            return f"🔎 Pick a number from 1 to {len(_LAST)} from the last search."
+        p = _LAST[cmd["pick"] - 1]
+    else:
+        key = re.sub(r"\W+", "", cmd["pick_name"])
+        hits = [p for p in _LAST if key and key in re.sub(r"\W+", "", p["name"].lower())]
+        if len(hits) != 1:
+            return ("🔎 Which one? Say its number from the last search, e.g. “add 1”." if hits else None) or \
+                   f"🔎 “{cmd['pick_name']}” wasn't in the last search. Say its number, e.g. “add 1”."
+        p = hits[0]
+    same = store.find_open_lead(p["name"])
+    if same:
+        return f"📇 {p['name']} is already in your leads."
+    store.add_lead(p["name"], p.get("note") or lead_note(p))
+    p["in_leads"] = True
+    return (f"📇 Added {p['name']} as a lead, with their phone, rating and map link. Nothing was sent to them. "
+            "Tap ✍️ Write pitch on it in 💰 Money → Leads.")

@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 327
+- Chat can find businesses now: say “find roofers in Mississauga” (or “search for hair salons in Toronto”, “any landscapers near Oakville?”) and BRAVO lists the top 5 from Google Maps, the ones with the most room for what you sell first, each with an idea. Then say “add 1” (or “add the second one”, or “add Joe's Roofing as a lead”) and it's saved to Leads with the phone, rating and map link. Nothing is sent to any business.
+- Ordinary questions are left alone: “find my keys”, “look up invoices in November”, “find Bob in my leads”, “any jobs in progress” don't search Google.
+
 ## Build 326
 - Leads you add from 🔎 Find businesses showed a long raw Google Maps web address, and the phone number couldn't be tapped. Now lead notes show 📞 (555) 111-2222 (tap to call) and a short 🗺 Map or 🌐 Site link. Ordinary numbers (dates, prices, zip codes) stay plain.
 

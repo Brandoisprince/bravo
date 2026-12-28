@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 327
+- prospect.chat_parse/chat_run (_FIND with _NOT_WHAT/_NOT_WHERE/_NOT_WHAT_ANY guards; _ADD by number/ordinal/name; _LAST top-5 memory). Wired in /api/chat before to-dos. HELP_TEXT line. tests/test_prospect_chat.py (22).
+
 ## Build 326
 - PAGE linkify(box,text) used by leadNote: http(s) URLs → 🗺 Map / 🌐 Site anchors, NANP phone → tel: anchor, rest createTextNode (no innerHTML); plain-text fast path. tests/test_lead_links.py; test_lead_note_lines extracts linkify too. Playwright iPhone SE: no overflow.
 
