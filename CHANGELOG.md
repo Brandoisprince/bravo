@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 324
+- Money fix for busy years: BRAVO read only the newest 100 to-dos and 200 leads. With 120 open invoices, "who owes me" saw 70 and said $70,000 owed instead of $120,000; and a lead older than the newest 200 stopped matching ("Bob Smith signed" did nothing). Now everything is read.
+- Checked with a year of data (400 invoices, 80 to-dos): owed / this year / this month / November totals all right, each answer in well under a second, morning brief 0.07 s.
+
 ## Build 323
 - Phone: opening BRAVO with an OLD key (a saved link or Home Screen icon from before BRAVO's key changed) said "This BRAVO icon doesn't have its key" — confusing, it has one, just an old one. Now: "This BRAVO link has an old key" and the fix: double-click the BRAVO icon on the PC, scan the QR code that opens with your phone's camera, add that page to your Home Screen, delete the old icon.
 - Checked this build: the offline banner (PC off / away from home) and the key screens on a small iPhone — all clear.

@@ -336,7 +336,8 @@ class Store:
         return self._all("SELECT * FROM todos WHERE done=0 AND due IS NOT NULL AND due<=? AND due>=? "
                          "ORDER BY due", n + within, n - back)
 
-    def todos(self, include_done: bool = False, limit: int = 100) -> list[dict]:
+    def todos(self, include_done: bool = False, limit: int = 5000) -> list[dict]:
+        # build 324: the default was 100 — with 120 open invoices "who owes me" saw only 70 and under-counted
         self.roll_repeats()
         where = "" if include_done else " WHERE done=0"
         return self._all(f"SELECT * FROM todos{where} ORDER BY done, id DESC LIMIT ?", limit)
@@ -388,7 +389,7 @@ class Store:
                 return r
         return None
 
-    def leads(self, limit: int = 200) -> list[dict]:
+    def leads(self, limit: int = 5000) -> list[dict]:  # build 324: was 200 — older leads stopped matching in chat
         # open leads first (not won/lost), then newest first
         return self._all(
             "SELECT * FROM leads ORDER BY (status IN ('won','lost')), id DESC LIMIT ?", limit)

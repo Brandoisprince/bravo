@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 324
+- store.todos default limit 100 → 5000, store.leads 200 → 5000, _paid_q done scan 500 → 5000. tests/test_big_lists.py (2).
+
 ## Build 323
 - PAGE keyProblem(): 401 with a key → 'old key' text in #keymsg; no key → original text. Playwright iPhone SE: no key / wrong key / short key / right key / offline. tests/test_old_key_message.py (2).
 

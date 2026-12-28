@@ -265,7 +265,7 @@ def _paid_q(who: str, store: Any) -> str:
     if open_:
         return "💵 Not yet — " + "; ".join(owed_line(x, now) for x in open_) + \
             ". Say “" + open_[0]["who"] + " paid” when it comes in."
-    done = [x for x in store.todos(include_done=True, limit=500)
+    done = [x for x in store.todos(include_done=True, limit=5000)
             if x["done"] and x["text"].lower().startswith("get paid:") and match(x["text"][9:])]
     if done:
         x = max(done, key=lambda d: d["done_at"] or 0)
