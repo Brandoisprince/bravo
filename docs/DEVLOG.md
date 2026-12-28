@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 343
+- store._insert_fresh: BEGIN IMMEDIATE, id = max(high-water setting, MAX(id)) + 1, saves the mark; used by add_todo/add_lead. tests/test_fresh_ids_343.py (4, incl. 4 threads × 25 inserts); 342 test updated (b != a).
+
 ## Build 342
 - store.delete_lead parks expenses (lead_id=-id); restore_lead relinks; add_lead/restore without id clear -id parks; job_costs only lead_id>0. tests/test_deleted_lead_costs_342.py (3).
 

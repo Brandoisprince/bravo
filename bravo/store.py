@@ -131,6 +131,27 @@ class Store:
     def _insert(self, sql: str, *args: Any) -> int:
         return int(self.db.execute(sql, args).lastrowid)
 
+    def _insert_fresh(self, table: str, cols: list[str], vals: list[Any]) -> int:
+        """Insert with an id never used before in this table (build 343). SQLite hands a deleted row's id to the
+        next new row, so things remembered by id (a job's costs, a part-payment, an Undo) could land on the wrong
+        to-do or lead. A high-water mark in settings keeps ids moving forward."""
+        key = f"_id_high:{table}"
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            row = self.db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+            high = int(row[0]) if row and str(row[0]).isdigit() else 0
+            cur = self.db.execute(f"SELECT COALESCE(MAX(id), 0) FROM {table}").fetchone()[0] or 0
+            nid = max(high, int(cur)) + 1
+            self.db.execute(f"INSERT INTO {table}(id, {', '.join(cols)}) VALUES ({', '.join('?' * (len(cols) + 1))})",
+                            (nid, *vals))
+            self.db.execute("INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                            (key, str(nid)))
+            self.db.execute("COMMIT")
+        except Exception:
+            self.db.execute("ROLLBACK")
+            raise
+        return nid
+
     # ---- objectives ------------------------------------------------------------
     def create_objective(self, text: str) -> int:
         t = _now()
@@ -323,8 +344,8 @@ class Store:
 
     # ---- to-do list (things to do; the owner can tick them off or hand one to the team) ----
     def add_todo(self, text: str, due: float | None = None, repeat: str | None = None) -> int:
-        return self._insert("INSERT INTO todos(text, done, created, due, repeat) VALUES (?,0,?,?,?)",
-                            text.strip()[:500], _now(), due, repeat or None)
+        return self._insert_fresh("todos", ["text", "done", "created", "due", "repeat"],
+                                  [text.strip()[:500], 0, _now(), due, repeat or None])
 
     def set_todo_text(self, tid: int, text: str) -> None:
         self.db.execute("UPDATE todos SET text=? WHERE id=?", (text.strip()[:500], tid))
@@ -406,8 +427,8 @@ class Store:
     # ---- leads / sales pipeline (businesses the owner wants to pitch) ----
     def add_lead(self, name: str, note: str = "") -> int:
         t = _now()
-        lid = self._insert("INSERT INTO leads(name, note, status, created, updated) "
-                           "VALUES (?,?, 'new', ?, ?)", name.strip()[:200], note.strip()[:1000], t, t)
+        lid = self._insert_fresh("leads", ["name", "note", "status", "created", "updated"],
+                                 [name.strip()[:200], note.strip()[:1000], "new", t, t])
         self.db.execute("UPDATE expenses SET lead_id=NULL WHERE lead_id=?", (-lid,))  # an old deleted job's costs
         return lid
 

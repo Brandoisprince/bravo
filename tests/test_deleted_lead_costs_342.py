@@ -8,7 +8,7 @@ def test_new_lead_does_not_inherit(store):
     store.add_expense(300, "lumber", lead_id=a)
     store.delete_lead(a)
     b = store.add_lead("Brand New Customer", "")
-    assert b == a  # the id really is reused
+    assert b != a  # build 343: ids are no longer reused at all
     assert store.job_costs() == {} and store.job_expenses(b) == []
     assert len(store.expenses()) == 1  # the expense itself is kept
 
