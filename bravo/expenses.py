@@ -109,6 +109,53 @@ def _range(p: str, now: float) -> tuple[float, float, str]:
     return 0, now + 1, "in total"
 
 
+_JOB = re.compile(r"^(?P<item>.+?) (?:for|on|at) (?:the )?(?P<job>.+?)(?:'s)?(?: job| project| site| house| place| reno| deck| kitchen| bathroom| roof)?$", re.I)
+_JOB_ONLY = re.compile(r"^(?:the )?(?P<job>.+?)(?:'s)?(?: job| project| site| house| place| reno)$", re.I)
+
+
+def job_lead(words: str, store: Any) -> dict | None:
+    """'the Smith job' / 'Sun Valley' → the one lead (open or won) it names, else None. A bare word ('lumber') only
+    counts through the full lead matcher, so a lead called "Lumber Co" can't take over "spent on lumber"."""
+    m = _JOB_ONLY.match(words.strip())
+    if not m:
+        from .leadchat import match_lead
+        hits = [d for d in match_lead(store.leads(), re.sub(r"^the ", "", words.strip(), flags=re.I))
+                if d.get("status") != "lost"]
+        return hits[0] if len(hits) == 1 else None
+    q = (m.group("job") if m else words).lower()
+    ws = re.findall(r"[a-z0-9']+", q)
+    if not ws or ws[0] in ("the", "a", "my", "it", "this", "that"):
+        return None
+    hits = []
+    for d in store.leads():
+        if d.get("status") == "lost":
+            continue
+        name = re.findall(r"[a-z0-9']+", str(d["name"]).lower())
+        if all(w in name or w.rstrip("s") in name or (w.endswith("'s") and w[:-2] in name) for w in ws):
+            hits.append(d)
+    return hits[0] if len(hits) == 1 else None
+
+
+def split_job(what: str, store: Any) -> tuple[str, dict | None]:
+    """'lumber for the Smith job' → ('lumber', the Bob Smith lead). Only when the name is a lead you have."""
+    m = _JOB.match(what)
+    if m:
+        tail = what[m.start("job"):]  # keep "job"/"project" so job_lead knows a job was named
+        lead = job_lead(tail, store)
+        if lead:
+            return m.group("item").strip(), lead
+    return what, None
+
+
+def _margin(lead: dict, spent_on_job: float) -> str:
+    v = float(lead.get("value") or 0)
+    if not v:
+        return ""
+    left = v - spent_on_job
+    return (f" The job is worth {money(v)}, so {money(left)} is left after costs." if left >= 0 else
+            f" The job is worth {money(v)} — costs are {money(-left)} over that.")
+
+
 def _day(ts: float) -> str:
     lt = time.localtime(ts)  # no "%-d": Windows' strftime doesn't have it
     return f"{time.strftime('%b', lt)} {lt.tm_mday}"
@@ -132,11 +179,29 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         return f"🧾 Removed the last expense: {money(last[0]['amount'])} — {last[0]['what']}."
     if "log" in cmd:
         at = now - 86400 if cmd.get("yesterday") else now
-        store.add_expense(cmd["log"], cmd["what"], at)
+        what, lead = split_job(cmd["what"], store)
+        store.add_expense(cmd["log"], what, at, lead["id"] if lead else None)
+        if lead:
+            on_job = sum(e["amount"] for e in store.job_expenses(lead["id"]))
+            return (f"🧾 Saved: {money(cmd['log'])} — {what}, on the {lead['name']} job"
+                    f"{' (yesterday)' if cmd.get('yesterday') else ''}. {money(on_job)} spent on that job so far."
+                    + _margin(lead, on_job) + " (Wrong? Say “delete the last expense”.)")
         s, e, label = _range("this month", now)
         total = spent(store, s, e)
-        return (f"🧾 Saved: {money(cmd['log'])} — {cmd['what']}{' (yesterday)' if cmd.get('yesterday') else ''}. "
+        return (f"🧾 Saved: {money(cmd['log'])} — {what}{' (yesterday)' if cmd.get('yesterday') else ''}. "
                 f"{money(total)} spent {label}. (Wrong? Say “delete the last expense”.)")
+    if cmd.get("on"):
+        key = cmd["on"].lower().rstrip("s")
+        item_hit = any(key in r["what"].lower() for r in store.expenses())
+        lead = None if (item_hit and not _JOB_ONLY.match(cmd["on"])) else job_lead(cmd["on"], store)
+        if lead:  # "how much did I spend on the Smith job"
+            rows = store.job_expenses(lead["id"])
+            if not rows:
+                return f"🧾 Nothing spent on the {lead['name']} job yet. Say “spent 300 on lumber for the {lead['name']} job”."
+            total = sum(r["amount"] for r in rows)
+            lines = [f"• {money(r['amount'])} — {r['what']} ({_day(r['created'])})" for r in rows[:10]]
+            return (f"🧾 {money(total)} spent on the {lead['name']} job ({len(rows)} expense{'s' * (len(rows) != 1)})."
+                    + _margin(lead, total) + "\n" + "\n".join(lines))
     s, e, label = _range(cmd["ask"], now)
     rows = store.expenses(s, e)
     on = cmd.get("on") or ""

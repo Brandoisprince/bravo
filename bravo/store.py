@@ -116,6 +116,9 @@ class Store:
         cols = {r[1] for r in self.db.execute("PRAGMA table_info(leads)").fetchall()}
         if "value" not in cols:  # build 144: what the job is worth (older databases get the column added)
             self.db.execute("ALTER TABLE leads ADD COLUMN value REAL NOT NULL DEFAULT 0")
+        ecols = {r[1] for r in self.db.execute("PRAGMA table_info(expenses)").fetchall()}
+        if "lead_id" not in ecols:  # build 340: an expense can belong to a job ("lumber for the Smith job")
+            self.db.execute("ALTER TABLE expenses ADD COLUMN lead_id INTEGER")
 
     # ---- generic helpers -------------------------------------------------------
     def _one(self, sql: str, *args: Any) -> dict | None:
@@ -297,9 +300,13 @@ class Store:
         return list(reversed(rows))
 
     # ---- expenses (build 330): "spent 300 on lumber" ----
-    def add_expense(self, amount: float, what: str, at: float | None = None) -> int:
-        return self._insert("INSERT INTO expenses(amount, what, created) VALUES (?,?,?)",
-                            round(float(amount), 2), what.strip()[:200], _now() if at is None else at)
+    def add_expense(self, amount: float, what: str, at: float | None = None, lead_id: int | None = None) -> int:
+        return self._insert("INSERT INTO expenses(amount, what, created, lead_id) VALUES (?,?,?,?)",
+                            round(float(amount), 2), what.strip()[:200], _now() if at is None else at, lead_id)
+
+    def job_expenses(self, lead_id: int) -> list[dict]:
+        rows = self.db.execute("SELECT * FROM expenses WHERE lead_id=? ORDER BY created DESC", (lead_id,)).fetchall()
+        return [dict(r) for r in rows]
 
     def expenses(self, start: float = 0, end: float = 1e12, limit: int = 5000) -> list[dict]:
         rows = self.db.execute("SELECT * FROM expenses WHERE created >= ? AND created < ? ORDER BY created DESC, id DESC "

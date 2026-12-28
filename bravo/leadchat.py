@@ -595,8 +595,15 @@ def lead_info(store: Any, lid: int, now: float) -> str:
     days = int((now - (d.get("updated") or d.get("created") or now)) // 86400)
     ago = "today" if days <= 0 else "yesterday" if days == 1 else f"{days} days ago"
     out = [f"📇 {d['name']} — {stage} (last update {ago})."]
+    try:
+        costs = sum(e["amount"] for e in store.job_expenses(d["id"]))  # build 340: what the job has cost
+    except Exception:  # noqa: BLE001
+        costs = 0.0
     if d.get("value"):
-        out.append(f"💵 Worth ${float(d['value']):,.0f}.")
+        out.append(f"💵 Worth ${float(d['value']):,.0f}." + (f" 🛒 ${costs:,.0f} spent on it — ${float(d['value']) - costs:,.0f} left."
+                                                             if costs else ""))
+    elif costs:
+        out.append(f"🛒 ${costs:,.0f} spent on this job.")
     note = (d.get("note") or "").strip()
     phone = re.search(r"(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}", note)
     site = re.search(r"https?://(?!(?:www\.)?(?:maps\.google|google\.[a-z.]+/maps))[^\s·]+", note)

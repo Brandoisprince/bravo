@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 340
+- expenses.lead_id column (migrated); store.add_expense(lead_id), job_expenses. expenses.job_lead (job word → every word in one lead's name; bare words via match_lead), split_job, _margin; ask 'on X' prefers matching items over a lead. lead_info shows costs. tests/test_job_costs_340.py (4).
+
 ## Build 339
 - chatfix._EDGES before _FIXES: 'hey bravo,' prefix, trailing emoji, repeated ?!., trailing please, single final full stop (not abbreviations); emoji-only messages untouched. expenses._AMT hedges (like/about/around…); ALL-CAPS item → lower. tests/test_phone_typing_339.py (19). Probe: 30 phone-typed messages.
 

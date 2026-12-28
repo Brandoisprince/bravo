@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 340
+- Job costs: “spent 300 on lumber for the Smith job” now ties the cost to that job (your lead Bob Smith) instead of saving one item called “lumber for the Smith job”. BRAVO tells you what the job has cost so far and — if you've said what it's worth — what's left after costs.
+- Ask “how much did I spend on the Smith job?” for the list, and “tell me about Bob Smith” now shows “🛒 $300 spent on it — $7,700 left”.
+- Only links to a job you have as a lead; “gas for the truck” or “paint for the Jones job” (not a lead) are saved as before.
+
 ## Build 339
 - Chat understands how people really type on a phone. These used to go to the AI instead of the right answer: “Hey bravo, spent 300 on lumber”, “spent 300 on lumber 👍”, “Who owes me??”, “Play Netflix.”, “play netflix please”, “spent like 300 on lumber”, “spent around $300”. And “add buy screws please” no longer saves the to-do as “Buy screws please”; “SPENT 300 ON LUMBER” saves “lumber”.
 - What you typed is kept exactly as you wrote it in the chat history — only BRAVO's reading of it is tidied.
