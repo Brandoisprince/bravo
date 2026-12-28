@@ -234,8 +234,9 @@ def chat_parse(text: str) -> dict | None:
             word = n.split()[1]
             return {"pick": len(_LAST) if word == "last" else _ORD[word]}
         name = (m.group("name") or "").strip().lower()
-        if re.search(r"\b(?:as|to)\s+(?:a\s+)?(?:my\s+)?leads?\b", t, re.I):
-            return {"pick_name": name}
+        if re.search(r"\b(?:as|to)\s+(?:a\s+)?(?:my\s+)?leads?\b", t, re.I) and any(
+                re.sub(r"\W+", "", name) in re.sub(r"\W+", "", p["name"].lower()) for p in _LAST):
+            return {"pick_name": name}  # build 336: a name not in the last search is a normal new lead
         if any(re.sub(r"\W+", "", name) == re.sub(r"\W+", "", p["name"].lower()) for p in _LAST):
             return {"pick_name": name}
     return None

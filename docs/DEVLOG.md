@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 336
+- leadchat: _INFO → lead_info (status/value/phone/site/last 3 notes), _NOTE → add_lead_note, _ADD +as-a-lead / is-a-lead (pronoun guard), _MOVE bare won/landed, count head kept when nothing open. prospect: 'add X as a lead' only picks when X is in the last search. tests/test_lead_talk_336.py (9).
+
 ## Build 335
 - commands: _BARE_APP + play; _EVERYDAY 'i want to watch/let's watch/can you put on <app>' → open; 'what is playing' → status (bare 'what's on' still not the TV). tests/test_tv_words_335.py (15). Precedence probe of 40 TV phrases vs expenses/prospect/todo.
 

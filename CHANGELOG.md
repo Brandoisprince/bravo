@@ -3,6 +3,12 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 336
+- Ask about a lead: “tell me about Sun Valley Pools”, “what's Sun Valley Pools' number”, “what do I know about…” shows where it stands, what it's worth, the phone and website (saved by 🔎 Find), and the latest notes.
+- Add notes by chat: “note for Sun Valley Pools: wants it done by March”.
+- More ways to add a lead: “add Joe's Roofing as a lead”, “Bob Smith is a new lead”. And “won Sun Valley Pools” now marks it won.
+- Fixed: “how many leads do I have” said only “Nobody to chase” when every lead was won or lost — it now gives the count too.
+
 ## Build 335
 - TV: “play netflix” didn't work (it went to the AI) while “open netflix” did. Now “play netflix”, “i want to watch netflix”, “let's watch youtube”, “can you put on hulu” all open the app on your Roku, and “what is playing” checks the TV like “what's on the TV?”.
 - Checked 40 everyday TV phrases against the new chat features (expenses, business search, “add …” to-dos) — none of them steal a TV command.

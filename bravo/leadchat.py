@@ -13,7 +13,17 @@ _ADD = [
     re.compile(r"^(?:add (?:a )?(?:new )?lead|new lead)[:,]? (.+)$"),
     re.compile(r"^lead ?[:\-–—] ?(.+)$"),          # bare "lead" needs a colon: "lead paint rules" is a question
     re.compile(rf"^(?:add|put) (.+?) (?:to|on|in) (?:my|the) {_PIPE}$"),
+    # build 336: "add Joe's Roofing as a lead", "Joe's Roofing is a new lead", "save Joe's Roofing as a lead"
+    re.compile(r"^(?:add|save|put|make) (.+?) (?:as|in as) (?:a )?(?:new |potential )?(?:lead|prospect)$"),
+    re.compile(r"^(.+?) is a (?:new |potential |possible )?(?:lead|prospect)$"),
 ]
+# build 336: "tell me about Sun Valley Pools", "what's Sun Valley Pools' number" — read the lead back (no AI)
+_INFO = re.compile(r"^(?:tell me about|what do (?:i|we) (?:know|have) (?:about|on)|info on|details (?:on|for)|"
+                   r"pull up|look up|show me|what(?:'?s| is) (?:the )?(?:status|deal) (?:of|on|with)|where are we with|"
+                   r"when did (?:i|we) last (?:talk to|hear from|contact)|how(?:'?s| is) it going with) (?:the )?(.+?)(?: lead)?\??$"
+                   r"|^what(?:'?s| is) (?:the )?(.+?)(?:'s?|’s?) (?:phone(?: number)?|number|website|site|address|info)\??$"
+                   r"|^(?:what(?:'?s| is) the )?(?:phone(?: number)?|number|website) (?:for|of) (?:the )?(.+?)\??$")
+_NOTE = re.compile(r"^(?:add (?:a )?)?note (?:for|on|to|about) (.+?)[:,\-–—] ?(.+)$|^(?:add a note to|note on) (.+?)[:,\-–—] ?(.+)$")
 _SHOW = re.compile(r"^(?:who (?:do i|should i) (?:need to )?(?:follow up with|call back|chase)|"
                    r"who(?:'?s| is| has)? (?:replied|waiting)|(?:show|check|what(?:'?s| is) in) (?:my|the) "
                    rf"{_PIPE}|my {_PIPE}|who should i (?:call|chase|ring|text)|who (?:haven'?t|have i not) i? ?heard (?:back )?from"
@@ -40,6 +50,7 @@ _MOVE = [
     (re.compile(r"^(.+?) (?:said no|passed|went with someone else|isn'?t interested|not interested)$"), "lost"),
     (re.compile(r"^(?:i |we )?(?:won|landed|closed|got) (?:the )?(.+?)(?: job| deal| contract)$"), "won"),
     (re.compile(r"^(?:i |we )(?:won|landed|closed) (.+)$"), "won"),
+    (re.compile(r"^(?:won|landed) (?:the )?(.+?)(?: job| deal| contract)?$"), "won"),  # build 336: an existing lead only
     (re.compile(r"^(?:i |we )lost (.+)$"), "lost"),
     (re.compile(r"^(.+?) (?:said yes|signed|hired us|hired me|accepted|booked us|booked me|is a go|is a yes)$"), "won"),
     (re.compile(r"^(.+?) (?:is a no|backed out|cancell?ed|ghosted (?:me|us))$"), "lost"),
@@ -336,6 +347,19 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
                 return cmd
     if value is not None:
         return None  # "$" tail on something that isn't a lead move → the AI
+    nm = _NOTE.match(low)
+    if nm and leads:
+        who = nm.group(1) or nm.group(3)
+        hits = match_lead(leads, who)
+        if len(hits) == 1:
+            g = 2 if nm.group(1) else 4
+            return {"note_for": hits[0]["id"], "note": t[nm.start(g):].strip(" .")}
+    im = _INFO.match(low.replace("’", "'"))
+    if im and leads:
+        who = next(g for g in im.groups() if g)
+        hits = match_lead(leads, re.sub(r"(?:'s?)$", "", who.strip()))
+        if len(hits) == 1:
+            return {"info": hits[0]["id"]}
     for rx in _ADD:
         m = rx.match(low)
         if m:
@@ -347,6 +371,8 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
                     and not re.match(r"(?:to|for|from|in|on|my) ", name.lower() + " ")
                     and not re.match(r"(?:ideas?|tips?|generation|sources?|strateg\w*|lists?|ways?|help)\b",
                                      name.lower())
+                    and not re.fullmatch(r"(?:this|that|it|he|she|they|this one|that one|who|which|what|there|here|"
+                                         r"this guy|that guy|this place|that place|everyone|everybody|anyone)", name.lower())
                     and name.lower() not in ("a lead", "lead", "leads", "a new lead", "someone",
                                              "a client", "a customer", "a business")):
                 return {"add": name, "note": note}
@@ -377,6 +403,14 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     for k in ("for", "move"):
         if isinstance(cmd.get(k), list):
             cmd = dict(cmd, **{k: _same_name_pick(cmd[k], store)})
+    if cmd.get("info"):
+        return lead_info(store, cmd["info"], now or time.time())
+    if cmd.get("note_for"):
+        d = store.lead(cmd["note_for"])
+        if not d:
+            return "📇 I couldn't find that lead any more."
+        store.add_lead_note(d["id"], cmd["note"])
+        return f"📝 Noted on {d['name']}: “{cmd['note']}”."
     if cmd.get("wants"):
         return _wants(cmd["wants"], cmd["what"], store, now or time.time())
     if cmd.get("ghost"):
@@ -466,7 +500,8 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
             if open_ and not (replied or waiting or new):
                 return head + "All pitched and waiting to hear back — nobody to chase yet. (Details in 💰 Money → Leads.)"
         if not (replied or waiting or new):
-            return "📇 Nobody to chase right now." + ("" if leads else " Add a lead: “new lead: Ace Plumbing — no website”.")
+            return (head + "Nobody to chase right now.") if head else \
+                "📇 Nobody to chase right now." + ("" if leads else " Add a lead: “new lead: Ace Plumbing — no website”.")
         out = []
         if replied:
             out.append("🔥 Replied — follow up now: " + ", ".join(replied[:5]))
@@ -537,3 +572,31 @@ def _wants(lid: int, what: str, store: Any, now: float) -> str:
         if re.search(r"\b(?:quote|estimate|bid|proposal|invoice)\b", what, re.I):
             out += f" Want it written? Say “write a quote for {d['name']}”."
     return out
+
+
+def lead_info(store: Any, lid: int, now: float) -> str:
+    """Everything BRAVO has on one lead, from the owner's own records (build 336)."""
+    d = store.lead(lid)
+    if not d:
+        return "📇 I couldn't find that lead any more."
+    stage = {"new": "not contacted yet", "contacted": "contacted — waiting on them", "replied": "replied 🔥 — follow up",
+             "won": "WON 🏆", "lost": "lost"}.get(d["status"], d["status"])
+    days = int((now - (d.get("updated") or d.get("created") or now)) // 86400)
+    ago = "today" if days <= 0 else "yesterday" if days == 1 else f"{days} days ago"
+    out = [f"📇 {d['name']} — {stage} (last update {ago})."]
+    if d.get("value"):
+        out.append(f"💵 Worth ${float(d['value']):,.0f}.")
+    note = (d.get("note") or "").strip()
+    phone = re.search(r"(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}", note)
+    site = re.search(r"https?://(?!(?:www\.)?(?:maps\.google|google\.[a-z.]+/maps))[^\s·]+", note)
+    if phone:
+        out.append(f"📞 {phone.group(0).strip()}")
+    if site:
+        out.append(f"🌐 {site.group(0)}")
+    if note:
+        lines = [x.strip() for x in note.split("\n") if x.strip()]
+        shown = lines[-3:]
+        out.append("📝 " + ("\n📝 ".join(shown)) + (f"\n(+{len(lines) - 3} older notes in 💰 Money → Leads)" if len(lines) > 3 else ""))
+    else:
+        out.append("No notes yet — say “note for " + d["name"] + ": …” to add one.")
+    return "\n".join(out)
