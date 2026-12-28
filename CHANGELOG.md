@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 335
+- TV: “play netflix” didn't work (it went to the AI) while “open netflix” did. Now “play netflix”, “i want to watch netflix”, “let's watch youtube”, “can you put on hulu” all open the app on your Roku, and “what is playing” checks the TV like “what's on the TV?”.
+- Checked 40 everyday TV phrases against the new chat features (expenses, business search, “add …” to-dos) — none of them steal a TV command.
+
 ## Build 334
 - Spoken brief fixes: “2x4s” was read “two ex four ess” (now “2 by 4s”), “@ city hall” was “at sign city hall” (now “at city hall”), “-$400” was “dash dollar 400” (now “minus $400”), and a listener is told “the detail is in the Money tab” instead of “Tap This month in Money”.
 - The month wrap-up says “$1,650 more out than in” instead of “-$1,650 kept”.

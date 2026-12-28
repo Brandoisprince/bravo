@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 335
+- commands: _BARE_APP + play; _EVERYDAY 'i want to watch/let's watch/can you put on <app>' → open; 'what is playing' → status (bare 'what's on' still not the TV). tests/test_tv_words_335.py (15). Precedence probe of 40 TV phrases vs expenses/prospect/todo.
+
 ## Build 334
 - morning._say: NxM → N by M, ' @ ' → at, -$ → minus $, Tap-This-month phrase. month_wrap negative kept wording. tests/test_spoken_words_334.py (8). Probe: Jan 1 busy brief.
 

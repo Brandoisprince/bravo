@@ -92,7 +92,7 @@ _STREAMING = (r"netflix|youtube(?: tv)?|hulu|disney(?: plus|\+)?|(?:amazon )?pri
 _APP_ALIAS = {"amazon prime": "prime video", "amazon": "prime video", "prime": "prime video", "hbo max": "max",
               "hbo": "max", "disney": "disney plus", "paramount": "paramount plus", "discovery": "discovery plus",
               "roku channel": "the roku channel", "vudu": "fandango at home"}
-_BARE_APP = re.compile(rf"^(?:open|launch|start|put on|throw on|pull up|go to|turn on|switch to|watch) "
+_BARE_APP = re.compile(rf"^(?:open|launch|start|put on|throw on|pull up|go to|turn on|switch to|watch|play) "
                        rf"(?:the )?(?:{_STREAMING})(?: app)?$")
 
 
@@ -110,7 +110,11 @@ _EVERYDAY = [
     (re.compile(r"^(?:quiet|turn) down the (tv|television|roku)$"), r"turn the \1 down"),
     (re.compile(r"^mute (?:it|that|this)$"), "mute"),
     # never bare "play": a Roku has one play/pause button, so "play" during a show would PAUSE it
-    (re.compile(r"^what'?s playing(?: right now| on the tv)?$"), "what's on the tv"),
+    (re.compile(r"^what(?:'?s| is) playing(?: right now| now)?(?: on the (?:tv|television|roku))?$"), "what's on the tv"),
+    # build 335: "i want to watch netflix", "let's watch youtube", "can you put on hulu"
+    (re.compile(rf"^(?:i (?:want|wanna|would like) to watch|i wanna watch|let'?s watch|let me watch|"
+                rf"(?:can|could) you (?:put on|open|play)|please (?:put on|open|play)) (?:the )?({_STREAMING})(?: app)?"
+                rf"(?: on the (?:tv|television|roku))?(?: please)?$"), r"open \1"),
     # build 320: everyday words from the TV probe
     (re.compile(rf"^(?:put|throw|stick) ({_GAMING}) on$"), r"switch to \1"),  # switches the TV's input only
     (re.compile(r"^(?:lower|drop|bring down|bring) (?:the )?(?:volume|sound)(?: down)?(?: (?:a (?:bit|little|touch)))?$"),
