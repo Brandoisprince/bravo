@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 332
+- New: money out next to money in. “how am I doing this month?” now shows 🛒 Spent and 💰 Kept (collected minus spent), and warns when more went out than came in. “how much did I make this week” and “this year” show it too. New questions: “what's my profit?”, “am I making money?”, “how much did I clear this month?”.
+- Fixed the last places that read only the newest 1,000–2,000 leads or to-dos (monthly summary, morning brief money lines, “did Ace pay?”), so a busy year's totals stay complete.
+
 ## Build 331
 - Fixed (Windows): BRAVO read Tailscale's answers in the wrong text format, so a phone named “Boss’s iPhone” (iPhones use a curly apostrophe) would show as “Bossâ€™s iPhone” on 🌍 Away from home. Now read correctly.
 - Fixed (Windows): six other PC checks (graphics card, network safety, Wi-Fi, device scan) could quietly come back empty if Windows answered with a character they didn't expect, e.g. on a non-English Windows. They now keep the answer. A test checks the whole program for this.

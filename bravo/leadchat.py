@@ -151,9 +151,26 @@ def _period(which: str | None, unit: str | None, now: float) -> tuple[float, flo
 
 
 def earnings(store: Any, which: str | None, unit: str | None, now: float | None = None) -> str:
+    """Money in (and, since build 332, money out) for a period."""
     now = now or time.time()
+    out = _earnings(store, which, unit, now)
     start, end, label = _period(which, unit, now)
-    won = [d for d in store.leads(limit=1000) if d["status"] == "won" and start <= (d["updated"] or 0) < end]
+    try:
+        spent = sum(e["amount"] for e in store.expenses(start, end))
+    except Exception:  # noqa: BLE001
+        spent = 0.0
+    if not spent:
+        return out
+    from . import recap
+    got = recap.collected(store, start, end)
+    kept = got - spent
+    return out + (f"\n🛒 {recap._cash(spent)} spent, so {'-' if kept < 0 else ''}{recap._cash(abs(kept))} kept "
+                  f"(money in minus what you told me you spent).")
+
+
+def _earnings(store: Any, which: str | None, unit: str | None, now: float) -> str:
+    start, end, label = _period(which, unit, now)
+    won = [d for d in store.leads() if d["status"] == "won" and start <= (d["updated"] or 0) < end]
     from . import recap
     try:
         got = recap.collected(store, start, end)
@@ -365,7 +382,7 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     if cmd.get("ghost"):
         return _ghost(cmd["ghost"], store, now or time.time())
     if cmd.get("pipeline"):
-        open_ = [d for d in store.leads(limit=1000) if d["status"] in ("new", "contacted", "replied")]
+        open_ = [d for d in store.leads() if d["status"] in ("new", "contacted", "replied")]
         if not open_:
             return "📇 No open leads right now. Add one: “new lead: Ace Plumbing — wants a deck”."
         priced = [d for d in open_ if d.get("value")]
@@ -470,7 +487,7 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
 def _welcome_back(name: str, store: Any) -> str:
     """A repeat customer is the warmest lead there is — say so when one comes back (build 251)."""
     key = " ".join(name.split()).lower()
-    won = [d for d in store.leads(limit=1000) if d["status"] == "won"
+    won = [d for d in store.leads() if d["status"] == "won"
            and " ".join(str(d["name"]).split()).lower() == key]
     if not won:
         return ""
@@ -483,7 +500,7 @@ def _welcome_back(name: str, store: Any) -> str:
 
 def _ghost(lid: int, store: Any, now: float) -> str:
     """They've gone quiet: say how long, put one follow-up on the list for tomorrow morning (once), never message them."""
-    d = next((x for x in store.leads(limit=1000) if x["id"] == lid), None)
+    d = next((x for x in store.leads() if x["id"] == lid), None)
     if not d:
         return ""
     days = max(0, int((now - (d.get("updated") or now)) // 86400))

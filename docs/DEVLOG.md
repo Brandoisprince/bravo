@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 332
+- recap.month_summary spent/kept lines + numbers['spent']; year_summary spent; leadchat.earnings wraps _earnings with a spent line; todochat _PROFIT → month. Removed store.leads(limit=1000/2000) and todos limit=1000/2000 caps; test_no_small_list_caps_left. tests/test_money_out.py (11).
+
 ## Build 331
 - tailnet._run encoding=utf-8 errors=replace; errors=replace on devices/security/pc gpu/local gpu/reach. tests/test_windows_text_output.py: every text=True subprocess call must say errors= (9 found).
 

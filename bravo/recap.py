@@ -118,14 +118,14 @@ def weekly_pipeline(store: Any, now: float | None = None) -> dict:
     """On-demand weekly recap for the Money tab. Never raises."""
     now = now if now is not None else time.time()
     try:
-        leads = store.leads(limit=1000)
+        leads = store.leads()
     except Exception:  # noqa: BLE001
         return {"ok": False, "headline": "", "lines": [],
                 "focus": "Couldn't read your pipeline right now — try again in a moment.",
                 "open": 0, "won_total": 0}
     out = summarize(list(leads), now)
     try:
-        out["lines"][1:1] = money_lines(store.todos(include_done=True, limit=1000), now, part_payments(store, now))
+        out["lines"][1:1] = money_lines(store.todos(include_done=True, limit=5000), now, part_payments(store, now))
     except Exception:  # noqa: BLE001 — the invoice lines are extra; never break the recap
         pass
     return out
@@ -214,8 +214,8 @@ def month_summary(store: Any, now: float | None = None, last: bool = False, numb
         m = _AMT_IN.search(t.get("text") or "")
         return float(m.group(1).replace(",", "")) if m else 0.0
     try:
-        todos = store.todos(include_done=True, limit=2000)
-        leads = store.leads(limit=2000)
+        todos = store.todos(include_done=True, limit=5000)  # build 332: was 2000 — a busy year got cut off
+        leads = store.leads(limit=5000)
         audit = store.audit_log(since=start, limit=5000)
     except Exception:  # noqa: BLE001
         return None if numbers else "Couldn't read your money records right now — try again in a moment."
@@ -237,14 +237,24 @@ def month_summary(store: Any, now: float | None = None, last: bool = False, numb
     def billed_amt(t: dict) -> float:  # a part-paid invoice's text shows what's left; add back what was paid
         m = re.search(r"\$([\d,]+(?:\.\d{1,2})?) paid so far", t.get("text") or "")
         return amt(t) + (float(m.group(1).replace(",", "")) if m else 0.0)
+    try:  # build 332: money out next to money in ("spent 300 on lumber")
+        spent_rows = store.expenses(start, end)
+    except Exception:  # noqa: BLE001
+        spent_rows = []
+    spent = sum(e["amount"] for e in spent_rows)
     if numbers:  # for the brief's month wrap-up (build 230)
         return {"name": name, "collected": got, "billed": sum(billed_amt(t) for t in billed), "won": len(won),
-                "new": len(new)}
+                "new": len(new), "spent": spent}
     lines = [f"📊 {name}{' so far' if not last else ''}:"]
     bits = [b for b in (f"{_plural(len(paid), 'invoice')} paid" if paid else "",
                         _plural(len(parts), 'part-payment') if parts else "",
                         _plural(len(direct), 'other payment') if direct else "") if b]
     lines.append(f"• 💵 Collected: {_cash(got)}" + (f" ({', '.join(bits)})" if bits else " — nothing marked paid yet"))
+    if spent_rows:
+        kept = got - spent
+        lines.append(f"• 🛒 Spent: {_cash(spent)} ({_plural(len(spent_rows), 'expense')})")
+        lines.append(f"• 💰 Kept: {'-' if kept < 0 else ''}{_cash(abs(kept))} (collected minus spent"
+                     + (" — more went out than came in" if kept < 0 else "") + ")")
     if billed:
         lines.append(f"• 🧾 Billed: {_cash(sum(billed_amt(t) for t in billed))} on {_plural(len(billed), 'invoice')}")
     if won:
@@ -255,7 +265,7 @@ def month_summary(store: Any, now: float | None = None, last: bool = False, numb
         late = [t for t in owed if t.get("due") and t["due"] < now]
         lines.append(f"• ⏳ Still owed (all months): {_cash(sum(amt(t) for t in owed))} on {_plural(len(owed), 'invoice')}"
                      + (f" — {len(late)} late" if late else ""))
-    if not (paid or parts or billed or won or new):
+    if not (paid or parts or billed or won or new or spent_rows):
         lines.append("Nothing recorded yet. Tell me as it happens — “billed Ace Plumbing 4500”, "
                      "“Ace Plumbing paid”, “won Bob Smith” — and this fills in.")
     return "\n".join(lines)
@@ -284,7 +294,7 @@ def year_summary(store: Any, which: Any = "this", now: float | None = None) -> s
     if y > t.tm_year:
         return f"📊 {y} hasn't started yet."
     last_m = t.tm_mon if y == t.tm_year else 12
-    rows, tot = [], {"collected": 0.0, "billed": 0.0, "won": 0, "new": 0}
+    rows, tot = [], {"collected": 0.0, "billed": 0.0, "won": 0, "new": 0, "spent": 0.0}
     for m in range(1, last_m + 1):
         if (y, m) == (t.tm_year, t.tm_mon):
             n = month_summary(store, now=now, numbers=True)
@@ -295,10 +305,14 @@ def year_summary(store: Any, which: Any = "this", now: float | None = None) -> s
             return "Couldn't read your money records right now — try again in a moment."
         for k in tot:
             tot[k] += n[k]
-        if n["collected"] or n["billed"]:
-            rows.append(f"• {n['name'][:3]}: {_cash(n['collected'])} in" + (f", {_cash(n['billed'])} billed" if n["billed"] else ""))
+        if n["collected"] or n["billed"] or n["spent"]:
+            rows.append(f"• {n['name'][:3]}: {_cash(n['collected'])} in" + (f", {_cash(n['billed'])} billed" if n["billed"] else "")
+                        + (f", {_cash(n['spent'])} spent" if n["spent"] else ""))
     head = f"📊 {y}{' so far' if y == t.tm_year else ''}: {_cash(tot['collected'])} collected"
     head += f", {_cash(tot['billed'])} billed" if tot["billed"] else ""
+    if tot["spent"]:
+        kept = tot["collected"] - tot["spent"]
+        head += f", {_cash(tot['spent'])} spent ({'-' if kept < 0 else ''}{_cash(abs(kept))} kept)"
     start = time.mktime((y, 1, 1, 0, 0, 0, 0, 0, -1))
     end = time.mktime((y + 1, 1, 1, 0, 0, 0, 0, 0, -1))
     try:

@@ -60,6 +60,10 @@ _ACT = (r"(?:buy|call|get|grab|order|pick up|drop off|email|text|pay|book|fix|se
 _ADD_BARE = re.compile(rf"^(?:please )?add ({_ACT} (?!.*\b(?:to|in|on|into|onto) (?:the|my|this|that|his|her|their|our|"
                        r"your) (?:estimate|invoice|quote|proposal|bid|letter|email|message|draft|doc|document|contract|"
                        r"pitch|list of|section|page|post|listing)\b).+)$")
+_PROFIT = re.compile(r"^(?:so )?(?:what(?:'?s| is| was) (?:my |the )?(?:profit|net|bottom line)|how much (?:profit|did i (?:net|clear|keep|profit))(?: (?:did i|have i) (?:make|made))?|"
+                     r"(?:am i|are we) (?:making|losing) money|did (?:i|we) (?:make|lose) money|"
+                     r"(?:what|how much) did i (?:keep|clear|net)|(?:my )?profit)"
+                     r"(?: (?:this|last) month| so far(?: this month)?| for (?:this|last) month)?$")
 _WHEN = re.compile(r"\b(?:tomorrow|tonight|today|later|at \d{1,2}(?::\d\d)?(?: ?[ap]m)?|in \d+ "
                    r"(?:min|minutes|hours?|days?)|on (?:mon|tues|wednes|thurs|fri|satur|sun)day|next week)\b")
 
@@ -341,7 +345,7 @@ def _change_order(who: str, amount: float, store: Any) -> str:
 
 def _who_lead(who: str, store: Any) -> list[dict]:
     from . import leadchat
-    return leadchat.match_lead(store.leads(limit=2000), re.sub(r"^(?:the )", "", who))
+    return leadchat.match_lead(store.leads(), re.sub(r"^(?:the )", "", who))
 
 
 def _owe_q(who: str, store: Any) -> str:
@@ -472,6 +476,8 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         if m.group("yr"):
             return {"year_of": "this" if m.group("yr") in ("this year", "so far this year") else
                     "last" if m.group("yr") == "last year" else int(m.group("y2"))}
+    if _PROFIT.match(low.rstrip(".!? ")):  # build 332: "what's my profit this month", "am I making money"
+        return {"month": "last" if "last month" in low else "this"}
     m = _MONTH.match(low.rstrip(".!? "))
     if m and low.rstrip(".!? ") != "how am i doing":  # bare "how am I doing" may be personal — that's for the AI
         return {"month": "last" if m.group(1) else "this"}
