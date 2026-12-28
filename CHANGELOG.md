@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 339
+- Chat understands how people really type on a phone. These used to go to the AI instead of the right answer: “Hey bravo, spent 300 on lumber”, “spent 300 on lumber 👍”, “Who owes me??”, “Play Netflix.”, “play netflix please”, “spent like 300 on lumber”, “spent around $300”. And “add buy screws please” no longer saves the to-do as “Buy screws please”; “SPENT 300 ON LUMBER” saves “lumber”.
+- What you typed is kept exactly as you wrote it in the chat history — only BRAVO's reading of it is tidied.
+
 ## Build 338
 - Expenses: “filled up the truck for 90”, “got gas for 60”, “filled up with diesel for 140” are now saved (they went to the AI before).
 - “spent 120 on an oil change” is saved as “oil change” (not “an oil change”), so “what are my expenses” adds them up together.

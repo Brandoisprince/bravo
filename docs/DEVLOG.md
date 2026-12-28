@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 339
+- chatfix._EDGES before _FIXES: 'hey bravo,' prefix, trailing emoji, repeated ?!., trailing please, single final full stop (not abbreviations); emoji-only messages untouched. expenses._AMT hedges (like/about/around…); ALL-CAPS item → lower. tests/test_phone_typing_339.py (19). Probe: 30 phone-typed messages.
+
 ## Build 338
 - expenses: fuel _LOG form (empty what → gas/diesel); strip leading a/an/the/some/my/our from what. tests/test_expense_fuel_338.py (12); test_expenses 'the permit' → 'permit'. Car probe with SimulatedCar: clean.
 

@@ -65,8 +65,21 @@ _FIXES = [
 ]
 
 
+# build 339: how people type on a phone — "Hey bravo, …", "…👍", "Who owes me??", "Play Netflix.", "… please"
+_EDGES = [
+    (re.compile(r"^(?:(?:hey|hi|hello|yo|ok|okay) )?bravo[,:!.]?\s+", re.I), ""),
+    (re.compile(r"\s*[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200d]+\s*$"), ""),   # trailing emoji
+    (re.compile(r"\s*([?!.])[?!.]+$"), r"\1"),                                    # "??" / "?!" / "!!!" → one
+    (re.compile(r"(?<=\w)\s*,?\s+please[.!?]?$", re.I), ""),                       # "… please"
+    (re.compile(r"(?<!\.[a-zA-Z])(?<=[a-zA-Z]{2})\.$"), ""),                       # one full stop (not "p.m.")
+]
+
+
 def tidy(text: str) -> str:
     t = " ".join(str(text).split())
+    if t and not re.fullmatch(r"[\W_]+", t):  # a message that's only an emoji stays as it is
+        for rx, to in _EDGES:
+            t = rx.sub(to, t).strip()
     for pat, to in _FIXES:
         if to is None:
             t = re.sub(pat, _money_words, t, flags=re.I)

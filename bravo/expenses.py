@@ -9,7 +9,7 @@ import re
 import time
 from typing import Any
 
-_AMT = r"\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s?(k\b)?(?: ?(?:dollars|bucks))?"
+_AMT = r"(?:like |about |around |roughly |almost |nearly |over |just over |just under )?\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s?(k\b)?(?: ?(?:dollars|bucks))?"
 _WHAT = r"(?P<what>[a-z0-9][\w &'/.-]{1,80}?)"
 _LOG = [
     re.compile(rf"^(?:i |we )?(?:just )?(?:spent|dropped|blew) {_AMT} (?:on|at|for) (?:the |some )?{_WHAT}(?: today| yesterday)?$"),
@@ -72,6 +72,8 @@ def parse(text: str) -> dict | None:
             start = m.start("what")
             what = t[start:start + len(m.group("what"))].strip(" ,.")  # the owner's own capitals
         what = re.sub(r"^(?:an?|the|some|my|our) ", "", what, flags=re.I) or what  # "an oil change" → "oil change"
+        if what.isupper() and len(what) > 3:  # "SPENT 300 ON LUMBER" → "lumber"
+            what = what.lower()
         if "diesel" in low and what == "gas":
             what = "diesel"
         return {"log": amt, "what": what, "yesterday": " yesterday" in low}
