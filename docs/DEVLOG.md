@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 338
+- expenses: fuel _LOG form (empty what → gas/diesel); strip leading a/an/the/some/my/our from what. tests/test_expense_fuel_338.py (12); test_expenses 'the permit' → 'permit'. Car probe with SimulatedCar: clean.
+
 ## Build 337
 - leadchat _PITCH → {pitch: id} (known leads only); web pitch_job() shared by /api/lead/pitch and chat; Jobs.submit(shown=) → director_turn(shown=) so history keeps the owner's words. tests/test_pitch_by_chat.py (3).
 

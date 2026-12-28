@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 338
+- Expenses: “filled up the truck for 90”, “got gas for 60”, “filled up with diesel for 140” are now saved (they went to the AI before).
+- “spent 120 on an oil change” is saved as “oil change” (not “an oil change”), so “what are my expenses” adds them up together.
+- Checked 19 car questions with the test car next to the new expense words — the Car answers and the expense saves don't get in each other's way.
+
 ## Build 337
 - New: “write a pitch for Sun Valley Pools” (or “pitch Sun Valley Pools”) in Chat writes the same pitch as ✍️ Write pitch — using what's saved on the lead (what you noticed, phone, rating) and your business info — and saves it to Documents. Nothing is sent to them; you read it and send it yourself.
 - Fixed: after tapping ✍️ Write pitch, your chat history showed BRAVO's long behind-the-scenes instructions as if you'd typed them. It now shows “✍️ Write a pitch for Sun Valley Pools”.

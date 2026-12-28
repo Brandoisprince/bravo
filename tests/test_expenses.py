@@ -14,7 +14,7 @@ from tests.test_web import wait, web  # noqa: F401
     ("spent 300 on lumber", 300, "lumber"), ("I spent $1,250.50 at Home Depot", 1250.5, "Home Depot"),
     ("spent 2k on drywall", 2000, "drywall"), ("paid 80 for gas", 80, "gas"), ("bought lumber for 300", 300, "lumber"),
     ("bought $300 of lumber", 300, "lumber"), ("expense 300 lumber", 300, "lumber"), ("expense: gas 80", 80, "gas"),
-    ("the permit cost me $450", 450, "the permit")])
+    ("the permit cost me $450", 450, "permit")])
 def test_log_forms(t, amt, what):
     c = expenses.parse(t)
     assert c["log"] == amt and c["what"] == what

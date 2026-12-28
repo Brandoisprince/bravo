@@ -19,6 +19,10 @@ _LOG = [
     re.compile(rf"^(?:add (?:an? )?)?expense[:,]? {_AMT}(?: for| on)? {_WHAT}$"),
     re.compile(rf"^(?:add (?:an? )?)?expense[:,]? {_WHAT}[:,]? {_AMT}$"),
     re.compile(rf"^{_WHAT} (?:cost|was|came to) (?:me )?{_AMT}$"),
+    # build 338: "filled up the truck for 90", "got gas for 60", "gassed up for 75" — saved as gas
+    re.compile(rf"^(?:i |we )?(?:just )?(?:filled up|fill(?:ed)? up|gassed up|topped up|got gas|got fuel|fueled up)"
+               rf"(?: (?:the |my )?(?:truck|tank|car|van|suv|rig))?(?: with (?:gas|fuel|diesel))?(?: for| at)? {_AMT}"
+               rf"(?P<what>)(?: today| yesterday)?$"),
 ]
 _PERIOD = (r"(?P<p>today|yesterday|this week|last week|this month|last month|this year|last year|so far|in total|"
            r"all time|ever|in (?:january|february|march|april|may|june|july|august|september|october|november|december))")
@@ -61,11 +65,15 @@ def parse(text: str) -> dict | None:
             continue
         ks = [g for g in m.groups() if g == "k"]
         amt = _amount(nums[0], ks[0] if ks else None)
-        what = m.group("what").strip(" ,.")
+        what = m.group("what").strip(" ,.") or "gas"
         if not 0 < amt < 10_000_000 or _NOT_WHAT.match(what):
             return None
-        start = m.start("what")
-        what = t[start:start + len(m.group("what"))].strip(" ,.")  # the owner's own capitals
+        if m.group("what"):
+            start = m.start("what")
+            what = t[start:start + len(m.group("what"))].strip(" ,.")  # the owner's own capitals
+        what = re.sub(r"^(?:an?|the|some|my|our) ", "", what, flags=re.I) or what  # "an oil change" → "oil change"
+        if "diesel" in low and what == "gas":
+            what = "diesel"
         return {"log": amt, "what": what, "yesterday": " yesterday" in low}
     return None
 
