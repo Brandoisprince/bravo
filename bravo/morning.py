@@ -221,7 +221,8 @@ def month_wrap(store: Store, now: float) -> str:
     bits = [f"{_cash(n['collected'])} collected"]
     if n.get("spent"):  # build 333: money out too, and what was left
         kept = n["collected"] - n["spent"]
-        bits.append(f"{_cash(n['spent'])} spent ({'-' if kept < 0 else ''}{_cash(abs(kept))} kept)")
+        bits.append(f"{_cash(n['spent'])} spent (" + (f"{_cash(-kept)} more out than in" if kept < 0
+                                                         else f"{_cash(kept)} kept") + ")")
     if n["billed"]:
         bits.append(f"{_cash(n['billed'])} billed")
     if n["won"]:
@@ -442,6 +443,11 @@ def _say(p: str) -> str:
     p = re.sub(r"(\d+)\+ (\w+)", r"\1 \2 or more", p)
     p = re.sub(r" \((\d{1,2}(?::\d\d)?) ?(AM|PM)\)", r" at \1 \2", p)  # "Call the supplier (9:00 AM)" → "… at 9 AM"
     p = re.sub(r"\b(\d{1,2}):00 (AM|PM)\b", r"\1 \2", p)          # "9:00 AM" is read "nine oh-oh"; "9 AM" isn't
+    # build 334: "2x4s" was read "two ex four ess", "@ city hall" "at sign city hall", "-$400" "dash dollar 400"
+    p = re.sub(r"\b(\d+)\s?x\s?(\d+)(s?)\b", r"\1 by \2\3", p)
+    p = re.sub(r"\s@\s?", " at ", p)
+    p = re.sub(r"(?<![\w$])-\$(\d)", r"minus $\1", p)
+    p = p.replace(" Tap This month in Money for the detail.", " The detail is in the Money tab.")
     p = re.sub(r"[*_`#>]+", "", p)                       # markdown marks would be read out
     p = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", "", p)  # so would emoji names
     return re.sub(r"  +", " ", p).strip()

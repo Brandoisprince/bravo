@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 334
+- Spoken brief fixes: “2x4s” was read “two ex four ess” (now “2 by 4s”), “@ city hall” was “at sign city hall” (now “at city hall”), “-$400” was “dash dollar 400” (now “minus $400”), and a listener is told “the detail is in the Money tab” instead of “Tap This month in Money”.
+- The month wrap-up says “$1,650 more out than in” instead of “-$1,650 kept”.
+
 ## Build 333
 - New in 💰 Money: 🛒 Spent this month. See every expense for the month with the total, what came in, and what you kept; add one (what + $) or tap 🗑️ to delete a wrong one. Same records as “spent 300 on lumber” in chat.
 - The morning brief's month wrap-up now includes what you spent and what you kept.

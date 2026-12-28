@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 334
+- morning._say: NxM → N by M, ' @ ' → at, -$ → minus $, Tap-This-month phrase. month_wrap negative kept wording. tests/test_spoken_words_334.py (8). Probe: Jan 1 busy brief.
+
 ## Build 333
 - GET /api/expenses (this month, ≤100 rows, total, collected); POST /api/expense/add, /api/expense/delete (audited). PAGE #spentcard + loadSpent/addSpent (stacked inputs after the 320px check). morning.month_wrap spent bit. tests/test_expense_card.py (3).
 

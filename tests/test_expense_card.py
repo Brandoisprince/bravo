@@ -29,4 +29,4 @@ def test_month_wrap_includes_spent(store):
     first = time.mktime((lt.tm_year, lt.tm_mon, 1, 12, 0, 0, 0, 0, -1))
     store.add_expense(400, "lumber", first - 5 * 86400)  # last month
     out = morning.month_wrap(store, time.time())
-    assert "$0 collected" in out and "$400 spent (-$400 kept)" in out
+    assert "$0 collected" in out and "$400 spent ($400 more out than in)" in out
