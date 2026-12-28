@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 325
+- New: 💰 Money → 🔎 Find businesses near you. Type what (roofers, salons…) and where (city or zip); BRAVO searches Google Maps and lists open local businesses, the ones with the most room for what you sell first — no website, few reviews, low rating, no phone — with an idea for each ("no website — offer a simple site with online booking"). Tap ＋ Add as lead and it lands in Leads with the listing facts, ready for ✍️ Write pitch.
+- Uses your own Google key (Google Cloud → Places API (New) → API key), kept encrypted in BRAVO's vault on your PC. Public business listings only. Nothing is sent to any business — you choose who to contact and send it yourself. Each search is saved for a day so repeats don't use your Google allowance.
+- Facebook Marketplace is not searched: Facebook has no official way, automated scraping breaks its rules (your account could be banned), and most sellers there are private people.
+
 ## Build 324
 - Money fix for busy years: BRAVO read only the newest 100 to-dos and 200 leads. With 120 open invoices, "who owes me" saw 70 and said $70,000 owed instead of $120,000; and a lead older than the newest 200 stopped matching ("Bob Smith signed" did nothing). Now everything is read.
 - Checked with a year of data (400 invoices, 80 to-dos): owed / this year / this month / November totals all right, each answer in well under a second, morning brief 0.07 s.

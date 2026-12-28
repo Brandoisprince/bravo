@@ -1203,6 +1203,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                      "late_days": late_days(x["due"], now_) or 0,
                      "due_today": late_days(x["due"], now_) == 0} for x in inv],
                     "total": sum(x["amount"] for x in inv)})
+            if path == "/api/prospect/state":
+                from . import prospect as _pr, vault
+                return self._json({"linked": _pr.has_key(), "vault": vault.active() is not None})
             if path == "/api/leads":
                 from .store import LEAD_STATUSES
                 return self._json({"leads": store.leads(), "statuses": list(LEAD_STATUSES),
@@ -1634,6 +1637,33 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/business":  # save the owner's business profile for auto-filled documents
                 store.set_setting("business", str(data.get("business", "")).strip())
                 return self._json({"ok": True})
+            if path.startswith("/api/prospect/"):  # build 325: find local businesses (owner's Google key, owner taps)
+                from . import vault
+                if path == "/api/prospect/key":  # build 325: the owner's Google Places key → the encrypted vault only
+                    from . import prospect as _pr
+                    k = str(data.get("key", "")).strip()
+                    if not re.fullmatch(r"[A-Za-z0-9_\-]{20,100}", k):
+                        return self._json({"ok": False, "message": "That doesn't look like a Google API key "
+                                           "(it starts with “AIza” and is about 39 characters)."})
+                    if vault.active() is None:
+                        return self._json({"ok": False, "message": "Turn on 🔐 the vault (PC tab) first — BRAVO only "
+                                           "keeps keys encrypted, never in a plain file."})
+                    vault.set_secret(_pr.KEY_NAME, k)
+                    store.audit(None, "owner", "prospect.key", "saved")
+                    return self._json({"ok": True, "message": "✓ Google linked. Now say what kind of business and where."})
+                if path == "/api/prospect/forget":
+                    from . import prospect as _pr
+                    if vault.active() is not None:
+                        vault.set_secret(_pr.KEY_NAME, "")
+                    os.environ.pop(_pr.KEY_NAME, None)
+                    store.audit(None, "owner", "prospect.key", "removed")
+                    return self._json({"ok": True, "message": "Google unlinked — the key is deleted from this PC."})
+                if path == "/api/prospect/search":
+                    from . import prospect as _pr
+                    out = _pr.search(store, str(data.get("what", "")), str(data.get("where", "")))
+                    store.audit(None, "owner", "prospect.search", out.get("query", "")[:80])
+                    return self._json(out)
+                return self._json({"error": "not found"}, 404)
             if path.startswith("/api/ha/"):  # OMNILINK Home Assistant bridge — owner tap, audited
                 from . import homeassistant as ha_, vault
                 if path == "/api/ha/connect":
@@ -2604,6 +2634,15 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <p class="meta">Sent an invoice? Add it here (or tell chat “sent the invoice to Ace Plumbing for $4,500”). If it's not paid in 14 days, it shows up in your morning brief.</p>
 <div style="display:flex;gap:6px"><input id="owedwho" placeholder="Who (customer)" style="flex:1;min-width:0"><input id="owedamt" placeholder="$ amount" inputmode="decimal" style="width:96px;min-width:0"><button class="btn" onclick="addOwed()" style="padding:10px 14px;min-height:44px">Add</button></div>
 <div id="owedlist" style="margin-top:12px"></div></div>
+<div class="card" id="findcard"><b>🔎 Find businesses near you</b>
+<p class="meta">Searches Google Maps for local businesses and shows which ones have room for what you sell — no website, few reviews, no phone. Public business listings only. Nothing is sent to anyone: you pick who to add, BRAVO writes the pitch, you send it.</p>
+<div id="findsetup" style="display:none"><p class="meta">One-time setup (5 minutes, on a computer): 1) go to console.cloud.google.com and sign in with your Google account · 2) make a project, turn on <b>Places API (New)</b> and set up billing (Google asks for a card even inside its free monthly allowance) · 3) Credentials → Create API key → paste it here. It's kept encrypted on your PC.</p>
+<div style="display:flex;gap:6px"><input id="findkey" placeholder="Google API key (starts with AIza)" autocomplete="off" style="flex:1;min-width:0"><button class="btn" onclick="findKey()" style="padding:10px 14px;min-height:44px">Link</button></div></div>
+<div id="findform" style="display:none"><div style="display:flex;gap:6px"><input id="findwhat" placeholder="What (roofers, salons…)" style="flex:1;min-width:0"><input id="findwhere" placeholder="Where (city or zip)" style="flex:1;min-width:0"></div>
+<button class="btn" id="findgo" onclick="findGo()" style="width:100%;padding:12px;margin-top:8px">🔎 Search</button>
+</div>
+<div id="findmsg" class="meta" style="margin-top:6px"></div><div id="findlist" style="margin-top:8px"></div>
+<button class="btn alt" id="findunlink" onclick="findForget()" style="display:none;width:100%;margin-top:10px;min-height:44px">Unlink Google</button></div>
 <div class="card"><b>📇 Leads &amp; pipeline</b>
 <p class="meta">Know a homeowner, property manager or business that could use your work? Add them. BRAVO writes the pitch and tracks who you've contacted and who replied.</p>
 <input id="leadname" placeholder="Business name" style="width:100%;margin-bottom:6px">
@@ -2639,7 +2678,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function num(v,suffix){return (typeof v==="number"&&isFinite(v))?Math.round(v)+(suffix||""):"—";}
 function openTab(t){document.querySelector('nav button[data-t="'+t+'"]').click();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();haLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="car")carLoad();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadOwed();loadLeads();loadRecap();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
+ b.classList.add("on");$(b.dataset.t).classList.add("on");if(b.dataset.t=="pc"){pcRefresh();fleetLoad();awayLoad();vaultLoad();smartLoad();haLoad();}if(b.dataset.t=="mind"){labLoad();if(!$("ownertext").value)loadOwner();}if(b.dataset.t=="todo")loadTodos();if(b.dataset.t=="car")carLoad();if(b.dataset.t=="earn"){loadEarn();loadDocs();loadOwed();loadLeads();loadRecap();findLoad();}$("composer").style.display=b.dataset.t=="chat"?"flex":"none";});
 
 const CARLBL={battery_level:["🔋 Battery","%"],estimated_range:["🛣️ Range","mi"],charging_state:["⚡ Charging",""],fuel_level:["⛽ Fuel","%"],lock_state:["🔒 Locks",""],door_states:["🚪 Doors",""],climate_state:["❄️ Climate",""],cabin_temp_c:["🌡️ Inside","°F"],odometer_km:["📏 Odometer","mi"],tire_pressure_kpa:["🛞 Tires","psi"],maintenance_alerts:["🔧 Service alerts",""],location:["📍 Location",""]};
 const CARCMD={lock:"🔒 Lock",unlock:"🔓 Unlock",climate_on:"❄️ Climate on",climate_off:"Climate off",charge_start:"⚡ Start charge",charge_stop:"Stop charge"};
@@ -3107,6 +3146,25 @@ function leadNote(note){const lines=String(note).split("\n").filter(x=>x.trim())
  more.style.cssText="display:block;min-height:44px;background:none;border:0;color:var(--acc);padding:0;font-size:13px";
  const w=el("div");more.onclick=()=>{box.textContent=lines.join("\n");more.remove();};w.append(box,more);return w;}
 let leadBusy=false;
+// build 325: find local businesses (Google Places, the owner's own key) → the owner taps who to add as a lead
+async function findLoad(){try{const r=await api("/api/prospect/state");$("findsetup").style.display=r.linked?"none":"block";$("findform").style.display=r.linked?"block":"none";$("findunlink").style.display=r.linked?"block":"none";
+  if(!r.linked&&!r.vault)$("findmsg").textContent="Turn on 🔐 the vault in the 💻 PC tab first — the key is only ever kept encrypted.";
+  if(!$("findwhere").value)$("findwhere").value=localStorage.getItem("findWhere")||"";}catch(e){}}
+async function findKey(){const k=$("findkey").value.trim();if(!k)return;$("findmsg").textContent="Linking…";
+  try{const r=await api("/api/prospect/key",{key:k});$("findmsg").textContent=r.message;if(r.ok){$("findkey").value="";findLoad();}}catch(e){$("findmsg").textContent="⚠ That didn't reach your PC — try again.";}}
+async function findForget(){if(!confirm("Unlink Google? The key is deleted from your PC."))return;const r=await api("/api/prospect/forget",{});$("findmsg").textContent=r.message;$("findlist").textContent="";findLoad();}
+async function findGo(){const w=$("findwhat").value.trim(),where=$("findwhere").value.trim(),b=$("findgo");if(!w||!where){$("findmsg").textContent="Type what kind of business and where.";return;}
+  localStorage.setItem("findWhere",where);b.disabled=true;$("findmsg").textContent="Searching Google Maps…";const L=$("findlist");L.textContent="";
+  try{const r=await api("/api/prospect/search",{what:w,where:where});$("findmsg").textContent=r.message||"";
+    (r.places||[]).forEach(p=>{const c=el("div","item");c.style.cssText="padding:12px 0;border-top:1px solid var(--line)";c.appendChild(el("b",null,p.name));
+      c.appendChild(el("div","meta",[p.type,p.address,p.rating!=null?p.rating.toFixed(1)+"★ ("+p.reviews+")":"no reviews",p.website?"has a website":"NO website"].filter(Boolean).join(" · ")));
+      const i=el("div","meta","💡 "+p.ideas.join("; "));i.style.cssText="margin-top:4px;color:var(--acc)";c.appendChild(i);
+      const row=el("div");row.style.cssText="display:flex;gap:6px;margin-top:8px";
+      const add=el("button","btn",p.in_leads?"✓ In your leads":"＋ Add as lead");add.style.cssText="flex:1;min-height:44px";add.disabled=!!p.in_leads;
+      add.onclick=async()=>{add.disabled=true;try{const a=await api("/api/lead/add",{name:p.name,note:p.note});add.textContent=a.already?"✓ Already in leads":"✓ Added — pitch it in Leads below";loadLeads();}catch(e){add.disabled=false;add.textContent="⚠ Didn't save — tap again";}};
+      row.appendChild(add);if(p.maps){const m=el("a","btn alt","🗺 Map");m.href=p.maps;m.target="_blank";m.rel="noopener";m.style.cssText="min-height:44px;display:flex;align-items:center;padding:0 14px";row.appendChild(m);}
+      c.appendChild(row);L.appendChild(c);});
+  }catch(e){$("findmsg").textContent="⚠ That didn't reach your PC — try again.";}finally{b.disabled=false;}}
 async function addLead(){const n=$("leadname").value.trim();if(!n||leadBusy)return;leadBusy=true;try{const r=await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";if(r.already)alert("“"+n+"” is already in your leads.");loadLeads();}finally{leadBusy=false;}}
 function leadAge(d){const days=Math.floor((Date.now()/1000-(d.updated||0))/86400);return days;}
 function hm12(t){const m=/^(\d{1,2}):(\d\d)$/.exec(String(t||""));if(!m)return String(t||"");const h=+m[1];

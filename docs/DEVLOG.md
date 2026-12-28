@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 325
+- bravo/prospect.py: Places API (New) searchText, field mask, ideas()/score(), closed filtered, in_leads, 24h cache in settings, plain Google errors, lead_note. vault.SECRET_NAMES + BRAVO_GOOGLE_PLACES_KEY. web: GET /api/prospect/state; POST /api/prospect/{key,forget,search} (vault required). PAGE #findcard (setup / form / results / Unlink). tests/test_prospect.py (9). Playwright iPhone SE: setup + results (route-mocked) clean, add-as-lead lands in Leads. NOT tested against real Google (no key here).
+
 ## Build 324
 - store.todos default limit 100 → 5000, store.leads 200 → 5000, _paid_q done scan 500 → 5000. tests/test_big_lists.py (2).
 
