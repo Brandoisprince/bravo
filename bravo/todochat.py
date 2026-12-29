@@ -51,6 +51,13 @@ _SHOW = re.compile(rf"^(?:what(?:'?s| is) on |show(?: me)? |read(?: me)? |check 
                    r"|^how many (?:(?:things|items|to-?dos|tasks) )?(?:is |are |do i have )?"
                    r"(?:left|still open|left on my (?:list|plate|to-?do list))(?: to do)?(?: today)?\??$"
                    r"|^how much (?:stuff )?is (?:left|still) on my (?:list|plate|to-?do list)\??$")
+# build 345: "what's next" / "what should I do first" → the one most urgent to-do (not "what's next on the tv")
+_NEXT = re.compile(r"^(?:ok(?:ay)? |so |alright )?(?:what(?:'?s| is)|whats) (?:my )?next(?: (?:task|job|thing|thing to do|"
+                   r"on (?:my|the) (?:list|to-?do(?: list)?)))?(?: (?:today|now))?$|"
+                   r"^(?:ok(?:ay)? |so |alright )?what (?:should|do|shall) i (?:do|tackle|work on|start(?: with| on)?) "
+                   r"(?:first|next|now)(?: today)?$|"
+                   r"^what(?:'?s| is) (?:first|top) on (?:my|the) (?:list|to-?do(?: list)?)$|"
+                   r"^what(?:'?s| is) the plan (?:for )?today$", re.I)
 _OVERDUE = re.compile(r"^(?:so )?(?:what(?:'?s| is| are)|whats|anything|is anything|any(?:thing)? (?:to-?dos? )?)"
                       r" ?(?:overdue|late|past due|behind)(?: on my (?:list|to-?do list))?\??$"
                       r"|^what am i (?:late|behind) on\??$|^(?:what|which) (?:to-?dos?|tasks|things) (?:are|is) (?:overdue|late)\??$")
@@ -552,6 +559,8 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         return {"show": True, "due": True}
     if _OVERDUE.match(low):  # build 329: "what's overdue", "anything late?", "what am I behind on"
         return {"show": True, "due": True, "overdue": True}
+    if _NEXT.match(low.rstrip(".!? ")):  # build 345: "what's next", "what should I do first"
+        return {"next": True}
     if re.match(r"^(?:please )?(?:clear|remove|delete|hide|get rid of|clean up)(?: out)? (?:all )?(?:the |my )?"
                 r"(?:done|finished|completed|ticked|checked)(?: ones| items| to-?dos| tasks| stuff)?(?: off)?$", low.rstrip(".!")):
         return {"say": "✅ Ticked-off to-dos drop off your list by themselves a day later — nothing to clear. (They stay "
@@ -989,6 +998,24 @@ def run(cmd: dict, store: Any) -> str:
             return f"↩️ Took “{gone['text']}” back off your list."
         store.restore_todo(row)
         return f"↩️ Put “{row['text']}” back on your list" + (" with its due time." if row.get("due") else ".")
+    if cmd.get("next"):
+        import time as _t
+        from . import when
+        now = _t.time()
+        todos = store.todos()
+        if not todos:
+            return "✅ Your to-do list is empty — nothing next. Say “add …” to put something on it."
+        timed = sorted((d for d in todos if d.get("due")), key=lambda d: d["due"])
+        pick = timed[0] if timed and timed[0]["due"] < now + 36 * 3600 else min(todos, key=lambda d: d.get("created") or 0)
+        why = ""
+        if pick.get("due"):
+            why = (f" — it was due {when.say(pick['due'], now)}" if pick["due"] < now - 60
+                   else f" — due {when.say(pick['due'], now)}")
+        elif len(todos) > 1:
+            why = " — it's been on your list longest"
+        rest = len(todos) - 1
+        return (f"👉 Next: {pick['text']}{why}." + (f" ({rest} more after that.)" if rest else "")
+                + f" When it's finished, say “done {pick['text'][:40].lower()}”.")
     if cmd.get("day"):
         return _day_list(cmd["day"], store)
     if cmd.get("due"):

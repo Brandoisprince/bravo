@@ -3,6 +3,11 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 345
+- “What's next?” / “what should I do first?” / “what's the plan today?” went to the AI, which can't see your list. Now BRAVO picks the one thing to do: anything overdue or due soonest first, otherwise what's been waiting longest — and tells you exactly what to say to tick it off.
+- “what's next on the TV” / “what should I do about the leak” are left alone. Help list updated (“what's next?”, job costs).
+- A reminder test depended on today's real date; it now uses a fixed clock.
+
 ## Build 344
 - “Any lights on?”, “which lights are on”, “are any doors unlocked” went to the AI, which can't see your house and could guess. Now BRAVO checks your connected home devices itself (or tells you plainly they aren't connected yet). “Any lights on sale” and “what lights are on the truck” are left alone.
 

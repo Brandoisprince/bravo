@@ -20,7 +20,8 @@ def move(store, q):
     ("move the inspector call to dec 30 at 10", 12, 30, 10), ("move the inspector call to 12/30", 12, 30, 9),
     ("push the inspector call to fri 2pm", 1, 1, 14), ("delay the inspector call to next thursday at 1", 12, 31, 13),
     ("push the inspector call to next tuesday", 12, 29, 9), ("reschedule the inspector call for next friday 3pm", 1, 1, 15)])
-def test_to_a_day(store, q, mon, day, hour):
+def test_to_a_day(store, q, mon, day, hour, monkeypatch):
+    monkeypatch.setattr(time, "time", lambda: DUE - 3600)  # build 345: pin "now" to Mon Dec 28 9 AM (was real time)
     out, d = move(store, q)
     assert out.startswith("⏰ Moved") and (d.tm_mon, d.tm_mday, d.tm_hour) == (mon, day, hour)
 

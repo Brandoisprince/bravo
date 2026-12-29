@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 345
+- todochat._NEXT → {next}; run picks earliest due within 36h else oldest created; hint uses the working 'done <text>' form. clock.HELP_TEXT. test_move_reminders pinned time. tests/test_whats_next_345.py (17). Next: audit other tests with fixed Dec 2026 dates before Jan 1.
+
 ## Build 344
 - homechat._ANY: 'any/are any (of the) lights|doors|windows (still) on|open|unlocked', 'which/what lights … are on'. Probe of 24 home phrases. tests/test_home_any_344.py (12).
 
