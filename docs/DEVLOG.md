@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 363
+- PAGE addSpent spentBusy guard; /api/expense/add dedupe same what(case-insens)+amount within 10 s → {ok, repeat}. Playwright iPhone SE: triple tap → 1, two posts → 1. Audited other money buttons: lead add + Part already disabled while busy. tests/test_spent_double_tap_363.py (3).
+
 ## Build 362
 - todochat: ' again' peel → cmd['again']; _invoice dedupe (same who+amount, created today, unless again/past); _paid: all candidates same who → oldest. tests/test_invoice_twice_362.py (4).
 

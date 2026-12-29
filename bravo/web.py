@@ -1580,6 +1580,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 if not mm or float(mm.group(1)) <= 0:
                     return self._json({"ok": False, "message": "Amount should be a number, like 300 or 1.2k."})
                 amt = float(mm.group(1)) * (1000 if mm.group(2) else 1)
+                now_ = time.time()  # build 363: a double-tap / retry within 10 s is the same expense, not a second one
+                if any(abs(e["amount"] - round(amt, 2)) < 0.005 and e["what"].strip().lower() == what.lower()
+                       and now_ - e["created"] < 10 for e in store.expenses(now_ - 10, now_ + 1)):
+                    return self._json({"ok": True, "repeat": True,
+                                       "message": f"🧾 Already saved: ${amt:,.2f}".replace(".00", "") + f" — {what}."})
                 store.audit(None, "owner", "expense.add", f"{amt} {what[:60]}")
                 return self._json({"ok": True, "message": _ex.run({"log": amt, "what": what}, store)})
             if path == "/api/expense/delete":
@@ -3338,8 +3343,9 @@ async function loadSpent(){try{const r=await api("/api/expenses");const L=$("spe
   del.onclick=async()=>{if(!confirm("Delete "+cash(x.amount)+" — "+x.what+"?"))return;del.disabled=true;try{await api("/api/expense/delete",{id:x.id});}finally{del.disabled=false;}loadSpent();};
   row.append(t,d,a,del);L.appendChild(row);});
  if(r.count>r.items.length)L.appendChild(el("div","meta","…and "+(r.count-r.items.length)+" more — ask chat “expenses this month”."));}catch(e){}}
-async function addSpent(){const w=$("spentwhat").value.trim();if(!w){$("spentwhat").focus();return;}
- const r=await api("/api/expense/add",{what:w,amount:$("spentamt").value}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));
+let spentBusy=false;  // build 363: a double-tap on Add saved the expense twice
+async function addSpent(){const w=$("spentwhat").value.trim();if(!w){$("spentwhat").focus();return;}if(spentBusy)return;spentBusy=true;
+ let r;try{r=await api("/api/expense/add",{what:w,amount:$("spentamt").value}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));}finally{spentBusy=false;}
  if(!r.ok){alert(r.message||"Couldn't add that.");return;}$("spentwhat").value="";$("spentamt").value="";toast(r.message,6000);loadSpent();}
 const LEAD_PAGE=15;let leadShow=LEAD_PAGE;
 async function loadLeads(){try{const r=await api("/api/leads");const L=$("leadlist");L.textContent="";

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 363
+- Fixed: a quick double-tap on Add in 💰 Money → 🛒 Spent saved the expense twice (the boxes only cleared after your PC answered). Now the button ignores extra taps while it's saving, and your PC treats the same expense sent again within 10 seconds (a retry on a weak signal) as the same one — “Already saved”. A real second purchase a minute later still counts.
+
 ## Build 362
 - Fixed: sending “billed Ace Plumbing 4500” twice (a double-tap or a retry) made two identical invoices — your “who owes me” doubled, and “Ace Plumbing paid” then asked “Which Ace Plumbing?” between two identical lines. Now the same customer + amount on the same day is caught (“already on your list from today”). A real second invoice: “billed Ace Plumbing 4500 again”. When one customer has several invoices, “Ace Plumbing paid” goes to the oldest first.
 
