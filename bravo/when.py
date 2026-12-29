@@ -127,7 +127,9 @@ def say(due: float, now: float | None = None) -> str:
         return f"tomorrow at {clock}"
     if 1 < days < 7:
         return f"{time.strftime('%A', d)} at {clock}"
-    return f"{time.strftime('%b', d)} {d.tm_mday} at {clock}"
+    # build 346: a date ~a year off says its year — "Jan 3" said on Jan 4 is saved for next year, and must read so
+    yr = f", {d.tm_year}" if abs(days) > 300 or (d.tm_year != n.tm_year and abs(days) > 45) else ""
+    return f"{time.strftime('%b', d)} {d.tm_mday}{yr} at {clock}"
 
 
 _STRIP = [

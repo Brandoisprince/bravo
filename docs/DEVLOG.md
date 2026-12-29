@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 346
+- when.say adds year if |days|>300 or other year and |days|>45. todochat._rolled + add note. Year-boundary sweep with libfaketime (faketime -f '@2027-01-01 00:30:00') over 46 date-related test files: 503 pass ×3 clocks; full suite under faketime is too slow (timed out). tests/test_year_rollover_346.py (5).
+
 ## Build 345
 - todochat._NEXT → {next}; run picks earliest due within 36h else oldest created; hint uses the working 'done <text>' form. clock.HELP_TEXT. test_move_reminders pinned time. tests/test_whats_next_345.py (17). Next: audit other tests with fixed Dec 2026 dates before Jan 1.
 

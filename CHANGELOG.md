@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 346
+- Fixed: “remind me to call Bob on jan 3” said on Jan 4 was quietly saved for next year, but the reply said only “Due Jan 3” — it looked booked and then didn't show up for a year. Now dates about a year off show their year (“Jan 3, 2028”), and when a date you name has just passed BRAVO says so and tells you how to move it (“move call bob to tomorrow”). Same for “dec 28” said today.
+- New Year check: BRAVO's date-related tests (503) were run with the clock set to Dec 31 11:20 PM, Jan 1 12:30 AM and Jan 4 — all pass. Spending/earning questions for “December” correctly mean December 2026 once it's January.
+
 ## Build 345
 - “What's next?” / “what should I do first?” / “what's the plan today?” went to the AI, which can't see your list. Now BRAVO picks the one thing to do: anything overdue or due soonest first, otherwise what's been waiting longest — and tells you exactly what to say to tick it off.
 - “what's next on the TV” / “what should I do about the leak” are left alone. Help list updated (“what's next?”, job costs).

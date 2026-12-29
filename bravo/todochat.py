@@ -472,6 +472,19 @@ def _money_say(t: str) -> str:
             return to(m)
     return t
 
+def _rolled(due: float, now: float) -> bool:
+    """True when a date was pushed to next year because this year's one just went by ("jan 3" said on Jan 4)."""
+    import time as _t
+    d, n = _t.localtime(due), _t.localtime(now)
+    if d.tm_year != n.tm_year + 1:
+        return False
+    try:
+        this_year = _t.mktime((n.tm_year, d.tm_mon, d.tm_mday, d.tm_hour, d.tm_min, 0, 0, 0, -1))
+    except (OverflowError, ValueError):
+        return False
+    return now - 45 * 86400 < this_year < now
+
+
 def parse(text: str, _plain: bool = False) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
@@ -1071,6 +1084,9 @@ def run(cmd: dict, store: Any) -> str:
     if due:
         note = (f" ⏰ Due {when.say(due)} — when it's due it shows at the top of BRAVO on your phone "
                 f"and in the morning brief. (Your phone won't buzz if BRAVO isn't open.)")
+        if _rolled(due, _t.time()):  # build 346: the date named had just passed, so it rolled to next year
+            note += (f" (That date already passed this year, so it's set for next year. Meant soon? Say "
+                     f"“move {item[:40].lower()} to tomorrow”.)")
     elif _WHEN.search(item.lower()):
         note = " I couldn't tell the exact time, so it has no due time — it's on your list in the ✅ To-do tab."
     else:
