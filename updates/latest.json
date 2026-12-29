@@ -1,6 +1,6 @@
 {
-  "build": 357,
-  "installer": "BRAVO-install-357.py",
-  "sha256": "2ad830c30df79c235bce9d0c05c448dd365b390f16cd75de9cb8f2ade2ab8f7b",
-  "notes": "Reminders for a time that already passed now ask when instead."
+  "build": 358,
+  "installer": "BRAVO-install-358.py",
+  "sha256": "015e67e0d459ea3a24b78758bc443d16fa056f32bc184a343c9f2aa81bde48b4",
+  "notes": "To-do tab: past times (last friday, yesterday) now ask for a new time."
 }
