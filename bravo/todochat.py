@@ -959,6 +959,10 @@ def run(cmd: dict, store: Any) -> str:
         if cmd.get("shift"):
             due = max(t.get("due") or _t.time(), _t.time()) + cmd["shift"]
         else:
+            if when.past_when(cmd["when"], whole=True):  # build 359: "move it to last friday" — that's gone
+                left = f", still due {when.say(t['due'], _t.time())}" if t.get("due") else ""
+                return (f"⏰ {cmd['when'].strip().capitalize()} has already passed, so I left “{t['text']}” as it was"
+                        f"{left}. Say “move {t['text'][:40].lower()} to tomorrow” (or another day).")
             due = _move_due(cmd["when"])
         if not due:
             return ""  # "push the deck to the back yard" — not a time; let the AI answer

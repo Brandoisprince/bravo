@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 359
+- todochat move branch: when.past_when(cmd['when'], whole=True) → refuse, due unchanged. tests/test_move_to_past_359.py (5).
+
 ## Build 358
 - when.PAST_WHEN/past_when(text, whole=) (moved from todochat); /api/todo/add → {keep, message} without saving; /api/todo/due → 400 for past; PAGE addTodo restores box from keep. tests/test_past_times_boxes_358.py (12).
 

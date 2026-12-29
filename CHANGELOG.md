@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 359
+- Fixed: “move call the bank to last friday” moved it to THIS Friday, “…for yesterday at 3pm” moved it to today, and “…to yesterday” got a blank reply. Moving a reminder into the past now leaves it exactly as it was (and says when it's still due) with the words to move it properly. With 357–358, a time that has passed is now handled the same everywhere: adding, moving, and the To-do tab.
+
 ## Build 358
 - Same fix as 357, now in the ✅ To-do tab too: typing “call bob last friday” in the Add box saved “call bob last” due THIS Friday, and putting “last friday” or “yesterday 3pm” in the ⏰ due-time box set this Friday / today. Now both say the time has passed; the Add box keeps what you typed so you can just fix the time. One rule now serves chat and both boxes.
 
