@@ -109,6 +109,10 @@ _EVERYDAY = [
     (re.compile(r"^crank it(?: up)?$"), "volume up 3"),
     (re.compile(r"^(?:quiet|turn) down the (tv|television|roku)$"), r"turn the \1 down"),
     (re.compile(r"^mute (?:it|that|this)$"), "mute"),
+    # build 364: "pause it", "hit pause", "press play", "pause the show" went to the AI, which can't press anything
+    (re.compile(r"^(?:hit |press |push )?(pause|unpause|resume)(?: (?:it|that|this|the (?:show|movie|game|episode|video)))?$"), r"\1"),
+    (re.compile(r"^(?:hit|press|push) (?:the )?play(?: button)?$"), "resume"),
+    (re.compile(r"^(?:hit|press|push) (?:the )?pause(?: button)?$"), "pause"),
     # never bare "play": a Roku has one play/pause button, so "play" during a show would PAUSE it
     (re.compile(r"^what(?:'?s| is) playing(?: right now| now)?(?: on the (?:tv|television|roku))?$"), "what's on the tv"),
     # build 335: "i want to watch netflix", "let's watch youtube", "can you put on hulu"

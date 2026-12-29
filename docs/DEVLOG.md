@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 364
+- commands _everyday: (hit|press|push)? pause|unpause|resume (it|the show…); (hit|press) play/pause (button). Probe of 45 TV phrases; left: 'next episode', bare 'back'/'select'/'ok', 'play <title>' (search not supported). tests/test_tv_pause_words_364.py (12).
+
 ## Build 363
 - PAGE addSpent spentBusy guard; /api/expense/add dedupe same what(case-insens)+amount within 10 s → {ok, repeat}. Playwright iPhone SE: triple tap → 1, two posts → 1. Audited other money buttons: lead add + Part already disabled while busy. tests/test_spent_double_tap_363.py (3).
 

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 364
+- TV chat: “pause it”, “hit play”, “press pause”, “pause the movie”, “resume it” went to the AI, which can't press anything. With your Roku added they now press its play/pause button, like “pause the TV”. Bare “play” is still left alone on purpose (the Roku has one play/pause button, so it could pause your show). No TV added → nothing changes.
+
 ## Build 363
 - Fixed: a quick double-tap on Add in 💰 Money → 🛒 Spent saved the expense twice (the boxes only cleared after your PC answered). Now the button ignores extra taps while it's saving, and your PC treats the same expense sent again within 10 seconds (a retry on a weak signal) as the same one — “Already saved”. A real second purchase a minute later still counts.
 
