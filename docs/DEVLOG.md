@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 348
+- expenses._PAST suffix peel in parse → cmd['past']; past_day (never future; future month-day → last year; bare weekday = most recent incl. today, 'last X' on X = 7 days); run dates it, shows (Dec 20), totals that month if earlier. tests/test_expense_dates_348.py (13); faketime Jan 4 probe.
+
 ## Build 347
 - when._ON_DATE/_STRIP: optional on|by via conditional group (?(1)…) — bare m/d only before end/at/@. when.rolled/rolled_note (moved from todochat); move reply, /api/todo/add message, /api/todo/due message; PAGE toasts them. tests/test_year_rollover_more_347.py (15).
 

@@ -45,6 +45,46 @@ def _amount(num: str, k: str | None) -> float:
     return v * 1000 if k else v
 
 
+_WD = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+_NUMW = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
+_PAST = re.compile(r"\s+(?:on |last |this past )?(?P<d>(?:last )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|"
+                   r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?|"
+                   r"\d{1,2}/\d{1,2}|(?:\d{1,2}|a|one|two|three|four|five|six) days? ago|last week)$")
+
+
+def past_day(words: str, now: float) -> float | None:
+    """'dec 20' / '12/20' / 'monday' / 'last friday' / '2 days ago' / 'last week' → noon that day (never the future)."""
+    w = words.lower().strip()
+    lt = time.localtime(now)
+    noon = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 12, 0, 0, 0, 0, -1))
+    m = re.fullmatch(r"(\d{1,2}|a|one|two|three|four|five|six) days? ago", w)
+    if m:
+        return noon - 86400 * (int(m.group(1)) if m.group(1).isdigit() else _NUMW[m.group(1)])
+    if w == "last week":
+        return noon - 7 * 86400
+    m = re.fullmatch(r"(last )?(\w+day)", w)
+    if m and m.group(2) in _WD:
+        back = (lt.tm_wday - _WD.index(m.group(2))) % 7
+        if back == 0 and m.group(1):
+            back = 7
+        return noon - back * 86400
+    m = re.fullmatch(r"(\d{1,2})/(\d{1,2})", w)
+    mn = re.fullmatch(r"([a-z]{3})[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?", w)
+    if m:
+        mon, dd = int(m.group(1)), int(m.group(2))
+    elif mn and mn.group(1) in _MON3:
+        mon, dd = _MON3.index(mn.group(1)) + 1, int(mn.group(2))
+    else:
+        return None
+    if not (1 <= mon <= 12 and 1 <= dd <= 31):
+        return None
+    at = time.mktime((lt.tm_year, mon, dd, 12, 0, 0, 0, 0, -1))
+    return at if at <= noon else time.mktime((lt.tm_year - 1, mon, dd, 12, 0, 0, 0, 0, -1))
+
+
+_MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
 def parse(text: str) -> dict | None:
     t = re.sub(r"\s+", " ", (text or "").strip().replace("’", "'")).rstrip(" .!")
     low = t.lower()
@@ -56,6 +96,11 @@ def parse(text: str) -> dict | None:
             d = m.groupdict()
             on = (d.get("on") or "").strip()
             return {"ask": (d.get("p") or ("this year" if on else "this month")), "on": on}
+    pm = _PAST.search(low)  # build 348: "spent 300 on lumber on dec 20" → dated Dec 20, item "lumber"
+    if pm:
+        cmd = parse(t[:pm.start()])
+        if cmd and "log" in cmd:
+            return dict(cmd, past=pm.group("d"))
     for rx in _LOG:
         m = rx.match(low)
         if not m:
@@ -179,16 +224,27 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         return f"🧾 Removed the last expense: {money(last[0]['amount'])} — {last[0]['what']}."
     if "log" in cmd:
         at = now - 86400 if cmd.get("yesterday") else now
+        when_txt = " (yesterday)" if cmd.get("yesterday") else ""
+        if cmd.get("past"):
+            at = past_day(cmd["past"], now) or now
+            when_txt = "" if at >= now - 86400 * 0.5 and time.localtime(at).tm_mday == time.localtime(now).tm_mday \
+                else f" ({_day(at)})"
+        cmd = dict(cmd, yesterday=False)
         what, lead = split_job(cmd["what"], store)
         store.add_expense(cmd["log"], what, at, lead["id"] if lead else None)
         if lead:
             on_job = sum(e["amount"] for e in store.job_expenses(lead["id"]))
             return (f"🧾 Saved: {money(cmd['log'])} — {what}, on the {lead['name']} job"
-                    f"{' (yesterday)' if cmd.get('yesterday') else ''}. {money(on_job)} spent on that job so far."
+                    f"{when_txt}. {money(on_job)} spent on that job so far."
                     + _margin(lead, on_job) + " (Wrong? Say “delete the last expense”.)")
         s, e, label = _range("this month", now)
+        if at < s:  # build 348: dated into an earlier month → total that month
+            a_ = time.localtime(at)
+            s = time.mktime((a_.tm_year, a_.tm_mon, 1, 0, 0, 0, 0, 0, -1))
+            e = time.mktime((a_.tm_year + (a_.tm_mon == 12), a_.tm_mon % 12 + 1, 1, 0, 0, 0, 0, 0, -1))
+            label = "in " + time.strftime("%B", a_) + (f" {a_.tm_year}" if a_.tm_year != time.localtime(now).tm_year else "")
         total = spent(store, s, e)
-        return (f"🧾 Saved: {money(cmd['log'])} — {what}{' (yesterday)' if cmd.get('yesterday') else ''}. "
+        return (f"🧾 Saved: {money(cmd['log'])} — {what}{when_txt}. "
                 f"{money(total)} spent {label}. (Wrong? Say “delete the last expense”.)")
     if cmd.get("on"):
         key = cmd["on"].lower().rstrip("s")
