@@ -1,6 +1,6 @@
 {
-  "build": 367,
-  "installer": "BRAVO-install-367.py",
-  "sha256": "207471ce97223578799f1c7f965bf55a92e1de1730844055408b73be1a4c4785",
-  "notes": "Tell BRAVO a lead's number or email and it saves it."
+  "build": 368,
+  "installer": "BRAVO-install-368.py",
+  "sha256": "decc7975cff9b3aea1eb3e5119804bf30d617da53ebf6f70b99b3b8c244bf9c8",
+  "notes": "follow up with <lead> adds a to-do."
 }
