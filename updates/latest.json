@@ -1,6 +1,6 @@
 {
-  "build": 353,
-  "installer": "BRAVO-install-353.py",
-  "sha256": "b11f2e7140ad60d62176549f298ecb5a7ffa3f49c5d6c5be6031fd980463d59c",
-  "notes": "Year spreadsheet: names can't run as formulas in Excel."
+  "build": 354,
+  "installer": "BRAVO-install-354.py",
+  "sha256": "77bb1c28e2f4f7d42a6f5f358ef0cdd6af284e63a7a101c61056a44c54df21e9",
+  "notes": "Safety: only real web links from Google listings become tappable."
 }
