@@ -1,6 +1,6 @@
 {
-  "build": 344,
-  "installer": "BRAVO-install-344.py",
-  "sha256": "9ffe4a508ca9cb7b8256c93396c2d4cd5bfde72b1cbb1e3bceafc5a928958a5e",
-  "notes": "Any lights on? is answered from your home devices, not guessed."
+  "build": 345,
+  "installer": "BRAVO-install-345.py",
+  "sha256": "9258d9f7afcc57c08006244b1ca7b85896b1c9f98f29b614d2249ca16d5f74b2",
+  "notes": "What's next? picks your most urgent to-do."
 }
