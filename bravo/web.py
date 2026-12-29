@@ -1546,6 +1546,17 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 set_env_value(settings.env_path or Path(".env").resolve(), "BRAVO_LOCAL_MODEL",
                               local.cloud_model() if which == "cloud" else "")
                 return self._json({"message": jobs.setup_local()})
+            if path == "/api/money/export":  # build 352: a year of money as a spreadsheet for the accountant
+                import time as _tm
+                from . import export
+                lt = _tm.localtime()
+                try:
+                    yr = int(data.get("year") or (lt.tm_year - 1 if lt.tm_mon <= 3 else lt.tm_year))
+                except (TypeError, ValueError):
+                    return self._json({"error": "year"}, 400)
+                if not 2000 <= yr <= lt.tm_year:
+                    return self._json({"error": "year"}, 400)
+                return self._json(export.year_csv(store, yr))
             if path == "/api/expense/add":  # build 333: the Money card's Add = "spent 300 on lumber" in chat
                 from . import expenses as _ex
                 what = str(data.get("what") or "").strip()[:200]
@@ -2706,7 +2717,8 @@ pre{white-space:pre-wrap;word-wrap:break-word;font:13px/1.55 ui-monospace,"SF Mo
 <p class="meta">Log what you spend (or tell chat “spent 300 on lumber”) and “how am I doing?” shows what you kept. Kept on your PC only.</p>
 <input id="spentwhat" placeholder="What for (lumber, gas, permit…)" style="width:100%;margin-bottom:6px">
 <div style="display:flex;gap:6px"><input id="spentamt" placeholder="$ amount" inputmode="decimal" style="flex:1;min-width:0"><button class="btn" onclick="addSpent()" style="padding:10px 14px;min-height:44px">Add</button></div>
-<div id="spentlist" style="margin-top:12px"></div></div>
+<div id="spentlist" style="margin-top:12px"></div>
+<button class="btn alt" onclick="exportYear()" style="width:100%;margin-top:10px;min-height:44px">📤 Year for my accountant (spreadsheet)</button></div>
 <div class="card" id="findcard"><b>🔎 Find businesses near you</b>
 <p class="meta">Searches Google Maps for local businesses and shows which ones have room for what you sell — no website, few reviews, no phone. Public business listings only. Nothing is sent to anyone: you pick who to add, BRAVO writes the pitch, you send it.</p>
 <div id="findsetup" style="display:none"><p class="meta">One-time setup (5 minutes, on a computer): 1) go to console.cloud.google.com and sign in with your Google account · 2) make a project, turn on <b>Places API (New)</b> and set up billing (Google asks for a card even inside its free monthly allowance) · 3) Credentials → Create API key → paste it here. It's kept encrypted on your PC.</p>
@@ -3282,6 +3294,18 @@ async function addOwed(){const who=$("owedwho").value.trim();if(!who){$("owedwho
  const r=await api("/api/owed/add",{who:who,amount:$("owedamt").value}).catch(()=>({ok:false,message:"Couldn't reach your PC."}));
  if(!r.ok){alert(r.message||"Couldn't add that.");return;}$("owedwho").value="";$("owedamt").value="";toast(r.message,6000);loadOwed();loadLeads();}
 // build 333: expenses — this month's list, add, delete (the same records as "spent 300 on lumber" in chat)
+async function exportYear(){  // build 352: every payment, expense and invoice for a year → a .csv to send on
+ const d=new Date();const def=d.getMonth()<3?d.getFullYear()-1:d.getFullYear();
+ const y=prompt("Which year? (money in, expenses and invoices — opens in Excel or Google Sheets)",String(def));if(y===null)return;
+ let r;try{r=await api("/api/money/export",{year:y.trim()});}catch(e){alert("Couldn't reach your PC.");return;}
+ if(!r||!r.csv){alert("Type a year like "+def+".");return;}
+ if(!r.rows){alert("Nothing recorded for "+r.year+" yet.");return;}
+ const blob=new Blob(["\ufeff"+r.csv],{type:"text/csv"});
+ try{const f=new File([blob],r.filename,{type:"text/csv"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:r.filename});return;}}catch(e){if(e&&e.name=="AbortError")return;}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=r.filename;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+ toast("📤 "+r.filename+" — "+cash(r.money_in)+" in, "+cash(r.expenses)+" spent ("+r.rows+" lines).");}
 async function loadSpent(){try{const r=await api("/api/expenses");const L=$("spentlist");L.textContent="";
  if(!r.items.length){L.appendChild(el("div","empty","Nothing logged this month."));return;}
  const kept=r.collected-r.total;const sum=el("div","meta",cash(r.total)+" spent · "+cash(r.collected)+" came in · "+(kept<0?cash(-kept)+" more out than in":cash(kept)+" kept"));

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 352
+- New: 📤 “Year for my accountant” on the 🛒 Spent card (💰 Money). One tap makes a spreadsheet of the year — every payment in, every expense (with its job), every invoice sent — with totals at the bottom. On iPhone it opens the share sheet, so you can email it, text it or save it to Files; it opens in Excel or Google Sheets. In January–March it offers last year first. The totals are the same numbers “how much did I make this year?” gives. Built from what you've told BRAVO — check it against your bank before filing.
+
 ## Build 351
 - Fixed: “billed Ace Plumbing 4500 on dec 1” made a customer called “Ace Plumbing 4500” with no amount, dated today. “invoiced Rivera 2000 last friday” and “billed Kim 900 yesterday” weren't understood. Now an invoice is dated the day you say: an old one shows as late right away (“already 14 days late”) in “who owes me money?” and the morning brief, and it counts in the month you billed it — even if you log December's invoices in January.
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 352
+- bravo/export.py year_rows/year_csv (paid invoices by done_at, invoices by created incl. part-paid add-back, money.part/in audit, expenses with job). POST /api/money/export {year} (2000..this year). PAGE exportYear: Blob+BOM → navigator.share(files) else <a download>. Playwright iPhone SE: download + toast OK (share sheet not testable headless). tests/test_year_export_352.py (3).
+
 ## Build 351
 - todochat date peel also for billed/invoiced/bill/invoice when an amount was found; _invoice uses past_day for invoice date, due = +INVOICE_DAYS, sets created for recap, late reply. tests/test_invoice_dates_351.py (6). Money dates now done: expenses 348, paid 349, money-in 350, invoices 351.
 
