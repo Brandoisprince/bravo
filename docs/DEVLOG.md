@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 353
+- export._cell: prefix ' on text cells starting = + - @ \t \r (CSV/formula injection; OWASP). Amounts untouched. tests/test_export_formula_safe_353.py (7).
+
 ## Build 352
 - bravo/export.py year_rows/year_csv (paid invoices by done_at, invoices by created incl. part-paid add-back, money.part/in audit, expenses with job). POST /api/money/export {year} (2000..this year). PAGE exportYear: Blob+BOM → navigator.share(files) else <a download>. Playwright iPhone SE: download + toast OK (share sheet not testable headless). tests/test_year_export_352.py (3).
 

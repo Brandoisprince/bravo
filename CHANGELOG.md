@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 353
+- Safety fix for the 📤 year spreadsheet: a name or item starting with = + - or @ would run as a formula when opened in Excel or Google Sheets. Customer names can come from public Google listings (🔎 Find), so a booby-trapped business name could have put a live link or formula in your accountant's file. Those cells are now written as plain text. Normal names and all amounts are unchanged.
+
 ## Build 352
 - New: 📤 “Year for my accountant” on the 🛒 Spent card (💰 Money). One tap makes a spreadsheet of the year — every payment in, every expense (with its job), every invoice sent — with totals at the bottom. On iPhone it opens the share sheet, so you can email it, text it or save it to Files; it opens in Excel or Google Sheets. In January–March it offers last year first. The totals are the same numbers “how much did I make this year?” gives. Built from what you've told BRAVO — check it against your bank before filing.
 

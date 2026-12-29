@@ -22,6 +22,13 @@ def _who(text: str) -> str:
     return re.split(r"\s+\$|\s+\(", t, maxsplit=1)[0].strip()
 
 
+def _cell(v: str) -> str:
+    """Text a spreadsheet must not run as a formula (build 353): a customer name from a Google listing or anything
+    typed that starts with = + - @ (or a tab / return) is shown as text, not executed by Excel or Sheets."""
+    v = str(v or "")
+    return "'" + v if v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
+
+
 def year_rows(store: Any, year: int) -> list[dict]:
     start = time.mktime((year, 1, 1, 0, 0, 0, 0, 0, -1))
     end = time.mktime((year + 1, 1, 1, 0, 0, 0, 0, 0, -1))
@@ -65,8 +72,8 @@ def year_csv(store: Any, year: int) -> dict:
     w = csv.writer(buf)
     w.writerow(["Date", "Type", "Customer / item", "Job", "Amount", "Note"])
     for r in rows:
-        w.writerow([time.strftime("%Y-%m-%d", time.localtime(r["at"])), r["type"], r["who"], r["job"],
-                    f"{r['amount']:.2f}", r["note"]])
+        w.writerow([time.strftime("%Y-%m-%d", time.localtime(r["at"])), r["type"], _cell(r["who"]), _cell(r["job"]),
+                    f"{r['amount']:.2f}", _cell(r["note"])])
     w.writerow([])
     w.writerow(["", "Total money in", "", "", f"{got:.2f}", ""])
     w.writerow(["", "Total expenses", "", "", f"{out:.2f}", ""])
