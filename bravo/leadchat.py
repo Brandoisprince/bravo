@@ -53,6 +53,12 @@ _MOVE = [
     (re.compile(r"^(?:move|put|set|change|switch) (.+?) (?:to|as|in|into) (contacted|pitched|replied|won|lost)$"), None),
     (re.compile(r"^(.+?) (?:replied|got back to me|wrote back|called (?:me )?back|answered)$"), "replied"),
     (re.compile(r"^(.+?) (?:said no|passed|went with someone else|isn'?t interested|not interested)$"), "lost"),
+    # build 366: interest = a reply worth chasing (never "won" — nothing's signed yet)
+    (re.compile(r"^(.+?) (?:is|seems|sounds|was|sounded|looks) (?:really |very |pretty |super )?(?:interested|keen|into it)$"),
+     "replied"),
+    (re.compile(r"^(.+?) (?:wants to|would like to|is ready to) (?:talk|meet|chat|hear more)$"),
+     "replied"),
+    (re.compile(r"^(.+?) (?:liked|loved) (?:the |my |our )?(?:pitch|quote|idea|proposal|offer)$"), "replied"),
     (re.compile(r"^(?:i |we )?(?:won|landed|closed|got) (?:the )?(.+?)(?: job| deal| contract)$"), "won"),
     (re.compile(r"^(?:i |we )(?:won|landed|closed) (.+)$"), "won"),
     (re.compile(r"^(?:won|landed) (?:the )?(.+?)(?: job| deal| contract)?$"), "won"),  # build 336: an existing lead only

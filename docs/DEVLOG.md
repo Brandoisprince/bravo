@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 366
+- leadchat _MOVE: is/seems interested|keen, wants to talk/meet/chat/hear more, liked the pitch/quote → replied. Kept 'go ahead/move forward' = won (test_lead_everyday_more). tests/test_lead_interest_366.py (9).
+
 ## Build 365
 - leadchat drop/drop_ask (needs the word lead/leads; one match only); todochat _REMOVE yields to lead phrasing; remember_undo(lead_row) → restore_lead. _SHOW + how are my leads / any leads. Probe left: 'Deck Co is interested', 'follow up with X', 'X's number is …', rename. tests/test_lead_remove_chat_365.py (5).
 

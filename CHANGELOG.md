@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 366
+- Leads by chat: “Deck Co is interested”, “Deck Co liked the quote”, “Deck Co wants to talk” went to the AI. Now they move that lead to replied 🔥 (follow up now) — never to won, since nothing's signed. (“wants to go ahead” still means won, as before.) Only for a lead you already have; “my wife is interested” still goes to the AI.
+
 ## Build 365
 - Leads by chat: “delete lead Deck Co”, “remove Bob's Roofing from my leads”, “remove the Ace Plumbing lead” went to the AI, which can't delete anything (and might have said “Done”). Now BRAVO removes that one lead — and “undo” puts it back with its notes and value. If the name matches no lead (or several), nothing is removed and it says so. Also “how are my leads?” and “any leads?” now list them instead of going to the AI.
 
