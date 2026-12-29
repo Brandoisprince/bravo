@@ -1,6 +1,6 @@
 {
-  "build": 354,
-  "installer": "BRAVO-install-354.py",
-  "sha256": "77bb1c28e2f4f7d42a6f5f358ef0cdd6af284e63a7a101c61056a44c54df21e9",
-  "notes": "Safety: only real web links from Google listings become tappable."
+  "build": 355,
+  "installer": "BRAVO-install-355.py",
+  "sha256": "6cfc4118f4ccfc7d8f6359df88f2de25f608762a98b9d7191feeb1d6154321a0",
+  "notes": "Safety: listing text is fenced off from the AI when writing pitches."
 }
