@@ -1,6 +1,6 @@
 {
-  "build": 365,
-  "installer": "BRAVO-install-365.py",
-  "sha256": "f00c99886e235668cb2be1f536914662ec05f6bf971465d040371cb8f0eabded",
-  "notes": "Remove a lead by chat (with undo); how are my leads lists them."
+  "build": 366,
+  "installer": "BRAVO-install-366.py",
+  "sha256": "4e26c036a3b47b42875f875fd31c5fb34289472675435f7b07b63a918d8518b6",
+  "notes": "Deck Co is interested moves the lead to replied."
 }
