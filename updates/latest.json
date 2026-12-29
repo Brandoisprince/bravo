@@ -1,6 +1,6 @@
 {
-  "build": 350,
-  "installer": "BRAVO-install-350.py",
-  "sha256": "ef8f324a25588aa812ee6de3155548b5b4a126d7705d85c38072d7f783152ccd",
-  "notes": "Got a check / received / zelled on a day \u2014 logged on that day."
+  "build": 351,
+  "installer": "BRAVO-install-351.py",
+  "sha256": "36dc4bf27b9a9e7f59eb2d01dbd6f3fb434f423f7fc50411a7518e3173ca5c00",
+  "notes": "Invoices take the day you billed (billed Ace 4500 on dec 1)."
 }
