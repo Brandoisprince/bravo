@@ -271,10 +271,10 @@ class Store:
         return self._all("SELECT * FROM approvals WHERE status=? ORDER BY id", status)
 
     # ---- audit & usage -------------------------------------------------------------
-    def audit(self, oid: int | None, actor: str, event: str, detail: str = "") -> None:
+    def audit(self, oid: int | None, actor: str, event: str, detail: str = "", at: float | None = None) -> None:
         self.db.execute(
             "INSERT INTO audit(objective_id, actor, event, detail, created) VALUES (?,?,?,?,?)",
-            (oid, actor, event, detail[:4000], _now()))
+            (oid, actor, event, detail[:4000], _now() if at is None else at))
 
     def audit_log(self, since: float = 0, limit: int = 200) -> list[dict]:
         return self._all("SELECT * FROM audit WHERE created>=? ORDER BY id DESC LIMIT ?", since, limit)
@@ -394,10 +394,10 @@ class Store:
     def todo(self, tid: int) -> dict | None:
         return self._one("SELECT * FROM todos WHERE id=?", tid)
 
-    def complete_todo(self, tid: int, done: bool = True) -> None:
+    def complete_todo(self, tid: int, done: bool = True, at: float | None = None) -> None:
         row = self.todo(tid)
         self.db.execute("UPDATE todos SET done=?, done_at=? WHERE id=?",
-                        (1 if done else 0, _now() if done else None, tid))
+                        (1 if done else 0, ((_now() if at is None else at) if done else None), tid))
         if not row or not row.get("repeat"):
             return
         from . import when

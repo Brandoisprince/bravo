@@ -481,6 +481,13 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    if not _plain and re.search(r"\bpaid\b", low):  # build 349: "Ace paid 2000 on dec 20" → logged on Dec 20
+        from .expenses import _PAST as _PAID_ON  # (todochat has its own _PAST — don't shadow it)
+        pm = _PAID_ON.search(low.rstrip(".!? ")) or re.search(r"\s+(?P<d>yesterday)$", low.rstrip(".!? "))
+        if pm:
+            cmd = parse(t.rstrip(".!? ")[:pm.start()])
+            if cmd and cmd.get("paid"):
+                return dict(cmd, past=pm.group("d"))
     m = _PERIOD.match(low.rstrip(".!? "))
     if m:
         if m.group("mon"):
@@ -712,8 +719,24 @@ def _add_repeating(text: str, with_time: str, rule: str, store: Any) -> str:
             "Tick it off and the next one appears by itself. (Changed your mind? Say “undo”.)")
 
 
+def _paid_at(cmd: dict) -> tuple[float | None, str]:
+    """When the money came in (build 349): (timestamp or None for now, ' on Dec 20' / ' yesterday' / '')."""
+    if not cmd.get("past"):
+        return None, ""
+    import time as _t
+    from .expenses import past_day, _day
+    now = _t.time()
+    if cmd["past"] == "yesterday":
+        return now - 86400, " yesterday"
+    at = past_day(cmd["past"], now)
+    if not at or _t.localtime(at)[:3] == _t.localtime(now)[:3]:
+        return None, ""
+    return at, f" on {_day(at)}"
+
+
 def _paid(cmd: dict, store: Any) -> str:
     who = cmd["paid"]
+    at, on = _paid_at(cmd)
     words = _words(who)
     open_inv = [x for x in store.todos() if x["text"].lower().startswith("get paid:")
                 and words <= _words(x["text"])]
@@ -737,13 +760,13 @@ def _paid(cmd: dict, store: Any) -> str:
                 return (f"💵 Half of what? I don't have an invoice or a job price for {who}. "
                         f"Say “{who} paid 3000” and I'll log it.")
             part = round(float(d["value"]) / 2, 2)
-            store.audit(None, "owner", "money.in", json.dumps({"who": who[:60], "amt": part}))
+            store.audit(None, "owner", "money.in", json.dumps({"who": who[:60], "amt": part}), at=at)
             return (f"💵 Nice — ${part:,.0f} in from {who} (half of the ${float(d['value']):,.0f} job). Logged — "
                     f"it counts in “how much did I make this month?”. To track the other half, say "
                     f"“billed {who} {int(part) if part == int(part) else part}”.")
         if isinstance(part, (int, float)) and part > 0:  # build 273: money in with no invoice still counts
-            store.audit(None, "owner", "money.in", json.dumps({"who": who[:60], "amt": round(float(part), 2)}))
-            return (f"💵 Nice — {_cash(part)} in from {who}. Logged — it counts in “how much did I make this month?”. "
+            store.audit(None, "owner", "money.in", json.dumps({"who": who[:60], "amt": round(float(part), 2)}), at=at)
+            return (f"💵 Nice — {_cash(part)} in from {who}{on}. Logged — it counts in “how much did I make this month?”. "
                     f"(No open invoice for them, so nothing to tick off.)")
         return (f"💵 Nice — {who} paid. (There was no open invoice for them and no amount, so it isn't in your totals yet — "
                 f"say “{who} paid 4500” to log it, or “billed {who} 4500” first next time.)")
@@ -751,12 +774,12 @@ def _paid(cmd: dict, store: Any) -> str:
     if cmd.get("part") is not None:
         # build 299: say the invoice's full name — "in from Bob" didn't show WHICH Bob it went to
         full = next((x["who"] for x in open_invoices(store) if x["id"] == inv["id"]), "") or who
-        return _part_paid(inv, cmd["part"], full, store)
-    store.complete_todo(int(inv["id"]))
-    return f"💵 Paid — ticked off “{open_inv[0]['text']}”. Nice."
+        return _part_paid(inv, cmd["part"], full, store, at, on)
+    store.complete_todo(int(inv["id"]), at=at)
+    return f"💵 Paid{on} — ticked off “{open_inv[0]['text']}”. Nice."
 
 
-def _part_paid(inv: dict, part, who: str, store: Any) -> str:
+def _part_paid(inv: dict, part, who: str, store: Any, at: float | None = None, on: str = "") -> str:
     """Lower what's still owed; tick it off only when the money covers the whole amount."""
     m = _AMT_IN.search(inv["text"])
     owed = float(m.group(1).replace(",", "")) if m else 0
@@ -765,9 +788,9 @@ def _part_paid(inv: dict, part, who: str, store: Any) -> str:
                 f"say “{who} paid in full”.")
     got = owed / 2 if part == "half" else float(part)
     if got >= owed - 0.005:
-        store.complete_todo(int(inv["id"]))
+        store.complete_todo(int(inv["id"]), at=at)
         extra = got - owed
-        return (f"💵 Paid in full — ticked off “{inv['text']}”. Nice." +
+        return (f"💵 Paid in full{on} — ticked off “{inv['text']}”. Nice." +
                 (f" (That's ${extra:,.0f} more than the ${owed:,.0f} still owed — worth a look.)" if extra >= 1 else ""))
     left = owed - got
     p = re.search(r"\$([\d,]+(?:\.\d\d)?) paid so far", inv["text"])
@@ -778,8 +801,8 @@ def _part_paid(inv: dict, part, who: str, store: Any) -> str:
     note = f"{money(so_far)} paid so far"
     text = base[:-1] + f"; {note})" if base.endswith(")") else f"{base} ({note})"
     store.set_todo_text(int(inv["id"]), text)
-    store.audit(None, "owner", "money.part", json.dumps({"todo": int(inv["id"]), "amt": round(got, 2)}))
-    return f"💵 Got it — {money(got)} in from {who}. {money(left)} still owed; it stays on your list."
+    store.audit(None, "owner", "money.part", json.dumps({"todo": int(inv["id"]), "amt": round(got, 2)}), at=at)
+    return f"💵 Got it — {money(got)} in from {who}{on}. {money(left)} still owed; it stays on your list."
 
 
 

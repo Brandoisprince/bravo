@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 349
+- Fixed: “Ace Plumbing paid 2000 on dec 20”, “Rivera paid 1500 on 12/22” and “…paid last friday” went to the AI, and “Bob paid 6000 yesterday” was logged as today. Now payments are logged on the day you say — part-payments, invoices paid in full, and money with no invoice — so December money logged in January counts in December.
+- “last friday” said on a Friday now means a week ago (expenses too).
+
 ## Build 348
 - Fixed: “spent 300 on lumber on dec 20” was saved as today, as an item called “lumber on dec 20” — so it counted in the wrong month (and the wrong year once it's January). “bought tile for 200 on 12/22” wasn't understood at all. Now expenses take the day you say: “dec 20”, “12/22”, “monday”, “last friday”, “2 days ago”, “last week”. Logging a December cost in January totals December 2026. Works with jobs too (“…for the Smith job on dec 27”).
 

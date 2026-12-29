@@ -47,7 +47,7 @@ def _amount(num: str, k: str | None) -> float:
 
 _WD = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 _NUMW = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
-_PAST = re.compile(r"\s+(?:on |last |this past )?(?P<d>(?:last )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|"
+_PAST = re.compile(r"\s+(?:on |this past )?(?P<d>(?:last )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|"
                    r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?|"
                    r"\d{1,2}/\d{1,2}|(?:\d{1,2}|a|one|two|three|four|five|six) days? ago|last week)$")
 

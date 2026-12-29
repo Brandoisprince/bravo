@@ -20,7 +20,10 @@ def test_owed_questions(q):
                                    ("Ace Plumbing venmoed me 300", 300), ("Ace Plumbing wired me 5k for the kitchen", 5000),
                                    ("Ace Plumbing paid 2000 yesterday", 2000)])
 def test_money_in(q, amt):
-    assert tc.parse(chatfix.tidy(q)) == {"paid": "Ace Plumbing", "part": float(amt)}
+    want = {"paid": "Ace Plumbing", "part": float(amt)}
+    if q.endswith("yesterday"):  # build 349: the day it came in is kept
+        want["past"] = "yesterday"
+    assert tc.parse(chatfix.tidy(q)) == want
 
 
 @pytest.mark.parametrize("q", ["I gave the supplier 500", "I sent 500", "we sent 2000", "Bob sent me 3 photos",

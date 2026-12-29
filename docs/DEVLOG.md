@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 349
+- todochat.parse peels expenses._PAST (aliased — todochat has its own _PAST; first try shadowed it → 327 failures, caught by the suite) / 'yesterday' off 'paid' messages → cmd['past']; _paid_at; store.audit(at=), complete_todo(at=). _PAST outer prefix no longer eats 'last'. tests/test_paid_dates_349.py (5); money_everyday_words expects past.
+
 ## Build 348
 - expenses._PAST suffix peel in parse → cmd['past']; past_day (never future; future month-day → last year; bare weekday = most recent incl. today, 'last X' on X = 7 days); run dates it, shows (Dec 20), totals that month if earlier. tests/test_expense_dates_348.py (13); faketime Jan 4 probe.
 
