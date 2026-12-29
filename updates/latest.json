@@ -1,6 +1,6 @@
 {
-  "build": 351,
-  "installer": "BRAVO-install-351.py",
-  "sha256": "36dc4bf27b9a9e7f59eb2d01dbd6f3fb434f423f7fc50411a7518e3173ca5c00",
-  "notes": "Invoices take the day you billed (billed Ace 4500 on dec 1)."
+  "build": 352,
+  "installer": "BRAVO-install-352.py",
+  "sha256": "3c22bb5929ff0e98978291b003b742e7d88eacf973386bbe22acbf38b9c440f8",
+  "notes": "New: a year of money as a spreadsheet for your accountant."
 }
