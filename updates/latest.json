@@ -1,6 +1,6 @@
 {
-  "build": 363,
-  "installer": "BRAVO-install-363.py",
-  "sha256": "ff5be566387e37a5b4c44d8a18851bbbb48b6b57fa9082a6b21ce20f129c3210",
-  "notes": "A double-tap on Spent Add no longer saves the expense twice."
+  "build": 364,
+  "installer": "BRAVO-install-364.py",
+  "sha256": "e6f54d85b5c03953192460c66c334b3512ccf4e412dd3b189cac74b3050faf59",
+  "notes": "TV chat: pause it, hit play, press pause now press the Roku's button."
 }
