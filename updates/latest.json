@@ -1,6 +1,6 @@
 {
-  "build": 364,
-  "installer": "BRAVO-install-364.py",
-  "sha256": "e6f54d85b5c03953192460c66c334b3512ccf4e412dd3b189cac74b3050faf59",
-  "notes": "TV chat: pause it, hit play, press pause now press the Roku's button."
+  "build": 365,
+  "installer": "BRAVO-install-365.py",
+  "sha256": "f00c99886e235668cb2be1f536914662ec05f6bf971465d040371cb8f0eabded",
+  "notes": "Remove a lead by chat (with undo); how are my leads lists them."
 }
