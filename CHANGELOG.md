@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 367
+- Leads by chat: “Ace Plumbing's number is 555-123-4567” (or email, cell, address, website) went to the AI and was lost. Now it's saved on that lead's notes, spelled exactly as you typed it, and “what's Ace Plumbing's number?” shows it. Only for a lead you already have — “my number is …” still goes to the AI.
+
 ## Build 366
 - Leads by chat: “Deck Co is interested”, “Deck Co liked the quote”, “Deck Co wants to talk” went to the AI. Now they move that lead to replied 🔥 (follow up now) — never to won, since nothing's signed. (“wants to go ahead” still means won, as before.) Only for a lead you already have; “my wife is interested” still goes to the AI.
 

@@ -380,6 +380,14 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         if len(hits) == 1:
             g = 2 if nm.group(1) else 4
             return {"note_for": hits[0]["id"], "note": t[nm.start(g):].strip(" .")}
+    cm = re.match(r"^(?:the )?(.+?)(?:'s|’s| lead's) (phone(?: number)?|cell(?: number)?|number|email(?: address)?|"
+                  r"address|website|site|contact) is (.+)$", low)
+    if cm and leads:  # build 367: "Ace Plumbing's number is 555-1234" → saved on the lead (it went to the AI)
+        hits = match_lead(leads, cm.group(1))
+        if len(hits) == 1:
+            kind = {"phone": "phone", "phone number": "phone", "cell": "cell", "cell number": "cell", "number": "phone",
+                    "email address": "email", "site": "website"}.get(cm.group(2), cm.group(2))
+            return {"note_for": hits[0]["id"], "note": f"{kind}: {t[cm.start(3):].strip(' .')}"}
     im = _INFO.match(low.replace("’", "'"))
     if im and leads:
         who = next(g for g in im.groups() if g)

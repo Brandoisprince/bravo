@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 367
+- leadchat: "X's (phone|cell|number|email|address|website|contact) is Y" → note_for 'kind: Y' (one lead match only). tests/test_lead_contact_367.py (2).
+
 ## Build 366
 - leadchat _MOVE: is/seems interested|keen, wants to talk/meet/chat/hear more, liked the pitch/quote → replied. Kept 'go ahead/move forward' = won (test_lead_everyday_more). tests/test_lead_interest_366.py (9).
 
