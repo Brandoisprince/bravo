@@ -1,6 +1,6 @@
 {
-  "build": 349,
-  "installer": "BRAVO-install-349.py",
-  "sha256": "e597f852d41b0f684e7bc6958891efae492df6fca7ef9007ff309eada4ecfbba",
-  "notes": "Payments are logged on the day you say (paid 2000 on dec 20)."
+  "build": 350,
+  "installer": "BRAVO-install-350.py",
+  "sha256": "ef8f324a25588aa812ee6de3155548b5b4a126d7705d85c38072d7f783152ccd",
+  "notes": "Got a check / received / zelled on a day \u2014 logged on that day."
 }
