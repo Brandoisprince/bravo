@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 362
+- Fixed: sending “billed Ace Plumbing 4500” twice (a double-tap or a retry) made two identical invoices — your “who owes me” doubled, and “Ace Plumbing paid” then asked “Which Ace Plumbing?” between two identical lines. Now the same customer + amount on the same day is caught (“already on your list from today”). A real second invoice: “billed Ace Plumbing 4500 again”. When one customer has several invoices, “Ace Plumbing paid” goes to the oldest first.
+
 ## Build 361
 - “Undo” now works for money and leads too, not just to-dos. Straight after “spent 300 on lumber”, “billed Ace Plumbing 4500” or “new lead: Deck Co”, say “undo” (or “scratch that”, “take that back”, “cancel that”, “oops wrong amount”) and it's taken back — an undone invoice also puts the lead back how it was. Before, it said there was nothing to undo, and “scratch that” went to the AI, which can't undo anything. It only ever takes back the very last thing (within 15 minutes). Payments: say “Ace Plumbing didn't pay” as before.
 

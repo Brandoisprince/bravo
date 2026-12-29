@@ -492,6 +492,11 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    ag = re.match(r"^(.*\b(?:billed|invoiced|bill|invoice)\b.*?)\s+again$", t.rstrip(".!? "), re.I)
+    if ag and not _plain:  # build 362: "billed Ace 4500 again" — a real second invoice, not a repeat
+        cmd = parse(ag.group(1))
+        if cmd and cmd.get("invoice") and cmd.get("amount"):
+            return dict(cmd, again=True)
     if _UNDO.match(low.rstrip(".!? ")):  # build 361: first — "cancel that" is an undo, not "stop the repeating 'that'"
         return {"undo": True, "bare": bool(re.match(r"^undo(?: that| it)?$", low.rstrip(".!? ")))}
     # build 349: "Ace paid 2000 on dec 20" → logged on Dec 20; build 350: any money-in words ("received 900 from Ace
@@ -701,6 +706,13 @@ def _invoice(cmd: dict, store: Any) -> str:
         if at and at < now:
             lt0 = time.localtime(at)
             now = time.mktime((lt0.tm_year, lt0.tm_mon, lt0.tm_mday, 12, 0, 0, 0, 0, -1))
+    if amt and not cmd.get("again") and not cmd.get("past"):  # build 362: the same invoice typed twice
+        today = time.localtime(now)[:3]
+        for x in open_invoices(store):
+            if (x["who"].lower() == str(who).lower() and abs(x["amount"] - amt) < 0.005
+                    and time.localtime(x.get("created") or 0)[:3] == today):
+                return (f"🧾 “{x['text']}” is already on your list from today, so I didn't add it twice. "
+                        f"If it's a second, separate invoice, say “billed {x['who']} {_cash(amt).lstrip('$')} again”.")
     hits = leadchat.match_lead(store.leads(), who)
     lead_undo: dict = {}
     if len(hits) == 1:
@@ -774,6 +786,10 @@ def _paid(cmd: dict, store: Any) -> str:
     words = _words(who)
     open_inv = [x for x in store.todos() if x["text"].lower().startswith("get paid:")
                 and words <= _words(x["text"])]
+    if len(open_inv) > 1:  # build 362: several invoices to the SAME name ("billed Ace … again") → oldest first
+        same = [x for x in open_invoices(store) if x["id"] in {h["id"] for h in open_inv}]
+        if len({x["who"].lower() for x in same}) == 1:
+            open_inv = [min(open_inv, key=lambda x: (x.get("created") or 0, x["id"]))]
     if len(open_inv) > 1:
         # build 297: name them and say exactly what to type — "tick it in the To-do tab" was wrong advice for
         # "Bob paid 1000" (a tick marks the WHOLE invoice paid)

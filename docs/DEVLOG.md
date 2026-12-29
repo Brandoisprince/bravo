@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 362
+- todochat: ' again' peel → cmd['again']; _invoice dedupe (same who+amount, created today, unless again/past); _paid: all candidates same who → oldest. tests/test_invoice_twice_362.py (4).
+
 ## Build 361
 - todochat.remember_undo(**kind); undo handles expense/invoice(+lead status/value restore)/lead; _UNDO phrases + checked first in parse ('cancel that' was stop_repeat). Expense hint → “undo”. Probe found: same invoice twice → duplicate + confusing “Which Ace Plumbing?” (next). tests/test_undo_money_361.py (9).
 
