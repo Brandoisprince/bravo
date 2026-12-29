@@ -657,6 +657,8 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     if _UNDO.match(low.rstrip(".!? ")):
         return {"undo": True, "bare": bool(re.match(r"^undo(?: that| it)?$", low.rstrip(".!? ")))}
     m = _REMOVE.match(low)
+    if m and re.match(r"^(?:the )?lead\b|.*\b(?:lead|from (?:my |the )?leads(?: list)?)$", m.group(1).strip()):
+        m = None  # build 365: "delete lead Deck Co", "remove Bob's Roofing from my leads" — a lead, not a to-do
     if m and 2 <= len(m.group(1).strip()) <= 120 and m.group(1).strip() not in (
             "it", "that", "this", "everything", "all", "all of it", "them", "the list", "my list"):
         strict = bool(re.match(r"^(?:cancel|call off|skip) ", low))  # everyday words: need a close match (263)
@@ -1087,6 +1089,10 @@ def run(cmd: dict, store: Any) -> str:
                 if last.get("lead_value_was") is not None:
                     store.set_lead_value(int(last["lead_id"]), last["lead_value_was"])
             return f"↩️ Took back the invoice: “{inv['text']}”."
+        if last.get("lead_row"):  # build 365: "delete lead Deck Co" → "undo"
+            _LAST_REMOVED.clear()
+            store.restore_lead(last["lead_row"])
+            return f"↩️ Put “{last['lead_row']['name']}” back in your leads."
         if last.get("lead"):  # "new lead: Deck Co" → "undo"
             _LAST_REMOVED.clear()
             ld = store.lead(int(last["lead"]))

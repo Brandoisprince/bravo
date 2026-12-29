@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 365
+- Leads by chat: “delete lead Deck Co”, “remove Bob's Roofing from my leads”, “remove the Ace Plumbing lead” went to the AI, which can't delete anything (and might have said “Done”). Now BRAVO removes that one lead — and “undo” puts it back with its notes and value. If the name matches no lead (or several), nothing is removed and it says so. Also “how are my leads?” and “any leads?” now list them instead of going to the AI.
+
 ## Build 364
 - TV chat: “pause it”, “hit play”, “press pause”, “pause the movie”, “resume it” went to the AI, which can't press anything. With your Roku added they now press its play/pause button, like “pause the TV”. Bare “play” is still left alone on purpose (the Roku has one play/pause button, so it could pause your show). No TV added → nothing changes.
 

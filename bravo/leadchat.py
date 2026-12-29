@@ -34,7 +34,9 @@ _SHOW = re.compile(r"^(?:who (?:do i|should i) (?:need to )?(?:follow up with|ca
                    # build 315: "how many leads do I have", "list my leads", "what leads do I have", "any new leads"
                    r"|how many (?:open |new )?leads(?: do i have| have i got| are there)?(?: right now| now)?"
                    r"|(?:list|read)(?: me)? (?:my|the|all my) leads|what leads (?:do i have|have i got|are open)"
-                   r"|(?:any|got any) new leads)(?: today| yet)?\??$")
+                   r"|(?:any|got any) new leads"
+                   # build 365
+                   r"|how(?:'?s| are| is) (?:my|the) leads(?: (?:doing|looking|going))?|(?:do i have |got )?any leads)(?: today| yet)?\??$")
 _SPLIT = re.compile(r"\s+(?:[-–—]|because|since)\s+|[:;(]\s*|,\s+(?=(?:wants?|needs?|asked|asking|looking|"
                     r"interested|has|had|no|called|from|via|referred|said|met|saw|re|about)\b)")
 
@@ -284,6 +286,16 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
     low = t.lower()
     if not t or len(t.split()) > 40:
         return None
+    dm = re.match(r"^(?:please )?(?:delete|remove|drop|get rid of|take off|scratch|forget(?: about)?) "
+                  r"(?:the )?(?:lead (?:for )?)?(.+?)(?:'s)?(?: lead)?(?: (?:from|off) (?:my |the )?leads(?: list)?)?$",
+                  low.rstrip(".!"))
+    if dm and leads is not None and re.search(r"\blead\b|\bleads\b", low):  # build 365: remove a lead by chat
+        hits = match_lead(leads, dm.group(1))
+        if len(hits) == 1:
+            return {"drop": hits[0]["id"]}
+        names = " or ".join(f"“{h['name']}”" for h in hits[:4])
+        return {"drop_ask": (f"Which one — {names}? Say its full name." if hits else
+                             f"I don't see a lead called “{dm.group(1)}” — nothing removed. Say “show my leads” to see them.")}
     if _SHOW.match(low):
         return {"show": True, "count": True} if re.match(r"^how many|^what leads|^(?:list|read)", low) else {"show": True}
     if _PIPELINE.match(low.replace("’", "'")):
@@ -414,6 +426,16 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     if cmd.get("pitch"):  # normally the web turns this into the pitch job; without it, say how
         d = store.lead(cmd["pitch"])
         return f"✍️ Tap ✍️ Write pitch on {d['name'] if d else 'it'} in 💰 Money → Leads."
+    if cmd.get("drop_ask"):
+        return "📇 " + cmd["drop_ask"]
+    if cmd.get("drop"):
+        ld = store.lead(int(cmd["drop"]))
+        if not ld:
+            return "📇 That lead is already gone."
+        store.delete_lead(ld["id"])
+        from .todochat import remember_undo
+        remember_undo(lead_row=dict(ld))
+        return f"📇 Removed “{ld['name']}” from your leads. (Wrong? Say “undo”.)"
     if cmd.get("info"):
         return lead_info(store, cmd["info"], now or time.time())
     if cmd.get("note_for"):

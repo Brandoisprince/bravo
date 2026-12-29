@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 365
+- leadchat drop/drop_ask (needs the word lead/leads; one match only); todochat _REMOVE yields to lead phrasing; remember_undo(lead_row) → restore_lead. _SHOW + how are my leads / any leads. Probe left: 'Deck Co is interested', 'follow up with X', 'X's number is …', rename. tests/test_lead_remove_chat_365.py (5).
+
 ## Build 364
 - commands _everyday: (hit|press|push)? pause|unpause|resume (it|the show…); (hit|press) play/pause (button). Probe of 45 TV phrases; left: 'next episode', bare 'back'/'select'/'ok', 'play <title>' (search not supported). tests/test_tv_pause_words_364.py (12).
 
