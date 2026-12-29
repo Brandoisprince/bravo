@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 350
+- Every way of saying money came in now keeps the day: “got a check from Ace for 900 on monday” (was taken as ticking off a to-do), “received 900 from Ace yesterday”, “Ace zelled me 800 on monday”, “got 900 from Ace on dec 20”. “Got the deposit from Ace on monday” no longer puts “on monday” in the customer's name, and the follow-up it suggests keeps the day.
+
 ## Build 349
 - Fixed: “Ace Plumbing paid 2000 on dec 20”, “Rivera paid 1500 on 12/22” and “…paid last friday” went to the AI, and “Bob paid 6000 yesterday” was logged as today. Now payments are logged on the day you say — part-payments, invoices paid in full, and money with no invoice — so December money logged in January counts in December.
 - “last friday” said on a Friday now means a week ago (expenses too).

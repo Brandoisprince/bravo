@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 350
+- todochat.parse date peel triggers on any money-in word (paid|sent|gave|got|received|zelled|venmoed|wired|e-transferred|deposit|check); accepts deposit_q; deposit reply carries past. Non-money untouched (peel only returns for paid/deposit_q). tests/test_money_in_dates_350.py (12).
+
 ## Build 349
 - todochat.parse peels expenses._PAST (aliased — todochat has its own _PAST; first try shadowed it → 327 failures, caught by the suite) / 'yesterday' off 'paid' messages → cmd['past']; _paid_at; store.audit(at=), complete_todo(at=). _PAST outer prefix no longer eats 'last'. tests/test_paid_dates_349.py (5); money_everyday_words expects past.
 

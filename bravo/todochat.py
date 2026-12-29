@@ -481,12 +481,14 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
-    if not _plain and re.search(r"\bpaid\b", low):  # build 349: "Ace paid 2000 on dec 20" → logged on Dec 20
+    # build 349: "Ace paid 2000 on dec 20" → logged on Dec 20; build 350: any money-in words ("received 900 from Ace
+    # yesterday", "got a check from Ace for 900 on monday", "got the deposit from Ace on monday")
+    if not _plain and re.search(r"\b(?:paid|sent|gave|got|received|zelled|venmoed|wired|e-?transferred|deposit|check)\b", low):
         from .expenses import _PAST as _PAID_ON  # (todochat has its own _PAST — don't shadow it)
         pm = _PAID_ON.search(low.rstrip(".!? ")) or re.search(r"\s+(?P<d>yesterday)$", low.rstrip(".!? "))
         if pm:
             cmd = parse(t.rstrip(".!? ")[:pm.start()])
-            if cmd and cmd.get("paid"):
+            if cmd and (cmd.get("paid") or cmd.get("deposit_q")):
                 return dict(cmd, past=pm.group("d"))
     m = _PERIOD.match(low.rstrip(".!? "))
     if m:
@@ -898,7 +900,8 @@ def run(cmd: dict, store: Any) -> str:
     if cmd.get("deposit_q"):
         w = cmd["deposit_q"]
         w = w[:1].upper() + w[1:]
-        return (f"💵 Nice — how much was {w}'s deposit? Say “{w} paid 2000” (with the real amount) and I'll log it "
+        when_ = f" {cmd['past']}" if cmd.get("past") else ""  # build 350: keep the day for the follow-up
+        return (f"💵 Nice — how much was {w}'s deposit? Say “{w} paid 2000{when_}” (with the real amount) and I'll log it "
                 "and take it off what they owe.")
     if cmd.get("month_of") or cmd.get("year_of"):
         from . import recap
