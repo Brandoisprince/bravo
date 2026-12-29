@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 351
+- todochat date peel also for billed/invoiced/bill/invoice when an amount was found; _invoice uses past_day for invoice date, due = +INVOICE_DAYS, sets created for recap, late reply. tests/test_invoice_dates_351.py (6). Money dates now done: expenses 348, paid 349, money-in 350, invoices 351.
+
 ## Build 350
 - todochat.parse date peel triggers on any money-in word (paid|sent|gave|got|received|zelled|venmoed|wired|e-transferred|deposit|check); accepts deposit_q; deposit reply carries past. Non-money untouched (peel only returns for paid/deposit_q). tests/test_money_in_dates_350.py (12).
 

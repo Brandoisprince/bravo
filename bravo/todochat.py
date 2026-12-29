@@ -483,12 +483,13 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     low = t.lower()
     # build 349: "Ace paid 2000 on dec 20" → logged on Dec 20; build 350: any money-in words ("received 900 from Ace
     # yesterday", "got a check from Ace for 900 on monday", "got the deposit from Ace on monday")
-    if not _plain and re.search(r"\b(?:paid|sent|gave|got|received|zelled|venmoed|wired|e-?transferred|deposit|check)\b", low):
+    if not _plain and re.search(r"\b(?:paid|sent|gave|got|received|zelled|venmoed|wired|e-?transferred|deposit|check|"
+                                r"billed|invoiced|bill|invoice)\b", low):  # build 351: "billed Ace 4500 on dec 1" too
         from .expenses import _PAST as _PAID_ON  # (todochat has its own _PAST — don't shadow it)
         pm = _PAID_ON.search(low.rstrip(".!? ")) or re.search(r"\s+(?P<d>yesterday)$", low.rstrip(".!? "))
         if pm:
             cmd = parse(t.rstrip(".!? ")[:pm.start()])
-            if cmd and (cmd.get("paid") or cmd.get("deposit_q")):
+            if cmd and (cmd.get("paid") or cmd.get("deposit_q") or (cmd.get("invoice") and cmd.get("amount"))):
                 return dict(cmd, past=pm.group("d"))
     m = _PERIOD.match(low.rstrip(".!? "))
     if m:
@@ -681,6 +682,12 @@ def _invoice(cmd: dict, store: Any) -> str:
     now = time.time()
     who, amt = cmd["invoice"], cmd.get("amount")
     note = ""
+    if cmd.get("past"):  # build 351: "billed Ace 4500 on dec 1" — the invoice is dated that day, so it's late on time
+        from .expenses import past_day
+        at = now - 86400 if cmd["past"] == "yesterday" else past_day(cmd["past"], now)
+        if at and at < now:
+            lt0 = time.localtime(at)
+            now = time.mktime((lt0.tm_year, lt0.tm_mon, lt0.tm_mday, 12, 0, 0, 0, 0, -1))
     hits = leadchat.match_lead(store.leads(), who)
     if len(hits) == 1:
         ld = hits[0]
@@ -694,7 +701,15 @@ def _invoice(cmd: dict, store: Any) -> str:
         time.strftime(" (invoiced %b ", time.localtime(now)) + str(time.localtime(now).tm_mday) + ")"
     lt = time.localtime(now + INVOICE_DAYS * 86400)
     due = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 9, 0, 0, 0, 0, -1))
-    store.add_todo(text, due)
+    tid = store.add_todo(text, due)
+    if now < time.time() - 3600:  # dated in the past: count it in the month it was billed (recap uses created)
+        store.db.execute("UPDATE todos SET created=? WHERE id=?", (now, tid))
+    if due < time.time():
+        late = int((time.time() - due) // 86400)
+        return (f"🧾 Got it — invoiced {time.strftime('%b ', time.localtime(now))}{time.localtime(now).tm_mday}. "
+                f"It was due by {time.strftime('%b ', lt)}{lt.tm_mday}, so it's already "
+                f"{'late' if late < 1 else f'{late} day' + ('s' if late != 1 else '') + ' late'} — "
+                f"it's in “who owes me money?” and your morning brief. Say “{who} paid” when it comes in.{note}")
     return (f"🧾 Got it — I'll watch for {who}'s payment. If it's not in by "
             f"{time.strftime('%A, %B ', lt)}{lt.tm_mday}, it shows up in your morning brief. "
             f"Say “{who} paid” when it comes in.{note}")

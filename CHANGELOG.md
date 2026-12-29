@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 351
+- Fixed: “billed Ace Plumbing 4500 on dec 1” made a customer called “Ace Plumbing 4500” with no amount, dated today. “invoiced Rivera 2000 last friday” and “billed Kim 900 yesterday” weren't understood. Now an invoice is dated the day you say: an old one shows as late right away (“already 14 days late”) in “who owes me money?” and the morning brief, and it counts in the month you billed it — even if you log December's invoices in January.
+
 ## Build 350
 - Every way of saying money came in now keeps the day: “got a check from Ace for 900 on monday” (was taken as ticking off a to-do), “received 900 from Ace yesterday”, “Ace zelled me 800 on monday”, “got 900 from Ace on dec 20”. “Got the deposit from Ace on monday” no longer puts “on monday” in the customer's name, and the follow-up it suggests keeps the day.
 
