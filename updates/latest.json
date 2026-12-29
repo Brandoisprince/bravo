@@ -1,6 +1,6 @@
 {
-  "build": 362,
-  "installer": "BRAVO-install-362.py",
-  "sha256": "81cbb815b536e43e8d09fae54bb1f8e8ae8116af005b7d126f922f82e297bcb4",
-  "notes": "The same invoice sent twice is caught; payments go to the oldest invoice."
+  "build": 363,
+  "installer": "BRAVO-install-363.py",
+  "sha256": "ff5be566387e37a5b4c44d8a18851bbbb48b6b57fa9082a6b21ce20f129c3210",
+  "notes": "A double-tap on Spent Add no longer saves the expense twice."
 }
