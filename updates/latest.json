@@ -1,6 +1,6 @@
 {
-  "build": 347,
-  "installer": "BRAVO-install-347.py",
-  "sha256": "a727cccecc31471a3e380d94d59fda93686ef2524d64b0144005a14c9273cdf3",
-  "notes": "Reminders read dates like dec 28 and jan 1st at 3pm without needing on."
+  "build": 348,
+  "installer": "BRAVO-install-348.py",
+  "sha256": "8a25af905a0b70a61b60ce25462e354fa6fe9b24ae58b5d0d77ac2e7f7c109fc",
+  "notes": "Expenses take the day you say (dec 20, last friday, 2 days ago)."
 }
