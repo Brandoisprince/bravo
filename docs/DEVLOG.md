@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 357
+- todochat._PAST_WHEN (yesterday/last night/last <weekday>/N days ago [+part of day][+clock] at end) → refuse with how-to; skipped after about/for/from/of/on/since/over/review/recap/re. tests/test_past_reminders_357.py (11).
+
 ## Build 356
 - morning.job_cost_line (store.job_costs vs lead value, non-lost; over sorted by most over, then ≥90%; max 3); compose after Unpaid; _RANK 'Job costs:' 2. tests/test_brief_job_costs_356.py (2). Noted (not fixed): 'remind me to X yesterday at 3pm' keeps 'yesterday' in the text.
 

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 357
+- Fixed: “remind me to call bob last friday” saved “Call bob last”, due THIS Friday; “remind me to buy drywall yesterday at 3pm” saved “Buy drywall yesterday”, due today. A reminder can't go off in the past — BRAVO now says that time has passed and tells you exactly what to say instead (“…today at 3”, “…tomorrow”, or “done call bob” if it's done). “Ask Bob about yesterday's delivery” and “review last week tomorrow” are still added normally.
+
 ## Build 356
 - Morning brief: a job whose costs have gone past its price is now called out first thing — “Job costs: Bob Smith is $1,000 over its $8,000 price.” — and a heads-up when one has used 90% (“…has $400 left of $5,000”). It's read aloud too. Uses the costs you tie to jobs (“spent 300 on lumber for the Smith job”) and the job's price.
 
