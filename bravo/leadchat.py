@@ -380,6 +380,12 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         if len(hits) == 1:
             g = 2 if nm.group(1) else 4
             return {"note_for": hits[0]["id"], "note": t[nm.start(g):].strip(" .")}
+    fm = re.match(r"^(?:i (?:need|have|gotta|got|want) to |i should |i'?ll |need to |gotta |have to )?(?:follow up|check in|circle back)"
+                  r" (?:with|on) (?:the )?(.+?)(?: lead)?$", low.rstrip(".!"))
+    if fm and leads:  # build 368: "follow up with Ace Plumbing" went to the AI — a to-do for that lead
+        hits = match_lead(leads, fm.group(1))
+        if len(hits) == 1:
+            return {"follow": hits[0]["id"]}
     cm = re.match(r"^(?:the )?(.+?)(?:'s|’s| lead's) (phone(?: number)?|cell(?: number)?|number|email(?: address)?|"
                   r"address|website|site|contact) is (.+)$", low)
     if cm and leads:  # build 367: "Ace Plumbing's number is 555-1234" → saved on the lead (it went to the AI)
@@ -440,6 +446,15 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     if cmd.get("pitch"):  # normally the web turns this into the pitch job; without it, say how
         d = store.lead(cmd["pitch"])
         return f"✍️ Tap ✍️ Write pitch on {d['name'] if d else 'it'} in 💰 Money → Leads."
+    if cmd.get("follow"):
+        ld = store.lead(int(cmd["follow"]))
+        if not ld:
+            return ""
+        from . import todochat
+        said = todochat.run({"add": f"Follow up with {ld['name']}"}, store)
+        stage = {"new": "not contacted yet", "contacted": "contacted — waiting on them", "replied": "replied 🔥",
+                 "won": "won 🏆", "lost": "lost"}.get(ld["status"], ld["status"])
+        return said + f"\n📇 {ld['name']} is {stage}. To have me draft the message, say “pitch {ld['name']}”."
     if cmd.get("drop_ask"):
         return "📇 " + cmd["drop_ask"]
     if cmd.get("drop"):

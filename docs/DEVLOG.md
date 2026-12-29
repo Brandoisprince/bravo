@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 368
+- leadchat follow: (i need to)? follow up|check in|circle back with|on <lead> → todochat.run add + stage line. tests/test_lead_follow_up_368.py (3).
+
 ## Build 367
 - leadchat: "X's (phone|cell|number|email|address|website|contact) is Y" → note_for 'kind: Y' (one lead match only). tests/test_lead_contact_367.py (2).
 

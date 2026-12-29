@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 368
+- Leads by chat: “follow up with Ace Plumbing” (also “I need to follow up with…”, “check in on…”) went to the AI and nothing was saved. For a lead you have, it now puts “Follow up with Ace Plumbing” on your to-do list, tells you where that lead stands, and offers to draft the message (“pitch Ace Plumbing”). Add “tomorrow” to set a time; say “undo” to take it back. Anyone who isn't a lead still goes to the AI.
+
 ## Build 367
 - Leads by chat: “Ace Plumbing's number is 555-123-4567” (or email, cell, address, website) went to the AI and was lost. Now it's saved on that lead's notes, spelled exactly as you typed it, and “what's Ace Plumbing's number?” shows it. Only for a lead you already have — “my number is …” still goes to the AI.
 
