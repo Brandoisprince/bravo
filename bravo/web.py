@@ -1636,6 +1636,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         from . import todochat
                         msg = todochat._add_repeating(when.strip(rest), rest, rule, store)
                         return self._json({"id": todochat._LAST_REMOVED.get("added"), "message": msg})
+                    pw = when.past_when(t)
+                    if pw:  # build 358: "call bob last friday" typed in the To-do box — don't save it for THIS Friday
+                        return self._json({"keep": t, "message": f"⏰ {pw.group(1).strip().capitalize()} has already "
+                                           "passed — when should it be? Change the time (e.g. “tomorrow 3pm”) and tap Add."})
                     due = when.due_from(t)
                     item = when.strip(t) if due else t
                     out = {"id": store.add_todo(item, due)}
@@ -1650,6 +1654,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     if not words:
                         store.set_todo_due(int(data["id"]), None)
                         return self._json({"ok": True, "message": "No due time."})
+                    if when.past_when(words, whole=True):  # build 358: "last friday" / "yesterday 3pm" in the ⏰ box
+                        return self._json({"ok": False, "message": "That time has already passed — pick one from now on, "
+                                                                   "like “tomorrow 3pm” or “Friday”."}, 400)
                     due = when.due_from_box(words)  # build 307: "tmrw 3pm", "fri 9am", "12/30" read right
                     if not due:
                         return self._json({"ok": False, "message": "I couldn't read that time. Try “tomorrow 3pm”, "
@@ -3216,7 +3223,7 @@ async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartl
   else{const b=el("button","btn","⚡ Turn it on");b.style.cssText="flex:1;padding:12px";b.onclick=()=>smartDo(d.id,"wake",msg);pad.appendChild(b);}
   c.appendChild(pad);if(!msg.parentNode)c.appendChild(msg);L.appendChild(c);});}catch(e){}}
 async function sayPC(speak){const t=$("saybox").value.trim();if(!t)return;const r=await api("/api/say",{text:t,speak:speak});$("saymsg").textContent=r.message;$("saybox").value="";}
-async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";const r=await api("/api/todo/add",{text:t}).catch(()=>({}));if(r&&r.message)toast(r.message);loadTodos();}
+async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";const r=await api("/api/todo/add",{text:t}).catch(()=>({}));if(r&&r.keep)$("todobox").value=r.keep;if(r&&r.message)toast(r.message);loadTodos();}
 let earnLoaded=false;
 async function loadEarn(){if(earnLoaded)return;earnLoaded=true;try{const r=await api("/api/earn/kinds");const box=$("earnkinds");box.textContent="";
  r.kinds.forEach(k=>{const b=el("button","btn alt",k.label);b.style.cssText="margin:4px 4px 0 0";b.onclick=()=>earnDo(k.kind,b);box.appendChild(b);});

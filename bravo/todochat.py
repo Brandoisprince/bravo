@@ -472,12 +472,6 @@ def _money_say(t: str) -> str:
             return to(m)
     return t
 
-# build 357: a reminder for a time that's gone — "call bob last friday", "buy drywall yesterday at 3pm"
-_PAST_WHEN = re.compile(r"\s((?:yesterday|last night|last (?:mon|tues|wednes|thurs|fri|satur|sun)day|"
-                        r"(?:\d{1,2}|a|one|two|three) days? ago)(?:\s+(?:morning|afternoon|evening))?)"
-                        r"(?:\s+(?:at\s+)?\d{1,2}(?::\d\d)?\s*(?:am|pm|a\.m\.|p\.m\.)?)?$", re.I)
-
-
 def _rolled(due: float, now: float) -> bool:  # kept for older callers; lives in when.py since build 347
     from . import when
     return when.rolled(due, now)
@@ -1098,10 +1092,8 @@ def run(cmd: dict, store: Any) -> str:
         return f"✅ {len(todos)} on your list:\n" + "\n".join(lines) + more
     item = cmd["add"]
     from . import when
-    pm = _PAST_WHEN.search(item)
-    if pm and re.search(r"\b(?:about|for|from|of|on|since|over|review|recap|re)$", item[:pm.start()].strip(), re.I):
-        pm = None  # "ask about last night", "review yesterday" — the time is WHAT, not WHEN
-    if pm and len(item[:pm.start()].strip()) >= 2:  # build 357: "remind me to call bob last friday" — that's gone
+    pm = when.past_when(item)
+    if pm:  # build 357: "remind me to call bob last friday" — that's gone (rule lives in when.py since 358)
         what = _cap(item[:pm.start()].strip())
         return (f"⏰ {pm.group(1).strip().capitalize()} has already passed, so I can't remind you then. When should I? "
                 f"Say “remind me to {what[:1].lower() + what[1:]} today at 3” or “…tomorrow” — or “done {what.lower()}” "

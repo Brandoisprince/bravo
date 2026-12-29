@@ -317,3 +317,24 @@ def rolled_note(due: float, what: str, now: float | None = None) -> str:
         return ""
     return (f" (That date already passed this year, so it's set for next year. Meant soon? Say "
             f"“move {what[:40].lower()} to tomorrow”.)")
+
+
+# builds 357–358: a time that's already gone — "call bob last friday", "buy drywall yesterday at 3pm"
+PAST_WHEN = re.compile(r"(?:^|\s)((?:yesterday|last night|last (?:mon|tues|wednes|thurs|fri|satur|sun)day|"
+                       r"(?:\d{1,2}|a|one|two|three) days? ago)(?:\s+(?:morning|afternoon|evening))?)"
+                       r"(?:\s+(?:at\s+)?\d{1,2}(?::\d\d)?\s*(?:am|pm|a\.m\.|p\.m\.)?)?$", re.I)
+
+
+def past_when(text: str, whole: bool = False):  # noqa: ANN201
+    """The match when `text` ends in a time that has passed, else None. "ask about last night" / "review yesterday"
+    don't count (the time is WHAT, not WHEN). whole=True: the ⏰ box, where the whole text is the time."""
+    t = (text or "").strip().rstrip(".!?")
+    m = PAST_WHEN.search(t)
+    if not m:
+        return None
+    before = t[:m.start()].strip()
+    if whole:
+        return m if not before else None
+    if len(before) < 2 or re.search(r"\b(?:about|for|from|of|on|since|over|review|recap|re)$", before, re.I):
+        return None
+    return m

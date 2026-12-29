@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 358
+- Same fix as 357, now in the ✅ To-do tab too: typing “call bob last friday” in the Add box saved “call bob last” due THIS Friday, and putting “last friday” or “yesterday 3pm” in the ⏰ due-time box set this Friday / today. Now both say the time has passed; the Add box keeps what you typed so you can just fix the time. One rule now serves chat and both boxes.
+
 ## Build 357
 - Fixed: “remind me to call bob last friday” saved “Call bob last”, due THIS Friday; “remind me to buy drywall yesterday at 3pm” saved “Buy drywall yesterday”, due today. A reminder can't go off in the past — BRAVO now says that time has passed and tells you exactly what to say instead (“…today at 3”, “…tomorrow”, or “done call bob” if it's done). “Ask Bob about yesterday's delivery” and “review last week tomorrow” are still added normally.
 

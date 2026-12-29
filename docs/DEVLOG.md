@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 358
+- when.PAST_WHEN/past_when(text, whole=) (moved from todochat); /api/todo/add → {keep, message} without saving; /api/todo/due → 400 for past; PAGE addTodo restores box from keep. tests/test_past_times_boxes_358.py (12).
+
 ## Build 357
 - todochat._PAST_WHEN (yesterday/last night/last <weekday>/N days ago [+part of day][+clock] at end) → refuse with how-to; skipped after about/for/from/of/on/since/over/review/recap/re. tests/test_past_reminders_357.py (11).
 
