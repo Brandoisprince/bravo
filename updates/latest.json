@@ -1,6 +1,6 @@
 {
-  "build": 361,
-  "installer": "BRAVO-install-361.py",
-  "sha256": "f70cef6c363361d555530b44278f8f86b57a4bb42e85acce376d0fa00ab54aae",
-  "notes": "Undo now takes back expenses, invoices and new leads too."
+  "build": 362,
+  "installer": "BRAVO-install-362.py",
+  "sha256": "81cbb815b536e43e8d09fae54bb1f8e8ae8116af005b7d126f922f82e297bcb4",
+  "notes": "The same invoice sent twice is caught; payments go to the oldest invoice."
 }
