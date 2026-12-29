@@ -25,8 +25,10 @@ def _at(lt: time.struct_time, day_offset: int, hour: int, minute: int) -> float:
     return time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday + day_offset, hour, minute, 0, 0, 0, -1))
 
 
-_ON_DATE = re.compile(r"\b(?:on|by) (?:(\d{1,2})/(\d{1,2})|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? "
-                      r"(\d{1,2})(?:st|nd|rd|th)?)(?![\d/])")
+# build 347: "on"/"by" no longer required — "call the bank dec 28", "pay rent jan 1st at 3pm" (that one was set for
+# TODAY at 3). A bare 12/28 only counts at the end or before a time, so "2/4" mid-sentence isn't a date.
+_ON_DATE = re.compile(r"(?:\b(on|by) |(?<=\s))(?:(\d{1,2})/(\d{1,2})(?(1)|(?=\s*(?:$|at\b|@)))|"
+                      r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?)(?![\d/])")
 _MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
 
@@ -36,7 +38,7 @@ def due_from(text: str, now: float | None = None) -> float | None:
     lt = time.localtime(now)
     d = _ON_DATE.search(t)  # build 308: "call the inspector on 12/30", "invoice Rivera by dec 30 at 3"
     if d:
-        mon, dd = (int(d.group(1)), int(d.group(2))) if d.group(1) else (_MON3.index(d.group(3)) + 1, int(d.group(4)))
+        mon, dd = (int(d.group(2)), int(d.group(3))) if d.group(2) else (_MON3.index(d.group(4)) + 1, int(d.group(5)))
         if 1 <= mon <= 12 and 1 <= dd <= 31:
             y = lt.tm_year + (time.mktime((lt.tm_year, mon, dd, 23, 59, 0, 0, 0, -1)) < now)
             midnight = time.mktime((y, mon, dd, 0, 0, 1, 0, 0, -1))
@@ -143,7 +145,8 @@ _STRIP = [
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)$",
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?= (?:at |by )?\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.))",
     r"\b\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m\.|p\.m\.)$",  # a bare "10am" only as the last word
-    r"\b(?:on|by) (?:\d{1,2}/\d{1,2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?)(?![\d/])",
+    r"(?:\b(on|by) |\b)(?:\d{1,2}/\d{1,2}(?(1)|(?=\s*(?:$|at\b|@)))|"
+    r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?)(?![\d/])",
 ]
 _AT_STRIP = re.compile(r"\b(?:at|by|around) (\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)?"
                        r"(?: sharp| latest| o'?clock)?(?![\d:])", re.I)
@@ -293,3 +296,24 @@ def repeat_label(rule: str) -> str:
         n = int(rule[8:])
         return f"on the {n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')} of every month"
     return ""
+
+
+def rolled(due: float, now: float | None = None) -> bool:
+    """True when a date was pushed to next year because this year's one just went by ("jan 3" said on Jan 4)."""
+    now = time.time() if now is None else now
+    d, n = time.localtime(due), time.localtime(now)
+    if d.tm_year != n.tm_year + 1:
+        return False
+    try:
+        this_year = time.mktime((n.tm_year, d.tm_mon, d.tm_mday, d.tm_hour, d.tm_min, 0, 0, 0, -1))
+    except (OverflowError, ValueError):
+        return False
+    return now - 45 * 86400 < this_year < now
+
+
+def rolled_note(due: float, what: str, now: float | None = None) -> str:
+    """' (That date already passed this year…)' when rolled(), else '' (builds 346–347)."""
+    if not rolled(due, now):
+        return ""
+    return (f" (That date already passed this year, so it's set for next year. Meant soon? Say "
+            f"“move {what[:40].lower()} to tomorrow”.)")

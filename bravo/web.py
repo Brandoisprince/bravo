@@ -1613,7 +1613,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         msg = todochat._add_repeating(when.strip(rest), rest, rule, store)
                         return self._json({"id": todochat._LAST_REMOVED.get("added"), "message": msg})
                     due = when.due_from(t)
-                    return self._json({"id": store.add_todo(when.strip(t) if due else t, due)})
+                    item = when.strip(t) if due else t
+                    out = {"id": store.add_todo(item, due)}
+                    if due and when.rolled(due):  # build 347: "call the bank dec 28" typed on Dec 29 → next year
+                        out["message"] = f"⏰ “{item}” is due {when.say(due)} — that date already passed this year."
+                    return self._json(out)
                 if path == "/api/todo/due":  # set / change / snooze / clear a to-do's due time
                     from . import when
                     if not store.todo(int(data["id"])):
@@ -1627,7 +1631,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                         return self._json({"ok": False, "message": "I couldn't read that time. Try “tomorrow 3pm”, "
                                                                    "“in 2 hours” or “Friday”."}, 400)
                     store.set_todo_due(int(data["id"]), due)
-                    return self._json({"ok": True, "due": due, "message": "⏰ Due " + when.say(due)})
+                    return self._json({"ok": True, "due": due, "message": "⏰ Due " + when.say(due)
+                                       + (" — that date already passed this year." if when.rolled(due) else "")})
                 if path == "/api/todo/done":
                     store.complete_todo(int(data["id"]), bool(data.get("done", True)))
                     return self._json({"ok": True})
@@ -3186,7 +3191,7 @@ async function smartLoad(){try{const r=await api("/api/smart");const L=$("smartl
   else{const b=el("button","btn","⚡ Turn it on");b.style.cssText="flex:1;padding:12px";b.onclick=()=>smartDo(d.id,"wake",msg);pad.appendChild(b);}
   c.appendChild(pad);if(!msg.parentNode)c.appendChild(msg);L.appendChild(c);});}catch(e){}}
 async function sayPC(speak){const t=$("saybox").value.trim();if(!t)return;const r=await api("/api/say",{text:t,speak:speak});$("saymsg").textContent=r.message;$("saybox").value="";}
-async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";await api("/api/todo/add",{text:t});loadTodos();}
+async function addTodo(){const t=$("todobox").value.trim();if(!t)return;$("todobox").value="";const r=await api("/api/todo/add",{text:t}).catch(()=>({}));if(r&&r.message)toast(r.message);loadTodos();}
 let earnLoaded=false;
 async function loadEarn(){if(earnLoaded)return;earnLoaded=true;try{const r=await api("/api/earn/kinds");const box=$("earnkinds");box.textContent="";
  r.kinds.forEach(k=>{const b=el("button","btn alt",k.label);b.style.cssText="margin:4px 4px 0 0";b.onclick=()=>earnDo(k.kind,b);box.appendChild(b);});
@@ -3370,7 +3375,7 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   if(t.owes){const ow=el("div",null,"💵 "+t.owes.charAt(0).toUpperCase()+t.owes.slice(1));ow.style.cssText="font-size:12px;color:var(--ok);margin-top:2px";txt.appendChild(ow);}
   const db=el("button","btn alt","⏰");db.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";db.title="Set a due time";
   db.onclick=async()=>{const w=prompt("When is “"+t.text+"” due? e.g. tomorrow 3pm, in 2 hours, Friday — blank = no due time",t.due_label||"");if(w===null||(t.due_label&&w.trim()==t.due_label))return;  // unchanged: leave it
-   const y=await api("/api/todo/due",{id:t.id,when:w});if(!y.ok)alert(y.message);loadTodos();refresh();};
+   const y=await api("/api/todo/due",{id:t.id,when:w});if(!y.ok)alert(y.message);else if(/already passed/.test(y.message||""))toast(y.message);loadTodos();refresh();};
   if(!t.done)row.append(chk,txt,db);else row.append(chk,txt);c.appendChild(row);
   if(t.repeat_label){const rp=el("div","meta","🔁 Repeats "+t.repeat_label+" — tick it off and the next one appears");rp.style.cssText="margin-top:4px";c.appendChild(rp);}
   if(t.due_label&&!t.done){const dl=el("div","meta",t.overdue?"⏰ "+t.overdue[0].toUpperCase()+t.overdue.slice(1)+" — was due "+t.due_label:(t.due_now?"⏰ Due now — ":"⏰ Due ")+t.due_label);dl.style.cssText="margin-top:4px"+(t.due_now?";color:var(--acc);font-weight:700":"");c.appendChild(dl);}

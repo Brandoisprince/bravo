@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 347
+- when._ON_DATE/_STRIP: optional on|by via conditional group (?(1)…) — bare m/d only before end/at/@. when.rolled/rolled_note (moved from todochat); move reply, /api/todo/add message, /api/todo/due message; PAGE toasts them. tests/test_year_rollover_more_347.py (15).
+
 ## Build 346
 - when.say adds year if |days|>300 or other year and |days|>45. todochat._rolled + add note. Year-boundary sweep with libfaketime (faketime -f '@2027-01-01 00:30:00') over 46 date-related test files: 503 pass ×3 clocks; full suite under faketime is too slow (timed out). tests/test_year_rollover_346.py (5).
 
