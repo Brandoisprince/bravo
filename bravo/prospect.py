@@ -76,16 +76,25 @@ def score(p: dict) -> int:
     return s
 
 
+def _web(v: Any) -> str:
+    """Only a plain http(s) web address is kept (build 354): a listing's 'website' becomes a tappable link on the phone
+    and in a lead's note, so javascript:, data:, odd schemes, spaces or control characters are dropped."""
+    v = str(v or "").strip()
+    if len(v) > 500 or not re.fullmatch(r"https?://[^\s<>\"'\x00-\x1f\x7f]+", v, re.I):
+        return ""
+    return v
+
+
 def _place(raw: dict) -> dict:
     p = {
         "id": str(raw.get("id", "")),
         "name": str((raw.get("displayName") or {}).get("text", "")).strip(),
         "address": str(raw.get("formattedAddress", "")),
-        "website": str(raw.get("websiteUri", "")),
+        "website": _web(raw.get("websiteUri")),
         "phone": str(raw.get("nationalPhoneNumber", "")),
         "rating": float(raw["rating"]) if isinstance(raw.get("rating"), (int, float)) else None,
         "reviews": int(raw.get("userRatingCount") or 0),
-        "maps": str(raw.get("googleMapsUri", "")),
+        "maps": _web(raw.get("googleMapsUri")),
         "type": str((raw.get("primaryTypeDisplayName") or {}).get("text", "")),
         "status": str(raw.get("businessStatus", "OPERATIONAL")),
     }

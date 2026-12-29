@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 354
+- prospect._web: fullmatch https?://[no space/quote/<>/control], ≤500, else ''; used for website + maps in _place. PAGE map button re-checks scheme. Audit: 5 innerHTML uses are static/numeric; linkify only http(s); link() only BRAVO's own URLs. tests/test_listing_links_safe_354.py (17).
+
 ## Build 353
 - export._cell: prefix ' on text cells starting = + - @ \t \r (CSV/formula injection; OWASP). Amounts untouched. tests/test_export_formula_safe_353.py (7).
 

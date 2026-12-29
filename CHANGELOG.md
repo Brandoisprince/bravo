@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 354
+- Safety: a Google listing's website and Maps address become tappable links (🔎 Find results and the lead's note). BRAVO now keeps only plain web addresses (http/https) — a listing whose “website” was a javascript: or data: trick is dropped instead of becoming a link. Checked on the PC and again on the phone. Also audited the phone page: outside text is always shown as plain text, never as code.
+
 ## Build 353
 - Safety fix for the 📤 year spreadsheet: a name or item starting with = + - or @ would run as a formula when opened in Excel or Google Sheets. Customer names can come from public Google listings (🔎 Find), so a booby-trapped business name could have put a live link or formula in your accountant's file. Those cells are now written as plain text. Normal names and all amounts are unchanged.
 

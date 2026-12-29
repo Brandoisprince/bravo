@@ -3254,7 +3254,7 @@ async function findGo(){const w=$("findwhat").value.trim(),where=$("findwhere").
       const row=el("div");row.style.cssText="display:flex;gap:6px;margin-top:8px";
       const add=el("button","btn",p.in_leads?"✓ In your leads":"＋ Add as lead");add.style.cssText="flex:1;min-height:44px";add.disabled=!!p.in_leads;
       add.onclick=async()=>{add.disabled=true;try{const a=await api("/api/lead/add",{name:p.name,note:p.note});add.textContent=a.already?"✓ Already in leads":"✓ Added — pitch it in Leads below";loadLeads();}catch(e){add.disabled=false;add.textContent="⚠ Didn't save — tap again";}};
-      row.appendChild(add);if(p.maps){const m=el("a","btn alt","🗺 Map");m.href=p.maps;m.target="_blank";m.rel="noopener";m.style.cssText="min-height:44px;display:flex;align-items:center;padding:0 14px";row.appendChild(m);}
+      row.appendChild(add);if(p.maps&&/^https?:\/\//i.test(p.maps)){const m=el("a","btn alt","🗺 Map");m.href=p.maps;m.target="_blank";m.rel="noopener";m.style.cssText="min-height:44px;display:flex;align-items:center;padding:0 14px";row.appendChild(m);}
       c.appendChild(row);L.appendChild(c);});
   }catch(e){$("findmsg").textContent="⚠ That didn't reach your PC — try again.";}finally{b.disabled=false;}}
 async function addLead(){const n=$("leadname").value.trim();if(!n||leadBusy)return;leadBusy=true;try{const r=await api("/api/lead/add",{name:n,note:$("leadnote").value});$("leadname").value=$("leadnote").value="";if(r.already)alert("“"+n+"” is already in your leads.");loadLeads();}finally{leadBusy=false;}}
