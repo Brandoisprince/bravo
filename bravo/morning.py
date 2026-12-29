@@ -150,6 +150,9 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
             line = line.replace("Unpaid: ", "Still unpaid, for after the holiday: ", 1).replace(
                 " Say “<name> paid” when it comes in.", "")
         parts.append(line)
+    jobs = job_cost_line(store)  # build 356: a job whose costs passed (or nearly passed) its price
+    if jobs:
+        parts.append(jobs)
     if due:
         from . import when
         owes = _owed_by_name(store)
@@ -183,6 +186,29 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         parts.append(pc_line)
     parts.append("Question for you: " + random.Random(int(now // 86400)).choice(QUESTIONS))
     return "\n\n".join(parts)
+
+
+def job_cost_line(store: Store) -> str:
+    """'Job costs: Bob Smith is $1,080 over its $8,000 price.' — jobs (not lost) whose logged costs are past 90%."""
+    try:
+        costs = store.job_costs()
+        leads = {d["id"]: d for d in store.leads() if d.get("status") != "lost"}
+    except Exception:  # noqa: BLE001
+        return ""
+    over, close = [], []
+    for lid, spent in costs.items():
+        d = leads.get(lid)
+        v = float((d or {}).get("value") or 0)
+        if not d or v <= 0:
+            continue
+        if spent > v:
+            over.append((spent - v, f"{d['name']} is {_cash(spent - v)} over its {_cash(v)} price"))
+        elif spent >= 0.9 * v:
+            close.append((v - spent, f"{d['name']} has {_cash(v - spent)} left of {_cash(v)}"))
+    if not (over or close):
+        return ""
+    bits = [b for _, b in sorted(over, reverse=True)] + [b for _, b in sorted(close)]
+    return "Job costs: " + "; ".join(bits[:3]) + "."
 
 
 def car_line(store: Store, now: float | None = None) -> str:
@@ -428,7 +454,7 @@ def _owes_note(text: str, owes: dict) -> str:
     return ""
 
 
-_RANK = (("Good ", 0), ("Security:", 1), ("Before you drive:", 1), ("Unpaid:", 2), ("Still unpaid, for after", 4), ("Due today:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
+_RANK = (("Good ", 0), ("Security:", 1), ("Before you drive:", 1), ("Unpaid:", 2), ("Still unpaid, for after", 4), ("Due today:", 2), ("Job costs:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
 
 
 def _speak_rank(p: str) -> int:

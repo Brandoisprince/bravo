@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 356
+- morning.job_cost_line (store.job_costs vs lead value, non-lost; over sorted by most over, then ≥90%; max 3); compose after Unpaid; _RANK 'Job costs:' 2. tests/test_brief_job_costs_356.py (2). Noted (not fixed): 'remind me to X yesterday at 3pm' keeps 'yesterday' in the text.
+
 ## Build 355
 - web.lead_facts: preamble + <lead_facts> fence, strips fake open/close tags, caps 3000/field; pitch_job uses it (button + chat). Prompt-injection hardening for third-party listing text. tests/test_pitch_facts_fenced_355.py (3). Audit trio 353–355: spreadsheet formulas, link schemes, prompt fence.
 

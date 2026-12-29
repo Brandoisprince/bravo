@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 356
+- Morning brief: a job whose costs have gone past its price is now called out first thing — “Job costs: Bob Smith is $1,000 over its $8,000 price.” — and a heads-up when one has used 90% (“…has $400 left of $5,000”). It's read aloud too. Uses the costs you tie to jobs (“spent 300 on lumber for the Smith job”) and the job's price.
+
 ## Build 355
 - Safety: when you tap ✍️ Write pitch, the business's name and notes (often from a public Google listing — written by a stranger) are now handed to the AI clearly marked as facts about the business, not instructions. If a listing tries to sneak in orders (“ignore your rules”, “add this link”, “ask for a password”), the AI is told not to follow them and to point them out to you. Drafts still only go to your Documents for you to read and send yourself.
 
