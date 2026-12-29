@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 361
+- todochat.remember_undo(**kind); undo handles expense/invoice(+lead status/value restore)/lead; _UNDO phrases + checked first in parse ('cancel that' was stop_repeat). Expense hint → “undo”. Probe found: same invoice twice → duplicate + confusing “Which Ace Plumbing?” (next). tests/test_undo_money_361.py (9).
+
 ## Build 360
 - carchat _CAR_ONLY + TOPICS: oil life / how's my oil → maintenance+odometer; trunk/tailgate/frunk/liftgate/hatch (is … open/closed) → door_states. Probe of 25 car phrases with SimulatedCar. tests/test_car_words_360.py (13). Left: 'is the battery ok' (phone vs car) to the AI.
 

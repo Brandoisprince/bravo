@@ -525,7 +525,9 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     same = store.find_open_lead(name)
     if same:
         return f"📇 “{same['name']}” is already in your leads."
-    store.add_lead(name, note)
+    lid = store.add_lead(name, note)
+    from .todochat import remember_undo
+    remember_undo(lead=lid, label=name)  # build 361
     return (f"📇 Added lead: “{name}”" + (f" — {note}" if note else "") + "." + _welcome_back(name, store)
             + " Write the pitch from 💰 Money → Leads.")
 

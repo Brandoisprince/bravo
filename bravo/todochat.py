@@ -140,9 +140,20 @@ def _move_due(words: str) -> float | None:
     return when.due_from(words)
 
 
-_UNDO = re.compile(r"^(?:oops,? |whoops,? )?(?:undo(?: that| it)?|put it back|bring it back|i didn'?t mean (?:to|that))$")
+_UNDO = re.compile(r"^(?:oops,? |whoops,? )?(?:undo(?: that| it)?|put it back|bring it back|i didn'?t mean (?:to|that)|"
+                   # build 361: everyday ways to say it
+                   r"scratch that|take that back|cancel that|delete that|that was wrong|"
+                   r"(?:oops|whoops),? (?:wrong|bad|that'?s wrong)(?: (?:amount|number|one|name|price))?|"
+                   r"wrong (?:amount|number|price))$")
 # the to-do removed by chat most recently — "undo" puts it back exactly (build 263); kept for 15 minutes
 _LAST_REMOVED: dict = {}
+
+
+def remember_undo(**what) -> None:
+    """The last thing chat did that "undo" can take back (build 361: expenses, invoices, new leads too)."""
+    import time as _t
+    _LAST_REMOVED.clear()
+    _LAST_REMOVED.update(what, at=_t.time())
 _REMOVE = re.compile(r"^(?:delete|remove|forget(?: about)?|never ?mind|nevermind|scratch|cancel|call off|skip) "
                      r"(.+?)" + _ITEM_TAIL + r"$")
 
@@ -481,6 +492,8 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    if _UNDO.match(low.rstrip(".!? ")):  # build 361: first — "cancel that" is an undo, not "stop the repeating 'that'"
+        return {"undo": True, "bare": bool(re.match(r"^undo(?: that| it)?$", low.rstrip(".!? ")))}
     # build 349: "Ace paid 2000 on dec 20" → logged on Dec 20; build 350: any money-in words ("received 900 from Ace
     # yesterday", "got a check from Ace for 900 on monday", "got the deposit from Ace on monday")
     if not _plain and re.search(r"\b(?:paid|sent|gave|got|received|zelled|venmoed|wired|e-?transferred|deposit|check|"
@@ -689,9 +702,12 @@ def _invoice(cmd: dict, store: Any) -> str:
             lt0 = time.localtime(at)
             now = time.mktime((lt0.tm_year, lt0.tm_mon, lt0.tm_mday, 12, 0, 0, 0, 0, -1))
     hits = leadchat.match_lead(store.leads(), who)
+    lead_undo: dict = {}
     if len(hits) == 1:
         ld = hits[0]
         who = ld["name"]
+        lead_undo = {"lead_id": ld["id"], "lead_status": ld["status"],
+                     "lead_value_was": (ld.get("value") or 0) if amt and not (ld.get("value") or 0) else None}
         if amt and not (ld.get("value") or 0):
             store.set_lead_value(ld["id"], amt)
         if ld["status"] not in ("won", "lost"):  # you only invoice work you got
@@ -702,6 +718,7 @@ def _invoice(cmd: dict, store: Any) -> str:
     lt = time.localtime(now + INVOICE_DAYS * 86400)
     due = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 9, 0, 0, 0, 0, -1))
     tid = store.add_todo(text, due)
+    remember_undo(invoice=tid, **lead_undo)
     if now < time.time() - 3600:  # dated in the past: count it in the month it was billed (recap uses created)
         store.db.execute("UPDATE todos SET created=? WHERE id=?", (now, tid))
     if due < time.time():
@@ -1034,10 +1051,38 @@ def run(cmd: dict, store: Any) -> str:
     if cmd.get("undo"):
         import time as _t
         row, added = _LAST_REMOVED.get("row"), _LAST_REMOVED.get("added")
-        if not (row or added) or _t.time() - _LAST_REMOVED.get("at", 0) > 15 * 60:
+        fresh = _t.time() - _LAST_REMOVED.get("at", 0) <= 15 * 60
+        last = dict(_LAST_REMOVED) if fresh else {}
+        if last.get("expense"):  # build 361: "spent 300 on lumber" → "undo"
+            _LAST_REMOVED.clear()
+            if not any(e["id"] == last["expense"] for e in store.expenses()):
+                return "↩️ That expense is already gone."
+            store.delete_expense(int(last["expense"]))
+            return f"↩️ Took back the expense: {last.get('label', '')}. It's off your totals."
+        if last.get("invoice"):  # "billed Ace 4500" → "undo": the invoice, and what billing changed on the lead
+            _LAST_REMOVED.clear()
+            inv = store.todo(int(last["invoice"]))
+            if not inv or inv.get("done"):
+                return "↩️ That invoice was already paid or removed — fix it in ✅ To-do or 💰 Money."
+            store.delete_todo(int(last["invoice"]))
+            if last.get("lead_id"):
+                if last.get("lead_status"):
+                    store.set_lead_status(int(last["lead_id"]), last["lead_status"])
+                if last.get("lead_value_was") is not None:
+                    store.set_lead_value(int(last["lead_id"]), last["lead_value_was"])
+            return f"↩️ Took back the invoice: “{inv['text']}”."
+        if last.get("lead"):  # "new lead: Deck Co" → "undo"
+            _LAST_REMOVED.clear()
+            ld = store.lead(int(last["lead"]))
+            if not ld:
+                return "↩️ That lead is already gone."
+            store.delete_lead(int(last["lead"]))
+            return f"↩️ Took back the lead “{ld['name']}”."
+        if not (row or added) or not fresh:
             if cmd.get("bare"):  # build 292: a plain "undo" — the AI can't take anything back, so say so here
-                return ("↩️ Nothing for me to undo right now. I can take back a to-do I just added or removed by chat "
-                        "(for 15 minutes). For money, say e.g. “Ace Plumbing didn't pay”, or fix it in the 💰 Money tab.")
+                return ("↩️ Nothing for me to undo right now. Straight after it, I can take back a to-do, an expense, "
+                        "an invoice or a new lead you added by chat (for 15 minutes). For a payment, say e.g. "
+                        "“Ace Plumbing didn't pay”, or fix it in the 💰 Money tab.")
             return ""  # "I didn't mean that" with nothing of mine to undo → the AI (it may be about something else)
         _LAST_REMOVED.clear()
         if added:  # build 269: undo an add made by chat (e.g. a typo'd copy)

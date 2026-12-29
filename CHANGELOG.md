@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 361
+- “Undo” now works for money and leads too, not just to-dos. Straight after “spent 300 on lumber”, “billed Ace Plumbing 4500” or “new lead: Deck Co”, say “undo” (or “scratch that”, “take that back”, “cancel that”, “oops wrong amount”) and it's taken back — an undone invoice also puts the lead back how it was. Before, it said there was nothing to undo, and “scratch that” went to the AI, which can't undo anything. It only ever takes back the very last thing (within 15 minutes). Payments: say “Ace Plumbing didn't pay” as before.
+
 ## Build 360
 - Car chat: “oil life”, “how's my oil” and “is the tailgate open?” (also trunk/frunk/liftgate/hatch) went to the AI, which can't see your truck and might guess. Now BRAVO reads them from the car: service alerts + mileage for oil, the doors reading for the tailgate. Only once a car is added; “tailgate party ideas” or “oil life on a generator” still go to the AI. Opening the tailgate from chat is still refused — the 🚗 Car tab asks first.
 

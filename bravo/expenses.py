@@ -231,12 +231,14 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
                 else f" ({_day(at)})"
         cmd = dict(cmd, yesterday=False)
         what, lead = split_job(cmd["what"], store)
-        store.add_expense(cmd["log"], what, at, lead["id"] if lead else None)
+        eid = store.add_expense(cmd["log"], what, at, lead["id"] if lead else None)
+        from .todochat import remember_undo
+        remember_undo(expense=eid, label=f"{money(cmd['log'])} — {what}")  # build 361: "undo" / "scratch that"
         if lead:
             on_job = sum(e["amount"] for e in store.job_expenses(lead["id"]))
             return (f"🧾 Saved: {money(cmd['log'])} — {what}, on the {lead['name']} job"
                     f"{when_txt}. {money(on_job)} spent on that job so far."
-                    + _margin(lead, on_job) + " (Wrong? Say “delete the last expense”.)")
+                    + _margin(lead, on_job) + " (Wrong? Say “undo”.)")
         s, e, label = _range("this month", now)
         if at < s:  # build 348: dated into an earlier month → total that month
             a_ = time.localtime(at)
@@ -245,7 +247,7 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
             label = "in " + time.strftime("%B", a_) + (f" {a_.tm_year}" if a_.tm_year != time.localtime(now).tm_year else "")
         total = spent(store, s, e)
         return (f"🧾 Saved: {money(cmd['log'])} — {what}{when_txt}. "
-                f"{money(total)} spent {label}. (Wrong? Say “delete the last expense”.)")
+                f"{money(total)} spent {label}. (Wrong? Say “undo”.)")
     if cmd.get("on"):
         key = cmd["on"].lower().rstrip("s")
         item_hit = any(key in r["what"].lower() for r in store.expenses())
