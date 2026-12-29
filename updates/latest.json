@@ -1,6 +1,6 @@
 {
-  "build": 355,
-  "installer": "BRAVO-install-355.py",
-  "sha256": "6cfc4118f4ccfc7d8f6359df88f2de25f608762a98b9d7191feeb1d6154321a0",
-  "notes": "Safety: listing text is fenced off from the AI when writing pitches."
+  "build": 356,
+  "installer": "BRAVO-install-356.py",
+  "sha256": "ac211319c8ea2f5c8847cd15f1b8253b42619573a9ca39d3ea18b1590364fe0f",
+  "notes": "Morning brief flags a job going over its price."
 }
