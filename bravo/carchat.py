@@ -27,6 +27,9 @@ _CAR_ONLY = (r"\btire pressures?\b|\btyre pressures?\b|\bcheck engine(?: light)?
              r"\bmy tires\b|\bhow are (?:the|my) tires\b|\b(?:the|my) tires? (?:ok|okay|low|flat|good)\b|\bflat tire\b|\bis the engine (?:on|running|off)\b|\bengine still (?:on|running)\b|^(?:honk|beep)(?: the)?(?: horn)?$|^flash (?:the )?headlights$"
              # build 321: car-only commands said without "the truck" went to the AI, which could answer "Done!"
              r"|^(?:open|pop|close|shut|lock|unlock) (?:the |my )?(?:trunk|tailgate|frunk|liftgate|hatch(?:back)?)$"
+             # build 360: "oil life", "is the tailgate open?" — readings, said without "the truck"
+             r"|\boil life\b|\bhow(?:'?s| is) (?:my|the) oil\b"
+             r"|^(?:is|did i leave) (?:the |my )?(?:trunk|tailgate|frunk|liftgate|hatch(?:back)?) (?:still )?(?:open|closed|shut|up|down)$"
              r"|^roll (?:down|up) (?:the |my )?windows$|^(?:flash|blink) (?:the |my )?(?:headlights|hazards)$"
              r"|^(?:defrost|defog|de-ice)\b|^(?:start|stop|pause|resume) (?:the )?charging$"
              r"|^(?:what'?s|how'?s|check) (?:the |my )?battery(?: at| level| looking)?$"
@@ -66,7 +69,8 @@ TOPICS = [  # (pattern, readings) — first match order is the reply order
     (r"\b(?:tires?|tyres?|pressure)\b", ("tire_pressure_kpa",)),
     (r"\b(?:service|maintenance|warnings?|alerts?|check engine|dash(?:board)? lights?|problems?|issues?)\b"
      r"|\bneed (?:anything|any work|work)\b", ("maintenance_alerts",)),
-    (r"\boil change\b", ("maintenance_alerts", "odometer_km")),
+    (r"\boil change\b|\boil life\b|\bhow(?:'?s| is) (?:my|the) oil\b", ("maintenance_alerts", "odometer_km")),
+    (r"\b(?:trunk|tailgate|frunk|liftgate|hatch(?:back)?)\b", ("door_states",)),  # build 360: the doors reading covers it
     (r"\b(?:mileage|odometer|miles on)\b", ("odometer_km",)),
     (r"\bwhere(?:'?s| is)\b|\blocation\b|\bparked\b|\bwhere did (?:i|we) (?:park|leave)\b", ("location",)),
     (r"\b(?:fuel|gas|tank)\b", ("fuel_level",)),
