@@ -1,6 +1,6 @@
 {
-  "build": 366,
-  "installer": "BRAVO-install-366.py",
-  "sha256": "4e26c036a3b47b42875f875fd31c5fb34289472675435f7b07b63a918d8518b6",
-  "notes": "Deck Co is interested moves the lead to replied."
+  "build": 367,
+  "installer": "BRAVO-install-367.py",
+  "sha256": "207471ce97223578799f1c7f965bf55a92e1de1730844055408b73be1a4c4785",
+  "notes": "Tell BRAVO a lead's number or email and it saves it."
 }
