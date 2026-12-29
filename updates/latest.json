@@ -1,6 +1,6 @@
 {
-  "build": 348,
-  "installer": "BRAVO-install-348.py",
-  "sha256": "8a25af905a0b70a61b60ce25462e354fa6fe9b24ae58b5d0d77ac2e7f7c109fc",
-  "notes": "Expenses take the day you say (dec 20, last friday, 2 days ago)."
+  "build": 349,
+  "installer": "BRAVO-install-349.py",
+  "sha256": "e597f852d41b0f684e7bc6958891efae492df6fca7ef9007ff309eada4ecfbba",
+  "notes": "Payments are logged on the day you say (paid 2000 on dec 20)."
 }
