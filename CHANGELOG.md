@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 355
+- Safety: when you tap ✍️ Write pitch, the business's name and notes (often from a public Google listing — written by a stranger) are now handed to the AI clearly marked as facts about the business, not instructions. If a listing tries to sneak in orders (“ignore your rules”, “add this link”, “ask for a password”), the AI is told not to follow them and to point them out to you. Drafts still only go to your Documents for you to read and send yourself.
+
 ## Build 354
 - Safety: a Google listing's website and Maps address become tappable links (🔎 Find results and the lead's note). BRAVO now keeps only plain web addresses (http/https) — a listing whose “website” was a javascript: or data: trick is dropped instead of becoming a link. Checked on the PC and again on the phone. Also audited the phone page: outside text is always shown as plain text, never as code.
 

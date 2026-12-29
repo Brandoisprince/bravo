@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 355
+- web.lead_facts: preamble + <lead_facts> fence, strips fake open/close tags, caps 3000/field; pitch_job uses it (button + chat). Prompt-injection hardening for third-party listing text. tests/test_pitch_facts_fenced_355.py (3). Audit trio 353–355: spreadsheet formulas, link schemes, prompt fence.
+
 ## Build 354
 - prospect._web: fullmatch https?://[no space/quote/<>/control], ≤500, else ''; used for website + maps in _place. PAGE map button re-checks scheme. Audit: 5 innerHTML uses are static/numeric; linkify only http(s); link() only BRAVO's own URLs. tests/test_listing_links_safe_354.py (17).
 
