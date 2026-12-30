@@ -224,8 +224,29 @@ def due_from_box(words: str, now: float | None = None) -> float | None:
 
 
 # --- repeating reminders (build 310) ----------------------------------------------------------------------------
-# rule: "daily" | "weekdays" | "weekly:<0-6>" (Monday = 0) | "monthly:<1-31>"
+# rule: "daily" | "weekdays" | "weekly:<0-6>" (Monday = 0) | "biweekly:<0-6>" | "monthly:<1-31>" | "yearly:<m>-<d>"
+_MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+                "november", "december"]
+_MON_RX = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+
+
+def _mon(name: str) -> int:
+    return next(i for i, m in enumerate(_MONTH_NAMES, 1) if m.startswith(name[:3]))
+
+
 _REPEAT = [
+    # build 383: "every other monday", "every 2 weeks", "biweekly" — before plain weekly
+    (re.compile(r"\b(?:every|each) (?:other|2nd|second) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|"
+                r"\b(?:every|each) (?:2|two) weeks on (monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b"),
+     lambda m, now: f"biweekly:{_DAYS.index(m.group(1) or m.group(2))}"),
+    (re.compile(r"\b(?:every|each) (?:other|2|two|second) weeks?\b|\bbi-?weekly\b|\bfortnightly\b"),
+     lambda m, now: f"biweekly:{time.localtime(now).tm_wday}"),
+    # build 383: "every year on march 1", "every march 1st", "yearly on 3/1", "every year" (today's date)
+    (re.compile(rf"\b(?:every|each) year on {_MON_RX} (\d{{1,2}})(?:st|nd|rd|th)?\b|\b(?:every|each) {_MON_RX} (\d{{1,2}})(?:st|nd|rd|th)?\b|"
+                rf"\b(?:yearly|annually) on {_MON_RX} (\d{{1,2}})(?:st|nd|rd|th)?\b"),
+     lambda m, now: next(f"yearly:{_mon(m.group(i))}-{int(m.group(i + 1))}" for i in (1, 3, 5) if m.group(i))),
+    (re.compile(r"\b(?:every|each) year\b|\byearly\b|\bannually\b"),
+     lambda m, now: f"yearly:{time.localtime(now).tm_mon}-{time.localtime(now).tm_mday}"),
     (re.compile(r"\b(?:every|each) ?(?:single )?(?:day|morning|night|evening)\b|\bdaily\b"), lambda m, now: "daily"),
     (re.compile(r"\b(?:every|each) weekday\b|\bon weekdays\b|\bweekdays\b|\b(?:every day )?monday (?:to|through|thru|-) friday\b"),
      lambda m, now: "weekdays"),
@@ -250,6 +271,8 @@ def repeat_from(text: str, now: float | None = None) -> tuple[str, str]:
             r = rule(m, now)
             if r.startswith("monthly:") and not 1 <= int(r.split(":")[1]) <= 31:
                 return "", text
+            if r.startswith("yearly:") and not 1 <= int(r.split("-")[1]) <= 31:
+                return "", text
             part = re.search(r"\b(?:every|each) (morning|night|evening)\b", low)
             rest = (text[:m.start()] + " " + text[m.end():]).strip()
             if part:  # "every morning" → 9 AM unless a time is given
@@ -266,9 +289,19 @@ def _slot(y: int, mo: int, d: int, h: int, mi: int) -> float:
     return time.mktime((y, mo, d, h, mi, 0, 0, 0, -1))
 
 
-def next_due(rule: str, after: float, hour: int = DEFAULT_HOUR, minute: int = 0) -> float:
-    """The first time this rule comes round strictly after `after`."""
+def next_due(rule: str, after: float, hour: int = DEFAULT_HOUR, minute: int = 0, first: bool = False) -> float:
+    """The first time this rule comes round strictly after `after`. `first`: a brand-new reminder (an every-other-week
+    one starts on the coming day, then goes every 14 days)."""
     lt = time.localtime(after)
+    if rule.startswith("yearly:"):
+        mo, day = (int(x) for x in rule[7:].split("-"))
+        for k in range(0, 3):
+            t = _slot(lt.tm_year + k, mo, day, hour, minute)
+            if t > after:
+                return t
+    if rule.startswith("biweekly:"):
+        nxt = next_due("weekly:" + rule[9:], after, hour, minute)
+        return nxt if first else next_due("weekly:" + rule[9:], after + 7 * 86400 + 3 * 3600, hour, minute)
     if rule.startswith("monthly:"):
         day = int(rule.split(":")[1])
         for k in range(0, 3):
@@ -292,6 +325,11 @@ def repeat_label(rule: str) -> str:
         return "every weekday"
     if rule.startswith("weekly:"):
         return "every " + _DAYS[int(rule[7:])].capitalize()
+    if rule.startswith("biweekly:"):
+        return "every other " + _DAYS[int(rule[9:])].capitalize()
+    if rule.startswith("yearly:"):
+        mo, day = (int(x) for x in rule[7:].split("-"))
+        return f"every year on {_MONTH_NAMES[mo - 1].capitalize()} {day}"
     if rule.startswith("monthly:"):
         n = int(rule[8:])
         return f"on the {n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')} of every month"

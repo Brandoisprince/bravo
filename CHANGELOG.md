@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 383
+- Repeating reminders, fixed and extended: “remind me every other Monday to call the bank” made a one-off to-do called “Call the bank every other”, and “every year on March 1” made one called “Renew my license every year”. Now BRAVO does real every-other-week reminders (“every other Monday”, “every 2 weeks”, “biweekly”) and yearly ones (“every year on March 1”, “every March 1st”) — tick it off and the next one comes back on its own. Also fixed: “remind me on the 1st of every month to pay rent” and “every 2 weeks remind me to …” went to the AI.
+
 ## Build 382
 - New Year check: I ran BRAVO's whole self-test with the clock set to 11:50 PM on New Year's Eve, 12:30 AM and 9 AM on January 1 — reminders, “tomorrow”, invoices, due dates, the brief, the year rollover. Everything passed; the only failure was one of my own tests (it assumed the brief always starts “Good…”, but at 12:30 AM it correctly says “You're up late… Happy New Year!”). Fixed.
 

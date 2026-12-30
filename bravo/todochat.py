@@ -702,7 +702,10 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         unit = m.group(3)
         secs = n * (60 if unit.startswith("m") else 3600 if unit.startswith("h") else 86400)
         return {"move": m.group(1).strip(" :,-\"'"), "when": "", "shift": secs, "loose": True}
-    m = re.match(r"^(?:please )?remind me ((?:every|each|daily|weekly|monthly|on the \d)\b.{0,40}?) to (.+)$", low)
+    m = re.match(r"^((?:every|each) (?:other|2|two|second) (?:weeks?|\w+day)|every year[^,]{0,25}?|every month|every week),? remind me to (.+)$", low)
+    if m:  # build 383: "every 2 weeks remind me to change the blade"
+        return parse(f"remind me to {t[m.start(2):].strip()} {t[m.start(1):m.end(1)]}")
+    m = re.match(r"^(?:please )?remind me ((?:every|each|daily|weekly|monthly|yearly|annually|biweekly|on the \d{1,2}(?:st|nd|rd|th)?)\b.{0,40}?) to (.+)$", low)
     if m:
         return parse(f"remind me to {t[m.start(2):].strip()} {t[m.start(1):m.end(1)]}")
     for i, rx in enumerate(_MOVE):
@@ -815,7 +818,7 @@ def _add_repeating(text: str, with_time: str, rule: str, store: Any) -> str:
     same = _same_todo(item, store)
     if same and same.get("repeat") == rule:
         return f"🔁 “{same['text']}” is already on your list, {when.repeat_label(rule)}."
-    first = when.next_due(rule, now, h, mi)
+    first = when.next_due(rule, now, h, mi, first=True)
     new_id = store.add_todo(item, first, rule)
     _LAST_REMOVED.clear()
     _LAST_REMOVED.update(added=new_id, at=now)
