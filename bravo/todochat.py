@@ -584,6 +584,11 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         return None
     if _SHOW.match(low):
         return {"show": True}
+    fm = re.match(r"^(?:so )?what (?:did|have) (?:i|we) (?:finish(?:ed)?|get done|got done|do|done|knock(?:ed)? out|"
+                  r"tick(?:ed)? off|check(?:ed)? off|complete(?:d)?|accomplish(?:ed)?)(?: so far)? "
+                  r"(today|yesterday|this week)(?: so far)?$", low.rstrip("?!. "))
+    if fm:  # build 372: "what did I finish today?" went to the AI, which can't see your list
+        return {"finished": fm.group(1)}
     rn = re.match(r"^(?:rename|reword|re-?name|change the (?:name|wording) of) (?:the |my )?(.+?)" + _ITEM_TAIL +
                   r" (?:to|as|into) (.+)$", t.rstrip(".!"), re.I)
     if rn and not _plain:  # build 371: "rename pick up permit to pick up building permit"
@@ -1153,6 +1158,22 @@ def run(cmd: dict, store: Any) -> str:
         rest = len(todos) - 1
         return (f"👉 Next: {pick['text']}{why}." + (f" ({rest} more after that.)" if rest else "")
                 + f" When it's finished, say “done {pick['text'][:40].lower()}”.")
+    if cmd.get("finished"):
+        import time as _t
+        now = _t.time()
+        lt = _t.localtime(now)
+        midnight = _t.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+        span = cmd["finished"]
+        start, end = {"today": (midnight, now + 1), "yesterday": (midnight - 86400, midnight),
+                      "this week": (midnight - lt.tm_wday * 86400, now + 1)}[span]
+        rows = [d for d in store.todos(include_done=True) if d.get("done") and d.get("done_at")
+                and start <= d["done_at"] < end]
+        if not rows:
+            return f"✅ Nothing ticked off {span} yet." + ("" if span == "yesterday" else
+                                                           " Say “done <thing>” when you finish one.")
+        rows.sort(key=lambda d: d["done_at"])
+        lines = [f"• {d['text']}" for d in rows[:20]] + ([f"…and {len(rows) - 20} more"] if len(rows) > 20 else [])
+        return f"✅ {len(rows)} done {span}" + (" (since Monday)" if span == "this week" else "") + ":\n" + "\n".join(lines)
     if cmd.get("rename"):
         hits = find(store, cmd["rename"].lower())
         new = cmd["to"][:200]

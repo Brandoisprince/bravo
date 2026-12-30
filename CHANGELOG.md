@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 372
+- To-do chat: “what did I finish today?” (also “what have I done today”, “what did I get done this week”, “…yesterday”) went to the AI, which can't see your list. Now it lists what you ticked off.
+
 ## Build 371
 - To-do chat: “rename pick up permit to pick up building permit” went to the AI and nothing changed. Now BRAVO renames that to-do (its due time stays) and “undo” changes it back. If several match it asks which; “rename my file to …” still goes to the AI.
 

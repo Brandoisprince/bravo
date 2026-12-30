@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 372
+- todochat finished: today|yesterday|this week from done_at. tests/test_what_did_i_finish_372.py (6).
+
 ## Build 371
 - todochat rename (rename|reword|change the name of X to Y) → set_todo_text; remember_undo(renamed, old_text). 'I ordered the drywall' re-checked: works when the to-do is open (probe had ticked it). tests/test_todo_rename_371.py (3).
 
