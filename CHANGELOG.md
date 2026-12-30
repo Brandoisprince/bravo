@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 385
+- The “I took 6:30 as the evening” note from build 384 only showed in chat. Typing “load the truck at 6:30” in the ✅ To-do box, or “6:30” with the ⏰ button, still set 6:30 PM without a word. Both now show the note too, with the fix for that screen: “Meant the morning? Tap ⏰ and type “6:30am”.”
+
 ## Build 384
 - Reminders: a time with no am/pm that BRAVO reads as the evening — “load the truck at 6:30”, “call Bob at 5”, “pour at 7” said in the afternoon — was set for 6:30 PM without a word. A 6:30 start is often the morning, so BRAVO now says how it read it: “I took 6:30 as the evening. Meant the morning? Say “undo” and add it again with “6:30am”.” Works for repeating reminders too. “At 3” (3 PM), “tonight at 6” and anything with am/pm get no note.
 

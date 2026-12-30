@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 385
+- early_hour_note(box=True) wording; /api/todo/add and /api/todo/due append it (due box: 'at ' prefix so the bare time is seen). PAGE: ⏰ reply toasts on /already passed|as the evening/. tests/test_box_evening_note_385.py (4).
+
 ## Build 384
 - when.early_hour_note(text, due): bare 1–11 → due hour ≥ 17, no am/pm/pm-words → note; added to todochat add + _add_repeating replies. Reading unchanged (1–6 → PM; 7–11 after it's passed → tonight). tests/test_bare_time_note_384.py (9).
 

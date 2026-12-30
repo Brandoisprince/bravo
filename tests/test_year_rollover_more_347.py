@@ -38,7 +38,7 @@ def test_rolled_rules():
 
 
 def test_page_shows_it():
-    assert 'if(r&&r.message)toast(r.message)' in webmod.PAGE and "/already passed/.test(y.message" in webmod.PAGE
+    assert 'if(r&&r.message)toast(r.message)' in webmod.PAGE and "/already passed|as the evening/.test(y.message" in webmod.PAGE
 
 
 TUE = time.mktime((2026, 12, 22, 10, 0, 0, 0, 0, -1))  # Tue Dec 22 10 AM
