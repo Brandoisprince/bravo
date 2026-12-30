@@ -30,6 +30,12 @@ import xml.etree.ElementTree as ET
 from . import plainerr as _plainerr
 from typing import Any, Callable
 
+
+def _pause(seconds: float) -> None:
+    """The wait between a press and reading the TV back (real TVs need it; the test suite swaps it out)."""
+    time.sleep(seconds)
+
+
 ROKU_PORT = 8060
 
 # Friendly action -> Roku ECP key (documented: https://developer.roku.com, External Control Protocol)
@@ -139,7 +145,7 @@ def check_power(host: str, want_on: bool, _http: Http | None = None,
     """After a power press, read the TV back: 'yes' it changed, 'no' it didn't, '' can't tell.
     Roku TVs report power-mode PowerOn / DisplayOff / Ready…; sticks and boxes don't really switch."""
     import time as _t
-    sleep = _sleep or _t.sleep
+    sleep = _sleep or _pause
     seen = ""
     for i in range(tries):
         if i:
@@ -481,7 +487,7 @@ def roku_launch(dev: dict, app: dict, _http: Http | None = None,
                 _sleep: Callable[[float], None] | None = None, tries: int = 4) -> dict:
     """Open an app, then VERIFY it's what the TV shows before saying it worked. Never raises."""
     import time as _t
-    sleep = _sleep or _t.sleep
+    sleep = _sleep or _pause
     name, host = dev.get("name", "TV"), dev.get("host", "")
     if not is_home_address(host):
         return {"ok": False, "verified": False, "message": "That address isn't on your home network."}

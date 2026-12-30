@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 381
+- smarthome._pause (default for check_power / launch verify waits); conftest autouse no-op. Test servers serve_forever(0.05) — shutdown poll was 0.5 s per web test. Suite 322 s → 99 s. Guard: tests/test_tv_waits_kept_381.py.
+
 ## Build 380
 - tests/test_ai_sentences_stay_ai_380.py: 38 STAY_AI sentences with a lead, a to-do and an invoice seeded (+°F say test). morning._say: N°F/°C → N degrees; N mph → miles an hour. Suite now ~320 s — publish timeout 590.
 

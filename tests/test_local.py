@@ -59,7 +59,7 @@ def ollama(monkeypatch):
                         "message": {"role": "assistant", "content": "Hi Brando, local brain online."}})
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=lambda: srv.serve_forever(0.05), daemon=True).start()
     monkeypatch.setenv("BRAVO_OLLAMA_URL", f"http://127.0.0.1:{srv.server_address[1]}")
     yield seen, state
     srv.shutdown()
@@ -124,7 +124,7 @@ def test_phone_chat_falls_back_to_local_brain(ollama, settings, monkeypatch):
     for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
         monkeypatch.delenv(v, raising=False)
     httpd = web.serve(settings, "127.0.0.1", 0)
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    threading.Thread(target=lambda: httpd.serve_forever(0.05), daemon=True).start()
     base, key = f"http://127.0.0.1:{httpd.server_address[1]}", web.get_token(settings)
 
     def call(path, body=None):
@@ -151,7 +151,7 @@ def test_brain_tab_controls(ollama, settings, monkeypatch, tmp_path):
         monkeypatch.delenv(v, raising=False)
     monkeypatch.setattr(settings, "env_path", tmp_path / ".env")
     httpd = web.serve(settings, "127.0.0.1", 0)
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    threading.Thread(target=lambda: httpd.serve_forever(0.05), daemon=True).start()
     base, key = f"http://127.0.0.1:{httpd.server_address[1]}", web.get_token(settings)
 
     def call(path, body=None):
@@ -279,7 +279,7 @@ def test_free_thinking_mind(ollama, settings, monkeypatch, tmp_path):
     monkeypatch.setenv("BRAVO_BRAIN", "auto")
     monkeypatch.setattr(settings, "env_path", tmp_path / ".env")
     httpd = web.serve(settings, "127.0.0.1", 0)
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    threading.Thread(target=lambda: httpd.serve_forever(0.05), daemon=True).start()
     base, key = f"http://127.0.0.1:{httpd.server_address[1]}", web.get_token(settings)
 
     def call(path, body=None):

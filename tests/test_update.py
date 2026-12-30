@@ -26,7 +26,7 @@ def feed(monkeypatch):
             self.wfile.write(body or b"")
 
     srv = HTTPServer(("127.0.0.1", 0), H)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    threading.Thread(target=lambda: srv.serve_forever(0.05), daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_port}"
 
     def publish(build, payload=b"print('installer')", sha=None):
@@ -82,7 +82,7 @@ def test_update_from_phone_endpoint(settings, store, team, feed, monkeypatch):
     monkeypatch.setattr(updater, "launch_installer", lambda path, s: launched.append(path))
     httpd = serve(settings, "127.0.0.1", 0,
                   llm_factory=lambda s, st: ScriptedLLM(settings=s, store=st, handler=team))
-    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t = threading.Thread(target=lambda: httpd.serve_forever(0.05), daemon=True)
     t.start()
     state = httpd.updates.state(force=True)
     assert state["available"]["build"] == BUILD + 1

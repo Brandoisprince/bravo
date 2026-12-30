@@ -142,3 +142,11 @@ def _no_real_weather(monkeypatch):
     monkeypatch.setattr(weather, "_fetch", fake)
     yield
     weather._CACHE.clear()
+
+
+@pytest.fixture(autouse=True)
+def _no_tv_waits(monkeypatch):
+    """Build 381: after a press BRAVO waits ~1 s and reads the TV back (that's real). The fake TV in tests answers at
+    once, so the waits only made the suite slow (3 s a test)."""
+    from bravo import smarthome
+    monkeypatch.setattr(smarthome, "_pause", lambda s: None)

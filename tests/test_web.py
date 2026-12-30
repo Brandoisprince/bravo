@@ -19,7 +19,7 @@ BASE: list = []
 def web(settings, store, team):
     httpd = serve(settings, "127.0.0.1", 0,
                   llm_factory=lambda s, st: ScriptedLLM(settings=s, store=st, handler=team))
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    threading.Thread(target=lambda: httpd.serve_forever(0.05), daemon=True).start()
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
     BASE[:] = [base]
     key = get_token(settings)
@@ -128,7 +128,7 @@ def test_scheduler_runs_due_objectives_and_stop(settings, store, team, monkeypat
                   llm_factory=lambda s, st: ScriptedLLM(settings=s, store=st, handler=team))
     jobs = httpd.RequestHandlerClass.jobs
     jobs.start_scheduler(every_seconds=1)
-    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t = threading.Thread(target=lambda: httpd.serve_forever(0.05), daemon=True)
     t.start()
     for _ in range(400):
         if any(j["status"] == "done" for j in jobs.jobs.values()):

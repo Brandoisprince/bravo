@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 381
+- Behind the scenes: BRAVO's self-test now runs in about 1½ minutes instead of 5½, so each update gets checked and shipped faster and more reliably. Nothing changed in how the app works — after a TV press it still waits and reads the TV back before saying it worked; only the tests (with a pretend TV that answers instantly) skip those waits.
+
 ## Build 380
 - Safety sweep: after ten builds of new chat shortcuts, I ran 50 everyday sentences that aren't commands (“I paid my dues”, “bob is interested in buying my truck”, “what came in the mail today”, “cancel my netflix subscription”…) — none were swallowed by a to-do, lead, money, weather or TV shortcut. They're now a permanent test, so later builds can't break that.
 - Read aloud: the brief's weather says “65 degrees” and “9 miles an hour” instead of reading the ° sign.

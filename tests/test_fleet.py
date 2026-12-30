@@ -22,7 +22,7 @@ def _pc(tmp_path, name, monkeypatch=None):
     s.ensure_dirs()
     s.env_path = tmp_path / name / ".env"
     httpd = serve(s, "127.0.0.1", 0)
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    threading.Thread(target=lambda: httpd.serve_forever(0.05), daemon=True).start()
     base, key = f"http://127.0.0.1:{httpd.server_address[1]}", get_token(s)
 
     def call(path, body=None, k=key):
