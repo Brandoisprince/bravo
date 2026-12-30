@@ -1,6 +1,6 @@
 {
-  "build": 382,
-  "installer": "BRAVO-install-382.py",
-  "sha256": "5ceafeafcd458bdebea400eb31f3e659dc57085508ba48dec1d2e947485fdf19",
-  "notes": "New Year check: whole self-test passes at 11:50 PM Dec 31, 12:30 AM and 9 AM Jan 1."
+  "build": 383,
+  "installer": "BRAVO-install-383.py",
+  "sha256": "239936aeecfde90c475ab2fd058910112befbb78e888b15bb7a62666228b2556",
+  "notes": "Every-other-week and yearly reminders; on the 1st of every month fixed."
 }
