@@ -496,6 +496,19 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    if not _plain:  # build 378: "cancel the Bob Smith invoice", "is Bob Smith late?", "when is Ace's invoice due?"
+        q = low.rstrip(".!? ")
+        vm = re.match(r"^(?:cancel|void|delete|remove|scratch|drop|kill|forget) (?:the |my |that )?(?:invoice (?:for|to) (.+?)|"
+                      r"(.+?)(?:'s)? (?:invoice|bill))$", q)
+        if vm and (vm.group(1) or vm.group(2)) not in ("last", "that", "this", "the", "an", "my"):
+            g = 1 if vm.group(1) else 2
+            return {"void_inv": t[vm.start(g):vm.end(g)].strip(), "loose": True}
+        lm = re.match(r"^(?:is|are) (.+?) (?:late|overdue|behind)(?: (?:on )?paying(?: me)?| on (?:the|their|his|her|my) "
+                      r"(?:invoice|bill|payment))?$|^when (?:is|was) (.+?)(?:'s)? (?:invoice|bill|payment) due$|"
+                      r"^when (?:is|does) (.+?) (?:due to pay|have to pay|need to pay)(?: me| by)?$", q)
+        if lm and not _OWED.match(q) and not re.match(r"(?:any|every|some|no)(?:one|body)\b", next(x for x in lm.groups() if x)):
+            g = next(i for i in (1, 2, 3) if lm.group(i))
+            return {"paid_q": t[lm.start(g):lm.end(g)].strip(), "late_q": True, "loose": True}
     if not _plain:  # build 377: "Bob Smith paid 600 cash" / "…by check" / "…on Venmo" went to the AI — payment lost
         pm_ = re.match(r"^(.*\b(?:paid|pays|sent|gave|zelled|venmoed|wired|e-?transferred)\b.*?)\s+(?:in |by |via |with |"
                        r"on |through |over |using )?(?:cash|a check|check|cheque|zelle|venmo|e-?transfer|interac|paypal|"
@@ -993,6 +1006,36 @@ def run(cmd: dict, store: Any) -> str:
     if cmd.get("month"):
         from . import recap
         return recap.month_summary(store, last=cmd["month"] == "last")
+    if cmd.get("void_inv"):  # build 378
+        w = _words(cmd["void_inv"]) - {"mr", "mrs", "ms"}
+        hits = [x for x in open_invoices(store) if w and w <= _words(x["who"])]
+        if not hits:
+            return ""
+        if len(hits) > 1:
+            return "🧾 Which one? " + "; ".join(f"“{h['text']}”" for h in hits[:4]) + ". Say it with the amount, e.g. " \
+                f"“delete Get paid: {hits[0]['who']} {_cash(hits[0]['amount'])}”."
+        x = hits[0]
+        row = store.todo(x["id"])
+        store.delete_todo(x["id"])
+        remember_undo(row=dict(row))
+        return f"🧾 Cancelled the invoice: “{x['text']}” — it's off “who owes me”. (Wrong? Say “undo”.)"
+    if cmd.get("paid_q") and cmd.get("late_q"):  # "is the truck late?" — not a customer: the AI
+        w = _words(cmd["paid_q"]) - {"mr", "mrs", "ms"}
+        if not (w and any(w <= _words(x["text"][9:]) for x in store.todos(include_done=True)
+                          if x["text"].lower().startswith("get paid:"))):
+            return ""
+        from . import when as _when
+        now_ = time.time()
+        open_ = [x for x in open_invoices(store) if w <= _words(x["who"])]
+        if open_:  # say the due date, not just "not due yet"
+            bits = []
+            for x in open_:
+                due = _when.say(x["due"], now_) if x.get("due") else "no due date set"
+                late = late_days(x["due"], now_) if x.get("due") else None
+                bits.append(f"{x['who']} {_cash(x['amount'])}" if x["amount"] else x["who"])
+                bits[-1] += (f" was due {due} — {late} day{'s' * (late != 1)} late" if late
+                             else f" is due {due}" if x.get("due") else f" — {due}")
+            return "💵 " + "; ".join(bits) + f". Say “{open_[0]['who']} paid” when it comes in."
     if cmd.get("paid_q"):
         return _paid_q(cmd["paid_q"], store)
     if cmd.get("owed"):

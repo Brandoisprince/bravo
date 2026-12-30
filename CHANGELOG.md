@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 378
+- Invoices by chat: “is Bob Smith late?” and “when is Ace Plumbing's invoice due?” went to the AI — now they answer from your invoices with the actual due date and how many days late. “Cancel the Bob Smith invoice” / “void the invoice for Bob Smith” takes it off “who owes me” (say “undo” to put it back). Questions about anything that isn't one of your customers (“is my flight late?”) still go to the AI.
+
 ## Build 377
 - Fixed: “Bob Smith paid 600 cash” (or “…by check”, “…on Venmo”, “…via e-transfer”, “Bob Smith zelled me 600”) went to the AI and the payment was never logged — the invoice stayed fully unpaid. Now it counts like “Bob Smith paid 600”. “Bob Smith paid in cash” ticks off the whole invoice.
 - “What's outstanding?”, “who's late?”, “any late payments?”, “total owed” now show who owes you (they went to the AI).

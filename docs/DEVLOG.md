@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 378
+- todochat: void_inv (one open invoice by name → delete + remember_undo(row)); late_q (is X late / when is X's invoice due) → due date + days late, only if X has an invoice, else AI; excludes anyone/everyone (stays _OWED). tests/test_invoice_questions_378.py (4).
+
 ## Build 377
 - todochat.parse: payment-method suffix peel (cash/check/zelle/venmo/e-transfer/paypal/card/wire…) → inner paid cmd; 'X zelled|venmoed|sent me N' → 'X paid N'. _OWED + outstanding/late/total owed. Probe left: 'is Bob late', 'when is X's invoice due', 'cancel the X invoice', 'write off X', 'what came in this week'. tests/test_paid_method_377.py (13).
 
