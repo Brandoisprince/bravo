@@ -1,6 +1,6 @@
 {
-  "build": 389,
-  "installer": "BRAVO-install-389.py",
-  "sha256": "19eac9db6488269403dad3d4c807f760d92e0c41ecdde53822daff10ffc62cec",
-  "notes": "TV by chat: two commands at once \u2014 turn the TV on and open Netflix."
+  "build": 390,
+  "installer": "BRAVO-install-390.py",
+  "sha256": "f92cfa8522e89963565f766d9829f6d33e2dac3e8bf9282a701d6df58e54cca4",
+  "notes": "Fix: two-step TV commands no longer read everyday sentences as app names."
 }
