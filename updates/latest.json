@@ -1,6 +1,6 @@
 {
-  "build": 390,
-  "installer": "BRAVO-install-390.py",
-  "sha256": "f92cfa8522e89963565f766d9829f6d33e2dac3e8bf9282a701d6df58e54cca4",
-  "notes": "Fix: two-step TV commands no longer read everyday sentences as app names."
+  "build": 391,
+  "installer": "BRAVO-install-391.py",
+  "sha256": "eb31a2e89bd2ab74fcef346f44687dcb4000badd5e7ae3c191e23e2818615d0e",
+  "notes": "TV: 'back up a bit' / 'go back a little' are conversation again, not the TV."
 }
