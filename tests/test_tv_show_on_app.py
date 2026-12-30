@@ -35,5 +35,5 @@ def test_rewind_uses_the_documented_roku_keys():
     assert sent == ["http://192.168.0.50:8060/keypress/Rev"] and "rewind" in msg
 
 
-def test_two_things_at_once_still_goes_to_the_ai():
-    assert commands.parse("turn on the tv and open netflix", [TV]) is None
+def test_two_things_at_once_run_both_build_389():
+    assert commands.parse("turn on the tv and open netflix", [TV])["action"] == "steps"

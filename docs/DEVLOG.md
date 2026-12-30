@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 389
+- commands.parse → _AND split; both halves via _parse_one (second retried with ' on <tv name>'), same device id, no 'status' → {'action':'steps'}; run executes in order, breaks on a failure reply. Old tests that sent 'turn on the tv and open netflix' to the AI updated (deliberate change). Not verified on a real Roku. tests/test_tv_two_steps_389.py (10).
+
 ## Build 388
 - commands: _EVERYDAY rewrites (press/hit/go/move + up/down/left/right [N times|twice] → 'arrow X'; press back/home/ok; go to the home screen) + _ACTIONS up/down/left/right + _BARE_REMOTE arrow; arrows repeat; _NUM 'twice'. Not verified on a real Roku. tests/test_tv_arrows_388.py (21).
 

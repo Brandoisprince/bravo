@@ -26,7 +26,6 @@ def test_clear_commands(msg, action, rep):
 @pytest.mark.parametrize("msg", [
     "what tv should I buy for my living room under 500 dollars",   # long question
     "i was watching tv yesterday and it was great fun",             # chit-chat
-    "turn the tv on and the volume up",                             # two actions: ambiguous
     "play", "turn on the lights", "tv", "",                         # no TV / no action
 ])
 def test_everything_else_goes_to_the_ai(msg):
@@ -212,7 +211,7 @@ def _act(text):
 
 @pytest.mark.parametrize("text", [
     "how do i turn off the tv?", "did you turn the tv off?", "what happens if i turn the tv off",
-    "i watched the tv yesterday and it was off", "turn on the tv and open netflix",
+    "i watched the tv yesterday and it was off",
     "why does the tv turn on by itself",
 ])
 def test_questions_and_sentences_never_switch(text):
@@ -257,3 +256,9 @@ def test_timed_commands_do_nothing_now(text):
 ])
 def test_round_two(text, want):
     assert _act(text) == want
+
+
+def test_build_389_two_tv_commands_run_in_order():
+    """Was sent to the AI as "ambiguous" — build 389 runs both halves when each is a clear command for the same TV."""
+    assert [x["action"] for x in commands.parse("turn the tv on and the volume up", [TV])["steps"]] == ["power_on", "volume_up"]
+    assert [x["action"] for x in commands.parse("turn on the tv and open netflix", [TV])["steps"]] == ["power_on", "launch"]

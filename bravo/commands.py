@@ -269,8 +269,26 @@ def _tv_token(t: str, tvs: list[dict]) -> str:
     return re.sub(r"(?:\bztvz\b ?)+", "ztvz ", t).strip()
 
 
+_AND = re.compile(r"^(.+?),? (?:and then|and|then|& then|&) (.+)$")
+
+
 def parse(text: str, devices: list[dict]) -> dict | None:
-    """{'device', 'action', 'repeat'} / {'ask': '...'} for a clear TV command; None otherwise."""
+    """{'device', 'action', 'repeat'} / {'ask': '...'} for a clear TV command; None otherwise.
+    Build 389: two TV commands in one message — "turn the TV on and open Netflix" — run one after the other, but
+    only when BOTH halves are clear TV commands on the same TV (else it's left exactly as before)."""
+    m = _AND.match(_clean(text))
+    if m:
+        first = _parse_one(m.group(1), devices)
+        if first and first.get("device") and first.get("action") not in ("status",):
+            name = first["device"].get("name", "the tv")
+            second = _parse_one(m.group(2), devices) or _parse_one(f"{m.group(2)} on {name}", devices)
+            if (second and second.get("device") and second["device"].get("id") == first["device"].get("id")
+                    and second.get("action") not in ("status",)):
+                return {"device": first["device"], "action": "steps", "steps": [first, second], "repeat": 1}
+    return _parse_one(text, devices)
+
+
+def _parse_one(text: str, devices: list[dict]) -> dict | None:
     t = _everyday(_clean(text))
     if not t or len(t.split()) > MAX_WORDS:
         return None
@@ -381,6 +399,14 @@ def run(cmd: dict, _http: Any = None, _sleep: Any = None, store: Any = None) -> 
     if "ask" in cmd:
         return cmd["ask"]
     dev, action = cmd["device"], cmd["action"]
+    if action == "steps":  # build 389: "turn the TV on and open Netflix"
+        outs = []
+        for step in cmd["steps"]:
+            out = run(dict(step, device=dev), _http=_http, _sleep=_sleep, store=store)
+            outs.append(out)
+            if re.search(r"couldn'?t|isn'?t answering|didn'?t|not responding|can'?t", out, re.I):
+                break  # a step failed — don't carry on blind
+        return "\n".join(outs)
     if action in ("console", "remember_input"):  # build 280: remember which HDMI the PS5 (etc.) is on
         box = cmd["console"]
         key = f"tv_input:{dev.get('id')}:{box}"

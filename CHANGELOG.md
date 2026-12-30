@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 389
+- TV by chat: two things in one message — “turn the TV on and open Netflix”, “open YouTube and turn it up”, “press down 2 times then hit OK” — went to the AI. BRAVO now does both, in order, and stops if the first one fails (it won't carry on blind). Only when both halves are clear TV commands for the same TV; “turn off the TV and the lights” or “turn on the TV and tell me a joke” are left as before.
+
 ## Build 388
 - TV by chat: BRAVO couldn't press the remote's arrow buttons at all — “press down”, “go left”, “press the right arrow twice” went to the AI, and so did “press back”, “hit ok” and “go to the home screen”. Now they press the button on your Roku (“press down 3 times” presses it three times). Only when you've added a TV; “prices go up” or “go down to the basement” are left alone.
 
