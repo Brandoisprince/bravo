@@ -1,6 +1,6 @@
 {
-  "build": 373,
-  "installer": "BRAVO-install-373.py",
-  "sha256": "578a470432e349f1fa48ec3b7d8af97e3bf8dc49b51d2df97819da7ff583a210",
-  "notes": "Ask BRAVO what build it is / check for updates; morning brief by name."
+  "build": 374,
+  "installer": "BRAVO-install-374.py",
+  "sha256": "999451afaed9515616f1e5d88ddb2a3f96f7d69d15bb3992c8474480675353cb",
+  "notes": "Real weather in chat: tell BRAVO your town once."
 }
