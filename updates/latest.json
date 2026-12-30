@@ -1,6 +1,6 @@
 {
-  "build": 384,
-  "installer": "BRAVO-install-384.py",
-  "sha256": "48b64be94cd9c73734751316bb05e77c2bba345b5a8abee24205dde17951fb74",
-  "notes": "Reminders say when a bare time like 6:30 was read as the evening."
+  "build": 385,
+  "installer": "BRAVO-install-385.py",
+  "sha256": "66fb9db5b0081ad5bcdaccb5df04a41660315e2e00aec99fde76ef1febd7f413",
+  "notes": "To-do box and \u23f0 button now say when a bare time like 6:30 was read as the evening."
 }
