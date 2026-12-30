@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 370
+- To-do chat: “what do I have today?”, “what's on today?”, “what have I got on today?” and “what's on my plate tomorrow?” / “what am I doing tomorrow?” went to the AI, which can't see your list. Now they answer from your to-do list (what's due today / tomorrow). “What's on TV today” is left alone.
+- Checked every date test at 11:58 PM and 2:30 AM — all pass (no more midnight-only failures).
+
 ## Build 369
 - Expenses by chat: “delete the gas expense” / “remove the lumber expense” went to the AI, which can't delete anything (and might have said it did). Now BRAVO removes the most recent expense with that word, tells you which one, and “undo” puts it back. No match → nothing removed. Also answered from your records now: “what did I spend on gas?” and “total spending”.
 - Fixed a test that failed just after midnight (it assumed “tomorrow” never means the coming morning).

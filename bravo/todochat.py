@@ -584,6 +584,11 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         return None
     if _SHOW.match(low):
         return {"show": True}
+    pm = re.match(r"^(?:so |and )?(?:what do i have|what have i got|what(?:'?s| is) on|whats on|what am i doing|"
+                  r"what(?:'?s| is) on (?:my plate|my schedule|the schedule|the list))(?: on| going on| planned| due)?"
+                  r" (today|tomorrow)$", low.rstrip("?! "))
+    if pm:  # build 370: "what do I have today?", "what's on my plate tomorrow?" went to the AI
+        return {"show": True, "due": True} if pm.group(1) == "today" else {"day": "tomorrow"}
     m = _DAY_SHOW.match(low.rstrip("?! "))
     if m:
         g = next((x for x in m.groups() if x), "week")
