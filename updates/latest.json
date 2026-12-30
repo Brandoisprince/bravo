@@ -1,6 +1,6 @@
 {
-  "build": 377,
-  "installer": "BRAVO-install-377.py",
-  "sha256": "48a2f5ee55cab3a298707975eb175f0b1935cef16d91c03697b6becc31c33f59",
-  "notes": "Paid 600 cash / by check / on Venmo now logs the payment."
+  "build": 378,
+  "installer": "BRAVO-install-378.py",
+  "sha256": "4af806ec77f83470748ec42ad220e9d54a8eb0f64a59033cd425531db8a5166b",
+  "notes": "is Bob late / when is the invoice due / cancel an invoice by chat."
 }
