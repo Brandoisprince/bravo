@@ -1,6 +1,6 @@
 {
-  "build": 378,
-  "installer": "BRAVO-install-378.py",
-  "sha256": "4af806ec77f83470748ec42ad220e9d54a8eb0f64a59033cd425531db8a5166b",
-  "notes": "is Bob late / when is the invoice due / cancel an invoice by chat."
+  "build": 379,
+  "installer": "BRAVO-install-379.py",
+  "sha256": "7340ff375f383562dbfca64db742c6bc74b80a07067f94fee0641c18f808c776",
+  "notes": "what came in this week totals your payments."
 }
