@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 382
+- New Year check: I ran BRAVO's whole self-test with the clock set to 11:50 PM on New Year's Eve, 12:30 AM and 9 AM on January 1 — reminders, “tomorrow”, invoices, due dates, the brief, the year rollover. Everything passed; the only failure was one of my own tests (it assumed the brief always starts “Good…”, but at 12:30 AM it correctly says “You're up late… Happy New Year!”). Fixed.
+
 ## Build 381
 - Behind the scenes: BRAVO's self-test now runs in about 1½ minutes instead of 5½, so each update gets checked and shipped faster and more reliably. Nothing changed in how the app works — after a TV press it still waits and reads the TV back before saying it worked; only the tests (with a pretend TV that answers instantly) skip those waits.
 

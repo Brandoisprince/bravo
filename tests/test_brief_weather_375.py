@@ -31,4 +31,4 @@ def test_offline_brief_still_works(store, monkeypatch):
         raise OSError("offline")
     monkeypatch.setattr(wx, "_fetch", down)
     body = morning.compose(store)
-    assert body.startswith("Good") and "Weather:" not in body
+    assert body.split("\n")[0].strip() and "Weather:" not in body  # any hour: "Good…" or "You're up late…"

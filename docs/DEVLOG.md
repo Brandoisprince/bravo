@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 382
+- faketime full-suite sweep at 12-31 23:50 / 01-01 00:30 / 01-01 09:00: green except timing tests that hang or fail under faketime (test_temp_count_bg, test_stuck, test_fleet, test_update::test_update_from_phone_endpoint) — threads + real-time waits, not date logic. Run in two chunks (< / > test_update.py). Fixed test_brief_weather_375 greeting assumption.
+
 ## Build 381
 - smarthome._pause (default for check_power / launch verify waits); conftest autouse no-op. Test servers serve_forever(0.05) — shutdown poll was 0.5 s per web test. Suite 322 s → 99 s. Guard: tests/test_tv_waits_kept_381.py.
 
