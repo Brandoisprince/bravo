@@ -1517,6 +1517,11 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     from . import whatsnew
                     from . import morning as _morning
                     said = _version_answer(text, updates)  # build 373: the AI can't know the build — it'd guess
+                    if not said:  # build 374: real weather (Open-Meteo) for the owner's town — never a guess
+                        from . import weather as _wx
+                        wc = _wx.parse(text)
+                        if wc:
+                            said = _wx.run(wc, store)
                     said = said or (clock.answer(text) or clock.help_answer(text) or whatsnew.answer(text)
                             or _morning.chat_brief(text, store) or clock.thanks_answer(text))
                     if not said:  # build 330: "spent 300 on lumber" / "how much did I spend this month?"

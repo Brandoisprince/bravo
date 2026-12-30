@@ -37,14 +37,14 @@ CASES = [
     ("Bob Smith went with another contractor", "lead"),
     ("invoice the client", "ai"),
     ("talked to my wife", "ai"),
-    ("what's the weather tomorrow", "ai"),
+    ("what's the weather tomorrow", "weather"),  # build 374: real forecast (or "tell me your town"), never a guess
     ("how do I get more clients", "ai"),
     ("write a quote for a 12x16 deck", "ai"),
     ("I called my mom", "ai"),
 ]
 SIGN = {"todo": ("to-do", "list", "Ticked off", "one to-do at a time"), "lead": ("📇", "lead"),
         "car": ("🚗", "car", "Car tab"), "home": ("home devices", "Home Assistant"),
-        "money": ("💵", "🧾", "📊", "invoice", "paid"), "day": ("📅",)}
+        "money": ("💵", "🧾", "📊", "invoice", "paid"), "day": ("📅",), "weather": ("🌤",)}
 
 
 @pytest.fixture

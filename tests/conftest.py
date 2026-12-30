@@ -123,3 +123,22 @@ def _fresh_car_adapters():
     automotive._LIVE.clear()
     yield
     automotive._LIVE.clear()
+
+
+@pytest.fixture(autouse=True)
+def _no_real_weather(monkeypatch):
+    """Build 374: weather uses Open-Meteo — tests must never touch the real network. A canned town + forecast."""
+    from bravo import weather
+    weather._CACHE.clear()
+
+    def fake(url):
+        if "geocoding" in url:
+            return {"results": [{"name": "Austin", "admin1": "Texas", "country_code": "US",
+                                 "latitude": 30.27, "longitude": -97.74}]}
+        return {"current": {"temperature_2m": 60, "weather_code": 0, "wind_speed_10m": 5},
+                "daily": {"time": ["2026-12-30", "2026-12-31"], "weather_code": [0, 0],
+                          "temperature_2m_max": [65, 66], "temperature_2m_min": [45, 46],
+                          "precipitation_probability_max": [0, 0]}}
+    monkeypatch.setattr(weather, "_fetch", fake)
+    yield
+    weather._CACHE.clear()

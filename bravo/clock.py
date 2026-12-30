@@ -136,6 +136,7 @@ _HELP = _re.compile(r"^(?:hey |ok |okay )?(?:bravo[, ]+)?(?:help(?: me)?|command
 HELP_TEXT = (
     "Things you can type that work right away — no AI needed:\n"
     "• “what time is it?” · “what's the date?” · “how many days until Christmas?”\n"
+    "• “what's the weather?” · “will it rain tomorrow?” (tell me your town once: “my weather city is Austin, TX”)\n"
     "• “remind me to call the supplier tomorrow at 3” · “what's left?” · “what's next?” · “what's due today?” · “what do I have tomorrow?” · "
     "“push the supplier call to Friday” · “done with the supplier call”\n"
     "• “billed Ace Plumbing 4500” · “Ace Plumbing paid 2000” · “Ace Plumbing paid” · “who owes me money?”\n"

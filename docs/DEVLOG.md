@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 374
+- bravo/weather.py: parse (set_city/unit/ask + day + 'in <city>'), geocode (US/CA abbreviations pick the state), forecast (20-min cache), describe (WMO codes). Chat: after version, before clock. conftest autouse fake network for weather (help example had hit the real net). test_chat_routes_e2e weather → 'weather'. UNTESTED against live Open-Meteo (host blocked here). Next: weather line in the morning brief. tests/test_weather_374.py (6).
+
 ## Build 373
 - web._VERSION_Q/_version_answer(text, updates) before clock/whatsnew in chat; 'check/look' forces a feed check. morning _ASK_BRIEF + morning/daily brief|report. todochat 370 regex drops bare 'what's on' (brief keeps it). Probe left: weather (no source — AI says so?). tests/test_version_chat_373.py (14).
 
