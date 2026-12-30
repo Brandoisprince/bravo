@@ -1,6 +1,6 @@
 {
-  "build": 368,
-  "installer": "BRAVO-install-368.py",
-  "sha256": "decc7975cff9b3aea1eb3e5119804bf30d617da53ebf6f70b99b3b8c244bf9c8",
-  "notes": "follow up with <lead> adds a to-do."
+  "build": 369,
+  "installer": "BRAVO-install-369.py",
+  "sha256": "4b93f7617ae96e9f714263231a1104f79c64f74ea277e78a967182576c6da665",
+  "notes": "Delete an expense by name (with undo); what did I spend on gas."
 }
