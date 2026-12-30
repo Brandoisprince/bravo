@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 391
+- TV safety: since build 387, typing “back up a bit” or “go back a little” jumped the TV back a few seconds — but that's also how you'd ask BRAVO to re-explain something. Those now go to BRAVO as conversation. The TV still jumps back for “rewind a bit”, “go back 10 seconds”, “replay that” or “go back a bit on the TV”.
+
 ## Build 390
 - Fixed a mistake in build 389's two-step TV commands before it could bite: “go home and play with the kids” would have pressed Home and tried to open an app called “with kids”, and “pause it and go to the bathroom” looked for an app called “bathroom”. In a two-part message BRAVO now only opens a real app (Netflix, YouTube, Disney+, Prime…), an HDMI input or a console. Everyday sentences press nothing; “go home and open Netflix” still works.
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 391
+- commands replay rewrite: 'go back|back up a bit/little' only with 'on the tv'; seconds forms + rewind/skip back/jump back unchanged. Single-phrase sweep of 42 remote-ish messages; rest judged OK. tests/test_tv_back_up_391.py (11).
+
 ## Build 390
 - commands._known_app: in 'steps', a launch app must fullmatch _STREAMING | hdmi N | _GAMING or be an _APP_ALIAS key. Found by a 26-sentence 'X and Y' sweep. tests/test_tv_two_steps_safe_390.py (14).
 

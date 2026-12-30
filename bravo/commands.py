@@ -139,8 +139,12 @@ _EVERYDAY = [
     (re.compile(r"^(?:hit|push|tap|click) (?:the )?(?:ok|select)(?: button| key)?(?: on the (?:tv|remote|roku))?$"),
      "press ok"),
     # build 387: the remote's ↺ instant-replay button — "go back 10 seconds", "replay that", "rewind a bit"
-    (re.compile(r"^(?:rewind|go back|skip back|back up|jump back)(?: (?:\d{1,2}|a few|a couple(?: of)?|ten|fifteen|"
-                r"twenty|thirty) ?(?:seconds?|secs?)| a (?:bit|little|touch|few seconds))(?: on (?:the )?(?:tv|roku))?$|"
+    # build 391: "go back a bit" / "back up a little" are also how people ask BRAVO to re-explain — the TV only when
+    # they say seconds, or use a TV word (rewind / skip back / jump back), or name the TV
+    (re.compile(r"^(?:rewind|go back|skip back|back up|jump back) (?:\d{1,2}|a few|a couple(?: of)?|ten|fifteen|"
+                r"twenty|thirty) ?(?:seconds?|secs?)(?: on (?:the )?(?:tv|roku))?$|"
+                r"^(?:rewind|skip back|jump back) a (?:bit|little|touch)(?: on (?:the )?(?:tv|roku))?$|"
+                r"^(?:go back|back up) a (?:bit|little|touch) on (?:the )?(?:tv|roku)$|"
                 r"^replay (?:that|it|the last (?:bit|part|few seconds))$|^instant replay$"), "instant replay"),
 ]
 # build 320: things a Roku can't do as asked — say so plainly instead of guessing (or going to the AI)
