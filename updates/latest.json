@@ -1,6 +1,6 @@
 {
-  "build": 383,
-  "installer": "BRAVO-install-383.py",
-  "sha256": "239936aeecfde90c475ab2fd058910112befbb78e888b15bb7a62666228b2556",
-  "notes": "Every-other-week and yearly reminders; on the 1st of every month fixed."
+  "build": 384,
+  "installer": "BRAVO-install-384.py",
+  "sha256": "48b64be94cd9c73734751316bb05e77c2bba345b5a8abee24205dde17951fb74",
+  "notes": "Reminders say when a bare time like 6:30 was read as the evening."
 }
