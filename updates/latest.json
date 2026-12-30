@@ -1,6 +1,6 @@
 {
-  "build": 369,
-  "installer": "BRAVO-install-369.py",
-  "sha256": "4b93f7617ae96e9f714263231a1104f79c64f74ea277e78a967182576c6da665",
-  "notes": "Delete an expense by name (with undo); what did I spend on gas."
+  "build": 370,
+  "installer": "BRAVO-install-370.py",
+  "sha256": "99f0b5bdeed3729a33b7d4431d6616a74eaebd2c3e5c4bc76738f4dea0af676f",
+  "notes": "what do I have today answers from your list."
 }
