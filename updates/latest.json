@@ -1,6 +1,6 @@
 {
-  "build": 374,
-  "installer": "BRAVO-install-374.py",
-  "sha256": "999451afaed9515616f1e5d88ddb2a3f96f7d69d15bb3992c8474480675353cb",
-  "notes": "Real weather in chat: tell BRAVO your town once."
+  "build": 375,
+  "installer": "BRAVO-install-375.py",
+  "sha256": "6137e38481eb20f2811ee683bcf5eb3c5f1307b368bc2ca5d5a95bff298b2151",
+  "notes": "Morning brief now opens with today's weather (once your town is set)."
 }
