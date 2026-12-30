@@ -1,6 +1,6 @@
 {
-  "build": 387,
-  "installer": "BRAVO-install-387.py",
-  "sha256": "00f62e9314e05242f559efb33c5ce81198c6881c1decfe5702ad346d7eec1af2",
-  "notes": "TV: go back 10 seconds / replay that presses the Roku's instant replay; \u21ba Replay on the remote."
+  "build": 388,
+  "installer": "BRAVO-install-388.py",
+  "sha256": "b1a91a555ef30fe90b4050aa4b7b310a8c9c4629774a7d2a2eebce1c14e0fa56",
+  "notes": "TV by chat: arrows (press down 3 times), press back / ok, go to the home screen."
 }
