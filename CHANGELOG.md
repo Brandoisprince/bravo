@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 388
+- TV by chat: BRAVO couldn't press the remote's arrow buttons at all — “press down”, “go left”, “press the right arrow twice” went to the AI, and so did “press back”, “hit ok” and “go to the home screen”. Now they press the button on your Roku (“press down 3 times” presses it three times). Only when you've added a TV; “prices go up” or “go down to the basement” are left alone.
+
 ## Build 387
 - TV: “go back 10 seconds”, “rewind a bit” and “replay that” used to get “I can't skip back a set time”. A Roku has an Instant Replay button (↺) that jumps back a few seconds — BRAVO now presses it, and it's on the phone remote too (↺ Replay). Say it again to go further back. “Rewind 5 minutes” still explains it can't jump a set time; plain “rewind” is still ⏪.
 

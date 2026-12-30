@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 388
+- commands: _EVERYDAY rewrites (press/hit/go/move + up/down/left/right [N times|twice] → 'arrow X'; press back/home/ok; go to the home screen) + _ACTIONS up/down/left/right + _BARE_REMOTE arrow; arrows repeat; _NUM 'twice'. Not verified on a real Roku. tests/test_tv_arrows_388.py (21).
+
 ## Build 387
 - smarthome.ROKU_KEYS replay → InstantReplay (documented ECP key). commands: _EVERYDAY rewrite (rewind/go back N seconds|a bit, replay that/it, instant replay) → 'instant replay'; _BARE_REMOTE + _ACTIONS replay; _SAID. 'repeat that' deliberately not TV (could be BRAVO's voice). PAGE REMOTE + row. test_tv_probe_320 now uses minutes. Not verified on a real Roku. tests/test_tv_replay_387.py (16).
 

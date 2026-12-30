@@ -17,7 +17,7 @@ from . import smarthome
 
 MAX_WORDS = 9
 MAX_REPEAT = 10
-_NUM = {"a lot": 5, "lots": 5, "way": 5, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+_NUM = {"a lot": 5, "lots": 5, "way": 5, "twice": 2, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
         "nine": 9, "ten": 10, "a couple": 2, "couple": 2, "a few": 3, "few": 3}
 _GENERIC = ("tv", "television", "roku", "telly")
 
@@ -29,6 +29,7 @@ _ACTIONS = [
     ("mute", r"\b(?:un)?mute\b"),
     ("channel_up", r"\bchannel up\b|\bnext channel\b|\bup a channel\b|\bchannel \+$"),
     ("channel_down", r"\bchannel down\b|\bprevious channel\b|\bprev channel\b|\bdown a channel\b|\blast channel\b"),
+    ("up", r"^arrow up\b"), ("down", r"^arrow down\b"), ("left", r"^arrow left\b"), ("right", r"^arrow right\b"),
     ("replay", r"^instant replay(?: on (?:the )?ztvz)?$|^instant replay$"),
     ("rewind", r"\brewind\b"),
     ("fast_forward", r"\bfast ?forward\b|\bskip ahead\b|\bskip forward\b"),
@@ -77,7 +78,7 @@ def _elsewhere(t: str, tvs: list[dict]) -> bool:
 
 _BARE_REMOTE = re.compile(r"^(?:(?:hey |ok )?bravo,? )?(?:please )?(?:pause|unpause|resume|mute|unmute|"
                           r"(?:volume|turn it|turn the volume) (?:up|down)(?: (?:\d{1,2}|a bit|a little|some))?|"
-                          r"louder|quieter|softer|rewind|instant replay|fast forward|skip ahead|go home|home screen|go back|"
+                          r"louder|quieter|softer|rewind|instant replay|arrow (?:up|down|left|right)(?: \d{1,2}(?: times)?| once| twice| two times| three times| one)?|fast forward|skip ahead|go home|home screen|go back|"
                           r"channel (?:up|down)(?: \d{1,2})?|next channel|previous channel|press (?:ok|select)|ok button|select button|"
                           r"(?:it'?s |that'?s |this is |the tv is |tv'?s )?(?:way |a bit |a little |kinda |so )?too "
                           r"(?:loud|quiet)|i can'?t hear (?:it|that|anything|the show|the game))(?: please)?$")
@@ -126,6 +127,17 @@ _EVERYDAY = [
      "volume down"),
     (re.compile(r"^(?:raise|bring up) (?:the )?(?:volume|sound)(?: up)?(?: (?:a (?:bit|little|touch)))?$"), "volume up"),
     (re.compile(rf"^(?:close|exit|quit|leave|get out of|back out of) (?:the )?({_STREAMING})(?: app)?$"), "go home"),
+    # build 388: the arrows and the plain buttons, said like a person — "press down 3 times", "hit back", "go home screen"
+    (re.compile(r"^(?:press|hit|push|tap|click) (?:the )?(up|down|left|right)(?: arrow| button| key)?"
+                r"(?: on the (?:tv|remote|roku))?( \d{1,2} times| (?:once|twice|two times|three times))?$"), r"arrow \1\2"),
+    (re.compile(r"^(?:go|move) (up|down|left|right)( one| \d{1,2})?(?: on the (?:tv|roku))?$"), r"arrow \1\2"),
+    (re.compile(r"^arrow (up|down|left|right)( \d{1,2}(?: times)?| once| twice)?$"), r"arrow \1\2"),
+    (re.compile(r"^(?:press|hit|push|tap|click) (?:the )?back(?: button| key)?(?: on the (?:tv|remote|roku))?$"), "go back"),
+    (re.compile(r"^(?:press|hit|push|tap|click) (?:the )?home(?: button| key)?(?: on the (?:tv|remote|roku))?$|"
+                r"^(?:go|take me|bring me|head|get me)(?: back)? to (?:the )?home(?: screen| page)?(?: on the (?:tv|roku))?$"),
+     "go home"),
+    (re.compile(r"^(?:hit|push|tap|click) (?:the )?(?:ok|select)(?: button| key)?(?: on the (?:tv|remote|roku))?$"),
+     "press ok"),
     # build 387: the remote's ↺ instant-replay button — "go back 10 seconds", "replay that", "rewind a bit"
     (re.compile(r"^(?:rewind|go back|skip back|back up|jump back)(?: (?:\d{1,2}|a few|a couple(?: of)?|ten|fifteen|"
                 r"twenty|thirty) ?(?:seconds?|secs?)| a (?:bit|little|touch|few seconds))(?: on (?:the )?(?:tv|roku))?$|"
@@ -349,7 +361,7 @@ def parse(text: str, devices: list[dict]) -> dict | None:
         return {"ask": f"Which TV — {names}? Say its name, e.g. “{tvs[0]['name']} volume up”."}
     action = hits[0]
     rep = _repeat(t) if action in ("volume_up", "volume_down", "channel_up", "channel_down",
-                                   "rewind", "fast_forward") else 1
+                                   "rewind", "fast_forward", "up", "down", "left", "right") else 1
     if rep == 1 and re.search(r"\btoo (?:loud|quiet)\b|\bcan'?t hear\b", t):
         rep = 3  # "too loud" needs more than one click
     return {"device": dev, "action": action, "repeat": rep}
@@ -359,6 +371,7 @@ _SAID = {"power_on": "turned on", "power_off": "turned off", "home": "went to th
          "back": "went back", "select": "pressed OK", "play": "play/pause pressed", "mute": "mute toggled",
          "volume_up": "volume up", "volume_down": "volume down",
          "rewind": "rewind pressed", "fast_forward": "fast-forward pressed",
+         "up": "pressed ▲ up", "down": "pressed ▼ down", "left": "pressed ◀ left", "right": "pressed ▶ right",
          "replay": "jumped back a few seconds (↺ instant replay — say it again to go further back)",
          "channel_up": "channel up (antenna/Live TV only)", "channel_down": "channel down (antenna/Live TV only)"}
 
