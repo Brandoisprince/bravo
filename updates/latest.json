@@ -1,6 +1,6 @@
 {
-  "build": 386,
-  "installer": "BRAVO-install-386.py",
-  "sha256": "f309d273403f3fcf03754c6515eafb5e202503bd61c017cbe50baca090add97b",
-  "notes": "Ask: what was my biggest expense / where is my money going / what did I spend this week."
+  "build": 387,
+  "installer": "BRAVO-install-387.py",
+  "sha256": "00f62e9314e05242f559efb33c5ce81198c6881c1decfe5702ad346d7eec1af2",
+  "notes": "TV: go back 10 seconds / replay that presses the Roku's instant replay; \u21ba Replay on the remote."
 }
