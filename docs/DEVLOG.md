@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 373
+- web._VERSION_Q/_version_answer(text, updates) before clock/whatsnew in chat; 'check/look' forces a feed check. morning _ASK_BRIEF + morning/daily brief|report. todochat 370 regex drops bare 'what's on' (brief keeps it). Probe left: weather (no source — AI says so?). tests/test_version_chat_373.py (14).
+
 ## Build 372
 - todochat finished: today|yesterday|this week from done_at. tests/test_what_did_i_finish_372.py (6).
 

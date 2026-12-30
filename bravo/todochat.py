@@ -593,7 +593,7 @@ def parse(text: str, _plain: bool = False) -> dict | None:
                   r" (?:to|as|into) (.+)$", t.rstrip(".!"), re.I)
     if rn and not _plain:  # build 371: "rename pick up permit to pick up building permit"
         return {"rename": rn.group(1).strip(" \"'“”"), "to": rn.group(2).strip(" \"'“”"), "loose": True}
-    pm = re.match(r"^(?:so |and )?(?:what do i have|what have i got|what(?:'?s| is) on|whats on|what am i doing|"
+    pm = re.match(r"^(?:so |and )?(?:what do i have|what have i got|what am i doing|"
                   r"what(?:'?s| is) on (?:my plate|my schedule|the schedule|the list))(?: on| going on| planned| due)?"
                   r" (today|tomorrow)$", low.rstrip("?! "))
     if pm:  # build 370: "what do I have today?", "what's on my plate tomorrow?" went to the AI

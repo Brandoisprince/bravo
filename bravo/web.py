@@ -384,6 +384,41 @@ ol{{text-align:left;display:inline-block}}a{{color:#58a6ff}}</style></head><body
 <p style="color:#8b949e">Keep the black BRAVO window open while you use it.</p>{_reach_html()}{_away_html(phone_url)}</body></html>"""
 
 
+_VERSION_Q = re.compile(r"^(?:hey |ok |so )?(?:bravo[, ]+)?(?:what(?:'?s| is) your (?:build|version)(?: number)?|"
+                        r"what (?:build|version)(?: number)?(?: are you| are you on| am i on| is this| is bravo| do i have)?|"
+                        r"which (?:build|version)(?: are you| are you on| am i on| is this)?|"
+                        r"are you (?:up to date|updated|on the latest(?: build| version)?)|is bravo (?:up to date|updated)|"
+                        r"(?:do i|do you) need (?:an |to )?update|any updates? (?:available|ready|waiting)|"
+                        r"(?:check|look) for (?:an )?updates?|is there an update(?: available| ready)?)[?!. ]*$")
+
+
+def _version_answer(text: str, updates: "Updates | None") -> str:
+    """'what build are you?', 'are you up to date?', 'check for updates' — from the real updater, never a guess."""
+    t = " ".join((text or "").lower().replace("’", "'").split())
+    if not _VERSION_Q.match(t):
+        return ""
+    head = f"🔢 I'm BRAVO build {BUILD}."
+    if updates is None:
+        return head
+    try:
+        st = updates.state(force=bool(re.search(r"\b(?:check|look)\b", t)))
+    except Exception:  # noqa: BLE001
+        return head + " I couldn't check for a newer one just now."
+    av = st.get("available") or {}
+    if st.get("status") == "updating":
+        return head + " An update is installing right now — I'll be back in a minute or two."
+    if st.get("stalled"):
+        return head + (f" An update to build {st['stalled'].get('build')} didn't finish. On the computer: restart it, "
+                       "or double-click “BRAVO Update Now” in the BRAVO folder.")
+    if av and int(av.get("build", 0)) > BUILD:
+        return head + f" Build {av['build']} is ready — tap “Update now” on the banner at the top of BRAVO."
+    if st.get("error"):
+        return head + f" I couldn't check for a newer one: {st['error']}."
+    if not st.get("feed"):
+        return head + " Updates aren't switched on for this copy."
+    return head + " That's the newest — you're up to date. ✅"
+
+
 class Updates:
     """Checks the update feed (cached) and applies updates when asked or when idle."""
 
@@ -1481,7 +1516,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     from . import clock
                     from . import whatsnew
                     from . import morning as _morning
-                    said = (clock.answer(text) or clock.help_answer(text) or whatsnew.answer(text)
+                    said = _version_answer(text, updates)  # build 373: the AI can't know the build — it'd guess
+                    said = said or (clock.answer(text) or clock.help_answer(text) or whatsnew.answer(text)
                             or _morning.chat_brief(text, store) or clock.thanks_answer(text))
                     if not said:  # build 330: "spent 300 on lumber" / "how much did I spend this month?"
                         from . import expenses as _ex

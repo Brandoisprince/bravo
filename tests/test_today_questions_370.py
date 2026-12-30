@@ -5,7 +5,7 @@ import pytest
 from bravo import todochat
 
 
-@pytest.mark.parametrize("t", ["what do I have today", "what have I got on today", "what's on today?",
+@pytest.mark.parametrize("t", ["what do I have today", "what have I got on today",
                                "what do I have going on today"])
 def test_today(t):
     assert todochat.parse(t) == {"show": True, "due": True}
@@ -16,7 +16,7 @@ def test_tomorrow(t):
     assert todochat.parse(t) == {"day": "tomorrow"}
 
 
-@pytest.mark.parametrize("t", ["what's on tv today", "what's on netflix today"])
+@pytest.mark.parametrize("t", ["what's on tv today", "what's on netflix today", "what's on today?"])  # 373: the brief
 def test_not_the_list(t):
     assert todochat.parse(t) is None
 

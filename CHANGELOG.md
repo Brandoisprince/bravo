@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 373
+- Chat: “what build are you?”, “are you up to date?”, “check for updates”, “is there an update?” went to the AI, which can't know BRAVO's build and could have made one up. Now BRAVO answers from its real updater: the build it's on, whether a newer one is ready (tap “Update now” on the banner), or why it couldn't check (e.g. no internet on the PC).
+- “morning brief”, “my daily brief” and “morning report” now open your brief (they went to the AI). “What's on today?” is the brief again, as before build 370.
+
 ## Build 372
 - To-do chat: “what did I finish today?” (also “what have I done today”, “what did I get done this week”, “…yesterday”) went to the AI, which can't see your list. Now it lists what you ticked off.
 

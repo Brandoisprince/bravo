@@ -481,7 +481,7 @@ def _say(p: str) -> str:
 
 # build 301: "good morning" / "brief me" / "how's my day look?" in chat → today's brief from your own records
 _ASK_BRIEF = re.compile(r"^(?:(?:hey|ok|okay|so) )?(?:bravo[, ]+)?(?:good ?morning|morning|mornin'?|gm|brief me|"
-                        r"(?:give me |read me |what'?s |show me )?(?:my |the |today'?s |this morning'?s )?(?:brief|briefing|rundown|run ?down)|"
+                        r"(?:give me |read me |what'?s |show me )?(?:my |the |today'?s |this morning'?s )?(?:morning |daily )?(?:brief|briefing|rundown|run ?down)|(?:morning|daily) report|"
                         r"(?:what'?s|how'?s|what does) (?:my |the )?day (?:look(?:ing)?|like|look like)(?: like)?(?: today)?|"
                         r"what'?s (?:on|up) (?:for )?today|catch me up|what did i miss)(?:,? bravo)?[?!.]*$")
 
