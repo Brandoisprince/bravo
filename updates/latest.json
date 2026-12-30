@@ -1,6 +1,6 @@
 {
-  "build": 371,
-  "installer": "BRAVO-install-371.py",
-  "sha256": "fbd6fc2a8fd2e733c5661ee91de45fd65e20b8dac6637a29954495f17cdd2d80",
-  "notes": "Rename a to-do by chat (with undo)."
+  "build": 372,
+  "installer": "BRAVO-install-372.py",
+  "sha256": "984a120718562be3b704377e65ccfcc7bd1a7b8bde77d55bd8e2a577b5b4ab8d",
+  "notes": "what did I finish today lists what you ticked off."
 }
