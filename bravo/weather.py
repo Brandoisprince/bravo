@@ -182,3 +182,29 @@ def run(cmd: dict, store: Any, get: Callable[[str], Any] | None = None) -> str:
     except Exception:  # noqa: BLE001 - offline is normal
         return "🌤 I couldn't reach the weather service — the PC may be offline. Try again in a bit."
     return describe(data, cmd.get("day", "today"), place["label"], unit)
+
+
+def brief_line(store: Any, get: Callable[[str], Any] | None = None) -> str:
+    """One line for the morning brief (build 375) — '' if no town is set or the forecast can't be had quickly."""
+    try:
+        place = json.loads(store.get_setting("weather_place", "") or "null")
+    except ValueError:
+        return ""
+    if not place:
+        return ""
+    unit = store.get_setting("weather_unit", "fahrenheit") or "fahrenheit"
+    try:
+        data = forecast(place["lat"], place["lon"], unit, get or (lambda u: _fetch(u, timeout=4)))
+        d = data["daily"]
+        code, hi, lo = d["weather_code"][0], _num(d["temperature_2m_max"][0]), _num(d["temperature_2m_min"][0])
+        rain = _num((d.get("precipitation_probability_max") or [None])[0])
+    except Exception:  # noqa: BLE001 - offline / odd reply: the brief goes on without it
+        return ""
+    if hi is None or lo is None:
+        return ""
+    deg = "°F" if unit == "fahrenheit" else "°C"
+    line = f"Weather: {CODES.get(code, 'mixed')} today, high {hi}{deg}, low {lo}{deg}"
+    line += f", {rain}% chance of rain or snow." if rain is not None else "."
+    if code in WET or (rain or 0) >= 50:
+        line += " Wet day — plan inside work or cover materials."
+    return line

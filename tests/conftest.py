@@ -131,7 +131,7 @@ def _no_real_weather(monkeypatch):
     from bravo import weather
     weather._CACHE.clear()
 
-    def fake(url):
+    def fake(url, **_kw):
         if "geocoding" in url:
             return {"results": [{"name": "Austin", "admin1": "Texas", "country_code": "US",
                                  "latitude": 30.27, "longitude": -97.74}]}

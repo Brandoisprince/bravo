@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 375
+- Morning brief: once you've told BRAVO your town (“my weather city is Austin, TX”), the brief opens with today's weather — conditions, high/low and chance of rain — and a heads-up on wet days to plan inside work or cover materials. It's read out near the top. No town set, or the PC offline → the brief just skips it (waits at most a few seconds).
+
 ## Build 374
 - New: real weather in chat. Tell BRAVO your town once — “my weather city is Austin, TX” — then ask “what's the weather?”, “will it rain tomorrow?”, “weather this weekend”, “should I pour concrete tomorrow?”. You get now / high / low / chance of rain, and a 🌧 heads-up on wet days to plan inside work or cover materials. Before, these went to the AI, which has no live weather and could make it up. Until a town is set, BRAVO says so instead of guessing. Free forecast from Open-Meteo (no key); only the town you typed is sent. “use celsius” switches units.
 

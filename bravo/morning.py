@@ -107,6 +107,14 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
                          name, f"Happy {name.replace('the ', '')}!") if n == 0 else
                      f" {name[:1].upper() + name[1:]} is tomorrow." if n == 1 else f" {n} days to {name}.")
 
+    try:  # build 375: today's weather, once the owner has told BRAVO their town
+        from .weather import brief_line
+        wx = brief_line(store)
+    except Exception:  # noqa: BLE001 — optional
+        wx = ""
+    if wx:
+        parts.append(wx)
+
     thoughts = store._all("SELECT title FROM memory WHERE kind='thought' AND created>=? ORDER BY id DESC LIMIT 3", since)
     if thoughts:
         parts.append(f"Overnight I had {len(thoughts)} thought{'s' * (len(thoughts) > 1)}. The latest: "
@@ -454,7 +462,7 @@ def _owes_note(text: str, owes: dict) -> str:
     return ""
 
 
-_RANK = (("Good ", 0), ("Security:", 1), ("Before you drive:", 1), ("Unpaid:", 2), ("Still unpaid, for after", 4), ("Due today:", 2), ("Job costs:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
+_RANK = (("Good ", 0), ("Security:", 1), ("Weather:", 1), ("Before you drive:", 1), ("Unpaid:", 2), ("Still unpaid, for after", 4), ("Due today:", 2), ("Job costs:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
 
 
 def _speak_rank(p: str) -> int:

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 375
+- weather.brief_line(store) (4 s timeout, cached 20 min) → morning.compose after the greeting; _RANK 'Weather:' 1. conftest fake accepts kwargs. UNTESTED live (Open-Meteo blocked here). tests/test_brief_weather_375.py (3).
+
 ## Build 374
 - bravo/weather.py: parse (set_city/unit/ask + day + 'in <city>'), geocode (US/CA abbreviations pick the state), forecast (20-min cache), describe (WMO codes). Chat: after version, before clock. conftest autouse fake network for weather (help example had hit the real net). test_chat_routes_e2e weather → 'weather'. UNTESTED against live Open-Meteo (host blocked here). Next: weather line in the morning brief. tests/test_weather_374.py (6).
 
