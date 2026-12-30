@@ -1,6 +1,6 @@
 {
-  "build": 380,
-  "installer": "BRAVO-install-380.py",
-  "sha256": "fd4af8a27d859ebf9ad10b1e4df55bef316a2dc5b9111d5ea6386115c292f7e3",
-  "notes": "Safety sweep: everyday sentences still reach the AI; weather read aloud as degrees."
+  "build": 381,
+  "installer": "BRAVO-install-381.py",
+  "sha256": "4b8638482b919934ce225835ae1a2415ad64455f01111ce3f51e74219b1deb0f",
+  "notes": "Faster self-test (5.5 min -> 1.5 min); app behaviour unchanged."
 }
