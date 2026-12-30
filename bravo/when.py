@@ -185,6 +185,21 @@ _DATE_NAME = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-
 _PART = {"morning": "9am", "afternoon": "3pm", "evening": "8pm", "night": "8pm"}
 
 
+def early_hour_note(text: str, due: float | None) -> str:
+    """Build 384: a bare time with no am/pm ("at 6:30", "at 5", "pour at 7") that BRAVO read as the evening — say so,
+    so a contractor's early start isn't silently set for 6:30 PM. "At 3" (3 PM) and "tonight at 9" need no note."""
+    if not due or time.localtime(due).tm_hour < 17:
+        return ""
+    t = (text or "").lower()
+    m = _AT.search(t) or re.search(r"(?<![\d:])(\d{1,2}):(\d\d)(?![\d:])", t)
+    if not m or (m.lastindex and m.lastindex >= 3 and m.group(3)) or _PM_WORDS.search(t):
+        return ""
+    if re.search(r"\b(?:pm|p\.m\.)\b", t) or not 1 <= int(m.group(1)) <= 11:
+        return ""
+    clock = f"{int(m.group(1))}:{m.group(2) or '00'}"
+    return (f" (I took {clock} as the evening. Meant the morning? Say “undo” and add it again with “{clock}am”.)")
+
+
 def due_from_box(words: str, now: float | None = None) -> float | None:
     now = time.time() if now is None else now
     t = " " + (words or "").lower().replace("’", "'").replace("@", " at ").replace(",", " ") + " "

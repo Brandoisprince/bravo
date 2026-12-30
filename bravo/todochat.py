@@ -824,7 +824,8 @@ def _add_repeating(text: str, with_time: str, rule: str, store: Any) -> str:
     _LAST_REMOVED.update(added=new_id, at=now)
     clock = time.strftime("%I:%M %p", time.localtime(first)).lstrip("0")
     return (f"🔁 Added “{item}” — {when.repeat_label(rule)} at {clock}. First one: {when.say(first, now)}. "
-            "Tick it off and the next one appears by itself. (Changed your mind? Say “undo”.)")
+            "Tick it off and the next one appears by itself. (Changed your mind? Say “undo”.)"
+            + when.early_hour_note(with_time, first))
 
 
 def _paid_at(cmd: dict) -> tuple[float | None, str]:
@@ -1341,6 +1342,7 @@ def run(cmd: dict, store: Any) -> str:
         note = (f" ⏰ Due {when.say(due)} — when it's due it shows at the top of BRAVO on your phone "
                 f"and in the morning brief. (Your phone won't buzz if BRAVO isn't open.)")
         note += when.rolled_note(due, item, _t.time())  # build 346: a date that just passed → next year
+        note += when.early_hour_note(cmd["add"], due)
     elif _WHEN.search(item.lower()):
         note = " I couldn't tell the exact time, so it has no due time — it's on your list in the ✅ To-do tab."
     else:

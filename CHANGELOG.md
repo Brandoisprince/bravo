@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 384
+- Reminders: a time with no am/pm that BRAVO reads as the evening — “load the truck at 6:30”, “call Bob at 5”, “pour at 7” said in the afternoon — was set for 6:30 PM without a word. A 6:30 start is often the morning, so BRAVO now says how it read it: “I took 6:30 as the evening. Meant the morning? Say “undo” and add it again with “6:30am”.” Works for repeating reminders too. “At 3” (3 PM), “tonight at 6” and anything with am/pm get no note.
+
 ## Build 383
 - Repeating reminders, fixed and extended: “remind me every other Monday to call the bank” made a one-off to-do called “Call the bank every other”, and “every year on March 1” made one called “Renew my license every year”. Now BRAVO does real every-other-week reminders (“every other Monday”, “every 2 weeks”, “biweekly”) and yearly ones (“every year on March 1”, “every March 1st”) — tick it off and the next one comes back on its own. Also fixed: “remind me on the 1st of every month to pay rent” and “every 2 weeks remind me to …” went to the AI.
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 384
+- when.early_hour_note(text, due): bare 1–11 → due hour ≥ 17, no am/pm/pm-words → note; added to todochat add + _add_repeating replies. Reading unchanged (1–6 → PM; 7–11 after it's passed → tonight). tests/test_bare_time_note_384.py (9).
+
 ## Build 383
 - when: rules biweekly:<wd> (first=True → coming day, then +14 via weekly after +7d+3h, DST-safe) and yearly:<m>-<d>; labels. todochat: 'on the \\d' needed (st|nd|rd|th)? (\\b failed on '1st'); 'every 2 weeks, remind me to X' order. _add_repeating passes first=True. tests/test_repeat_biweekly_yearly_383.py (14).
 
