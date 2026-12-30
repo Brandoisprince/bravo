@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 386
+- Money questions: “what was my biggest expense?”, “what did I spend the most on last month?”, “where is my money going?” and “what did I spend this week?” went to the AI, which can't see your expenses. BRAVO now answers from what you saved: the biggest single purchase, where most of the money went, and your top three.
+
 ## Build 385
 - The “I took 6:30 as the evening” note from build 384 only showed in chat. Typing “load the truck at 6:30” in the ✅ To-do box, or “6:30” with the ⏰ button, still set 6:30 PM without a word. Both now show the note too, with the fix for that screen: “Meant the morning? Tap ⏰ and type “6:30am”.”
 

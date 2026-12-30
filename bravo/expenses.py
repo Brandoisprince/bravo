@@ -35,7 +35,16 @@ _ASK = [
     # build 369: "what did I spend on gas", "what have I spent on lumber this year", "total spending", "spending total"
     re.compile(rf"^what (?:did|have) (?:i|we) (?:spend|spent) on (?P<on>[\w &'/-]+?)(?: {_PERIOD})?\??$"),
     re.compile(rf"^(?:my )?(?:total (?:spending|spent|expenses)|(?:spending|expense|expenses) total)(?: {_PERIOD})?\??$"),
+    # build 386: "what did I spend this week" (no "on")
+    re.compile(rf"^what (?:did|have) (?:i|we) (?:spend|spent)(?: money)? {_PERIOD}\??$"),
 ]
+# build 386: "what was my biggest expense", "biggest expense this month", "what did I spend the most on"
+_BIG = [re.compile(x) for x in (
+    rf"^(?:what(?:'?s| is| was| were)|show(?: me)?) (?:my |the )?(?:biggest|largest|highest|most expensive|top) "
+    rf"(?:expenses?|purchases?|costs?|spending)(?: {_PERIOD})?$",
+    rf"^(?:my )?(?:biggest|largest|highest|top) (?:expenses?|purchases?|costs?)(?: {_PERIOD})?$",
+    rf"^what (?:did|have) (?:i|we) (?:spend|spent) (?:the )?most (?:money )?on(?: {_PERIOD})?$",
+    rf"^where(?:'?s| is| did| does) (?:all )?my money (?:go|going|went)(?: {_PERIOD})?$")]
 # build 369: "delete the gas expense", "remove the lumber expense" (the last one with that word)
 _DEL_ITEM = re.compile(r"^(?:delete|remove|scratch|cancel|take off|get rid of) (?:the |that |my )?(?:last )?"
                        r"(?:\$?[\d,.]+ )?(?P<w>[\w &'/-]+?) (?:expense|purchase|receipt|charge)$")
@@ -99,6 +108,9 @@ def parse(text: str) -> dict | None:
     dm = _DEL_ITEM.match(low)
     if dm and dm.group("w").strip() not in ("last", "that", "this", "an", "a"):
         return {"undo": True, "item": dm.group("w").strip()}
+    bm = next((m for m in (rx.match(low.rstrip("? ")) for rx in _BIG) if m), None)
+    if bm:
+        return {"ask": bm.group("p") or "this month", "on": "", "biggest": True}
     for rx in _ASK:
         m = rx.match(low)
         if m:
@@ -289,6 +301,22 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         return (f"🧾 Nothing spent on {on} {label}." if on else f"🧾 No expenses saved {label}. "
                 "Tell me as you go: “spent 300 on lumber”.")
     total = sum(r["amount"] for r in rows)
+    if cmd.get("biggest"):  # build 386
+        big = max(rows, key=lambda r: r["amount"])
+        cats: dict[str, list] = {}
+        for r in rows:
+            k = r["what"].strip().lower()
+            cats.setdefault(k, [r["what"].strip(), 0.0, 0])
+            cats[k][1] += r["amount"]
+            cats[k][2] += 1
+        out = (f"🧾 Biggest expense {label}: {money(big['amount'])} — {big['what']} ({_day(big['created'])}).")
+        top = sorted(cats.values(), key=lambda c: -c[1])[:3]
+        if top and top[0][2] > 1:
+            out += f" Most money overall went to {top[0][0]}: {money(top[0][1])} over {top[0][2]} purchases."
+        if len(rows) > 1:
+            out += f"\nTotal {label}: {money(total)} ({len(rows)} expenses). Top:\n" + "\n".join(
+                f"• {c[0]}: {money(c[1])}" for c in top)
+        return out
     head = f"🧾 {money(total)} spent{' on ' + on if on else ''} {label} ({len(rows)} expense{'s' * (len(rows) != 1)})."
     by: dict[str, float] = {}
     for r in rows:

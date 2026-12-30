@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 386
+- expenses._BIG (list; a shared (?P<p>) group can't repeat in one alternation) → {ask, biggest}; run: max row + top 3 categories. _ASK: 'what did I spend <period>'. Bare 'gas 60' left to the AI on purpose ('channel 5', 'volume 20' shape). tests/test_biggest_expense_386.py (7).
+
 ## Build 385
 - early_hour_note(box=True) wording; /api/todo/add and /api/todo/due append it (due box: 'at ' prefix so the bare time is seen). PAGE: ⏰ reply toasts on /already passed|as the evening/. tests/test_box_evening_note_385.py (4).
 
