@@ -283,9 +283,18 @@ def parse(text: str, devices: list[dict]) -> dict | None:
             name = first["device"].get("name", "the tv")
             second = _parse_one(m.group(2), devices) or _parse_one(f"{m.group(2)} on {name}", devices)
             if (second and second.get("device") and second["device"].get("id") == first["device"].get("id")
-                    and second.get("action") not in ("status",)):
+                    and second.get("action") not in ("status",) and _known_app(first) and _known_app(second)):
                 return {"device": first["device"], "action": "steps", "steps": [first, second], "repeat": 1}
     return _parse_one(text, devices)
+
+
+def _known_app(cmd: dict) -> bool:
+    """Build 390: in a two-part message an "app" must be a real one — "go home and play with the kids" is not
+    Home + an app called "with kids", and "pause it and go to the bathroom" isn't an app called "bathroom"."""
+    if cmd.get("action") != "launch":
+        return True
+    q = (cmd.get("app") or "").strip()
+    return bool(re.fullmatch(rf"(?:{_STREAMING})|hdmi [1-4]|{_GAMING}", q) or q in _APP_ALIAS)
 
 
 def _parse_one(text: str, devices: list[dict]) -> dict | None:

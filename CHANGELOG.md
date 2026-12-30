@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 390
+- Fixed a mistake in build 389's two-step TV commands before it could bite: “go home and play with the kids” would have pressed Home and tried to open an app called “with kids”, and “pause it and go to the bathroom” looked for an app called “bathroom”. In a two-part message BRAVO now only opens a real app (Netflix, YouTube, Disney+, Prime…), an HDMI input or a console. Everyday sentences press nothing; “go home and open Netflix” still works.
+
 ## Build 389
 - TV by chat: two things in one message — “turn the TV on and open Netflix”, “open YouTube and turn it up”, “press down 2 times then hit OK” — went to the AI. BRAVO now does both, in order, and stops if the first one fails (it won't carry on blind). Only when both halves are clear TV commands for the same TV; “turn off the TV and the lights” or “turn on the TV and tell me a joke” are left as before.
 
