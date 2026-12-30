@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 376
+- Weather fixes: “will it rain this weekend?” asked midweek only showed Saturday (BRAVO fetched 4 days) — it now gets a week and shows Saturday and Sunday. It never labels a weekday as the weekend; if the weekend is too far out it says so. Short questions work too: “rain tomorrow?”, “any rain coming?”, “temperature outside”.
+
 ## Build 375
 - Morning brief: once you've told BRAVO your town (“my weather city is Austin, TX”), the brief opens with today's weather — conditions, high/low and chance of rain — and a heads-up on wet days to plan inside work or cover materials. It's read out near the top. No town set, or the PC offline → the brief just skips it (waits at most a few seconds).
 

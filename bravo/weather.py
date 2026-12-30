@@ -36,6 +36,7 @@ _ASK = re.compile(
     r"|how (?:hot|cold|warm) is it(?: outside| out)?|is it (?:hot|cold|warm|raining|snowing|windy) (?:outside|out)"
     r"|is it (?:going to|gonna|supposed to) (?:rain|snow|storm|be (?:hot|cold|nice|windy))"
     r"|will it (?:rain|snow|storm)|any (?:rain|snow|storms?) (?:coming|in the forecast)"
+    r"|(?:any )?(?:rain|snow)(?: coming)?|(?:the )?temp(?:erature)? (?:outside|out)"  # build 376: "rain tomorrow?"
     r"|do i need (?:an umbrella|a jacket|a coat)|should i (?:pour|pour concrete|paint outside|roof|work outside))"
     r"(?: (?P<day>today|tonight|tomorrow|this weekend))?(?: (?:in|for|at) (?P<city>[a-z][a-z .,'-]{1,40}))?"
     r"(?: (?P<day2>today|tonight|tomorrow|this weekend))?$")
@@ -102,7 +103,7 @@ def forecast(lat: float, lon: float, unit: str = "fahrenheit", get: Callable[[st
     params = {"latitude": lat, "longitude": lon, "current": "temperature_2m,weather_code,wind_speed_10m",
               "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
               "temperature_unit": unit, "wind_speed_unit": "mph" if unit == "fahrenheit" else "kmh",
-              "timezone": "auto", "forecast_days": 4}
+              "timezone": "auto", "forecast_days": 7}
     data = get(f"{FORECAST}?{urllib.parse.urlencode(params)}")
     _CACHE[key] = (now, data)
     return data
@@ -138,6 +139,8 @@ def describe(data: dict, day: str, label: str, unit: str) -> str:
         lines.append(f"{name}: {CODES.get(code, 'mixed')}, high {hi}{deg} / low {lo}{deg}{rain_txt}.")
         if code in WET or (rain or 0) >= 50:
             lines.append("🌧 Wet day — plan inside work or cover materials.")
+    if not lines and day == "this weekend":
+        return "🌤 This weekend isn't in the forecast yet — ask again in a day or two."
     if not lines:
         return "🌤 I got the forecast but couldn't read it — try again in a few minutes."
     return f"🌤 Weather for {label}:\n" + "\n".join(lines) + "\n(Forecast from Open-Meteo.)"
@@ -151,7 +154,7 @@ def _weekend_idx(days: list[str]) -> list[int]:
                 out.append(i)
         except ValueError:
             pass
-    return out or [min(len(days) - 1, 3)] if days else []
+    return out[:2]  # build 376: Saturday + Sunday only — never a weekday labelled as the weekend
 
 
 def run(cmd: dict, store: Any, get: Callable[[str], Any] | None = None) -> str:

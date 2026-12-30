@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 376
+- weather forecast_days 7; _weekend_idx no weekday fallback; 'weekend not in forecast yet'; _ASK + bare rain/snow, temp outside. Probe with car enrolled: truck temperature still → car; 'what's the temperature' → home. tests/test_weather_weekend_376.py (4).
+
 ## Build 375
 - weather.brief_line(store) (4 s timeout, cached 20 min) → morning.compose after the greeting; _RANK 'Weather:' 1. conftest fake accepts kwargs. UNTESTED live (Open-Meteo blocked here). tests/test_brief_weather_375.py (3).
 
