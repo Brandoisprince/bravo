@@ -1,6 +1,6 @@
 {
-  "build": 376,
-  "installer": "BRAVO-install-376.py",
-  "sha256": "1a079b4124ddb9e6a1c2c065a9a0c2865b3752d0ecd3085f700e6313564abd24",
-  "notes": "Weather: this weekend shows Sat + Sun; rain tomorrow? works."
+  "build": 377,
+  "installer": "BRAVO-install-377.py",
+  "sha256": "48a2f5ee55cab3a298707975eb175f0b1935cef16d91c03697b6becc31c33f59",
+  "notes": "Paid 600 cash / by check / on Venmo now logs the payment."
 }
