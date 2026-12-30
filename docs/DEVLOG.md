@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 392
+- todochat write_off / nonpay (only for a name with an open invoice, else '' → AI). Write-off = text 'Get paid:' → 'Written off:' + complete (not in recap.collected / open_invoices); undo via renamed+untick. tests/test_write_off_392.py (12).
+
 ## Build 391
 - commands replay rewrite: 'go back|back up a bit/little' only with 'on the tv'; seconds forms + rewind/skip back/jump back unchanged. Single-phrase sweep of 42 remote-ish messages; rest judged OK. tests/test_tv_back_up_391.py (11).
 

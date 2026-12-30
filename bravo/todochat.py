@@ -514,6 +514,19 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         if vm and (vm.group(1) or vm.group(2)) not in ("last", "that", "this", "the", "an", "my"):
             g = 1 if vm.group(1) else 2
             return {"void_inv": t[vm.start(g):vm.end(g)].strip(), "loose": True}
+        # build 392: "write off the Ace invoice", "mark Bob's invoice as bad debt"; "Ace won't pay" → options
+        wm = (re.match(r"^(?:write|writing) off (?:the |my |that )?(?:invoice (?:for|to|from) (.+?)|(.+?)(?:'s)?(?: invoice| bill)?)$", q)
+              or re.match(r"^(?:mark|put down|count) (?:the )?(.+?)(?:'s)? (?:invoice|bill) as (?:a )?"
+                          r"(?:bad debt|uncollectible|written off|a loss|a write-?off)$", q))
+        if wm:
+            g = next(i for i in range(1, (wm.lastindex or 1) + 1) if wm.group(i))
+            who_ = wm.group(g).strip()
+            if who_ not in ("it", "that", "this", "the", "them", "him", "her"):
+                return {"write_off": t[wm.start(g):wm.end(g)].strip(), "loose": True}
+        nm = re.match(r"^(.+?) (?:won'?t|will not|isn'?t going to|is not going to|ain'?t gonna|is never going to|"
+                      r"refuses to|refused to|still hasn'?t|never) (?:pay|paid)(?: me| us)?(?: (?:up|back|the invoice|the bill))?$", q)
+        if nm and nm.group(1) not in ("he", "she", "they", "it", "nobody", "no one", "i", "we", "you"):
+            return {"nonpay": t[nm.start(1):nm.end(1)].strip(), "loose": True}
         lm = re.match(r"^(?:is|are) (.+?) (?:late|overdue|behind)(?: (?:on )?paying(?: me)?| on (?:the|their|his|her|my) "
                       r"(?:invoice|bill|payment))?$|^when (?:is|was) (.+?)(?:'s)? (?:invoice|bill|payment) due$|"
                       r"^when (?:is|does) (.+?) (?:due to pay|have to pay|need to pay)(?: me| by)?$", q)
@@ -1036,6 +1049,32 @@ def run(cmd: dict, store: Any) -> str:
         if not got:
             return f"💵 Nothing came in {label}, by my records. When a customer pays, say “Ace Plumbing paid”."
         return f"💵 {_cash(got)} came in {label}. (Say “who owes me?” for what's still out.)"
+    if cmd.get("write_off") or cmd.get("nonpay"):  # build 392
+        key = cmd.get("write_off") or cmd["nonpay"]
+        w = _words(key) - {"mr", "mrs", "ms"}
+        hits = [x for x in open_invoices(store) if w and w <= _words(x["who"])]
+        if not hits:
+            return ""  # not one of the owner's invoices — the AI (it's just talk)
+        if len(hits) > 1:
+            return "🧾 Which one? " + "; ".join(f"“{h['text']}”" for h in hits[:4]) + ". Say it with the amount."
+        x = hits[0]
+        amt = f" {_cash(x['amount'])}" if x["amount"] else ""
+        if cmd.get("nonpay"):
+            from . import when as _when
+            days = int((time.time() - float(x.get("created") or time.time())) // 86400)
+            late = late_days(x["due"], time.time()) if x.get("due") else None
+            age = f"invoiced {days} day{'s' * (days != 1)} ago" + (f", {late} day{'s' * (late != 1)} late" if late else "")
+            return (f"😕 {x['who']}{amt} — {age}. Your options:\n"
+                    f"• Chase it: “remind me to call {x['who']} tomorrow”, or ask me to draft a firm, polite payment "
+                    f"reminder you can send.\n"
+                    f"• Give up on it: say “write off {x['who']}” — it comes off “who owes me” (I keep the record, "
+                    f"and “undo” puts it back).")
+        old = x["text"]
+        store.set_todo_text(x["id"], "Written off: " + old[len("Get paid:"):].strip())
+        store.complete_todo(x["id"], True)
+        remember_undo(renamed=x["id"], old_text=old, untick=True)
+        return (f"🧾 Written off: {x['who']}{amt}. It's off “who owes me” and won't count as money in. I kept the "
+                "record in your done list. (Wrong? Say “undo”.)")
     if cmd.get("void_inv"):  # build 378
         w = _words(cmd["void_inv"]) - {"mr", "mrs", "ms"}
         hits = [x for x in open_invoices(store) if w and w <= _words(x["who"])]
@@ -1200,6 +1239,9 @@ def run(cmd: dict, store: Any) -> str:
             if not store.todo(int(last["renamed"])):
                 return "↩️ That to-do is gone now — nothing to put back."
             store.set_todo_text(int(last["renamed"]), last["old_text"])
+            if last.get("untick"):  # build 392: an invoice written off → open again
+                store.complete_todo(int(last["renamed"]), False)
+                return f"↩️ Put it back: “{last['old_text']}” is open again."
             return f"↩️ Changed it back to “{last['old_text']}”."
         if last.get("expense_row"):  # build 369: "delete the gas expense" → "undo"
             _LAST_REMOVED.clear()

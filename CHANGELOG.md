@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 392
+- Money: “Ace Plumbing won't pay” and “write off the Ace invoice” went to the AI, which can't see your invoices. Now “X won't pay” (or “refuses to pay”, “still hasn't paid”) shows the amount and how long it's been, with your options: chase it, ask BRAVO to draft a firm, polite reminder you can send, or write it off. “Write off X” (or “mark X's invoice as bad debt”) takes it off “who owes me” without counting it as money in, keeps the record in your done list, and “undo” puts it back. Nothing is ever sent to the customer.
+
 ## Build 391
 - TV safety: since build 387, typing “back up a bit” or “go back a little” jumped the TV back a few seconds — but that's also how you'd ask BRAVO to re-explain something. Those now go to BRAVO as conversation. The TV still jumps back for “rewind a bit”, “go back 10 seconds”, “replay that” or “go back a bit on the TV”.
 
