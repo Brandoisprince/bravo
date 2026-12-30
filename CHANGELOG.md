@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 387
+- TV: “go back 10 seconds”, “rewind a bit” and “replay that” used to get “I can't skip back a set time”. A Roku has an Instant Replay button (↺) that jumps back a few seconds — BRAVO now presses it, and it's on the phone remote too (↺ Replay). Say it again to go further back. “Rewind 5 minutes” still explains it can't jump a set time; plain “rewind” is still ⏪.
+
 ## Build 386
 - Money questions: “what was my biggest expense?”, “what did I spend the most on last month?”, “where is my money going?” and “what did I spend this week?” went to the AI, which can't see your expenses. BRAVO now answers from what you saved: the biggest single purchase, where most of the money went, and your top three.
 

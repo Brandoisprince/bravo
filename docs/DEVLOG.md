@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 387
+- smarthome.ROKU_KEYS replay → InstantReplay (documented ECP key). commands: _EVERYDAY rewrite (rewind/go back N seconds|a bit, replay that/it, instant replay) → 'instant replay'; _BARE_REMOTE + _ACTIONS replay; _SAID. 'repeat that' deliberately not TV (could be BRAVO's voice). PAGE REMOTE + row. test_tv_probe_320 now uses minutes. Not verified on a real Roku. tests/test_tv_replay_387.py (16).
+
 ## Build 386
 - expenses._BIG (list; a shared (?P<p>) group can't repeat in one alternation) → {ask, biggest}; run: max row + top 3 categories. _ASK: 'what did I spend <period>'. Bare 'gas 60' left to the AI on purpose ('channel 5', 'volume 20' shape). tests/test_biggest_expense_386.py (7).
 

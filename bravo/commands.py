@@ -29,6 +29,7 @@ _ACTIONS = [
     ("mute", r"\b(?:un)?mute\b"),
     ("channel_up", r"\bchannel up\b|\bnext channel\b|\bup a channel\b|\bchannel \+$"),
     ("channel_down", r"\bchannel down\b|\bprevious channel\b|\bprev channel\b|\bdown a channel\b|\blast channel\b"),
+    ("replay", r"^instant replay(?: on (?:the )?ztvz)?$|^instant replay$"),
     ("rewind", r"\brewind\b"),
     ("fast_forward", r"\bfast ?forward\b|\bskip ahead\b|\bskip forward\b"),
     ("play", r"\bpause\b|\bplay\b|\bresume\b|\bunpause\b"),
@@ -76,7 +77,7 @@ def _elsewhere(t: str, tvs: list[dict]) -> bool:
 
 _BARE_REMOTE = re.compile(r"^(?:(?:hey |ok )?bravo,? )?(?:please )?(?:pause|unpause|resume|mute|unmute|"
                           r"(?:volume|turn it|turn the volume) (?:up|down)(?: (?:\d{1,2}|a bit|a little|some))?|"
-                          r"louder|quieter|softer|rewind|fast forward|skip ahead|go home|home screen|go back|"
+                          r"louder|quieter|softer|rewind|instant replay|fast forward|skip ahead|go home|home screen|go back|"
                           r"channel (?:up|down)(?: \d{1,2})?|next channel|previous channel|press (?:ok|select)|ok button|select button|"
                           r"(?:it'?s |that'?s |this is |the tv is |tv'?s )?(?:way |a bit |a little |kinda |so )?too "
                           r"(?:loud|quiet)|i can'?t hear (?:it|that|anything|the show|the game))(?: please)?$")
@@ -125,6 +126,10 @@ _EVERYDAY = [
      "volume down"),
     (re.compile(r"^(?:raise|bring up) (?:the )?(?:volume|sound)(?: up)?(?: (?:a (?:bit|little|touch)))?$"), "volume up"),
     (re.compile(rf"^(?:close|exit|quit|leave|get out of|back out of) (?:the )?({_STREAMING})(?: app)?$"), "go home"),
+    # build 387: the remote's ↺ instant-replay button — "go back 10 seconds", "replay that", "rewind a bit"
+    (re.compile(r"^(?:rewind|go back|skip back|back up|jump back)(?: (?:\d{1,2}|a few|a couple(?: of)?|ten|fifteen|"
+                r"twenty|thirty) ?(?:seconds?|secs?)| a (?:bit|little|touch|few seconds))(?: on (?:the )?(?:tv|roku))?$|"
+                r"^replay (?:that|it|the last (?:bit|part|few seconds))$|^instant replay$"), "instant replay"),
 ]
 # build 320: things a Roku can't do as asked — say so plainly instead of guessing (or going to the AI)
 _CANT = [
@@ -354,6 +359,7 @@ _SAID = {"power_on": "turned on", "power_off": "turned off", "home": "went to th
          "back": "went back", "select": "pressed OK", "play": "play/pause pressed", "mute": "mute toggled",
          "volume_up": "volume up", "volume_down": "volume down",
          "rewind": "rewind pressed", "fast_forward": "fast-forward pressed",
+         "replay": "jumped back a few seconds (↺ instant replay — say it again to go further back)",
          "channel_up": "channel up (antenna/Live TV only)", "channel_down": "channel down (antenna/Live TV only)"}
 
 

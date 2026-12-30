@@ -46,6 +46,7 @@ ROKU_KEYS: dict[str, str] = {
     "play": "Play", "volume_up": "VolumeUp", "volume_down": "VolumeDown", "mute": "VolumeMute",
     "channel_up": "ChannelUp", "channel_down": "ChannelDown",  # Roku TVs, antenna (Live TV) input
     "rewind": "Rev", "fast_forward": "Fwd",  # documented ECP keys; each press steps the speed / skips
+    "replay": "InstantReplay",  # build 387: documented ECP key — the remote's ↺ button, jumps back a few seconds
 }
 
 PROTOCOLS: dict[str, dict] = {

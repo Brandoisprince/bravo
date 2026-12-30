@@ -21,8 +21,8 @@ def test_new_words(q, action):
 
 @pytest.mark.parametrize("q,start", [("volume 20", "🔊 A Roku can't jump to a set volume"),
                                      ("set the volume to 15", "🔊 A Roku can't jump"),
-                                     ("rewind 30 seconds", "⏪ I can't skip back a set time"),
-                                     ("go back 30 seconds", "⏪ I can't skip back")])
+                                     ("rewind 5 minutes", "⏪ I can't skip back a set time"),
+                                     ("go back 2 minutes", "⏪ I can't skip back")])  # seconds → ↺ replay (387)
 def test_says_what_it_cant(q, start):
     assert parse(q)["ask"].startswith(start)
 

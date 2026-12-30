@@ -3241,10 +3241,10 @@ async function smartAdd(){const r=await api("/api/smart/add",{name:$("smartname"
  if(r.ok){$("smartname").value=$("smarthost").value=$("smartmac").value="";smartLoad();}}
 async function smartDo(id,action,msg){msg.textContent="Sending…";const r=await api("/api/smart/do",{id:id,action:action});msg.textContent=r.message||"";
  if(r.ok===false)toast("📺 "+(r.message||"The TV didn't take that."),6000);}  // a failure must be seen wherever you've scrolled
-const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["rewind","⏪"],["play","⏯ Play"],["fast_forward","⏩"],["volume_down","🔉 Vol −"],["volume_up","🔊 Vol +"],["mute","🔇 Mute"],["channel_down","CH ▼"],["channel_up","CH ▲"]];
+const REMOTE=[["power_on","⏻ On"],["power_off","⏼ Off"],["home","🏠 Home"],["back","↩︎ Back"],["up","▲"],["left","◀"],["select","OK"],["right","▶"],["down","▼"],["rewind","⏪"],["play","⏯ Play"],["fast_forward","⏩"],["volume_down","🔉 Vol −"],["volume_up","🔊 Vol +"],["mute","🔇 Mute"],["channel_down","CH ▼"],["channel_up","CH ▲"],["replay","↺ Replay"]];
 // laid out like a real remote: the arrows make a cross around OK (null = empty space)
 const REMOTE_ROWS=[["power_on","power_off","home","back"],[null,"up",null],["left","select","right"],[null,"down",null],
- ["rewind","play","fast_forward"],["volume_down","volume_up","mute"],["channel_down","channel_up"]];
+ ["rewind","play","fast_forward"],["volume_down","volume_up","mute"],["replay","channel_down","channel_up"]];
 // the PC tab is long; the TV remote sat ~9,000 px down. One tap to jump to a section.
 function pcJump(id){if(id=="smartcard"&&$("smartlist").childElementCount)id="smartlist";const e=$(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"});}
 // cards above (fleet, vault, Home Assistant) finish loading after the jump and push the target down:
