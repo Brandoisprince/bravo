@@ -1,6 +1,6 @@
 {
-  "build": 375,
-  "installer": "BRAVO-install-375.py",
-  "sha256": "6137e38481eb20f2811ee683bcf5eb3c5f1307b368bc2ca5d5a95bff298b2151",
-  "notes": "Morning brief now opens with today's weather (once your town is set)."
+  "build": 376,
+  "installer": "BRAVO-install-376.py",
+  "sha256": "1a079b4124ddb9e6a1c2c065a9a0c2865b3752d0ecd3085f700e6313564abd24",
+  "notes": "Weather: this weekend shows Sat + Sun; rain tomorrow? works."
 }
