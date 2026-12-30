@@ -1,6 +1,6 @@
 {
-  "build": 381,
-  "installer": "BRAVO-install-381.py",
-  "sha256": "4b8638482b919934ce225835ae1a2415ad64455f01111ce3f51e74219b1deb0f",
-  "notes": "Faster self-test (5.5 min -> 1.5 min); app behaviour unchanged."
+  "build": 382,
+  "installer": "BRAVO-install-382.py",
+  "sha256": "5ceafeafcd458bdebea400eb31f3e659dc57085508ba48dec1d2e947485fdf19",
+  "notes": "New Year check: whole self-test passes at 11:50 PM Dec 31, 12:30 AM and 9 AM Jan 1."
 }
