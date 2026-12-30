@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 379
+- Money by chat: “what came in this week?”, “how much came in today?”, “how much did I collect last week?”, “how much did I get paid this year?” went to the AI, which can't see your money. Now BRAVO totals what you were paid in that span — full payments and part-payments. (“…this month” gives the full month summary as before.) “What came in the mail today” is left alone.
+
 ## Build 378
 - Invoices by chat: “is Bob Smith late?” and “when is Ace Plumbing's invoice due?” went to the AI — now they answer from your invoices with the actual due date and how many days late. “Cancel the Bob Smith invoice” / “void the invoice for Bob Smith” takes it off “who owes me” (say “undo” to put it back). Questions about anything that isn't one of your customers (“is my flight late?”) still go to the AI.
 

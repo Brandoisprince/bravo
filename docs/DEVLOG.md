@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 379
+- todochat came_in (today/yesterday/this week/last week/this year) → recap.collected; month spans → {month}. Full-phrase match so 'came in the mail' isn't money. tests/test_came_in_379.py (2).
+
 ## Build 378
 - todochat: void_inv (one open invoice by name → delete + remember_undo(row)); late_q (is X late / when is X's invoice due) → due date + days late, only if X has an invoice, else AI; excludes anyone/everyone (stays _OWED). tests/test_invoice_questions_378.py (4).
 

@@ -496,6 +496,17 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    cin = re.match(r"^(?:(?:so )?(?:what|how much(?: money)?) (?:came|has come|come) in|how much (?:money )?(?:did|have) (?:i|we) "
+                   r"(?:collect(?:ed)?|get paid|got paid|bring in|brought in|take in|taken in)|(?:money|cash|payments) "
+                   r"(?:in|received|collected))(?: so far)? (?:for |in )?(?:today|yesterday|this week|last week|this month|"
+                   r"last month|this year)(?: so far)?$", low.rstrip(".!? "))
+    if cin:  # build 379: "what came in this week?" went to the AI
+        span = re.search(r"\b(today|yesterday|this week|last week|this month|last month|this year)\b", low)
+        span_ = span.group(1) if span else None
+        if span_ in ("this month", "last month"):
+            return {"month": "last" if span_ == "last month" else "this"}
+        if span_:
+            return {"came_in": span_}
     if not _plain:  # build 378: "cancel the Bob Smith invoice", "is Bob Smith late?", "when is Ace's invoice due?"
         q = low.rstrip(".!? ")
         vm = re.match(r"^(?:cancel|void|delete|remove|scratch|drop|kill|forget) (?:the |my |that )?(?:invoice (?:for|to) (.+?)|"
@@ -1006,6 +1017,21 @@ def run(cmd: dict, store: Any) -> str:
     if cmd.get("month"):
         from . import recap
         return recap.month_summary(store, last=cmd["month"] == "last")
+    if cmd.get("came_in"):
+        from .recap import collected
+        now_ = time.time()
+        lt = time.localtime(now_)
+        mid = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+        span = cmd["came_in"]
+        start, end = {"today": (mid, now_ + 1), "yesterday": (mid - 86400, mid),
+                      "this week": (mid - lt.tm_wday * 86400, now_ + 1),
+                      "last week": (mid - (lt.tm_wday + 7) * 86400, mid - lt.tm_wday * 86400),
+                      "this year": (time.mktime((lt.tm_year, 1, 1, 0, 0, 0, 0, 0, -1)), now_ + 1)}[span]
+        got = collected(store, start, end)
+        label = span + (" (since Monday)" if span == "this week" else "")
+        if not got:
+            return f"💵 Nothing came in {label}, by my records. When a customer pays, say “Ace Plumbing paid”."
+        return f"💵 {_cash(got)} came in {label}. (Say “who owes me?” for what's still out.)"
     if cmd.get("void_inv"):  # build 378
         w = _words(cmd["void_inv"]) - {"mr", "mrs", "ms"}
         hits = [x for x in open_invoices(store) if w and w <= _words(x["who"])]
