@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 380
+- tests/test_ai_sentences_stay_ai_380.py: 38 STAY_AI sentences with a lead, a to-do and an invoice seeded (+°F say test). morning._say: N°F/°C → N degrees; N mph → miles an hour. Suite now ~320 s — publish timeout 590.
+
 ## Build 379
 - todochat came_in (today/yesterday/this week/last week/this year) → recap.collected; month spans → {month}. Full-phrase match so 'came in the mail' isn't money. tests/test_came_in_379.py (2).
 

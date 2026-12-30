@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 380
+- Safety sweep: after ten builds of new chat shortcuts, I ran 50 everyday sentences that aren't commands (“I paid my dues”, “bob is interested in buying my truck”, “what came in the mail today”, “cancel my netflix subscription”…) — none were swallowed by a to-do, lead, money, weather or TV shortcut. They're now a permanent test, so later builds can't break that.
+- Read aloud: the brief's weather says “65 degrees” and “9 miles an hour” instead of reading the ° sign.
+
 ## Build 379
 - Money by chat: “what came in this week?”, “how much came in today?”, “how much did I collect last week?”, “how much did I get paid this year?” went to the AI, which can't see your money. Now BRAVO totals what you were paid in that span — full payments and part-payments. (“…this month” gives the full month summary as before.) “What came in the mail today” is left alone.
 

@@ -482,6 +482,8 @@ def _say(p: str) -> str:
     p = re.sub(r"\s@\s?", " at ", p)
     p = re.sub(r"(?<![\w$])-\$(\d)", r"minus $\1", p)
     p = p.replace(" Tap This month in Money for the detail.", " The detail is in the Money tab.")
+    p = re.sub(r"(-?\d+)\s?°\s?[FC]\b", r"\1 degrees", p)  # build 380: "52°F" could be read "52 degree sign F"
+    p = re.sub(r"\b(\d+) mph\b", r"\1 miles an hour", p)
     p = re.sub(r"[*_`#>]+", "", p)                       # markdown marks would be read out
     p = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", "", p)  # so would emoji names
     return re.sub(r"  +", " ", p).strip()
