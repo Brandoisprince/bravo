@@ -584,6 +584,10 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         return None
     if _SHOW.match(low):
         return {"show": True}
+    rn = re.match(r"^(?:rename|reword|re-?name|change the (?:name|wording) of) (?:the |my )?(.+?)" + _ITEM_TAIL +
+                  r" (?:to|as|into) (.+)$", t.rstrip(".!"), re.I)
+    if rn and not _plain:  # build 371: "rename pick up permit to pick up building permit"
+        return {"rename": rn.group(1).strip(" \"'“”"), "to": rn.group(2).strip(" \"'“”"), "loose": True}
     pm = re.match(r"^(?:so |and )?(?:what do i have|what have i got|what(?:'?s| is) on|whats on|what am i doing|"
                   r"what(?:'?s| is) on (?:my plate|my schedule|the schedule|the list))(?: on| going on| planned| due)?"
                   r" (today|tomorrow)$", low.rstrip("?! "))
@@ -1094,6 +1098,12 @@ def run(cmd: dict, store: Any) -> str:
                 if last.get("lead_value_was") is not None:
                     store.set_lead_value(int(last["lead_id"]), last["lead_value_was"])
             return f"↩️ Took back the invoice: “{inv['text']}”."
+        if last.get("renamed"):  # build 371
+            _LAST_REMOVED.clear()
+            if not store.todo(int(last["renamed"])):
+                return "↩️ That to-do is gone now — nothing to put back."
+            store.set_todo_text(int(last["renamed"]), last["old_text"])
+            return f"↩️ Changed it back to “{last['old_text']}”."
         if last.get("expense_row"):  # build 369: "delete the gas expense" → "undo"
             _LAST_REMOVED.clear()
             e = last["expense_row"]
@@ -1143,6 +1153,20 @@ def run(cmd: dict, store: Any) -> str:
         rest = len(todos) - 1
         return (f"👉 Next: {pick['text']}{why}." + (f" ({rest} more after that.)" if rest else "")
                 + f" When it's finished, say “done {pick['text'][:40].lower()}”.")
+    if cmd.get("rename"):
+        hits = find(store, cmd["rename"].lower())
+        new = cmd["to"][:200]
+        if not hits or not new:
+            return ""  # "rename my file to x" — not a to-do; the AI can help
+        if len(hits) > 1:
+            return ("✏️ Which one? " + "; ".join(f"“{h['text']}”" for h in hits[:4])
+                    + ". Say the full name: “rename <to-do> to <new words>”.")
+        old = hits[0]
+        new = new[0].upper() + new[1:]
+        store.set_todo_text(old["id"], new)
+        remember_undo(renamed=old["id"], old_text=old["text"])
+        return f"✏️ Renamed “{old['text']}” → “{new}”" + (" (its due time stays)." if old.get("due") else ".") + \
+            " (Wrong? Say “undo”.)"
     if cmd.get("day"):
         return _day_list(cmd["day"], store)
     if cmd.get("due"):

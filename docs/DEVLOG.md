@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 371
+- todochat rename (rename|reword|change the name of X to Y) → set_todo_text; remember_undo(renamed, old_text). 'I ordered the drywall' re-checked: works when the to-do is open (probe had ticked it). tests/test_todo_rename_371.py (3).
+
 ## Build 370
 - todochat: today/tomorrow question forms → due-today / day tomorrow. Night sweep: 78 date test files under faketime at 23:58 and 02:30 green. Probe left: 'I ordered the drywall' (past-tense tick for 'order'), 'what did I finish today', 'snooze that', rename to-do. tests/test_today_questions_370.py (10).
 
