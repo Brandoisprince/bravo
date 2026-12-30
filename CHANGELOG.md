@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 369
+- Expenses by chat: “delete the gas expense” / “remove the lumber expense” went to the AI, which can't delete anything (and might have said it did). Now BRAVO removes the most recent expense with that word, tells you which one, and “undo” puts it back. No match → nothing removed. Also answered from your records now: “what did I spend on gas?” and “total spending”.
+- Fixed a test that failed just after midnight (it assumed “tomorrow” never means the coming morning).
+
 ## Build 368
 - Leads by chat: “follow up with Ace Plumbing” (also “I need to follow up with…”, “check in on…”) went to the AI and nothing was saved. For a lead you have, it now puts “Follow up with Ace Plumbing” on your to-do list, tells you where that lead stands, and offers to draft the message (“pitch Ace Plumbing”). Add “tomorrow” to set a time; say “undo” to take it back. Anyone who isn't a lead still goes to the AI.
 

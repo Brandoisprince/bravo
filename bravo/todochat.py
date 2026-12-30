@@ -1089,6 +1089,11 @@ def run(cmd: dict, store: Any) -> str:
                 if last.get("lead_value_was") is not None:
                     store.set_lead_value(int(last["lead_id"]), last["lead_value_was"])
             return f"↩️ Took back the invoice: “{inv['text']}”."
+        if last.get("expense_row"):  # build 369: "delete the gas expense" → "undo"
+            _LAST_REMOVED.clear()
+            e = last["expense_row"]
+            store.add_expense(e["amount"], e["what"], e["created"], e.get("lead_id"))
+            return f"↩️ Put the expense back: {_cash(e['amount'])} — {e['what']}."
         if last.get("lead_row"):  # build 365: "delete lead Deck Co" → "undo"
             _LAST_REMOVED.clear()
             store.restore_lead(last["lead_row"])

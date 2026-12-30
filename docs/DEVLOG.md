@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 369
+- expenses _DEL_ITEM → {undo, item}: newest expense whose what has that word; remember_undo(expense_row) → re-add. _ASK: what did I spend on X; total spending. test_move_to_past_359 pinned to noon (was flaky 00:00–03:00). Probe left: 'gas 60' / 'home depot 85' bare (ambiguous), 'biggest expense'. tests/test_expense_by_name_369.py (4).
+
 ## Build 368
 - leadchat follow: (i need to)? follow up|check in|circle back with|on <lead> → todochat.run add + stage line. tests/test_lead_follow_up_368.py (3).
 

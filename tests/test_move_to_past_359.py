@@ -21,7 +21,10 @@ def test_move_into_past_leaves_it(store, w):
     assert "“move call the bank to tomorrow”" in r and store.todo(tid)["due"] == due
 
 
-def test_hint_works_and_future_still_moves(store):
+def test_hint_works_and_future_still_moves(store, monkeypatch):
+    # pinned to a Wednesday midday: just after midnight "tomorrow" deliberately means the coming morning
+    noon = time.mktime((2026, 12, 30, 12, 0, 0, 0, 0, -1))
+    monkeypatch.setattr(time, "time", lambda: noon)
     tid = store.add_todo("Call the bank")
     assert "as it was." in run(store, "push call the bank to yesterday")  # no due time to mention
     assert run(store, "move call the bank to tomorrow").startswith("⏰ Moved “Call the bank” — due tomorrow")

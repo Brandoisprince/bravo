@@ -32,7 +32,13 @@ _ASK = [
     re.compile(rf"^(?:what(?:'?s| is| are| were)|show(?: me)?|list) (?:my |the )?(?:expenses|spending|costs)(?: {_PERIOD})?\??$"),
     re.compile(rf"^(?:my )?(?:expenses|spending)(?: {_PERIOD})?\??$"),
     re.compile(rf"^what did (?:i|we) spend (?:money )?on(?: {_PERIOD})?\??$"),
+    # build 369: "what did I spend on gas", "what have I spent on lumber this year", "total spending", "spending total"
+    re.compile(rf"^what (?:did|have) (?:i|we) (?:spend|spent) on (?P<on>[\w &'/-]+?)(?: {_PERIOD})?\??$"),
+    re.compile(rf"^(?:my )?(?:total (?:spending|spent|expenses)|(?:spending|expense|expenses) total)(?: {_PERIOD})?\??$"),
 ]
+# build 369: "delete the gas expense", "remove the lumber expense" (the last one with that word)
+_DEL_ITEM = re.compile(r"^(?:delete|remove|scratch|cancel|take off|get rid of) (?:the |that |my )?(?:last )?"
+                       r"(?:\$?[\d,.]+ )?(?P<w>[\w &'/-]+?) (?:expense|purchase|receipt|charge)$")
 _UNDO = re.compile(r"^(?:delete|remove|undo|scratch|cancel) (?:the |that |my )?(?:last )?expense$")
 _TIME_WORDS = re.compile(r"\b(?:today|yesterday)\b")
 _NOT_WHAT = re.compile(r"^(?:it|that|this|them|him|her|you|me|ace\b|a lead|invoice)", re.I)
@@ -90,6 +96,9 @@ def parse(text: str) -> dict | None:
     low = t.lower()
     if _UNDO.match(low):
         return {"undo": True}
+    dm = _DEL_ITEM.match(low)
+    if dm and dm.group("w").strip() not in ("last", "that", "this", "an", "a"):
+        return {"undo": True, "item": dm.group("w").strip()}
     for rx in _ASK:
         m = rx.match(low)
         if m:
@@ -216,6 +225,16 @@ def spent(store: Any, start: float, end: float) -> float:
 
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
     now = time.time() if now is None else now
+    if cmd.get("undo") and cmd.get("item"):
+        w = cmd["item"].lower()
+        hit = next((e for e in store.expenses(limit=5000) if re.search(rf"\b{re.escape(w)}\b", e["what"].lower())), None)
+        if not hit:
+            return f"🧾 I don't see an expense for “{cmd['item']}” — nothing removed. Say “show my expenses” to see them."
+        store.delete_expense(hit["id"])
+        from .todochat import remember_undo
+        remember_undo(expense_row=dict(hit))
+        return (f"🧾 Removed {money(hit['amount'])} — {hit['what']} ({_day(hit['created'])}). "
+                "(Wrong one? Say “undo”.)")
     if cmd.get("undo"):
         last = store.expenses(limit=1)
         if not last:
