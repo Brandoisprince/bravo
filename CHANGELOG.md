@@ -3,6 +3,10 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 377
+- Fixed: “Bob Smith paid 600 cash” (or “…by check”, “…on Venmo”, “…via e-transfer”, “Bob Smith zelled me 600”) went to the AI and the payment was never logged — the invoice stayed fully unpaid. Now it counts like “Bob Smith paid 600”. “Bob Smith paid in cash” ticks off the whole invoice.
+- “What's outstanding?”, “who's late?”, “any late payments?”, “total owed” now show who owes you (they went to the AI).
+
 ## Build 376
 - Weather fixes: “will it rain this weekend?” asked midweek only showed Saturday (BRAVO fetched 4 days) — it now gets a week and shows Saturday and Sunday. It never labels a weekday as the weekend; if the weekend is too far out it says so. Short questions work too: “rain tomorrow?”, “any rain coming?”, “temperature outside”.
 

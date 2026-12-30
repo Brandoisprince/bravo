@@ -234,6 +234,10 @@ _NOT_A_PAYER = re.compile(r"^(?:i|we|you|they|he|she|it|who|how|what|when|have i
 
 
 _OWED = re.compile(r"^(?:so )?(?:who (?:still )?owes (?:me|us)(?: money)?(?: right now)?|what am i owed|"
+                   # build 377: "what's outstanding", "who's late", "any late payments", "total owed"
+                   r"what(?:'?s| is) (?:still )?(?:outstanding|owed|unpaid)(?: to me)?|who(?:'?s| is) (?:late|behind)(?: paying| on paying)?"
+                   r"(?: me)?|any (?:late|overdue) (?:payments|invoices|bills)|(?:my )?total (?:owed|outstanding)|"
+                   r"(?:any|my) overdue invoices|"
                    r"how much (?:am i|are we|is) owed(?: to me)?|who (?:hasn'?t|has not|didn'?t|did not) paid?"
                    r"(?: me| us)?(?: yet)?|(?:any |my |show (?:me )?(?:my )?)?(?:outstanding|unpaid|open) "
                    r"(?:invoices|bills)|who do i (?:need to|have to) collect from|any money owed|"
@@ -492,6 +496,21 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     """{'add': text} / {'show': True} / {'done': text} / None (not a to-do message → the AI)."""
     t = _clean(text)
     low = t.lower()
+    if not _plain:  # build 377: "Bob Smith paid 600 cash" / "…by check" / "…on Venmo" went to the AI — payment lost
+        pm_ = re.match(r"^(.*\b(?:paid|pays|sent|gave|zelled|venmoed|wired|e-?transferred)\b.*?)\s+(?:in |by |via |with |"
+                       r"on |through |over |using )?(?:cash|a check|check|cheque|zelle|venmo|e-?transfer|interac|paypal|"
+                       r"cash ?app|(?:a |his |her |their )?(?:credit |debit )?card|wire|bank transfer|direct deposit)$",
+                       t.rstrip(".!? "), re.I)
+        if pm_:
+            inner = parse(pm_.group(1))
+            if inner and inner.get("paid"):
+                return inner
+        zm = re.match(r"^(.+?) (?:zelled|venmoed|e-?transferred|wired|sent) (?:me|us) (\$?[\d,.]+k?)(?: dollars| bucks)?$",
+                      t.rstrip(".!? "), re.I)
+        if zm:  # "Bob Smith zelled me 600" = "Bob Smith paid 600"
+            inner = parse(f"{zm.group(1)} paid {zm.group(2)}")
+            if inner and inner.get("paid"):
+                return inner
     ag = re.match(r"^(.*\b(?:billed|invoiced|bill|invoice)\b.*?)\s+again$", t.rstrip(".!? "), re.I)
     if ag and not _plain:  # build 362: "billed Ace 4500 again" — a real second invoice, not a repeat
         cmd = parse(ag.group(1))
