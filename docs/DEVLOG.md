@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 395
+- leadchat._SHOW: hot/warm/interested, haven't contacted/pitched, new/unpitched leads; _INFO: (any|my|show me) notes on/for/about X. tests/test_lead_questions_395.py (13).
+
 ## Build 394
 - when.due_from: holiday alone (nothing after it) or holiday-first with a bare '6pm' (_BARE) is a date. ⏰ box + chat move skip the rolled note when the when-words name a holiday. tests/test_holidays_box_394.py (9).
 

@@ -19,6 +19,7 @@ _ADD = [
 ]
 # build 336: "tell me about Sun Valley Pools", "what's Sun Valley Pools' number" — read the lead back (no AI)
 _INFO = re.compile(r"^(?:tell me about|what do (?:i|we) (?:know|have) (?:about|on)|info on|details (?:on|for)|"
+                   r"(?:show me |read me |any |my |what are (?:my|the) )?notes (?:on|for|about)|"  # build 395
                    r"pull up|look up|show me|what(?:'?s| is) (?:the )?(?:status|deal) (?:of|on|with)|where are we with|"
                    r"when did (?:i|we) last (?:talk to|hear from|contact)|how(?:'?s| is) it going with) (?:the )?(.+?)(?: lead)?\??$"
                    r"|^what(?:'?s| is) (?:the )?(.+?)(?:'s?|’s?) (?:phone(?: number)?|number|website|site|address|info)\??$"
@@ -36,7 +37,13 @@ _SHOW = re.compile(r"^(?:who (?:do i|should i) (?:need to )?(?:follow up with|ca
                    r"|(?:list|read)(?: me)? (?:my|the|all my) leads|what leads (?:do i have|have i got|are open)"
                    r"|(?:any|got any) new leads"
                    # build 365
-                   r"|how(?:'?s| are| is) (?:my|the) leads(?: (?:doing|looking|going))?|(?:do i have |got )?any leads)(?: today| yet)?\??$")
+                   r"|how(?:'?s| are| is) (?:my|the) leads(?: (?:doing|looking|going))?|(?:do i have |got )?any leads"
+                   # build 395: "which leads are hot", "hot leads", "leads I haven't contacted", "who haven't I pitched"
+                   r"|(?:which|what|any) leads (?:are|is) (?:hot|warm|interested|ready)|(?:my |any )?(?:hot|warm) leads"
+                   r"|who(?:'?s| is) (?:hot|interested)"
+                   r"|(?:the )?leads (?:i|we) (?:haven'?t|have not|never) (?:contacted|pitched|reached out to|called|emailed)(?: yet)?"
+                   r"|who (?:haven'?t|have) (?:i|we) (?:not )?(?:contacted|pitched|reached out to)(?: yet)?"
+                   r"|(?:uncontacted|unpitched|new) leads)(?: today| yet)?\??$")
 _SPLIT = re.compile(r"\s+(?:[-–—]|because|since)\s+|[:;(]\s*|,\s+(?=(?:wants?|needs?|asked|asking|looking|"
                     r"interested|has|had|no|called|from|via|referred|said|met|saw|re|about)\b)")
 

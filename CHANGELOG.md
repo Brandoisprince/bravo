@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 395
+- Leads: “which leads are hot?”, “hot leads”, “leads I haven't contacted”, “who haven't I pitched yet?” and “notes on Joe's Pizza” went to the AI, which can't see your leads. BRAVO now answers from your list — who replied (follow up now), who's gone quiet, and who you haven't pitched — and reads back a lead's notes.
+
 ## Build 394
 - Holidays everywhere: typing just “Christmas Eve”, “Thanksgiving” or “Easter” in the ⏰ due-time box said “I couldn't read that time”, and “move order turkey to Thanksgiving” went to the AI. Both work now, and neither says the holiday “already passed this year” any more — of course it means the next one.
 
