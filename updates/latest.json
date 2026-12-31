@@ -1,6 +1,6 @@
 {
-  "build": 396,
-  "installer": "BRAVO-install-396.py",
-  "sha256": "7cf32dbfd28ad35e2a52d4032b672703b848641292f22a50e243a5950162714e",
-  "notes": "Reminders every other day / every 3 days."
+  "build": 397,
+  "installer": "BRAVO-install-397.py",
+  "sha256": "b39425de86cc7f1d7ca8d06da63354c7c8b72c13c641507d0ab653c6dc2e18d5",
+  "notes": "Fix: 'skip the X reminder' no longer deletes a repeating reminder; every-other-week keeps its rhythm."
 }
