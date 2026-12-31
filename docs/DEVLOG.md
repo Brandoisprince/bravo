@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 412
+- when._days_norm (ordinal words, 'of the/next month', 'Nth of <month>', end of month → last day 5pm) in due_from + due_from_box; box reads 'the Nth' as a target date (next occurrence). faketime 3 dates pass. tests/test_days_more_412.py (17).
+
 ## Build 411
 - when._NTH 'on/by/before the Nth' → next occurrence (calendar.monthrange), time from the rest; not with every/each, 'of', or a following noun (floor/coat/…). faketime 12-31 23:50, 01-31, 02-28: 84/84. tests/test_on_the_nth_411.py (10).
 

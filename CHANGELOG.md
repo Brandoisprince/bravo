@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 412
+- Dates, round two. The ⏰ box: typing “the 15th at 2pm” set the reminder for TODAY at 2pm, and “the 3rd” didn't work at all — both fixed. In chat and the box, these now work too: “on the first”, “first of the month”, “the 3rd of January”, “the 5th of next month”, and “by the end of the month” (the last day at 5pm). “The first coat” or “the second floor” isn't read as a date.
+
 ## Build 411
 - Reminder fix: “remind me on the 1st to pay rent” (or “on the 15th”, “by the 5th at 3pm”) saved the to-do with NO date — it never reminded you. Now it's due the next time that day comes: this month if it's still ahead, otherwise next month (and a month without a 31st skips to one that has it). “The 1st floor” or “2nd coat” isn't read as a date.
 

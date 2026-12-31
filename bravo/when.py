@@ -99,6 +99,33 @@ _NTH = re.compile(r"\b(?:on|by|before) the (\d{1,2})(?:st|nd|rd|th)\b(?! of\b| (
                   r"draft|grade|base|layer|level|step|phase|door|house|lot|unit|stair|shift|try|one|guy|job|day)s?\b)")
 
 
+_ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+        "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "fifteenth": 15, "twentieth": 20, "thirtieth": 30}
+_SUF = {1: "st", 2: "nd", 3: "rd", 21: "st", 22: "nd", 23: "rd", 31: "st"}
+
+
+def _days_norm(t: str, lt: time.struct_time) -> str:
+    """Build 412: "on the first", "first of the month", "the 3rd of january", "the 5th of next month",
+    "end of the month" → forms the date readers know ("on the 1st", "on jan 3")."""
+    def nth(n: int) -> str:
+        return f"{n}{_SUF.get(n, 'th')}"
+    t = re.sub(r"\bthe (" + "|".join(_ORD) + r")\b(?! (?:floor|coat|time|round|one|thing|step|draft|day|week|of the year))",
+               lambda m: "the " + nth(_ORD[m.group(1)]), t)
+    t = re.sub(r"(?<!the )\b(" + "|".join(_ORD) + r") of (?:the |this |next )?month\b",
+               lambda m: f"the {nth(_ORD[m.group(1)])} of " + ("next month" if " next month" in m.group(0) else "the month"), t)
+    y, mon = (lt.tm_year + 1, 1) if lt.tm_mon == 12 else (lt.tm_year, lt.tm_mon + 1)
+    t = re.sub(r"\bthe (\d{1,2})(?:st|nd|rd|th) of next month\b", lambda m: f"on {_MON3[mon - 1]} {min(int(m.group(1)), _mdays(y, mon))}", t)
+    t = re.sub(r"\b(?:on |by |before )?the (\d{1,2})(?:st|nd|rd|th) of (?:the |this )month\b", r"on the \1th", t)
+    t = re.sub(r"\b(?:on |by |before )?the (\d{1,2})(?:st|nd|rd|th) of (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b",
+               r"on \2 \1", t)
+    if re.search(r"\b(?:by |at |before )?(?:the )?end of (?:the |this )?month\b", t):
+        last = _mdays(lt.tm_year, lt.tm_mon)
+        t = re.sub(r"\b(?:by |at |before )?(?:the )?end of (?:the |this )?month\b", f"on the {nth(last)}", t)
+        if not re.search(r"\d(?::\d\d)? ?(?:am|pm)\b|\bat \d", t):
+            t += " at 5pm "  # "end of the month" = the last day, end of the work day
+    return t
+
+
 def _mdays(y: int, mon: int) -> int:
     import calendar
     return calendar.monthrange(y, mon)[1]
@@ -108,6 +135,7 @@ def due_from(text: str, now: float | None = None) -> float | None:
     t = " " + (text or "").lower().replace("’", "'") + " "
     now = time.time() if now is None else now
     lt = time.localtime(now)
+    t = _days_norm(t, lt)
     hd = HOLIDAY.search(t)
     if hd and not hd.group(1) and (t[:hd.start()].strip() or not (_AT.search(t) or _BARE.search(t) or not t[hd.end():].strip())):
         hd = None  # "buy halloween decorations" / "christmas lights" aren't due ON the day — only "on/by/before/
@@ -317,6 +345,7 @@ def due_from_box(words: str, now: float | None = None) -> float | None:
     t = re.sub(r"\b(?:the )?weekend\b", "saturday", t)
     t = re.sub(r"\bafter lunch\b", "at 1pm", t)
     lt = time.localtime(now)
+    t = _days_norm(t, lt)
     target = None  # a calendar date: "12/30", "dec 30", "january 2nd"
     m = _DATE_MD.search(t)
     if m and 1 <= int(m.group(1)) <= 12 and 1 <= int(m.group(2)) <= 31:
@@ -330,6 +359,15 @@ def due_from_box(words: str, now: float | None = None) -> float | None:
         t = t[:m.start()] + " " + t[m.end():]
         if not yy and time.mktime((y, mon, dd, 23, 59, 0, 0, 0, -1)) < now:
             target = (y + 1, mon, dd)  # "1/2" said in December = next January
+    nm = None if target else re.search(r"(?:^| )(?:on |by |before )?(?:the )?(\d{1,2})(?:st|nd|rd|th)(?= |$)", t)
+    if nm and 1 <= int(nm.group(1)) <= 31:  # build 412: "the 15th at 2pm" in the ⏰ box was today at 2pm
+        dd, y, mon = int(nm.group(1)), lt.tm_year, lt.tm_mon
+        for _ in range(13):
+            if dd <= _mdays(y, mon) and time.mktime((y, mon, dd, 23, 59, 0, 0, 0, -1)) >= now:
+                break
+            y, mon = (y + 1, 1) if mon == 12 else (y, mon + 1)
+        target = (y, mon, dd)
+        t = t[:nm.start()] + " " + t[nm.end():]
     # a bare number is the time here: "saturday 8", "tomorrow 7", "next tuesday 2:30"
     t = re.sub(r"(?<!at )(?<!in )(?<!by )\b(\d{1,2}(?::\d\d)?(?: ?(?:am|pm))?)(?= |$)(?! ?(?:min|mins|minutes?|hours?|days?|weeks?))",
                r"at \1", t)
