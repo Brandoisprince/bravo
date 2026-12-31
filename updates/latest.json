@@ -1,6 +1,6 @@
 {
-  "build": 392,
-  "installer": "BRAVO-install-392.py",
-  "sha256": "55517ae21b3ea5b192eff23fe329ac29d14e32f09522ce82ba7749e28a7faa4b",
-  "notes": "Money: 'X won't pay' shows your options; 'write off X' takes it off who owes me (undo works)."
+  "build": 393,
+  "installer": "BRAVO-install-393.py",
+  "sha256": "e213f83d6d0b5914ac8569af17120c0d257d6af60a127c6dfc3e0a96505f08fb",
+  "notes": "Reminders understand holidays: New Year's Day, Christmas Eve, Thanksgiving\u2026"
 }
