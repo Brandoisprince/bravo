@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 400
+- “What can you do?” now lists this week's new tricks: “Ace Plumbing won't pay”, “write off Ace Plumbing”, “what was my biggest expense?”, “which leads are hot?”, “press down 2 times”, “go back 10 seconds”, “turn the TV on and open YouTube”, every-other-week / every-3-days / yearly reminders, “change the invoices reminder to Thursdays” and “remind me to call Mom on New Year's Day”. Every example in that list is tested end to end, so each one is proven to work without the AI.
+
 ## Build 399
 - Safety check for tonight and the year ahead: I ran this week's new reminder features (holidays, every other week, yearly, every few days, write-offs, the evening-time note) with the clock set to 11:50 PM tonight, 12:30 AM and 9 AM New Year's Day, end of February and the daylight-saving switches, in New York, Los Angeles and London time. All passed. I also added a permanent test: every kind of repeating reminder keeps its time and spacing for a whole year across the clock changes (a Feb 29 reminder lands on Feb 28 in 2027, then Feb 29 in 2028).
 

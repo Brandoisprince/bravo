@@ -147,10 +147,12 @@ HELP_TEXT = (
     "• “I quoted Ace Plumbing 4500” · “Ace Plumbing signed the contract” · “what's my pipeline worth?” · "
     "“how much did I make this year?” · “how much did I make in December?”\n"
     "• “how much does Ace Plumbing owe me?” · “what did I quote Ace Plumbing?” · “undo”\n"
-    "• “turn off the TV” · “pause” · “volume up 3” · “open YouTube on the TV” · “rewind the TV” · “switch the TV to HDMI 2” · “is the TV on?”\n"
+    "• “Ace Plumbing won't pay” (your options) · “write off Ace Plumbing” · “what was my biggest expense?” · “which leads are hot?”\n"
+    "• “turn off the TV” · “pause” · “volume up 3” · “open YouTube on the TV” · “rewind the TV” · “switch the TV to HDMI 2” · “is the TV on?” · “press down 2 times” · “go back 10 seconds” · “turn the TV on and open YouTube”\n"
     "• “is my truck locked?” · “is the truck running hot?” · “how are the tires?” · “any codes on the truck?” (once your car is added)\n"
     "• “good morning” / “brief me” — today's brief: what's due, who owes you, the truck\n"
-    "• “remind me to send invoices every Monday” — repeats; “what repeats” / “stop the invoices reminder”\n"
+    "• “remind me to send invoices every Monday” — repeats (also every other Friday, every 3 days, every year on March 1); “what repeats” / “change the invoices reminder to Thursdays” / “stop the invoices reminder”\n"
+    "• “remind me to call Mom on New Year's Day” — holidays are dates\n"
     "• “what's new?” — the latest BRAVO improvements\n"
     "Anything else goes to BRAVO's brain — set one up in the orange bar if you haven't.")
 

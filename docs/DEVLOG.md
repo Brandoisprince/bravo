@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 400
+- clock.HELP_TEXT: 9 new quoted examples (builds 383–398). test_help_examples_work fixture gains an open Ace Plumbing invoice and a weekly 'Send invoices' repeat so write-off / won't pay / change reminder examples have something to act on. Fragments ('every other Friday') unquoted — every quoted string must be a full command.
+
 ## Build 399
 - faketime sweep of the 383–398 test files at 12-31 23:50, 01-01 00:30/09:00, 02-28 23:30, 03-14 02:30 (UTC) and 03-13 22:00, 03-14 09:00, 11-06 22:00 (TZ=America/New_York): 102/102 each. No bug found. New tests/test_repeat_dst_sweep_399.py (30): 9 rules × 3 TZs (time.tzset; skipped on Windows) × 60 steps — hour kept, biweekly = 14 d, days:n = n d; yearly:2-29 → Feb 28 / Feb 29.
 

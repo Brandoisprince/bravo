@@ -19,6 +19,9 @@ def ready(web, store, monkeypatch):  # noqa: F811
     """A home with a TV, a test car and a lead, so every example has something to act on."""
     store.add_lead("Ace Plumbing")
     store.add_todo("Call the supplier")
+    store.add_todo("Get paid: Ace Plumbing $4,500 (invoiced Dec 30)")  # build 400: won't pay / write off
+    import time as _t
+    store.add_todo("Send invoices", _t.time() + 86400, "weekly:0")  # build 400: change the invoices reminder
     v = au.enroll(store, "Truck", "simulated")
     smarthome.add_device(store, "Living Room TV", "roku", "192.168.0.50", "")
     def roku(method, url, timeout):  # a real Roku answers each question with its own small XML page
