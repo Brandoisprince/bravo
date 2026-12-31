@@ -735,7 +735,8 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     if m and 2 <= len(m.group(1).strip()) <= 120 and m.group(1).strip() not in (
             "it", "that", "this", "everything", "all", "all of it", "them", "the list", "my list"):
         strict = bool(re.match(r"^(?:cancel|call off|skip) ", low))  # everyday words: need a close match (263)
-        return {"remove": m.group(1).strip(" :,-\"'"), "loose": True, **({"strict": True} if strict else {})}
+        return {"remove": m.group(1).strip(" :,-\"'"), "loose": True, **({"strict": True} if strict else {}),
+                **({"skip": True} if low.startswith("skip ") else {})}
     for rx in _ADD:
         m = rx.match(low)
         if m:
@@ -1128,6 +1129,9 @@ def run(cmd: dict, store: Any) -> str:
             opts = "; ".join(f"“{h['text']}”" for h in hits[:4])
             return f"✅ Which one? {opts}. Say it a bit more exactly."
         t = hits[0]
+        if cmd.get("remove") and cmd.get("skip") and t.get("repeat"):
+            # build 397: "skip the call the bank reminder" deleted a REPEATING reminder for good — skip one instead
+            return run({"skip_repeat": t["text"]}, store)
         if cmd.get("remove"):
             import time as _t
             _LAST_REMOVED.clear()
@@ -1202,8 +1206,8 @@ def run(cmd: dict, store: Any) -> str:
         t = hits[0]
         if cmd.get("skip_repeat"):
             lt = time.localtime(t["due"]) if t.get("due") else None
-            nxt = when.next_due(t["repeat"], max(float(t.get("due") or 0), time.time()),
-                                lt.tm_hour if lt else when.DEFAULT_HOUR, lt.tm_min if lt else 0)
+            nxt = when.next_after(t["repeat"], t.get("due"), time.time(),
+                                  lt.tm_hour if lt else when.DEFAULT_HOUR, lt.tm_min if lt else 0)
             store.set_todo_due(int(t["id"]), nxt)
             return f"⏭ Skipped one — “{t['text']}” is next due {when.say(nxt)}. It still repeats {when.repeat_label(t['repeat'])}."
         _LAST_REMOVED.clear()

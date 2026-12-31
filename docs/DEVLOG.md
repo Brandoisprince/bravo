@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 397
+- when.next_after(rule, due, now, h, m): steps from the to-do's own due past now; used by store.complete_todo and skip_repeat (was next_due(max(due, now)) — broke biweekly/days phase). todochat remove gets skip flag → repeating hit routes to skip_repeat. tests/test_repeat_rhythm_397.py (5).
+
 ## Build 396
 - when rule days:<n> (2–6): first → next daily slot, then +n days (DST-safe via daily after +(n-1)d+3h). Collision sweep of 31 sentences over builds 383–395 regexes: no misfires. tests/test_every_n_days_396.py (7).
 

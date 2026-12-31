@@ -402,8 +402,8 @@ class Store:
             return
         from . import when
         lt = time.localtime(row["due"]) if row.get("due") else None
-        nxt = when.next_due(row["repeat"], max(float(row.get("due") or 0), _now()),
-                            lt.tm_hour if lt else when.DEFAULT_HOUR, lt.tm_min if lt else 0)
+        nxt = when.next_after(row["repeat"], row.get("due"), _now(),
+                              lt.tm_hour if lt else when.DEFAULT_HOUR, lt.tm_min if lt else 0)
         if done and not row["done"]:  # ticked off: the next one appears (build 310)
             self.add_todo(row["text"], nxt, row["repeat"])
         elif not done and row["done"]:  # unticked a mis-tap: take back the copy it made, if it's untouched

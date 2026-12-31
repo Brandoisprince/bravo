@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 397
+- Two repeating-reminder fixes. (1) “Skip the call the bank reminder” DELETED a repeating reminder for good — now it skips just the next one and keeps repeating (“skip” on a one-off to-do still removes it). (2) Skipping or ticking off an every-other-week (or every-3-days) reminder late counted from “now”, so it could land on the wrong week. It now keeps its own rhythm: due Dec 21 → Jan 4 → Jan 18, however late you tick it.
+
 ## Build 396
 - Repeating reminders every few days: “remind me every other day to stretch” made a one-off to-do called “Stretch every other day”. Now “every other day”, “every 2 days”, “every 3 days” (up to 6) repeat properly — tick it off and the next one comes back on its own. Also ran a 31-sentence check that everyday chat (“merry Christmas”, “my kid won't pay attention”, “notes on the meeting”…) still goes to the AI after the last week's changes — all clean.
 

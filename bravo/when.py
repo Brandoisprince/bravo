@@ -427,6 +427,19 @@ def next_due(rule: str, after: float, hour: int = DEFAULT_HOUR, minute: int = 0,
     return after + 86400
 
 
+def next_after(rule: str, due: float | None, now: float, hour: int, minute: int) -> float:
+    """Build 397: the next time a repeating to-do comes round after `now`, stepping from its own due date — so an
+    every-other-Monday one keeps its rhythm when ticked or skipped late (from "now" it could land on the off week)."""
+    if not due:
+        return next_due(rule, now, hour, minute, first=True)
+    n = next_due(rule, float(due), hour, minute)
+    for _ in range(800):
+        if n > now:
+            break
+        n = next_due(rule, n, hour, minute)
+    return n
+
+
 def repeat_label(rule: str) -> str:
     if rule == "daily":
         return "every day"
