@@ -1,6 +1,6 @@
 {
-  "build": 394,
-  "installer": "BRAVO-install-394.py",
-  "sha256": "4f95bc2602672b1a92bd308e713d36e83dcf0120f468336cf07871410cbd755b",
-  "notes": "Holidays in the due-time box and 'move X to Thanksgiving'."
+  "build": 395,
+  "installer": "BRAVO-install-395.py",
+  "sha256": "ab2fa97a098e51011e835181a4f52b9cf0936f33743814429f900957e954109c",
+  "notes": "Leads: which leads are hot / haven't contacted / notes on X."
 }
