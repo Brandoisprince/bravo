@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 409
+- mileage.parse list/delete (by miles + optional note, else latest); help line. tests/test_mileage_trips_409.py.
+
 ## Build 408
 - mileage._LOG: leading i/we/just, went, bare-number-with-destination, today/yesterday before or after, round trip; _PERSONAL guard; _TOTAL bare 'miles this year'; carchat yields business-mileage questions. tests/test_mileage_more_408.py (14).
 

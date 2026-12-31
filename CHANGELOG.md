@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 409
+- Mileage log: a trip logged by mistake could only be taken back with an immediate “undo” — after that it stayed in your accountant's spreadsheet. Now “show my trips” lists your latest 10, and “delete the 45 mile trip” (or “delete the last trip”, “remove the 30 mile trip to Home Depot”) removes it. The mileage commands are in “help” too.
+
 ## Build 408
 - Mileage log, more natural: “45 miles to the Smith job”, “I drove 30 miles today to the Ace job”, “just drove 60 miles…”, “went 40 miles to the supplier”, “30 miles round trip” and “miles this year” all work now. A personal drive (“drove 300 miles on vacation”) is no longer logged as business — BRAVO tells you why. With your truck added, “what's my business mileage” now gives the log, not the odometer. A bare “5 miles” isn't logged (it might be answering “how far?”).
 

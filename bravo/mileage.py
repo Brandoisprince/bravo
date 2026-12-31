@@ -23,6 +23,12 @@ _TOTAL = re.compile(
 
 def parse(text: str) -> dict | None:
     t = re.sub(r"[?!.]+$", "", re.sub(r"\s+", " ", (text or "").strip().lower()))
+    if re.fullmatch(r"(?:show|list|see)(?: me)? (?:my |the )?(?:(?:business|work|mileage) )?trips(?: this year)?|my (?:mileage |business )?trips", t):
+        return {"list": True}  # build 409
+    m = re.fullmatch(r"(?:delete|remove|take off|cancel|erase) (?:the |my )?(?:(?:last|latest) (?:trip|mileage)"
+                     rf"|{_N}[- ]?(?:mile|mi|miles)(?: trip| drive| one)?(?: (?:to|for) (?P<note>.{{2,80}}))?)", t)
+    if m:
+        return {"delete": float(m.group("n")) if m.group("n") else None, "note": (m.group("note") or "").strip()}
     m = _LOG.match(t)
     if m:
         if t[:1].isdigit() and not m.group("note"):
@@ -66,6 +72,24 @@ def _mi(x: float) -> str:
 
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
     now = now if now is not None else time.time()
+    if cmd.get("list"):
+        rows = store.trips(limit=10)
+        if not rows:
+            return "🚗 No trips logged yet. Tell me after a work drive: “drove 45 miles to the Smith job”."
+        lines = [f"• {time.strftime('%b %d', time.localtime(r['created']))}: {_mi(r['miles'])}"
+                 + (f" — {r['note']}" if r["note"] else "") for r in rows]
+        return "🚗 Your latest trips:\n" + "\n".join(lines) + "\nWrong one? Say “delete the 45 mile trip”."
+    if "delete" in cmd:
+        rows = store.trips(limit=500)
+        if cmd["delete"] is not None:
+            rows = [r for r in rows if abs(r["miles"] - cmd["delete"]) < 0.05
+                    and (not cmd["note"] or cmd["note"] in r["note"].lower())]
+        if not rows:
+            return "🚗 I don't see that trip. Say “show my trips” to see them."
+        r = rows[0]  # the most recent match
+        store.delete_trip(r["id"])
+        return (f"🗑️ Deleted the {_mi(r['miles'])} trip from {time.strftime('%b %d', time.localtime(r['created']))}"
+                + (f" ({r['note']})" if r["note"] else "") + ". It's off your mileage log.")
     if cmd.get("personal"):
         return ("🚗 That sounds like a personal drive, so I didn't put it in your business mileage log — only work drives "
                 "count for taxes. If it was for work, say “drove 300 work miles to …”.")
