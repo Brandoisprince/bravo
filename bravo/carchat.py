@@ -33,7 +33,10 @@ _CAR_ONLY = (r"\btire pressures?\b|\btyre pressures?\b|\bcheck engine(?: light)?
              r"|^roll (?:down|up) (?:the |my )?windows$|^(?:flash|blink) (?:the |my )?(?:headlights|hazards)$"
              r"|^(?:defrost|defog|de-ice)\b|^(?:start|stop|pause|resume) (?:the )?charging$"
              r"|^(?:what'?s|how'?s|check) (?:the |my )?battery(?: at| level| looking)?$"
-             r"|\bnext (?:service|oil change|maintenance)\b|\bservice due\b")
+             r"|\bnext (?:service|oil change|maintenance)\b|\bservice due\b"
+             # build 406: said without "the truck" — the car's battery (when a car is added), and "safe to drive?"
+             r"|^is (?:the |my )?battery (?:ok|okay|good|low|dead|fine|alright|all right|charged)$"
+             r"|^(?:is it|is (?:my |the )?(?:car|truck|vehicle|van)|is it ok(?:ay)? to) ?(?:safe|ok|okay|good|alright|fine)? ?to drive(?: it| today| (?:my|the) (?:car|truck))?$")
 # the ENGINE's heat — never answer with the cabin thermometer (a comfy cabin says nothing about coolant)
 _ENGINE_HOT = re.compile(r"\brunning hot\b|\boverheat\w*|\bengine (?:temp\w*|hot|heat|is hot)\b|\bcoolant\b|"
                          r"\btemp(?:erature)? gauge\b|\bsteam\w*\b|\bsmok\w+\b")
@@ -131,6 +134,11 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
         return {"ask": "I can't see whether the engine is running — the car's online link doesn't report it. "
                        "If you think it's idling, check it in person or with the car maker's app. "
                        "I can tell you if it's locked: “is my truck locked?”"}
+    if re.search(r"\bto drive(?: it| today| (?:my|the) (?:car|truck))?$", t) and re.match(r"^is\b", t):
+        if not vehicles:
+            return {"ask": "No car added yet. Open the 🚗 Car tab to add one (there's a test car to try)."}
+        return {"vehicle": named or vehicles[0], "readings": list(STATUS) + ["tire_pressure_kpa", "door_states"],
+                "safety": True}  # build 406: the facts the car reports — never "yes, it's safe"
     wanted: list[str] = []
     if _CODES.search(t):
         wanted.append("maintenance_alerts")
@@ -146,6 +154,8 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
         names = " or ".join(f"“{v['name']}”" for v in vehicles)
         return {"ask": f"Which car — {names}? Say its name."}
     out = {"vehicle": named or vehicles[0], "readings": wanted}
+    if not named and re.match(r"^is (?:the |my )?battery\b", t):
+        out["which_battery"] = True  # build 406: no "truck" said — say whose battery this is
     if _CODES.search(t):
         out["codes_tip"] = True
     return out
@@ -263,6 +273,13 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     else:
         warn = []
     tail = f" (as of {max(1, round((now - stale_at) / 60))} min ago)" if stale_at else ""
+    if cmd.get("safety"):  # build 406
+        warn = heads_up(s["readings"])
+        return (f"{head} — what it reports: " + "; ".join(parts) + "." + tail
+                + (" ⚠️ Heads up: " + "; ".join(warn) + "." if warn else "")
+                + " I can only see what the car reports, so I can't tell you it's safe. A warning light on the dash, "
+                  "a strange noise, smell, vibration or pull — get it checked before you drive.")
     return (f"{head} — " + ("it's electric, no gas tank: " if cmd.get("electric") else "") + "; ".join(parts) + "." + tail
             + (" ⚠️ Heads up: " + "; ".join(warn) + "." if warn else "")
-            + (_last_codes(store, now) + CODES_TIP if cmd.get("codes_tip") else ""))
+            + (_last_codes(store, now) + CODES_TIP if cmd.get("codes_tip") else "")
+            + (" (That's the car's battery — BRAVO can't see your phone's.)" if cmd.get("which_battery") else ""))

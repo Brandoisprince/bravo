@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 406
+- Truck questions: with your truck added, “is the battery ok?” and “is it safe to drive?” went to the AI, which can't see the truck (it might just say “sure”). Now “is the battery ok?” gives the truck's battery reading (and says it can't see your phone's). “Is it safe to drive?” lists what the truck reports — alerts, tires, doors, fuel/charge — and never says “yes, it's safe”: BRAVO can only see what the car reports, so any warning light, noise, smell or pull means get it checked. “Am I safe to drive?” is about you, not the truck, so it still goes to the AI.
+
 ## Build 405
 - Unticking a written-off invoice in the ✅ To-do tab turned it into a plain to-do called “Written off: Ace Plumbing…” — not an invoice, not on “who owes me”. Now unticking it reopens the invoice, it's back on “who owes me”, and the phone says “🧾 Invoice reopened”.
 

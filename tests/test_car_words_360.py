@@ -17,7 +17,7 @@ def test_readings(t, want):
 
 
 @pytest.mark.parametrize("t", ["oil life on a generator", "how is the oil price today", "the trunk of the tree is rotten",
-                               "tailgate party ideas", "is the battery ok"])
+                               "tailgate party ideas"])  # "is the battery ok": the car since 406, with a note
 def test_not_the_car(t):
     assert carchat.parse(t, V) is None
 

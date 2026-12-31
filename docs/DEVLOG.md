@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 406
+- carchat _CAR_ONLY: bare 'is the battery ok/low…' (cars only, which_battery note) and 'is it / is the truck / is it ok to … safe to drive' → {'safety'}: STATUS + tires + doors, heads_up, fixed caution; never a verdict. 'am i safe to drive' excluded. test_car_words_360 'is the battery ok' moved (deliberate). tests/test_car_battery_safe_406.py (11).
+
 ## Build 405
 - /api/todo/done done:false on 'Written off:' → set_todo_text back to 'Get paid:' + message; PAGE ⬜/✅ toasts a returned message. tests/test_untick_write_off_405.py (3).
 
