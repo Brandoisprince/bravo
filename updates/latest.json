@@ -1,6 +1,6 @@
 {
-  "build": 393,
-  "installer": "BRAVO-install-393.py",
-  "sha256": "e213f83d6d0b5914ac8569af17120c0d257d6af60a127c6dfc3e0a96505f08fb",
-  "notes": "Reminders understand holidays: New Year's Day, Christmas Eve, Thanksgiving\u2026"
+  "build": 394,
+  "installer": "BRAVO-install-394.py",
+  "sha256": "4f95bc2602672b1a92bd308e713d36e83dcf0120f468336cf07871410cbd755b",
+  "notes": "Holidays in the due-time box and 'move X to Thanksgiving'."
 }
