@@ -305,6 +305,18 @@ _AT_STRIP = re.compile(r"\b(?:at|by|around) (\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.
                        r"(?: sharp| latest| o'?clock)?(?![\d:])", re.I)
 
 
+_ORDW = r"(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|fifteenth|twentieth|thirtieth)"
+_NTH_STRIP = [  # build 414: once the date is stored, "Call Ace on Monday the 5th" → "Call Ace" (was "Call Ace the 5th")
+    r"\b(?:on |this |next |by )?(?:mon|tues|wednes|thurs|fri|satur|sun)day,? the \d{1,2}(?:st|nd|rd|th)\b",
+    rf"\b(?:(?:on|by|before) )?the {_ORDW} of (?:the |this |next )?month\b",
+    rf"\b(?:(?:on|by|before) )?the {_ORDW} of (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b",
+    r"\b(?:on |by |before )?(?:the )?(?:first|1st) of (?:the |this |next )?month\b",
+    rf"\b(?:on|by|before) the {_ORDW}\b(?! (?:floor|coat|story|storey|row|place|time|round|draft|grade|base|layer|level|step|phase|door|house|lot|unit|stair|shift|try|one|guy|job|day|thing)s?\b)",
+    r"\b(?:by |at |before )?(?:the )?end of (?:the |this |next )?month\b",
+    r"\b(?:sometime |early |in |by )?next month\b(?!'s| is)",
+]
+
+
 def strip(text: str) -> str:
     """The task without its time words, once the time is stored separately:
     'Call Ace tomorrow at 3pm' → 'Call Ace' (so it never says 'tomorrow' on the day after)."""
@@ -315,6 +327,8 @@ def strip(text: str) -> str:
                 return m.group(0)  # "at 2 houses" is a count — keep it
         return " "
     out = text
+    for pat in _NTH_STRIP:
+        out = re.sub(pat, " ", out, flags=re.I)
     for pat in _STRIP[:3]:
         out = re.sub(pat, " ", out, flags=re.I)
     out = _AT_STRIP.sub(at, out)

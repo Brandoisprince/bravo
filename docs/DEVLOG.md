@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 414
+- todochat: _MOVE accepts 'the Nth/first/end of…'; _move_due reads them with due_from_box; 'remind me (on) the Nth/first/next month/<weekday> the Nth … to X'. when._NTH_STRIP removes the 411–413 date words from the task text. faketime 3 dates 74/74. tests/test_chat_days_414.py (3).
+
 ## Build 413
 - when._days_norm: weekday + Nth → next month where they agree; next month → 1st; end of next month; full month names out. due_from_box drops 'on/by' before a month date (was 5 PM). faketime 3 dates 97/97. tests/test_days_weekday_413.py (11).
 

@@ -134,6 +134,8 @@ march april may june july august september october november december jan feb mar
 
 def _move_due(words: str) -> float | None:
     from . import when
+    if re.match(r"^the (?:\d|first|second|third|fourth|fifth|tenth|fifteenth|twentieth)", words.lower()):
+        return when.due_from_box(words)  # build 414: "to the 15th (at 3pm)" — a day of the month
     toks = re.findall(r"[a-z]+", words.lower().replace("’", "'"))
     if all(w in _TIME_WORDS or re.fullmatch(r"\d+(?:st|nd|rd|th|am|pm|a|p)?", w) for w in toks):
         return when.due_from_box(words)  # "dec 30 at 10", "12/30", "sat 9am" — read the way the ⏰ box reads it
@@ -733,14 +735,17 @@ def parse(text: str, _plain: bool = False) -> dict | None:
     m = re.match(r"^((?:every|each) (?:other|2|two|second) (?:weeks?|\w+day)|every year[^,]{0,25}?|every month|every week),? remind me to (.+)$", low)
     if m:  # build 383: "every 2 weeks remind me to change the blade"
         return parse(f"remind me to {t[m.start(2):].strip()} {t[m.start(1):m.end(1)]}")
-    m = re.match(r"^(?:please )?remind me ((?:every|each|daily|weekly|monthly|yearly|annually|biweekly|on the \d{1,2}(?:st|nd|rd|th)?)\b.{0,40}?) to (.+)$", low)
+    m = re.match(r"^(?:please )?remind me ((?:every|each|daily|weekly|monthly|yearly|annually|biweekly|(?:on )?the \d{1,2}(?:st|nd|rd|th)?"
+                 r"|(?:on )?the (?:first|end of)|next month|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day the \d)\b.{0,40}?) to (.+)$", low)
     if m:
         return parse(f"remind me to {t[m.start(2):].strip()} {t[m.start(1):m.end(1)]}")
     for i, rx in enumerate(_MOVE):
         m = rx.match(low)
         if m and 2 <= len(m.group(1).strip()) <= 120:
             w = (m.group(2) or "").strip() or ("in 1 hour" if i == 1 else "")
-            if w and not re.match(r"^(?:the|a|my|me|won|lost|replied|contacted|pitched)\b", w):  # "move the truck to the shop" isn't a time
+            if w and (not re.match(r"^(?:the|a|my|me|won|lost|replied|contacted|pitched)\b", w)
+                      or re.match(r"^the (?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|tenth|fifteenth|"
+                                  r"twentieth|end of)\b(?! (?:floor|shop|job|site))", w)):  # build 414: "to the 15th"  # "move the truck to the shop" isn't a time
                 return {"move": m.group(1).strip(" :,-\"'"), "when": w, "loose": True}
     if _UNDO.match(low.rstrip(".!? ")):
         return {"undo": True, "bare": bool(re.match(r"^undo(?: that| it)?$", low.rstrip(".!? ")))}

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 414
+- Dates in chat: “move renew the insurance to the 15th” and “change call the bank to the 20th at 3pm” went to the AI and nothing moved — they now move the to-do. “Push the inspection to the end of the month” works too. “Remind me the 3rd of January to file” now adds it. And “remind me on Monday the 5th to call Ace” is saved as “Call Ace”, not “Call ace the 5th” (the date lives in the ⏰ due time).
+
 ## Build 413
 - Dates, round three. “Call on Monday the 5th” was set for Monday the 15th — now it's the next 5th that really is a Monday (“Friday the 13th” works the same way). “Call next month” had no date — now it's the 1st of next month (9am), and “by the end of next month” is its last day at 5pm. In the ⏰ box, “on March 1” came out at 5pm instead of 9am — fixed. “Next month's invoice” isn't read as a date.
 
