@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 398
+- Change how a reminder repeats, by chat: “change the invoices reminder to Thursdays” used to set a one-off date, and “make the stretch reminder every other day” / “switch payroll to every other Friday” went to the AI. Now they change the repeat (keeping its time of day), tell you what it was before, and “undo” puts it back. A one-off to-do can be made repeating the same way; “move X to Friday” still just moves it.
+
 ## Build 397
 - Two repeating-reminder fixes. (1) “Skip the call the bank reminder” DELETED a repeating reminder for good — now it skips just the next one and keeps repeating (“skip” on a one-off to-do still removes it). (2) Skipping or ticking off an every-other-week (or every-3-days) reminder late counted from “now”, so it could land on the wrong week. It now keeps its own rhythm: due Dec 21 → Jan 4 → Jan 18, however late you tick it.
 

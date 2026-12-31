@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 398
+- todochat move: when-words that are a repeat rule (repeat_from, nothing left) → set_todo_repeat + next_due(first) at the old hour; undo kind rerule. parse: make/set/switch/change X [reminder] [to] every…/weekdays. tests/test_change_repeat_398.py (5).
+
 ## Build 397
 - when.next_after(rule, due, now, h, m): steps from the to-do's own due past now; used by store.complete_todo and skip_repeat (was next_due(max(due, now)) — broke biweekly/days phase). todochat remove gets skip flag → repeating hit routes to skip_repeat. tests/test_repeat_rhythm_397.py (5).
 

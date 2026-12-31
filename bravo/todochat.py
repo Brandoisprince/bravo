@@ -553,6 +553,10 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         cmd = parse(ag.group(1))
         if cmd and cmd.get("invoice") and cmd.get("amount"):
             return dict(cmd, again=True)
+    m = re.match(r"^(?:make|set|switch|change|turn) (?:the |my )?(.+?)(?: reminder| to-?do)? (?:to |into )?"
+                 r"((?:every|each|daily|weekly|monthly|yearly|biweekly|on weekdays|weekdays)\b.*?)(?: only| instead)?$", low.rstrip(".!? "))
+    if m and not _plain and _when.repeat_from(m.group(2))[0] and 2 <= len(m.group(1)) <= 120:
+        return {"move": m.group(1).strip(" :,-\"'"), "when": m.group(2), "loose": True}  # build 398
     if _UNDO.match(low.rstrip(".!? ")):  # build 361: first — "cancel that" is an undo, not "stop the repeating 'that'"
         return {"undo": True, "bare": bool(re.match(r"^undo(?: that| it)?$", low.rstrip(".!? ")))}
     # build 349: "Ace paid 2000 on dec 20" → logged on Dec 20; build 350: any money-in words ("received 900 from Ace
@@ -1147,6 +1151,20 @@ def run(cmd: dict, store: Any) -> str:
                 left = f", still due {when.say(t['due'], _t.time())}" if t.get("due") else ""
                 return (f"⏰ {cmd['when'].strip().capitalize()} has already passed, so I left “{t['text']}” as it was"
                         f"{left}. Say “move {t['text'][:40].lower()} to tomorrow” (or another day).")
+            rule, rest_ = when.repeat_from(cmd["when"])
+            if rule and len(when.strip(rest_).strip()) < 2:
+                # build 398: "change the invoices reminder to thursdays" — a new repeat rule, not a one-off date
+                lt = time.localtime(t["due"]) if t.get("due") else None
+                at = when.due_from(rest_, time.mktime(time.localtime()[:3] + (0, 0, 1, 0, 0, -1))) if rest_.strip() else None
+                h, mi = (time.localtime(at).tm_hour, time.localtime(at).tm_min) if at else \
+                    ((lt.tm_hour, lt.tm_min) if lt else (when.DEFAULT_HOUR, 0))
+                nxt = when.next_due(rule, _t.time(), h, mi, first=True)
+                was = when.repeat_label(t["repeat"]) if t.get("repeat") else ""
+                store.set_todo_repeat(int(t["id"]), rule)
+                store.set_todo_due(int(t["id"]), nxt)
+                remember_undo(rerule=int(t["id"]), old_repeat=t.get("repeat"), old_due=t.get("due"))
+                return (f"🔁 “{t['text']}” now repeats {when.repeat_label(rule)}" + (f" (was {was})" if was else "")
+                        + f". Next one: {when.say(nxt, _t.time())}. (Wrong? Say “undo”.)")
             due = _move_due(cmd["when"])
         if not due:
             return ""  # "push the deck to the back yard" — not a time; let the AI answer
@@ -1238,6 +1256,14 @@ def run(cmd: dict, store: Any) -> str:
                 if last.get("lead_value_was") is not None:
                     store.set_lead_value(int(last["lead_id"]), last["lead_value_was"])
             return f"↩️ Took back the invoice: “{inv['text']}”."
+        if last.get("rerule"):  # build 398
+            _LAST_REMOVED.clear()
+            tid = int(last["rerule"])
+            if not store.todo(tid):
+                return "↩️ That to-do is gone now — nothing to put back."
+            store.set_todo_repeat(tid, last.get("old_repeat"))
+            store.set_todo_due(tid, last.get("old_due"))
+            return f"↩️ Put it back the way it was: “{store.todo(tid)['text']}”."
         if last.get("renamed"):  # build 371
             _LAST_REMOVED.clear()
             if not store.todo(int(last["renamed"])):
