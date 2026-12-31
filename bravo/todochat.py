@@ -1249,6 +1249,10 @@ def run(cmd: dict, store: Any) -> str:
         row, added = _LAST_REMOVED.get("row"), _LAST_REMOVED.get("added")
         fresh = _t.time() - _LAST_REMOVED.get("at", 0) <= 15 * 60
         last = dict(_LAST_REMOVED) if fresh else {}
+        if last.get("trip"):  # build 407: "drove 45 miles" → "undo"
+            _LAST_REMOVED.clear()
+            store.delete_trip(int(last["trip"]))
+            return "↩️ Took back those miles — they're off your mileage log."
         if last.get("expense"):  # build 361: "spent 300 on lumber" → "undo"
             _LAST_REMOVED.clear()
             if not any(e["id"] == last["expense"] for e in store.expenses()):

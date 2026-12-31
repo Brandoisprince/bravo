@@ -63,6 +63,13 @@ def year_rows(store: Any, year: int) -> list[dict]:
     for e in store.expenses(start, end):
         rows.append({"at": e["created"], "type": "Expense", "who": e["what"], "job": names.get(e.get("lead_id") or 0, ""),
                      "amount": float(e["amount"]), "note": ""})
+    try:  # build 407: business miles — the miles go in the "note" column; no dollar amount (rate is the accountant's)
+        trips = store.trips(start, end)
+    except Exception:  # noqa: BLE001
+        trips = []
+    for tr in trips:
+        rows.append({"at": tr["created"], "type": "Business miles", "who": tr.get("note") or "", "job": "",
+                     "amount": 0.0, "note": f"{tr['miles']:g} mi", "miles": float(tr["miles"])})
     rows.sort(key=lambda r: (r["at"], r["type"]))
     return rows
 
@@ -73,12 +80,13 @@ def year_csv(store: Any, year: int) -> dict:
     out = sum(r["amount"] for r in rows if r["type"] == "Expense")
     billed = sum(r["amount"] for r in rows if r["type"] == "Invoice sent")
     lost = sum(r["amount"] for r in rows if r["type"] == "Written off")
+    miles = round(sum(r.get("miles", 0) for r in rows), 1)
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["Date", "Type", "Customer / item", "Job", "Amount", "Note"])
     for r in rows:
         w.writerow([time.strftime("%Y-%m-%d", time.localtime(r["at"])), r["type"], _cell(r["who"]), _cell(r["job"]),
-                    f"{r['amount']:.2f}", _cell(r["note"])])
+                    "" if "miles" in r else f"{r['amount']:.2f}", _cell(r["note"])])
     w.writerow([])
     w.writerow(["", "Total money in", "", "", f"{got:.2f}", ""])
     w.writerow(["", "Total expenses", "", "", f"{out:.2f}", ""])
@@ -86,10 +94,12 @@ def year_csv(store: Any, year: int) -> dict:
     w.writerow(["", "Total invoiced", "", "", f"{billed:.2f}", ""])
     if lost:
         w.writerow(["", "Total written off (bad debt)", "", "", f"{lost:.2f}", ""])
+    if miles:
+        w.writerow(["", "Total business miles", "", "", "", f"{miles:g} mi"])
     w.writerow(["", "Made by BRAVO from what you told it — check it against your bank before filing.", "", "", "", ""])
     return {"year": year, "filename": f"bravo-money-{year}.csv", "csv": buf.getvalue(), "rows": len(rows),
             "money_in": round(got, 2), "expenses": round(out, 2), "invoiced": round(billed, 2),
-            "written_off": round(lost, 2)}
+            "written_off": round(lost, 2), "miles": miles}
 
 
 # build 402: "export my numbers for taxes", "I need my 2026 numbers for my accountant" — say where the button is and

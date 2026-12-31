@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 407
+- New: business mileage log for tax time. Say “drove 45 miles to the Smith job” (or “log 30 miles”, km works too) and BRAVO keeps it; “how many business miles this year?” gives the total; “undo” takes the last one back. The miles go in the 📤 year spreadsheet for your accountant, with a total. Only what you type — BRAVO never tracks the truck's location for this. No dollar amount: the per-mile rate changes every year, so your accountant applies it.
+
 ## Build 406
 - Truck questions: with your truck added, “is the battery ok?” and “is it safe to drive?” went to the AI, which can't see the truck (it might just say “sure”). Now “is the battery ok?” gives the truck's battery reading (and says it can't see your phone's). “Is it safe to drive?” lists what the truck reports — alerts, tires, doors, fuel/charge — and never says “yes, it's safe”: BRAVO can only see what the car reports, so any warning light, noise, smell or pull means get it checked. “Am I safe to drive?” is about you, not the truck, so it still goes to the AI.
 

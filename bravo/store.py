@@ -75,6 +75,9 @@ CREATE TABLE IF NOT EXISTS settings (
 CREATE TABLE IF NOT EXISTS expenses (
   id INTEGER PRIMARY KEY, amount REAL NOT NULL, what TEXT NOT NULL DEFAULT '', created REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS trips (
+  id INTEGER PRIMARY KEY, miles REAL NOT NULL, note TEXT NOT NULL DEFAULT '', created REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS leads (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'new', created REAL NOT NULL, updated REAL NOT NULL
@@ -338,6 +341,19 @@ class Store:
         rows = self.db.execute("SELECT * FROM expenses WHERE created >= ? AND created < ? ORDER BY created DESC, id DESC "
                                "LIMIT ?", (start, end, limit)).fetchall()
         return [dict(r) for r in rows]
+
+    # ---- business mileage (build 407): "drove 45 miles to the Smith job" — for the accountant ----
+    def add_trip(self, miles: float, note: str = "", at: float | None = None) -> int:
+        return self._insert("INSERT INTO trips(miles, note, created) VALUES (?,?,?)",
+                            round(float(miles), 1), note.strip()[:200], _now() if at is None else at)
+
+    def trips(self, start: float = 0, end: float = 1e12, limit: int = 5000) -> list[dict]:
+        rows = self.db.execute("SELECT * FROM trips WHERE created >= ? AND created < ? ORDER BY created DESC, id DESC "
+                               "LIMIT ?", (start, end, limit)).fetchall()
+        return [dict(r) for r in rows]
+
+    def delete_trip(self, tid: int) -> None:
+        self.db.execute("DELETE FROM trips WHERE id=?", (tid,))
 
     def delete_expense(self, eid: int) -> None:
         self.db.execute("DELETE FROM expenses WHERE id=?", (eid,))
