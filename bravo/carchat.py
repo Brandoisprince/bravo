@@ -118,6 +118,9 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
     if not named and not re.search(_CAR, t) and not (vehicles and re.search(_CAR_ONLY, t)
                                                       and not _GENERAL.search(t)):
         return None
+    if re.search(r"\b(?:business|work) (?:miles|mileage)\b|\bmileage log\b|\b(?:have i|did i) (?:logged|log)\b"
+                 r"|^(?:my |what'?s my )?mileage (?:for )?(?:this|last) (?:year|month|week)$", t):
+        return None  # build 408: the business mileage log, not the odometer
     if _OFFTOPIC.match(t) or _ADVICE.search(t):
         return None  # "where should I take my car for service?" is a chat question, not a reading
     if re.match(r"^(?:remote ?start|start|drive|move|park)\b", t) and not re.match(r"^start (?:the )?charging\b", t):

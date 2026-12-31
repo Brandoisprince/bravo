@@ -9,24 +9,33 @@ from typing import Any
 
 _N = r"(?P<n>\d{1,4}(?:\.\d)?)"
 _LOG = re.compile(
-    rf"^(?:i )?(?:drove|driven|log(?:ged)?|put|did|add|record)(?: (?:a|the))? {_N} (?:business |work |job )?(?:miles|mi|kms?|kilometers|kilometres)"
-    r"(?: (?:to|for|from|at|on) (?P<note>.{2,80}?))?(?: today| yesterday)?$")
+    r"^(?:(?:i|we) )?(?:just )?(?:(?:i|we) )?(?:drove|driven|went|log(?:ged)?|put|did|add|record|made a|(?=\d))(?: (?:a|the))? ?"
+    rf"{_N}(?: |-)?(?:business |work |job )?(?:miles?|mi|kms?|kilometers|kilometres)(?P<rt> round[- ]trip)?(?P<d1> today| yesterday)?"
+    r"(?: (?:to|for|from|at|on) (?P<note>.{2,80}?))?(?P<rt2> (?:round[- ]trip|there and back))?(?P<d2> today| yesterday)?$")
+# build 408: a personal drive isn't a business mile — ask instead of logging it
+_PERSONAL = re.compile(r"\b(?:vacation|holiday|personal|family|cottage|camping|road trip|for fun|visit(?:ing)? (?:my |the )?"
+                       r"(?:mom|dad|parents|family|grandma|grandpa|in-laws|friends?))\b")
 _TOTAL = re.compile(
     r"^(?:how many|total|what are my|what'?s my|show(?: me)?(?: my)?) (?:business |work )?(?:miles|mileage)"
     r"(?: (?:have i|did i)(?: driven| drive| logged| log)?)?(?: (?:this|last) (?P<p>year|month|week))?$"
-    r"|^(?:my )?(?:business |work )?mileage(?: log)?(?: (?:this|last) (?P<p2>year|month|week))?$")
+    r"|^(?:my )?(?:business |work )?(?:mileage|miles)(?: log)?(?: (?:for )?(?:this|last) (?P<p2>year|month|week))?$")
 
 
 def parse(text: str) -> dict | None:
     t = re.sub(r"[?!.]+$", "", re.sub(r"\s+", " ", (text or "").strip().lower()))
     m = _LOG.match(t)
     if m:
+        if t[:1].isdigit() and not m.group("note"):
+            return None  # build 408: "5 miles" alone may answer "how far is it?" — not a log
         n = float(m.group("n"))
         if not 0 < n <= 2000:
             return None
         km = bool(re.search(r"\b(?:kms?|kilomet)", t))
+        if _PERSONAL.search(t) and not re.search(r"\b(?:business|work|job|client|customer|supplier)\b", t):
+            return {"personal": True}
         return {"log": round(n * 0.621371, 1) if km else n, "km": n if km else None,
-                "note": (m.group("note") or "").strip(), "yesterday": t.endswith(" yesterday")}
+                "note": ((m.group("note") or "").strip() + (" (round trip)" if m.group("rt") or m.group("rt2") else "")).strip(),
+                "yesterday": " yesterday" in (m.group("d1") or "") + (m.group("d2") or "")}
     m = _TOTAL.match(t)
     if m:
         p = m.group("p") or m.group("p2") or "year"
@@ -57,6 +66,9 @@ def _mi(x: float) -> str:
 
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
     now = now if now is not None else time.time()
+    if cmd.get("personal"):
+        return ("🚗 That sounds like a personal drive, so I didn't put it in your business mileage log — only work drives "
+                "count for taxes. If it was for work, say “drove 300 work miles to …”.")
     if "log" in cmd:
         at = now - 86400 if cmd.get("yesterday") else now
         tid = store.add_trip(cmd["log"], cmd.get("note", ""), at=at)

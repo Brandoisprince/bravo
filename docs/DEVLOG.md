@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 408
+- mileage._LOG: leading i/we/just, went, bare-number-with-destination, today/yesterday before or after, round trip; _PERSONAL guard; _TOTAL bare 'miles this year'; carchat yields business-mileage questions. tests/test_mileage_more_408.py (14).
+
 ## Build 407
 - store trips table + add_trip/trips/delete_trip; bravo/mileage.py parse/run (log + totals, km→mi); web said-chain before expenses; todochat undo kind trip; export rows 'Business miles' (blank amount) + total + miles field. tests/test_mileage_407.py (14).
 

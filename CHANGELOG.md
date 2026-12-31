@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 408
+- Mileage log, more natural: “45 miles to the Smith job”, “I drove 30 miles today to the Ace job”, “just drove 60 miles…”, “went 40 miles to the supplier”, “30 miles round trip” and “miles this year” all work now. A personal drive (“drove 300 miles on vacation”) is no longer logged as business — BRAVO tells you why. With your truck added, “what's my business mileage” now gives the log, not the odometer. A bare “5 miles” isn't logged (it might be answering “how far?”).
+
 ## Build 407
 - New: business mileage log for tax time. Say “drove 45 miles to the Smith job” (or “log 30 miles”, km works too) and BRAVO keeps it; “how many business miles this year?” gives the total; “undo” takes the last one back. The miles go in the 📤 year spreadsheet for your accountant, with a total. Only what you type — BRAVO never tracks the truck's location for this. No dollar amount: the per-mile rate changes every year, so your accountant applies it.
 
