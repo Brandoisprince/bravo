@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 396
+- Repeating reminders every few days: “remind me every other day to stretch” made a one-off to-do called “Stretch every other day”. Now “every other day”, “every 2 days”, “every 3 days” (up to 6) repeat properly — tick it off and the next one comes back on its own. Also ran a 31-sentence check that everyday chat (“merry Christmas”, “my kid won't pay attention”, “notes on the meeting”…) still goes to the AI after the last week's changes — all clean.
+
 ## Build 395
 - Leads: “which leads are hot?”, “hot leads”, “leads I haven't contacted”, “who haven't I pitched yet?” and “notes on Joe's Pizza” went to the AI, which can't see your leads. BRAVO now answers from your list — who replied (follow up now), who's gone quiet, and who you haven't pitched — and reads back a lead's notes.
 

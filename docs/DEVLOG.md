@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 396
+- when rule days:<n> (2–6): first → next daily slot, then +n days (DST-safe via daily after +(n-1)d+3h). Collision sweep of 31 sentences over builds 383–395 regexes: no misfires. tests/test_every_n_days_396.py (7).
+
 ## Build 395
 - leadchat._SHOW: hot/warm/interested, haven't contacted/pitched, new/unpitched leads; _INFO: (any|my|show me) notes on/for/about X. tests/test_lead_questions_395.py (13).
 

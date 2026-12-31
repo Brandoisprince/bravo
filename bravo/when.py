@@ -337,6 +337,9 @@ def _mon(name: str) -> int:
 
 
 _REPEAT = [
+    # build 396: "every other day", "every 2 days", "every 3 days" — before "every day"
+    (re.compile(r"\b(?:every|each) (?:other|second) day\b|\b(?:every|each) (2|3|4|5|6|two|three|four|five|six) days\b"),
+     lambda m, now: f"days:{dict(two=2, three=3, four=4, five=5, six=6).get(m.group(1), m.group(1)) if m.group(1) else 2}"),
     # build 383: "every other monday", "every 2 weeks", "biweekly" — before plain weekly
     (re.compile(r"\b(?:every|each) (?:other|2nd|second) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|"
                 r"\b(?:every|each) (?:2|two) weeks on (monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b"),
@@ -395,6 +398,10 @@ def next_due(rule: str, after: float, hour: int = DEFAULT_HOUR, minute: int = 0,
     """The first time this rule comes round strictly after `after`. `first`: a brand-new reminder (an every-other-week
     one starts on the coming day, then goes every 14 days)."""
     lt = time.localtime(after)
+    if rule.startswith("days:"):
+        n = int(rule[5:])
+        nxt = next_due("daily", after, hour, minute)
+        return nxt if first else next_due("daily", after + (n - 1) * 86400 + 3 * 3600, hour, minute)
     if rule.startswith("yearly:"):
         mo, day = (int(x) for x in rule[7:].split("-"))
         for k in range(0, 3):
@@ -427,6 +434,8 @@ def repeat_label(rule: str) -> str:
         return "every weekday"
     if rule.startswith("weekly:"):
         return "every " + _DAYS[int(rule[7:])].capitalize()
+    if rule.startswith("days:"):
+        return "every other day" if rule == "days:2" else f"every {rule[5:]} days"
     if rule.startswith("biweekly:"):
         return "every other " + _DAYS[int(rule[9:])].capitalize()
     if rule.startswith("yearly:"):
