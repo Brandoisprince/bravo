@@ -1,6 +1,6 @@
 {
-  "build": 405,
-  "installer": "BRAVO-install-405.py",
-  "sha256": "a7c7ec6ff1ac3bb045cebc01b424ae04bd23fa54884c9eebfdf85941eca0d7bd",
-  "notes": "Unticking a written-off invoice reopens it."
+  "build": 406,
+  "installer": "BRAVO-install-406.py",
+  "sha256": "1182219a367500ac0e24dfc7022ccd98b2c79e4a5da6a8d161084a7b9586f63c",
+  "notes": "Truck: 'is the battery ok' and 'is it safe to drive' answered from the truck's readings (never a yes)."
 }
