@@ -1,6 +1,6 @@
 {
-  "build": 398,
-  "installer": "BRAVO-install-398.py",
-  "sha256": "1fea5385deec9cf626defaa30161047e155da27eefb0dcf72067f15f1287ded6",
-  "notes": "Change how a reminder repeats: 'change the invoices reminder to Thursdays'."
+  "build": 399,
+  "installer": "BRAVO-install-399.py",
+  "sha256": "e4d83e4461822c29a02d5993cc9f493cdb29b5e374e46e0b14d93caf1ba89741",
+  "notes": "New Year + daylight-saving check of this week's reminder features; permanent year-long repeat test."
 }
