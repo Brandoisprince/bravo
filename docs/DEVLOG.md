@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 416
+- todochat yq: how am i/how's business … this year, how was/did 20XX|last year (go), how was my year, year in review ('year' group → Jan–Mar default). tests/test_year_questions_416.py (11).
+
 ## Build 415
 - expenses.run / mileage.run: empty 'this year' in Jan–Mar with last-year rows → a last-year hint. tests/test_new_year_hints_415.py (4).
 

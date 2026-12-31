@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 416
+- Year questions: “how am I doing this year?”, “how's business this year?”, “how was 2026?”, “how did 2026 go?”, “how was last year?”, “how was my year?” and “year in review” went to the AI, which can't see your numbers. Now they give your real year summary (collected, spent, kept, month by month). “How was the game?” or “how was your year?” are still just chat.
+
 ## Build 415
 - New Year: on Jan 1, “how much did I spend this year?” and “business miles this year?” just said “nothing yet”. Now, from January to March, if last year has numbers, BRAVO adds “The year just started. For 2026, say ‘how much did I spend last year’” (or “business miles last year”) — same as the earnings answer already did.
 
