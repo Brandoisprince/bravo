@@ -107,6 +107,12 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     s, e, label = _range(cmd["total"], cmd.get("last", False), now)
     rows = store.trips(s, e)
     if not rows:
+        lt = time.localtime(now)
+        if cmd["total"] == "year" and not cmd.get("last") and lt.tm_mon <= 3:  # build 415
+            ps, pe, py = _range("year", True, now)
+            if store.trips(ps, pe):
+                return (f"🚗 No business miles logged in {label} yet — the year just started. For {py}, say "
+                        "“business miles last year”.")
         return (f"🚗 No business miles logged {label if not label.isdigit() else 'in ' + label}. "
                 "Tell me after a work drive: “drove 45 miles to the Smith job”.")
     return (f"🚗 Business miles {label if not label.isdigit() else 'in ' + label}: {_mi(sum(r['miles'] for r in rows))} "

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 415
+- New Year: on Jan 1, “how much did I spend this year?” and “business miles this year?” just said “nothing yet”. Now, from January to March, if last year has numbers, BRAVO adds “The year just started. For 2026, say ‘how much did I spend last year’” (or “business miles last year”) — same as the earnings answer already did.
+
 ## Build 414
 - Dates in chat: “move renew the insurance to the 15th” and “change call the bank to the 20th at 3pm” went to the AI and nothing moved — they now move the to-do. “Push the inspection to the end of the month” works too. “Remind me the 3rd of January to file” now adds it. And “remind me on Monday the 5th to call Ace” is saved as “Call Ace”, not “Call ace the 5th” (the date lives in the ⏰ due time).
 

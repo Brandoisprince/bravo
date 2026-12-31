@@ -302,8 +302,17 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         key = on.lower().rstrip("s")
         rows = [r for r in rows if key in r["what"].lower()]
     if not rows:
-        return (f"🧾 Nothing spent on {on} {label}." if on else f"🧾 No expenses saved {label}. "
-                "Tell me as you go: “spent 300 on lumber”.")
+        hint = ""
+        lt = time.localtime(now)
+        if cmd["ask"] == "this year" and lt.tm_mon <= 3:  # build 415: early in the year, point at last year
+            y = lt.tm_year - 1
+            prev = store.expenses(time.mktime((y, 1, 1, 0, 0, 0, 0, 0, -1)), time.mktime((y + 1, 1, 1, 0, 0, 0, 0, 0, -1)))
+            if on:
+                prev = [r for r in prev if on.lower().rstrip("s") in r["what"].lower()]
+            if prev:
+                hint = f" The year just started. For {y}, say “how much did I spend last year”."
+        return (f"🧾 Nothing spent on {on} {label}." + hint if on else f"🧾 No expenses saved {label}." + (hint or
+                " Tell me as you go: “spent 300 on lumber”."))
     total = sum(r["amount"] for r in rows)
     if cmd.get("biggest"):  # build 386
         big = max(rows, key=lambda r: r["amount"])

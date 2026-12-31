@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 415
+- expenses.run / mileage.run: empty 'this year' in Jan–Mar with last-year rows → a last-year hint. tests/test_new_year_hints_415.py (4).
+
 ## Build 414
 - todochat: _MOVE accepts 'the Nth/first/end of…'; _move_due reads them with due_from_box; 'remind me (on) the Nth/first/next month/<weekday> the Nth … to X'. when._NTH_STRIP removes the 411–413 date words from the task text. faketime 3 dates 74/74. tests/test_chat_days_414.py (3).
 
