@@ -18,7 +18,7 @@ def _amt(text: str) -> float:
 
 def _who(text: str) -> str:
     """'Get paid: Ace Plumbing $4,500 (invoiced Dec 1)' → 'Ace Plumbing'."""
-    t = re.sub(r"^get paid:\s*", "", text or "", flags=re.I)
+    t = re.sub(r"^(?:get paid|written off):\s*", "", text or "", flags=re.I)
     return re.split(r"\s+\$|\s+\(", t, maxsplit=1)[0].strip()
 
 
@@ -33,17 +33,21 @@ def year_rows(store: Any, year: int) -> list[dict]:
     start = time.mktime((year, 1, 1, 0, 0, 0, 0, 0, -1))
     end = time.mktime((year + 1, 1, 1, 0, 0, 0, 0, 0, -1))
     todos = store.todos(include_done=True, limit=5000)
-    inv = {t["id"]: t for t in todos if (t.get("text") or "").lower().startswith("get paid:")}
+    inv = {t["id"]: t for t in todos if (t.get("text") or "").lower().startswith(("get paid:", "written off:"))}
     rows: list[dict] = []
     for t in inv.values():
-        if t.get("done") and start <= (t.get("done_at") or 0) < end:  # the (rest of the) invoice paid
+        off = t["text"].lower().startswith("written off:")  # build 403: a write-off is not money in
+        if off and t.get("done") and start <= (t.get("done_at") or 0) < end:
+            rows.append({"at": t["done_at"], "type": "Written off", "who": _who(t["text"]), "job": "",
+                         "amount": _amt(t["text"]), "note": "bad debt — never paid"})
+        elif t.get("done") and start <= (t.get("done_at") or 0) < end:  # the (rest of the) invoice paid
             rows.append({"at": t["done_at"], "type": "Money in", "who": _who(t["text"]), "job": "",
                          "amount": _amt(t["text"]), "note": "invoice paid"})
         if start <= (t.get("created") or 0) < end:
             m = re.search(r"\$([\d,]+(?:\.\d{1,2})?) paid so far", t["text"])
             billed = _amt(t["text"]) + (float(m.group(1).replace(",", "")) if m else 0.0)
             rows.append({"at": t["created"], "type": "Invoice sent", "who": _who(t["text"]), "job": "",
-                         "amount": billed, "note": "paid" if t.get("done") else "still owed"})
+                         "amount": billed, "note": "written off" if off else "paid" if t.get("done") else "still owed"})
     for a in store.audit_log(since=start, limit=5000):
         if a.get("event") not in ("money.part", "money.in") or (a.get("created") or 0) >= end:
             continue
@@ -68,6 +72,7 @@ def year_csv(store: Any, year: int) -> dict:
     got = sum(r["amount"] for r in rows if r["type"] == "Money in")
     out = sum(r["amount"] for r in rows if r["type"] == "Expense")
     billed = sum(r["amount"] for r in rows if r["type"] == "Invoice sent")
+    lost = sum(r["amount"] for r in rows if r["type"] == "Written off")
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["Date", "Type", "Customer / item", "Job", "Amount", "Note"])
@@ -79,9 +84,12 @@ def year_csv(store: Any, year: int) -> dict:
     w.writerow(["", "Total expenses", "", "", f"{out:.2f}", ""])
     w.writerow(["", "Money in minus expenses", "", "", f"{got - out:.2f}", ""])
     w.writerow(["", "Total invoiced", "", "", f"{billed:.2f}", ""])
+    if lost:
+        w.writerow(["", "Total written off (bad debt)", "", "", f"{lost:.2f}", ""])
     w.writerow(["", "Made by BRAVO from what you told it — check it against your bank before filing.", "", "", "", ""])
     return {"year": year, "filename": f"bravo-money-{year}.csv", "csv": buf.getvalue(), "rows": len(rows),
-            "money_in": round(got, 2), "expenses": round(out, 2), "invoiced": round(billed, 2)}
+            "money_in": round(got, 2), "expenses": round(out, 2), "invoiced": round(billed, 2),
+            "written_off": round(lost, 2)}
 
 
 # build 402: "export my numbers for taxes", "I need my 2026 numbers for my accountant" — say where the button is and

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 403
+- export.year_rows: 'Written off:' to-dos count as invoices (note written off) + a 'Written off' row at done_at; year_csv total + written_off field; _who strips the prefix. tests/test_export_write_off_403.py (2).
+
 ## Build 402
 - export._ASK + chat_answer (year: named / this / last; Jan–Mar → last) with row count from year_csv; web said-chain before expenses. Generic 'give me a report' / 'give me money' / 'get my expenses' excluded. tests/test_export_chat_402.py (19).
 

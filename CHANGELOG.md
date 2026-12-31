@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 403
+- Accountant spreadsheet fix: an invoice you wrote off (“write off Ace Plumbing”) disappeared from the year spreadsheet completely — it wasn't listed as billed or as a bad debt. Now it shows as invoiced (note “written off”), plus a “Written off — bad debt, never paid” line and a “Total written off” at the bottom. It never counts as money in. Your accountant may be able to use that bad-debt line — ask them.
+
 ## Build 402
 - Tax time: “export my numbers for taxes”, “I need my 2026 numbers for my accountant”, “download my expenses” or “export to Excel” went to the AI. BRAVO now tells you exactly where the spreadsheet button is (💰 Money → “📤 Year for my accountant”), which year it covers (January–March means last year) and how many lines are in it. It never emails or uploads it — you send it on yourself.
 
