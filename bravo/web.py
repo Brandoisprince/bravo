@@ -1524,6 +1524,9 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                             said = _wx.run(wc, store)
                     said = said or (clock.answer(text) or clock.help_answer(text) or whatsnew.answer(text)
                             or _morning.chat_brief(text, store) or clock.thanks_answer(text))
+                    if not said:  # build 402: "export my numbers for taxes" → where the spreadsheet button is
+                        from . import export as _exp
+                        said = _exp.chat_answer(text, store)
                     if not said:  # build 330: "spent 300 on lumber" / "how much did I spend this month?"
                         from . import expenses as _ex
                         xc = _ex.parse(text)

@@ -82,3 +82,38 @@ def year_csv(store: Any, year: int) -> dict:
     w.writerow(["", "Made by BRAVO from what you told it — check it against your bank before filing.", "", "", "", ""])
     return {"year": year, "filename": f"bravo-money-{year}.csv", "csv": buf.getvalue(), "rows": len(rows),
             "money_in": round(got, 2), "expenses": round(out, 2), "invoiced": round(billed, 2)}
+
+
+# build 402: "export my numbers for taxes", "I need my 2026 numbers for my accountant" — say where the button is and
+# what it'll hold. BRAVO never emails or uploads it: the owner sends it on.
+_YR = r"(?:20\d\d |last year'?s? |this year'?s? |year'?s? |year[- ]end |my |the |a |an )*"
+_FOR = (r"(?: (?:of|for|from) (?:my )?(?:money|expenses|20\d\d|last year|this year))?"
+        r"(?: (?:for|to) (?:my |the )?(?:taxes|tax time|accountant|bookkeeper|cpa|tax guy|tax lady))?"
+        r"(?: (?:in|as|to|into) (?:a |an )?(?:excel|spreadsheet|csv)(?: file)?)?")
+_ASK = re.compile(
+    r"^(?:(?:can you |could you |please |how do i |how can i )?"
+    rf"(?:(?:export|download|pull)(?: me)? {_YR}(?:numbers|books|money|expenses|spending|income|records|spreadsheet|csv)"
+    rf"|(?:get|make|give|send|print)(?: me)? {_YR}(?:spreadsheet|csv|excel(?: file| sheet)?|tax (?:report|numbers|summary)"
+    rf"|(?:numbers|books|records|expenses|income) (?:for|to) (?:my |the )?(?:taxes|accountant|bookkeeper|cpa)))"
+    rf"{_FOR}"
+    r"|i need my (?:20\d\d |last year'?s? )?(?:numbers|books|expenses|income|records) for (?:my |the )?"
+    r"(?:taxes|accountant|bookkeeper|cpa)|(?:my )?tax (?:report|summary|numbers)(?: for 20\d\d)?"
+    r"|export (?:to|as) (?:excel|a spreadsheet|csv))$")
+
+
+def chat_answer(text: str, store: Any, now: float | None = None) -> str:
+    t = re.sub(r"\s+", " ", (text or "").lower().replace("’", "'")).strip(" ?.!")
+    if not _ASK.match(t):
+        return ""
+    now = time.time() if now is None else now
+    lt = time.localtime(now)
+    m = re.search(r"\b(20\d\d)\b", t)
+    year = int(m.group(1)) if m and 2000 <= int(m.group(1)) <= lt.tm_year else \
+        lt.tm_year if "this year" in t else lt.tm_year - 1 if ("last year" in t or lt.tm_mon <= 3) else lt.tm_year
+    d = year_csv(store, year)
+    rows = d.get("rows", 0)
+    what = f"{rows} line{'s' * (rows != 1)}" if rows else "nothing logged yet"
+    return (f"📤 Your {year} spreadsheet ({what}): 💰 Money tab → “📤 Year for my accountant”. It saves a .csv "
+            f"(opens in Excel or Google Sheets) with every payment, expense and invoice, plus the totals. "
+            "I never email or upload it — you send it to your accountant yourself."
+            + ("" if rows else " Log money as you go (“Ace paid 2000”, “spent 300 on lumber”) and it fills in."))

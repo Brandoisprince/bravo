@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 402
+- Tax time: “export my numbers for taxes”, “I need my 2026 numbers for my accountant”, “download my expenses” or “export to Excel” went to the AI. BRAVO now tells you exactly where the spreadsheet button is (💰 Money → “📤 Year for my accountant”), which year it covers (January–March means last year) and how many lines are in it. It never emails or uploads it — you send it on yourself.
+
 ## Build 401
 - Ready for New Year's Day: “2026 recap”, “how did I do last year?”, “year-end summary”, “what came in last year?” and “how much did I spend in 2026?” went to the AI, which can't see your books. BRAVO now answers from your records — collected, spent, kept, jobs won, month by month. In January–March “year-end summary” means the year that just ended.
 

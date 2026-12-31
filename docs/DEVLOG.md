@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 402
+- export._ASK + chat_answer (year: named / this / last; Jan–Mar → last) with row count from year_csv; web said-chain before expenses. Generic 'give me a report' / 'give me money' / 'get my expenses' excluded. tests/test_export_chat_402.py (19).
+
 ## Build 401
 - todochat yq regex → year_of (int / this / last; bare year-end → last if month ≤ 3). expenses _PERIOD + _range: 'in 20\\d\\d'. Probe under faketime 2027-01-02. tests/test_year_recap_401.py (12).
 
