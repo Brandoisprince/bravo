@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 399
+- Safety check for tonight and the year ahead: I ran this week's new reminder features (holidays, every other week, yearly, every few days, write-offs, the evening-time note) with the clock set to 11:50 PM tonight, 12:30 AM and 9 AM New Year's Day, end of February and the daylight-saving switches, in New York, Los Angeles and London time. All passed. I also added a permanent test: every kind of repeating reminder keeps its time and spacing for a whole year across the clock changes (a Feb 29 reminder lands on Feb 28 in 2027, then Feb 29 in 2028).
+
 ## Build 398
 - Change how a reminder repeats, by chat: “change the invoices reminder to Thursdays” used to set a one-off date, and “make the stretch reminder every other day” / “switch payroll to every other Friday” went to the AI. Now they change the repeat (keeping its time of day), tell you what it was before, and “undo” puts it back. A one-off to-do can be made repeating the same way; “move X to Friday” still just moves it.
 

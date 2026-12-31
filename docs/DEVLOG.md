@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 399
+- faketime sweep of the 383–398 test files at 12-31 23:50, 01-01 00:30/09:00, 02-28 23:30, 03-14 02:30 (UTC) and 03-13 22:00, 03-14 09:00, 11-06 22:00 (TZ=America/New_York): 102/102 each. No bug found. New tests/test_repeat_dst_sweep_399.py (30): 9 rules × 3 TZs (time.tzset; skipped on Windows) × 60 steps — hour kept, biweekly = 14 d, days:n = n d; yearly:2-29 → Feb 28 / Feb 29.
+
 ## Build 398
 - todochat move: when-words that are a repeat rule (repeat_from, nothing left) → set_todo_repeat + next_due(first) at the old hour; undo kind rerule. parse: make/set/switch/change X [reminder] [to] every…/weekdays. tests/test_change_repeat_398.py (5).
 
