@@ -1,6 +1,6 @@
 {
-  "build": 404,
-  "installer": "BRAVO-install-404.py",
-  "sha256": "3e4144a359401137d50a1437927fc78202cfc988f7eccf6a37a387837364dafc",
-  "notes": "Monthly recap shows written-off invoices."
+  "build": 405,
+  "installer": "BRAVO-install-405.py",
+  "sha256": "a7c7ec6ff1ac3bb045cebc01b424ae04bd23fa54884c9eebfdf85941eca0d7bd",
+  "notes": "Unticking a written-off invoice reopens it."
 }
