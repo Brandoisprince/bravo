@@ -1,6 +1,6 @@
 {
-  "build": 395,
-  "installer": "BRAVO-install-395.py",
-  "sha256": "ab2fa97a098e51011e835181a4f52b9cf0936f33743814429f900957e954109c",
-  "notes": "Leads: which leads are hot / haven't contacted / notes on X."
+  "build": 396,
+  "installer": "BRAVO-install-396.py",
+  "sha256": "7cf32dbfd28ad35e2a52d4032b672703b848641292f22a50e243a5950162714e",
+  "notes": "Reminders every other day / every 3 days."
 }
