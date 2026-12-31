@@ -1,6 +1,6 @@
 {
-  "build": 413,
-  "installer": "BRAVO-install-413.py",
-  "sha256": "a7d484031d0fc9177e1e0cd5994fd674beb9712d2e1682abb6c89385a44a0eb1",
-  "notes": "'Monday the 5th', 'next month', and 'on March 1' in the reminder box fixed."
+  "build": 414,
+  "installer": "BRAVO-install-414.py",
+  "sha256": "b55d91c46f96fc91f5e385aee5d4ce00d2f4a8b6865e14405bcf958c0aecdf5e",
+  "notes": "Move a to-do to 'the 15th' by chat; cleaner to-do text."
 }
