@@ -1,6 +1,6 @@
 {
-  "build": 412,
-  "installer": "BRAVO-install-412.py",
-  "sha256": "592f1d28bdb60813b8a6038777740c525145e8383b20b1d8058df7de44c0c205",
-  "notes": "More day-of-month phrasings; the reminder box reads 'the 15th'."
+  "build": 413,
+  "installer": "BRAVO-install-413.py",
+  "sha256": "a7d484031d0fc9177e1e0cd5994fd674beb9712d2e1682abb6c89385a44a0eb1",
+  "notes": "'Monday the 5th', 'next month', and 'on March 1' in the reminder box fixed."
 }
