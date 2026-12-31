@@ -1,6 +1,6 @@
 {
-  "build": 402,
-  "installer": "BRAVO-install-402.py",
-  "sha256": "b08446229c1e98a8cc45910f34c4ab67e2449601f93ecc48d198daea14c72016",
-  "notes": "Tax time: 'export my numbers for taxes' points at the spreadsheet button."
+  "build": 403,
+  "installer": "BRAVO-install-403.py",
+  "sha256": "497beae6e75c56f0f801c74b4be5e650feb007940583b864fb0c31e0abfc276c",
+  "notes": "Accountant spreadsheet now lists written-off invoices as bad debt."
 }
