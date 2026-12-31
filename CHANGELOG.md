@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 393
+- Reminders understand holidays. “Remind me to call Mom on New Year's Day” had no date, and “Christmas Eve dinner at 6pm” said today was set for TONIGHT at 6. Now New Year's Eve/Day, Christmas Eve/Day, Valentine's, Easter, Mother's/Father's Day, Memorial Day, July 4th, Labor Day, Halloween, Veterans Day, Thanksgiving and a few more are real dates, and “before Thanksgiving” means the day before. The reply always shows the date (US dates for the moving holidays — if one's off for you, say the date instead). Names inside an item, like “buy Halloween decorations” or “Christmas lights”, don't get a due date.
+
 ## Build 392
 - Money: “Ace Plumbing won't pay” and “write off the Ace invoice” went to the AI, which can't see your invoices. Now “X won't pay” (or “refuses to pay”, “still hasn't paid”) shows the amount and how long it's been, with your options: chase it, ask BRAVO to draft a firm, polite reminder you can send, or write it off. “Write off X” (or “mark X's invoice as bad debt”) takes it off “who owes me” without counting it as money in, keeps the record in your done list, and “undo” puts it back. Nothing is ever sent to the customer.
 

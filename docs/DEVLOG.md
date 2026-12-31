@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 393
+- when.HOLIDAY + holiday_date (fixed; _nth for floating US; _easter = anonymous Gregorian). due_from: needs on/by/for/before/after, or holiday first + a time; before/after ±1 day; 'after X' just passed → no holiday date. rolled_note silent for holidays. tests/test_holidays_393.py (18).
+
 ## Build 392
 - todochat write_off / nonpay (only for a name with an open invoice, else '' → AI). Write-off = text 'Get paid:' → 'Written off:' + complete (not in recap.collected / open_invoices); undo via renamed+untick. tests/test_write_off_392.py (12).
 

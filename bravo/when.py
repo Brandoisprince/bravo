@@ -32,10 +32,95 @@ _ON_DATE = re.compile(r"(?:\b(on|by) |(?<=\s))(?:(\d{1,2})/(\d{1,2})(?(1)|(?=\s*
 _MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
 
+# build 393: holidays — "call mom on New Year's Day" had no date; "Christmas Eve dinner at 6pm" was set for TONIGHT.
+# US dates (the floating ones are the US rule); the reply always shows the date, so a wrong guess is visible.
+HOLIDAY = re.compile(r"(?:\b(before|by|on|for|after) )?\b(new year'?s? eve|new year'?s?(?: day)?(?! eve)|christmas eve|"
+                     r"christmas(?: day)?|xmas eve|xmas|valentine'?s?(?: day)?|halloween|st\.? patrick'?s?(?: day)?|"
+                     r"(?:the )?fourth of july|(?:the )?4th of july|independence day|veterans'? day|thanksgiving(?: day)?|"
+                     r"labou?r day|memorial day|mother'?s? day|father'?s? day|easter(?: sunday)?|"
+                     r"mlk day|martin luther king(?: jr\.?)? day|president'?s'? day)\b")
+
+
+def _nth(y: int, mon: int, wd: int, n: int) -> tuple[int, int]:
+    """(mon, day) of the n-th weekday wd (Mon=0) of a month; n = -1 → the last one."""
+    import calendar
+    days = [d for d in range(1, calendar.monthrange(y, mon)[1] + 1) if calendar.weekday(y, mon, d) == wd]
+    return mon, days[n] if n < 0 else days[n - 1]
+
+
+def _easter(y: int) -> tuple[int, int]:
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l_ = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l_) // 451
+    mon = (h + l_ - 7 * m + 114) // 31
+    return mon, (h + l_ - 7 * m + 114) % 31 + 1
+
+
+def holiday_date(name: str, y: int) -> tuple[int, int]:
+    n = name.replace("'", "").replace(".", "")
+    if "eve" in n:
+        return (12, 31) if "new year" in n else (12, 24)
+    if n.startswith("new year"):
+        return 1, 1
+    if "christmas" in n or "xmas" in n:
+        return 12, 25
+    if "valentine" in n:
+        return 2, 14
+    if "halloween" in n:
+        return 10, 31
+    if "patrick" in n:
+        return 3, 17
+    if "july" in n or "independence" in n:
+        return 7, 4
+    if "veteran" in n:
+        return 11, 11
+    if "thanksgiving" in n:
+        return _nth(y, 11, 3, 4)
+    if "labo" in n:
+        return _nth(y, 9, 0, 1)
+    if "memorial" in n:
+        return _nth(y, 5, 0, -1)
+    if "mother" in n:
+        return _nth(y, 5, 6, 2)
+    if "father" in n:
+        return _nth(y, 6, 6, 3)
+    if "mlk" in n or "luther" in n:
+        return _nth(y, 1, 0, 3)
+    if "president" in n:
+        return _nth(y, 2, 0, 3)
+    return _easter(y)
+
+
 def due_from(text: str, now: float | None = None) -> float | None:
     t = " " + (text or "").lower().replace("’", "'") + " "
     now = time.time() if now is None else now
     lt = time.localtime(now)
+    hd = HOLIDAY.search(t)
+    if hd and not hd.group(1) and (t[:hd.start()].strip() or not _AT.search(t)):
+        hd = None  # "buy halloween decorations" / "christmas lights" aren't due ON the day — only "on/by/before/
+        # after X", or X first with a time ("christmas eve dinner at 6pm")
+    if hd and not _ON_DATE.search(t):
+        for y in (lt.tm_year, lt.tm_year + 1):
+            mon, dd = holiday_date(hd.group(2), y)
+            if hd.group(1) in ("before", "after"):
+                step = -86400 if hd.group(1) == "before" else 86400
+                prev = time.localtime(time.mktime((y, mon, dd, 12, 0, 0, 0, 0, -1)) + step)
+                y_, mon, dd = prev.tm_year, prev.tm_mon, prev.tm_mday
+            else:
+                y_ = y
+            if time.mktime((y_, mon, dd, 23, 59, 0, 0, 0, -1)) >= now:
+                break
+            if hd.group(1) == "after":  # "after christmas" said on Dec 31 — that's now, not next December
+                return due_from(t[:hd.start()] + " " + t[hd.end():], now)
+        midnight = time.mktime((y_, mon, dd, 0, 0, 1, 0, 0, -1))
+        hm = due_from(t[:hd.start()] + " " + t[hd.end():], midnight)
+        h, mi = (time.localtime(hm).tm_hour, time.localtime(hm).tm_min) \
+            if hm and time.localtime(hm).tm_mday == dd else (DEFAULT_HOUR, 0)
+        return time.mktime((y_, mon, dd, h, mi, 0, 0, 0, -1))
     d = _ON_DATE.search(t)  # build 308: "call the inspector on 12/30", "invoice Rivera by dec 30 at 3"
     if d:
         mon, dd = (int(d.group(2)), int(d.group(3))) if d.group(2) else (_MON3.index(d.group(4)) + 1, int(d.group(5)))
@@ -368,8 +453,8 @@ def rolled(due: float, now: float | None = None) -> bool:
 
 def rolled_note(due: float, what: str, now: float | None = None) -> str:
     """' (That date already passed this year…)' when rolled(), else '' (builds 346–347)."""
-    if not rolled(due, now):
-        return ""
+    if not rolled(due, now) or HOLIDAY.search(" " + (what or "").lower().replace("’", "'") + " "):
+        return ""  # "Christmas" said on Dec 31 obviously means next one — no "already passed" note
     return (f" (That date already passed this year, so it's set for next year. Meant soon? Say "
             f"“move {what[:40].lower()} to tomorrow”.)")
 
