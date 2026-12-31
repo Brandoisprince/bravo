@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 411
+- when._NTH 'on/by/before the Nth' → next occurrence (calendar.monthrange), time from the rest; not with every/each, 'of', or a following noun (floor/coat/…). faketime 12-31 23:50, 01-31, 02-28: 84/84. tests/test_on_the_nth_411.py (10).
+
 ## Build 410
 - commands.parse: the _LATER check now runs on the whole result (it was late in _parse_one, after mute/power/launch matched) and knows midnight/noon/h:mm/before bed; also the first half of an X-and-Y. One LATER_SAY message. tests/test_tv_later_410.py (13).
 

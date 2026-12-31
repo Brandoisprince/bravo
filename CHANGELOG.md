@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 411
+- Reminder fix: “remind me on the 1st to pay rent” (or “on the 15th”, “by the 5th at 3pm”) saved the to-do with NO date — it never reminded you. Now it's due the next time that day comes: this month if it's still ahead, otherwise next month (and a month without a 31st skips to one that has it). “The 1st floor” or “2nd coat” isn't read as a date.
+
 ## Build 410
 - TV safety fix: “mute the TV at midnight” pressed Mute right away — any TV command with a time (“turn off the TV at 11”, “in 30 minutes”, “tonight”, “before bed”) could fire immediately. Now BRAVO presses nothing and says it can't time TV commands yet, and suggests a reminder instead (“remind me at 11:59pm to mute the TV”). Commands without a time work exactly as before.
 

@@ -95,6 +95,15 @@ def holiday_date(name: str, y: int) -> tuple[int, int]:
     return _easter(y)
 
 
+_NTH = re.compile(r"\b(?:on|by|before) the (\d{1,2})(?:st|nd|rd|th)\b(?! of\b| (?:floor|coat|story|storey|row|place|time|round|"
+                  r"draft|grade|base|layer|level|step|phase|door|house|lot|unit|stair|shift|try|one|guy|job|day)s?\b)")
+
+
+def _mdays(y: int, mon: int) -> int:
+    import calendar
+    return calendar.monthrange(y, mon)[1]
+
+
 def due_from(text: str, now: float | None = None) -> float | None:
     t = " " + (text or "").lower().replace("’", "'") + " "
     now = time.time() if now is None else now
@@ -126,6 +135,19 @@ def due_from(text: str, now: float | None = None) -> float | None:
         mon, dd = (int(d.group(2)), int(d.group(3))) if d.group(2) else (_MON3.index(d.group(4)) + 1, int(d.group(5)))
         if 1 <= mon <= 12 and 1 <= dd <= 31:
             y = lt.tm_year + (time.mktime((lt.tm_year, mon, dd, 23, 59, 0, 0, 0, -1)) < now)
+            midnight = time.mktime((y, mon, dd, 0, 0, 1, 0, 0, -1))
+            hm = due_from(t[:d.start()] + " " + t[d.end():], midnight)
+            h, mi = (time.localtime(hm).tm_hour, time.localtime(hm).tm_min) \
+                if hm and time.localtime(hm).tm_mday == dd else (DEFAULT_HOUR, 0)
+            return time.mktime((y, mon, dd, h, mi, 0, 0, 0, -1))
+    d = _NTH.search(t)  # build 411: "pay rent on the 1st", "call the bank on the 15th" had no due date at all
+    if d and not re.search(r"\bevery\b|\beach\b", t):
+        dd, y, mon = int(d.group(1)), lt.tm_year, lt.tm_mon
+        if 1 <= dd <= 31:
+            for _ in range(13):  # this month if the day's still ahead, else the next month that has that day
+                if dd <= _mdays(y, mon) and time.mktime((y, mon, dd, 23, 59, 0, 0, 0, -1)) >= now:
+                    break
+                y, mon = (y + 1, 1) if mon == 12 else (y, mon + 1)
             midnight = time.mktime((y, mon, dd, 0, 0, 1, 0, 0, -1))
             hm = due_from(t[:d.start()] + " " + t[d.end():], midnight)
             h, mi = (time.localtime(hm).tm_hour, time.localtime(hm).tm_min) \
