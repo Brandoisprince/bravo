@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 413
+- Dates, round three. “Call on Monday the 5th” was set for Monday the 15th — now it's the next 5th that really is a Monday (“Friday the 13th” works the same way). “Call next month” had no date — now it's the 1st of next month (9am), and “by the end of next month” is its last day at 5pm. In the ⏰ box, “on March 1” came out at 5pm instead of 9am — fixed. “Next month's invoice” isn't read as a date.
+
 ## Build 412
 - Dates, round two. The ⏰ box: typing “the 15th at 2pm” set the reminder for TODAY at 2pm, and “the 3rd” didn't work at all — both fixed. In chat and the box, these now work too: “on the first”, “first of the month”, “the 3rd of January”, “the 5th of next month”, and “by the end of the month” (the last day at 5pm). “The first coat” or “the second floor” isn't read as a date.
 

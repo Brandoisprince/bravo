@@ -99,6 +99,8 @@ _NTH = re.compile(r"\b(?:on|by|before) the (\d{1,2})(?:st|nd|rd|th)\b(?! of\b| (
                   r"draft|grade|base|layer|level|step|phase|door|house|lot|unit|stair|shift|try|one|guy|job|day)s?\b)")
 
 
+_MONTH_FULL = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+               "november", "december"]
 _ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
         "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "fifteenth": 15, "twentieth": 20, "thirtieth": 30}
 _SUF = {1: "st", 2: "nd", 3: "rd", 21: "st", 22: "nd", 23: "rd", 31: "st"}
@@ -114,10 +116,26 @@ def _days_norm(t: str, lt: time.struct_time) -> str:
     t = re.sub(r"(?<!the )\b(" + "|".join(_ORD) + r") of (?:the |this |next )?month\b",
                lambda m: f"the {nth(_ORD[m.group(1)])} of " + ("next month" if " next month" in m.group(0) else "the month"), t)
     y, mon = (lt.tm_year + 1, 1) if lt.tm_mon == 12 else (lt.tm_year, lt.tm_mon + 1)
-    t = re.sub(r"\bthe (\d{1,2})(?:st|nd|rd|th) of next month\b", lambda m: f"on {_MON3[mon - 1]} {min(int(m.group(1)), _mdays(y, mon))}", t)
+    t = re.sub(r"\bthe (\d{1,2})(?:st|nd|rd|th) of next month\b", lambda m: f"on {_MONTH_FULL[mon - 1]} {min(int(m.group(1)), _mdays(y, mon))}", t)
     t = re.sub(r"\b(?:on |by |before )?the (\d{1,2})(?:st|nd|rd|th) of (?:the |this )month\b", r"on the \1th", t)
     t = re.sub(r"\b(?:on |by |before )?the (\d{1,2})(?:st|nd|rd|th) of (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b",
                r"on \2 \1", t)
+    # build 413: "on monday the 5th" — the date decides (it gave Monday the 15th); "next month" = the 1st of it
+    def wd_nth(m: re.Match) -> str:  # the next month where the Nth IS that weekday; else just the next Nth
+        wd, dd = _DAYS.index(m.group(1) + "day"), int(m.group(2))
+        yy, mm = lt.tm_year, lt.tm_mon
+        for _ in range(28):
+            if dd <= _mdays(yy, mm) and time.localtime(time.mktime((yy, mm, dd, 12, 0, 0, 0, 0, -1))).tm_wday == wd \
+                    and time.mktime((yy, mm, dd, 23, 59, 0, 0, 0, -1)) >= time.mktime(lt):
+                return f"on {_MONTH_FULL[mm - 1]} {dd}"
+            yy, mm = (yy + 1, 1) if mm == 12 else (yy, mm + 1)
+        return f"on the {m.group(2)}{m.group(3)}"
+    t = re.sub(r"\b(?:on |this |next |by )?(mon|tues|wednes|thurs|fri|satur|sun)day,? the (\d{1,2})(st|nd|rd|th)\b",
+               wd_nth, t)
+    if re.search(r"\b(?:the )?end of (?:the )?next month\b", t):
+        t = re.sub(r"\b(?:by |at |before )?(?:the )?end of (?:the )?next month\b",
+                   f"on {_MONTH_FULL[mon - 1]} {_mdays(y, mon)}", t) + ("" if re.search(r"\d ?(?:am|pm)\b|\bat \d", t) else " at 5pm ")
+    t = re.sub(r"\b(?:sometime |early |in |by )?next month\b(?!'s| is)", f"on {_MONTH_FULL[mon - 1]} 1", t)
     if re.search(r"\b(?:by |at |before )?(?:the )?end of (?:the |this )?month\b", t):
         last = _mdays(lt.tm_year, lt.tm_mon)
         t = re.sub(r"\b(?:by |at |before )?(?:the )?end of (?:the |this )?month\b", f"on the {nth(last)}", t)
@@ -346,6 +364,8 @@ def due_from_box(words: str, now: float | None = None) -> float | None:
     t = re.sub(r"\bafter lunch\b", "at 1pm", t)
     lt = time.localtime(now)
     t = _days_norm(t, lt)
+    # build 413: "on march 1" in the box came out at 5 PM (the leftover "on" read as "today"); the date is enough
+    t = re.sub(r"\b(?:on|by) (?=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d)", "", t)
     target = None  # a calendar date: "12/30", "dec 30", "january 2nd"
     m = _DATE_MD.search(t)
     if m and 1 <= int(m.group(1)) <= 12 and 1 <= int(m.group(2)) <= 31:
