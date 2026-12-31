@@ -1,6 +1,6 @@
 {
-  "build": 400,
-  "installer": "BRAVO-install-400.py",
-  "sha256": "6a22af8b95dd652d5d8d5a24862e7f028d1fd6106bb6df94310287d349928d94",
-  "notes": "Help list shows this week's new commands \u2014 each one tested."
+  "build": 401,
+  "installer": "BRAVO-install-401.py",
+  "sha256": "92ef219b9a504fa234c4f0a1b108302e0cc76ba4c70a23575f6e3260cc9980bd",
+  "notes": "Year-end: 2026 recap / how did I do last year / spent in 2026."
 }
