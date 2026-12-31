@@ -1,6 +1,6 @@
 {
-  "build": 397,
-  "installer": "BRAVO-install-397.py",
-  "sha256": "b39425de86cc7f1d7ca8d06da63354c7c8b72c13c641507d0ab653c6dc2e18d5",
-  "notes": "Fix: 'skip the X reminder' no longer deletes a repeating reminder; every-other-week keeps its rhythm."
+  "build": 398,
+  "installer": "BRAVO-install-398.py",
+  "sha256": "1fea5385deec9cf626defaa30161047e155da27eefb0dcf72067f15f1287ded6",
+  "notes": "Change how a reminder repeats: 'change the invoices reminder to Thursdays'."
 }
