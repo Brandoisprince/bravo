@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 410
+- TV safety fix: “mute the TV at midnight” pressed Mute right away — any TV command with a time (“turn off the TV at 11”, “in 30 minutes”, “tonight”, “before bed”) could fire immediately. Now BRAVO presses nothing and says it can't time TV commands yet, and suggests a reminder instead (“remind me at 11:59pm to mute the TV”). Commands without a time work exactly as before.
+
 ## Build 409
 - Mileage log: a trip logged by mistake could only be taken back with an immediate “undo” — after that it stayed in your accountant's spreadsheet. Now “show my trips” lists your latest 10, and “delete the 45 mile trip” (or “delete the last trip”, “remove the 30 mile trip to Home Depot”) removes it. The mileage commands are in “help” too.
 

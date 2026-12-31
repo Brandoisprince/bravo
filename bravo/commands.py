@@ -258,7 +258,8 @@ _QUESTION = re.compile(r"^(?:is|are|was|were|did|does|do|how|why|when|where|who|
 
 # "in 5 minutes", "at 10", "tonight", "later" — a timed command must never run right now
 _LATER = re.compile(r"\b(?:in (?:a|an|\d+|\w+) (?:min|mins|minute|minutes|hour|hours|hr|hrs|sec|seconds)|"
-                    r"at \d{1,2}(?: ?(?:am|pm|o'?clock))?|later|tonight|tomorrow|after (?:this|the)|"
+                    r"at (?:midnight|noon)|at \d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.|o'?clock))?|later|tonight|tomorrow|"
+                    r"before bed|after (?:this|the)|"
                     r"when (?:it|this|the)|until|for (?:a|an|\d+|\w+) (?:min|mins|minutes|hour|hours))\b")
 
 
@@ -280,6 +281,22 @@ def parse(text: str, devices: list[dict]) -> dict | None:
     """{'device', 'action', 'repeat'} / {'ask': '...'} for a clear TV command; None otherwise.
     Build 389: two TV commands in one message — "turn the TV on and open Netflix" — run one after the other, but
     only when BOTH halves are clear TV commands on the same TV (else it's left exactly as before)."""
+    out = _parse_two(text, devices)
+    m = _AND.match(_clean(text))
+    first = _parse_one(m.group(1), devices) if m and not out else None
+    if (out and out.get("device") or first and first.get("device")) and _LATER.search(_clean(text)) \
+            and not _QUESTION.match(_clean(text)):
+        # build 410: "mute the TV at midnight" pressed Mute right away. BRAVO can't time a button press, so it
+        # presses nothing and says so — the owner can set a reminder instead.
+        return {"ask": LATER_SAY}
+    return out
+
+
+LATER_SAY = ("I can't time TV commands yet, so I didn't do anything. Say it again when you want it done "
+             "(e.g. “turn off the TV”), or set a reminder: “remind me at 11:59pm to mute the TV”.")
+
+
+def _parse_two(text: str, devices: list[dict]) -> dict | None:
     m = _AND.match(_clean(text))
     if m:
         first = _parse_one(m.group(1), devices)
@@ -361,8 +378,7 @@ def _parse_one(text: str, devices: list[dict]) -> dict | None:
             return {"ask": f"Which TV — {names}? Say its name, e.g. “open {app} on {tvs[0]['name']}”."}
         return {"device": dev, "action": "launch", "app": app, "repeat": 1}
     if _LATER.search(t) and not _QUESTION.match(t):
-        return {"ask": "I can't time TV commands yet, so I didn't do anything. "
-                       "Say it again when you want it done (e.g. “turn off the TV”)."}
+        return {"ask": LATER_SAY}
     if re.search(r"\b(?:should|what|why|which|whether)\b", t) and not _QUESTION.match(t):
         return None  # "the TV in the waiting room should play what" is a question, not a button
     if re.search(r"\b(?:and|then|also)\b", t) and not _QUESTION.match(t):
