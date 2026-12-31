@@ -1,6 +1,6 @@
 {
-  "build": 407,
-  "installer": "BRAVO-install-407.py",
-  "sha256": "189cb7057c357af4f89a56447040b6580bb8fb68fc9ef4600a63bb777fac9740",
-  "notes": "Business mileage log for tax time."
+  "build": 408,
+  "installer": "BRAVO-install-408.py",
+  "sha256": "f3fe279632a06c89abe8bae04908cde1c2448de9f026e30f68ec03d7b1a4584e",
+  "notes": "Mileage log understands more phrasings; personal drives not logged."
 }
