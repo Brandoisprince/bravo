@@ -1,6 +1,6 @@
 {
-  "build": 406,
-  "installer": "BRAVO-install-406.py",
-  "sha256": "1182219a367500ac0e24dfc7022ccd98b2c79e4a5da6a8d161084a7b9586f63c",
-  "notes": "Truck: 'is the battery ok' and 'is it safe to drive' answered from the truck's readings (never a yes)."
+  "build": 407,
+  "installer": "BRAVO-install-407.py",
+  "sha256": "189cb7057c357af4f89a56447040b6580bb8fb68fc9ef4600a63bb777fac9740",
+  "notes": "Business mileage log for tax time."
 }
