@@ -1720,7 +1720,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                                        + when.early_hour_note(words if re.search(r"\b(?:at|by|around) ", words)
                                                               else "at " + words, due, box=True)})
                 if path == "/api/todo/done":
+                    row = store.todo(int(data["id"]))
                     store.complete_todo(int(data["id"]), bool(data.get("done", True)))
+                    if row and not data.get("done", True) and row["text"].lower().startswith("written off:"):
+                        # build 405: unticking a write-off reopens the invoice (it was left as a plain to-do)
+                        store.set_todo_text(row["id"], "Get paid: " + row["text"][len("written off:"):].strip())
+                        return self._json({"ok": True, "message": "🧾 Invoice reopened — it's back on “who owes me”."})
                     return self._json({"ok": True})
                 if path == "/api/todo/delete":
                     gone = store.todo(int(data["id"]))  # handed back so the phone can offer Undo
@@ -3469,7 +3474,7 @@ async function loadTodos(){try{const r=await api("/api/todos");const L=$("todoli
   m.style.cssText="width:100%;margin-top:8px;min-height:44px";m.onclick=()=>{todoShow+=TODO_PAGE;loadTodos();};L.appendChild(m);},0);
  shown.forEach(t=>{const c=el("div","card");c.style.cssText="padding:12px;margin:8px 0";
   const row=el("div");row.style.cssText="display:flex;align-items:center;gap:8px";
-  const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";chk.onclick=async()=>{await api("/api/todo/done",{id:t.id,done:!t.done});loadTodos();
+  const chk=el("button","btn alt",t.done?"✅":"⬜");chk.style.cssText="padding:6px 10px;min-width:44px;min-height:44px";chk.onclick=async()=>{const y=await api("/api/todo/done",{id:t.id,done:!t.done});if(y&&y.message)toast(y.message);loadTodos();
    if(!t.done)undoBar("✅ Ticked off “"+t.text+"”",async()=>{await api("/api/todo/done",{id:t.id,done:false});loadTodos();});};
   const txt=el("div",null,t.text);txt.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere"+(t.done?";opacity:.5;text-decoration:line-through":"");
   if(t.owes){const ow=el("div",null,"💵 "+t.owes.charAt(0).toUpperCase()+t.owes.slice(1));ow.style.cssText="font-size:12px;color:var(--ok);margin-top:2px";txt.appendChild(ow);}

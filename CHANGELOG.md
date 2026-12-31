@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 405
+- Unticking a written-off invoice in the ✅ To-do tab turned it into a plain to-do called “Written off: Ace Plumbing…” — not an invoice, not on “who owes me”. Now unticking it reopens the invoice, it's back on “who owes me”, and the phone says “🧾 Invoice reopened”.
+
 ## Build 404
 - Monthly money recap (“how am I doing this month?”, “how much did I make in December?”): an invoice you wrote off dropped out of “Billed” and wasn't mentioned anywhere. Now “Billed” includes it, and there's a line “✖️ Written off: $1,200 (1 invoice never paid)”. It still never counts as collected.
 

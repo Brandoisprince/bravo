@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 405
+- /api/todo/done done:false on 'Written off:' → set_todo_text back to 'Get paid:' + message; PAGE ⬜/✅ toasts a returned message. tests/test_untick_write_off_405.py (3).
+
 ## Build 404
 - recap.month_summary: 'Written off:' to-dos count in billed (by created) and a Written off line (by done_at). Matches export (403). tests/test_recap_write_off_404.py.
 
