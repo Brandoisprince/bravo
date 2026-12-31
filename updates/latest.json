@@ -1,6 +1,6 @@
 {
-  "build": 410,
-  "installer": "BRAVO-install-410.py",
-  "sha256": "f861a70fa08ee9311c31c9baf1cd9b5bb888d6ef3a47e58e5a785ae725f2610c",
-  "notes": "TV commands with a time no longer fire right away."
+  "build": 411,
+  "installer": "BRAVO-install-411.py",
+  "sha256": "adca9ea8e793b7c79786777bb886d1f8d993707615e5fc4eca12b2fb50e0a6b9",
+  "notes": "'On the 1st' reminders now get a date."
 }
