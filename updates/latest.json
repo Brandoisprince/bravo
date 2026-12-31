@@ -1,6 +1,6 @@
 {
-  "build": 403,
-  "installer": "BRAVO-install-403.py",
-  "sha256": "497beae6e75c56f0f801c74b4be5e650feb007940583b864fb0c31e0abfc276c",
-  "notes": "Accountant spreadsheet now lists written-off invoices as bad debt."
+  "build": 404,
+  "installer": "BRAVO-install-404.py",
+  "sha256": "3e4144a359401137d50a1437927fc78202cfc988f7eccf6a37a387837364dafc",
+  "notes": "Monthly recap shows written-off invoices."
 }
