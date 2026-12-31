@@ -1,6 +1,6 @@
 {
-  "build": 401,
-  "installer": "BRAVO-install-401.py",
-  "sha256": "92ef219b9a504fa234c4f0a1b108302e0cc76ba4c70a23575f6e3260cc9980bd",
-  "notes": "Year-end: 2026 recap / how did I do last year / spent in 2026."
+  "build": 402,
+  "installer": "BRAVO-install-402.py",
+  "sha256": "b08446229c1e98a8cc45910f34c4ab67e2449601f93ecc48d198daea14c72016",
+  "notes": "Tax time: 'export my numbers for taxes' points at the spreadsheet button."
 }
