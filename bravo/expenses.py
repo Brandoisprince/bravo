@@ -25,7 +25,7 @@ _LOG = [
                rf"(?P<what>)(?: today| yesterday)?$"),
 ]
 _PERIOD = (r"(?P<p>today|yesterday|this week|last week|this month|last month|this year|last year|so far|in total|"
-           r"all time|ever|in (?:january|february|march|april|may|june|july|august|september|october|november|december))")
+           r"all time|ever|in 20\d\d|in (?:january|february|march|april|may|june|july|august|september|october|november|december))")
 _ASK = [
     re.compile(rf"^(?:so )?how much (?:did|have) (?:i|we) (?:spend|spent|paid out)(?: on (?P<on>[\w &'/-]+?))?(?: {_PERIOD})?\??$"),
     re.compile(rf"^(?:so )?how much (?:money )?(?:have i|did i|i) (?:spend|spent|put out)(?: on (?P<on>[\w &'/-]+?))?(?: {_PERIOD})?\??$"),
@@ -166,6 +166,10 @@ def _range(p: str, now: float) -> tuple[float, float, str]:
         y = lt.tm_year - (p == "last year")
         s, e = time.mktime((y, 1, 1, 0, 0, 0, 0, 0, -1)), time.mktime((y + 1, 1, 1, 0, 0, 0, 0, 0, -1))
         return s, min(e, now + 1), "this year" if p == "this year" else f"in {y}"
+    if re.fullmatch(r"in 20\d\d", p):  # build 401: "how much did I spend in 2026"
+        y = int(p[3:])
+        s, e = time.mktime((y, 1, 1, 0, 0, 0, 0, 0, -1)), time.mktime((y + 1, 1, 1, 0, 0, 0, 0, 0, -1))
+        return s, min(e, now + 1), f"in {y}"
     if p.startswith("in ") and p[3:] in _MONTHS:
         mon = _MONTHS.index(p[3:]) + 1
         y = lt.tm_year if mon <= lt.tm_mon else lt.tm_year - 1

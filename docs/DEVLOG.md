@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 401
+- todochat yq regex → year_of (int / this / last; bare year-end → last if month ≤ 3). expenses _PERIOD + _range: 'in 20\\d\\d'. Probe under faketime 2027-01-02. tests/test_year_recap_401.py (12).
+
 ## Build 400
 - clock.HELP_TEXT: 9 new quoted examples (builds 383–398). test_help_examples_work fixture gains an open Ace Plumbing invoice and a weekly 'Send invoices' repeat so write-off / won't pay / change reminder examples have something to act on. Fragments ('every other Friday') unquoted — every quoted string must be a full command.
 

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 401
+- Ready for New Year's Day: “2026 recap”, “how did I do last year?”, “year-end summary”, “what came in last year?” and “how much did I spend in 2026?” went to the AI, which can't see your books. BRAVO now answers from your records — collected, spent, kept, jobs won, month by month. In January–March “year-end summary” means the year that just ended.
+
 ## Build 400
 - “What can you do?” now lists this week's new tricks: “Ace Plumbing won't pay”, “write off Ace Plumbing”, “what was my biggest expense?”, “which leads are hot?”, “press down 2 times”, “go back 10 seconds”, “turn the TV on and open YouTube”, every-other-week / every-3-days / yearly reminders, “change the invoices reminder to Thursdays” and “remind me to call Mom on New Year's Day”. Every example in that list is tested end to end, so each one is proven to work without the AI.
 

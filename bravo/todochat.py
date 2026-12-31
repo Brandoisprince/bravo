@@ -569,6 +569,17 @@ def parse(text: str, _plain: bool = False) -> dict | None:
             cmd = parse(t.rstrip(".!? ")[:pm.start()])
             if cmd and (cmd.get("paid") or cmd.get("deposit_q") or (cmd.get("invoice") and cmd.get("amount"))):
                 return dict(cmd, past=pm.group("d"))
+    yq = re.match(r"^(?:(?:my |the )?(?:(20\d\d)|(this|last) year'?s?) (?:recap|review|summary|in review|totals?|numbers|report)"
+                  r"|(?:my |the )?(?:year[- ]end|end of (?:the )?year|annual|yearly) (?:recap|review|summary|report|numbers|totals?)"
+                  r"|how did (?:i|we) do (?:(this|last) year|in (20\d\d))(?: overall)?"
+                  r"|(?:what|how much(?: money)?) (?:came|come) in (?:(last) year|in (20\d\d)))$", low.rstrip(".!? "))
+    if yq:  # build 401: "2026 recap", "how did I do last year", "year-end summary", "what came in last year"
+        g = [x for x in yq.groups() if x]
+        if g and g[0].isdigit():
+            return {"year_of": int(g[0])}
+        if g:
+            return {"year_of": g[0]}
+        return {"year_of": "last" if time.localtime().tm_mon <= 3 else "this"}  # year-end: Jan–Mar means last year
     m = _PERIOD.match(low.rstrip(".!? "))
     if m:
         if m.group("mon"):
