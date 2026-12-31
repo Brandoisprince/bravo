@@ -100,9 +100,9 @@ def due_from(text: str, now: float | None = None) -> float | None:
     now = time.time() if now is None else now
     lt = time.localtime(now)
     hd = HOLIDAY.search(t)
-    if hd and not hd.group(1) and (t[:hd.start()].strip() or not _AT.search(t)):
+    if hd and not hd.group(1) and (t[:hd.start()].strip() or not (_AT.search(t) or _BARE.search(t) or not t[hd.end():].strip())):
         hd = None  # "buy halloween decorations" / "christmas lights" aren't due ON the day — only "on/by/before/
-        # after X", or X first with a time ("christmas eve dinner at 6pm")
+        # after X", X first with a time ("christmas eve dinner at 6pm"), or the holiday alone (⏰ box, "move X to easter")
     if hd and not _ON_DATE.search(t):
         for y in (lt.tm_year, lt.tm_year + 1):
             mon, dd = holiday_date(hd.group(2), y)

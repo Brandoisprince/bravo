@@ -1147,7 +1147,7 @@ def run(cmd: dict, store: Any) -> str:
         if not due:
             return ""  # "push the deck to the back yard" — not a time; let the AI answer
         store.set_todo_due(int(t["id"]), due)
-        return f"⏰ Moved “{t['text']}” — due {when.say(due, _t.time())}." + when.rolled_note(due, t["text"], _t.time())
+        return f"⏰ Moved “{t['text']}” — due {when.say(due, _t.time())}." + ("" if when.HOLIDAY.search(" " + str(cmd.get("when") or "").lower() + " ") else when.rolled_note(due, t["text"], _t.time()))
     if cmd.get("done"):
         hits = find(store, cmd["done"])
         fm = re.match(r"^(?:get|buy|grab|pick up|collect|fetch) (.+)$", cmd["done"].lower())

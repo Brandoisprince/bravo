@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 394
+- Holidays everywhere: typing just “Christmas Eve”, “Thanksgiving” or “Easter” in the ⏰ due-time box said “I couldn't read that time”, and “move order turkey to Thanksgiving” went to the AI. Both work now, and neither says the holiday “already passed this year” any more — of course it means the next one.
+
 ## Build 393
 - Reminders understand holidays. “Remind me to call Mom on New Year's Day” had no date, and “Christmas Eve dinner at 6pm” said today was set for TONIGHT at 6. Now New Year's Eve/Day, Christmas Eve/Day, Valentine's, Easter, Mother's/Father's Day, Memorial Day, July 4th, Labor Day, Halloween, Veterans Day, Thanksgiving and a few more are real dates, and “before Thanksgiving” means the day before. The reply always shows the date (US dates for the moving holidays — if one's off for you, say the date instead). Names inside an item, like “buy Halloween decorations” or “Christmas lights”, don't get a due date.
 

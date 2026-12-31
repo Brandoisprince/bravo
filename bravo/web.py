@@ -1712,7 +1712,8 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                                                                    "“in 2 hours” or “Friday”."}, 400)
                     store.set_todo_due(int(data["id"]), due)
                     return self._json({"ok": True, "due": due, "message": "⏰ Due " + when.say(due)
-                                       + (" — that date already passed this year." if when.rolled(due) else "")
+                                       + (" — that date already passed this year." if when.rolled(due)
+                                          and not when.HOLIDAY.search(" " + words.lower() + " ") else "")
                                        + when.early_hour_note(words if re.search(r"\b(?:at|by|around) ", words)
                                                               else "at " + words, due, box=True)})
                 if path == "/api/todo/done":

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 394
+- when.due_from: holiday alone (nothing after it) or holiday-first with a bare '6pm' (_BARE) is a date. ⏰ box + chat move skip the rolled note when the when-words name a holiday. tests/test_holidays_box_394.py (9).
+
 ## Build 393
 - when.HOLIDAY + holiday_date (fixed; _nth for floating US; _easter = anonymous Gregorian). due_from: needs on/by/for/before/after, or holiday first + a time; before/after ±1 day; 'after X' just passed → no holiday date. rolled_note silent for holidays. tests/test_holidays_393.py (18).
 
