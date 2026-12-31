@@ -230,7 +230,9 @@ def month_summary(store: Any, now: float | None = None, last: bool = False, numb
             except (ValueError, KeyError, TypeError):
                 continue
     got = sum(amt(t) for t in paid) + sum(parts) + sum(direct)
-    billed = [t for t in inv if start <= (t.get("created") or 0) < end]
+    offs = [t for t in todos if (t.get("text") or "").lower().startswith("written off:")]  # build 404
+    billed = [t for t in inv + offs if start <= (t.get("created") or 0) < end]
+    lost = [t for t in offs if t.get("done") and start <= (t.get("done_at") or 0) < end]
     won = [d for d in leads if d.get("status") == "won" and start <= (d.get("updated") or 0) < end]
     new = [d for d in leads if start <= (d.get("created") or 0) < end]
     owed = [t for t in inv if not t.get("done")]
@@ -257,6 +259,8 @@ def month_summary(store: Any, now: float | None = None, last: bool = False, numb
                      + (" — more went out than came in" if kept < 0 else "") + ")")
     if billed:
         lines.append(f"• 🧾 Billed: {_cash(sum(billed_amt(t) for t in billed))} on {_plural(len(billed), 'invoice')}")
+    if lost:  # build 404: written off — not money in, but the owner should see it
+        lines.append(f"• ✖️ Written off: {_cash(sum(amt(t) for t in lost))} ({_plural(len(lost), 'invoice')} never paid)")
     if won:
         val = sum(d["value"] for d in won if isinstance(d.get("value"), (int, float)))
         lines.append(f"• 🏆 Won: {_plural(len(won), 'job')}" + (f" worth ${val:,.0f}" if val else ""))

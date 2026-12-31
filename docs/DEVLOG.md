@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 404
+- recap.month_summary: 'Written off:' to-dos count in billed (by created) and a Written off line (by done_at). Matches export (403). tests/test_recap_write_off_404.py.
+
 ## Build 403
 - export.year_rows: 'Written off:' to-dos count as invoices (note written off) + a 'Written off' row at done_at; year_csv total + written_off field; _who strips the prefix. tests/test_export_write_off_403.py (2).
 

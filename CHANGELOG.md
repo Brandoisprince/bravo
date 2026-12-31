@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 404
+- Monthly money recap (“how am I doing this month?”, “how much did I make in December?”): an invoice you wrote off dropped out of “Billed” and wasn't mentioned anywhere. Now “Billed” includes it, and there's a line “✖️ Written off: $1,200 (1 invoice never paid)”. It still never counts as collected.
+
 ## Build 403
 - Accountant spreadsheet fix: an invoice you wrote off (“write off Ace Plumbing”) disappeared from the year spreadsheet completely — it wasn't listed as billed or as a bad debt. Now it shows as invoiced (note “written off”), plus a “Written off — bad debt, never paid” line and a “Total written off” at the bottom. It never counts as money in. Your accountant may be able to use that bad-debt line — ask them.
 
