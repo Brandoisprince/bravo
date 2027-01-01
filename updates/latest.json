@@ -1,6 +1,6 @@
 {
-  "build": 431,
-  "installer": "BRAVO-install-431.py",
-  "sha256": "ea8eea3b7a6184e3832c31272e7fe9cc77e61c942b8c5a9938bda8efb0310a6c",
-  "notes": "'Sales this week', 'profit last week' answered."
+  "build": 432,
+  "installer": "BRAVO-install-432.py",
+  "sha256": "5ce2a4463edea9d1e93e31be2431328d1f23a96d46836a36c77216ae6a55afaa",
+  "notes": "'What did I forget', 'what's done', 'what's most important' answered from your list."
 }
