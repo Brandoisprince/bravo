@@ -1,6 +1,6 @@
 {
-  "build": 417,
-  "installer": "BRAVO-install-417.py",
-  "sha256": "128a34d62cc6d1e886fc9c20f4f07024efc52c386d4e482fe191b88cf4cec592",
-  "notes": "New Year's morning brief: last year in one line."
+  "build": 418,
+  "installer": "BRAVO-install-418.py",
+  "sha256": "21ac094ab26fbab3836e55b31534a61b6842f9005b298cc9fea9412749646f9c",
+  "notes": "Spoken brief reads the year line; 'no payments logged' instead of alarming totals."
 }
