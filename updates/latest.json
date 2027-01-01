@@ -1,6 +1,6 @@
 {
-  "build": 416,
-  "installer": "BRAVO-install-416.py",
-  "sha256": "c95b3a16579068e0816c46861595c49eada61d8ebee3a2fb57569a1e114eafab",
-  "notes": "'How was 2026?' and other year questions answered from your records."
+  "build": 417,
+  "installer": "BRAVO-install-417.py",
+  "sha256": "128a34d62cc6d1e886fc9c20f4f07024efc52c386d4e482fe191b88cf4cec592",
+  "notes": "New Year's morning brief: last year in one line."
 }
