@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 439
+- leadchat: lives/is at <house-number address> (+ job/house/place) → note_for 'address: …'; _first_name_ask for address + the 367 contact form. tests/test_lead_address_439.py (9).
+
 ## Build 438
 - leadchat: undecided/wait phrases → note_for (before _GHOST), _first_name_ask on no hit. tests/test_lead_undecided_438.py (9).
 

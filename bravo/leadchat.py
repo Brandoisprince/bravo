@@ -456,6 +456,22 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
             kind = {"phone": "phone", "phone number": "phone", "cell": "cell", "cell number": "cell", "number": "phone",
                     "email address": "email", "site": "website"}.get(cm.group(2), cm.group(2))
             return {"note_for": hits[0]["id"], "note": f"{kind}: {t[cm.start(3):].strip(' .')}"}
+    if cm and leads and not match_lead(leads, cm.group(1)):  # build 439: "Garcia's number is …" → did you mean
+        ask = _first_name_ask(t, cm, 1, leads)
+        if ask:
+            return ask
+    # build 439: "Maria Garcia lives at 12 Main St", "the Garcia job is at 40 Oak Ave" — only a street address
+    # (starts with a house number), so "Bob is at lunch" / "Ace is at the job" never match
+    am = re.match(r"^(?:the )?(.+?)(?: job| house| place| project|'s (?:house|place|job|project))? (?:lives|is|are|'s) "
+                  r"(?:at|on) (\d{1,6}[a-z]? [a-z0-9 .,'#-]{3,80})$", low.replace("’", "'").rstrip(".!"))
+    if am and leads:
+        hits = match_lead(leads, am.group(1))
+        if len(hits) == 1:
+            return {"note_for": hits[0]["id"], "note": f"address: {t[am.start(2):].strip(' .!')}"}
+        if not hits:
+            ask = _first_name_ask(t, am, 1, leads)
+            if ask:
+                return ask
     im = _INFO.match(low.replace("’", "'"))
     if im and leads:
         who = next(g for g in im.groups() if g)

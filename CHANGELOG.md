@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 439
+- Lead addresses: “Maria Garcia lives at 12 Main St”, “the Garcia job is at 40 Oak Ave” and “Ace Plumbing is at 900 Industrial Pkwy” went to the AI. Now the address is saved on the lead. Only a street address with a house number counts, so “Maria is at lunch” never does. Part of a name (“Garcia lives at…”, “Garcia's number is…”) asks “Did you mean Maria Garcia?”. Stays on your PC — nothing is looked up or sent.
+
 ## Build 438
 - Leads that haven't decided: “Maria Garcia is thinking about it”, “Ace Plumbing wants to wait until March”, “… is getting other quotes”, “… is on the fence”, “… wants to talk to her husband”, “… is waiting on the bank” went to the AI. Now they're saved as a dated note on that lead (its stage stays the same — they haven't said no). Part of a name asks “Did you mean …?”.
 
