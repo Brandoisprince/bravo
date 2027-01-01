@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 426
+- Mileage log — back-dating for taxes: “drove 30 miles to the job on Dec 29” was logged as TODAY (Jan 1, so the 2027 tax year) with “on dec 29” stuck in the trip name. Now past days work like they do for expenses — “on Dec 29”, “on 12/30”, “last Friday”, “2 days ago”, “last week” — and the trip lands on that day, in last year's spreadsheet. The reply says which year's total it counts toward.
+
 ## Build 425
 - Reminder times: “remind me to turn off the TV at 10” was set for 10 in the morning, and “dinner at 7” for 7 AM. Evening things — dinner, bed, movie, take out the trash, lock up, turn off the TV/lights — with a plain 7–11 now mean the evening. Work things (“call Bob at 10”, “meet the crew at 7”) and anything with “am” stay as they were.
 

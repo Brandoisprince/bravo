@@ -35,6 +35,13 @@ def parse(text: str) -> dict | None:
                 r"\1", t)
     tl = re.sub(r" (?:in|on|with) (?:the|my|our) (?:truck|car|van|vehicle|work truck)\b", "", tl)
     tl = re.sub(r"^((?:(?:i|we) )?(?:just )?)took ", r"\1drove ", tl)
+    # build 426: a past day — "drove 30 miles to the job on dec 29", "…last friday", "…2 days ago" (it was logged
+    # today, with "on dec 29" left in the note: the wrong year for taxes)
+    from .expenses import _PAST
+    day = None
+    dm = re.search(_PAST.pattern.replace("$", r"(?=\s+(?:to|for|from)\b|$)"), tl)
+    if dm:
+        day, tl = dm.group("d"), (tl[:dm.start()] + tl[dm.end():]).strip()
     m = _LOG.match(tl)
     if m:
         if t[:1].isdigit() and not m.group("note"):
@@ -47,7 +54,7 @@ def parse(text: str) -> dict | None:
             return {"personal": True}
         return {"log": round(n * 0.621371, 1) if km else n, "km": n if km else None,
                 "note": ((m.group("note") or "").strip() + (" (round trip)" if m.group("rt") or m.group("rt2") else "")).strip(),
-                "yesterday": " yesterday" in (m.group("d1") or "") + (m.group("d2") or "")}
+                "yesterday": " yesterday" in (m.group("d1") or "") + (m.group("d2") or ""), **({"day": day} if day else {})}
     m = _TOTAL.match(t)
     if m:
         p = m.group("p") or m.group("p2") or "year"
@@ -101,14 +108,19 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
                 "count for taxes. If it was for work, say “drove 300 work miles to …”.")
     if "log" in cmd:
         at = now - 86400 if cmd.get("yesterday") else now
+        if cmd.get("day"):
+            from .expenses import past_day
+            at = past_day(cmd["day"], now) or at
         tid = store.add_trip(cmd["log"], cmd.get("note", ""), at=at)
         from . import todochat
         todochat.remember_undo(trip=tid)
-        s, e, _ = _range("year", False, now)
+        s, e, yl = _range("year", False, at)  # build 426: the year the trip was in
         total = sum(r["miles"] for r in store.trips(s, e))
         what = f" — {cmd['note']}" if cmd.get("note") else ""
         conv = f" ({cmd['km']:g} km)" if cmd.get("km") else ""
-        return (f"🚗 Logged {_mi(cmd['log'])}{conv}{what}. Business miles this year: {_mi(total)}. "
+        when_ = f" ({time.strftime('%b %d', time.localtime(at))})" if cmd.get("day") else ""
+        yr = "this year" if time.localtime(at).tm_year == time.localtime(now).tm_year else f"in {yl}"
+        return (f"🚗 Logged {_mi(cmd['log'])}{conv}{what}{when_}. Business miles {yr}: {_mi(total)}. "
                 "They go in the 📤 year spreadsheet for your accountant. (Say “undo” if that's wrong.)")
     s, e, label = _range(cmd["total"], cmd.get("last", False), now)
     rows = store.trips(s, e)

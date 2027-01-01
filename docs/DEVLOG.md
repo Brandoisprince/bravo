@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 426
+- mileage.parse: expenses._PAST (unanchored, before to/for/from or end) → day; run dates via expenses.past_day; total for the trip's year. Probe: expense back-dating already fine (6 forms). tests/test_mileage_past_day_426.py (7).
+
 ## Build 425
 - when._EVE_WORDS: bare 7–11 + evening activity → PM (after _PM_WORDS). faketime 06:00 / 21:30 on the time tests. tests/test_evening_words_425.py (9).
 
