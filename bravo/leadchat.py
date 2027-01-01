@@ -350,6 +350,10 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
             hits = match_lead(leads, m.group(1))
             if len(hits) == 1:
                 return {"ghost": hits[0]["id"]}
+            if not hits:  # build 437: "Garcia is ghosting me"
+                ask = _first_name_ask(t, m, 1, leads)
+                if ask:
+                    return ask
     for rx in _QUOTED:
         m = rx.match(low)
         if m and leads:
@@ -423,6 +427,10 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         hits = match_lead(leads, fm.group(1))
         if len(hits) == 1:
             return {"follow": hits[0]["id"]}
+        if not hits:  # build 437: "follow up with Garcia" → "Did you mean Maria Garcia?"
+            ask = _first_name_ask(t, fm, 1, leads)
+            if ask:
+                return ask
     cm = re.match(r"^(?:the )?(.+?)(?:'s|’s| lead's) (phone(?: number)?|cell(?: number)?|number|email(?: address)?|"
                   r"address|website|site|contact) is (.+)$", low)
     if cm and leads:  # build 367: "Ace Plumbing's number is 555-1234" → saved on the lead (it went to the AI)

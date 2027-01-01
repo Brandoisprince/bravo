@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 437
+- Leads: “follow up with Garcia” and “Garcia is ghosting me” (part of a lead's name) went to the AI. Now they ask “Did you mean Maria Garcia?” with the exact words, like the other lead sentences. “Follow up with the bank” or “my wife is ghosting me” are left alone.
+
 ## Build 436
 - Leads by last name: “Garcia called”, “Garcia said no”, “Smith signed” went to the AI. Now BRAVO asks “Did you mean Maria Garcia?” with the exact words to say. “Delete the ace lead” said there was no such lead; now it asks “Did you mean Ace Plumbing?”. Nothing changes or gets deleted on a guess — you confirm with the full name.
 

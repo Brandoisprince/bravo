@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 437
+- leadchat: _first_name_ask on no-hit for _GHOST and follow-up. Probe: 11 full-name lead sentences, 9 fine ('thinking about it'/'wants to wait' → AI, no stage for it). tests/test_lead_partial_follow_ghost_437.py (8).
+
 ## Build 436
 - leadchat._first_name_ask: also last word of a person-looking lead. Delete with no strict hit: whole-word match → drop_ask 'did you mean'. Business first-word rule (build 300, capital required) unchanged. tests/test_lead_last_name_436.py (9).
 
