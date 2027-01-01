@@ -124,6 +124,9 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
     from . import mileage as _mil
     if (_mil.parse(text) or {}).get("log"):
         return None  # build 421: "log 30 miles on my truck" is a mileage-log entry, not an odometer question
+    from . import expenses as _ex
+    if "log" in (_ex.parse(text) or {}):
+        return None  # build 422: "spent 80 on gas for the truck" / "paid 450 for tires" is an expense, not a reading
     if _OFFTOPIC.match(t) or _ADVICE.search(t):
         return None  # "where should I take my car for service?" is a chat question, not a reading
     if re.match(r"^(?:remote ?start|start|drive|move|park)\b", t) and not re.match(r"^start (?:the )?charging\b", t):

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 422
+- Truck expenses fix: with your truck added, “spent 80 on gas for the truck”, “paid 450 for new tires on the truck”, “bought tires for the truck for 600” and “oil change on the truck cost 90” answered with a truck reading (tire pressure, battery) — and the money was never saved. Now they're saved as expenses, and “how much have I spent on the truck?” adds them up. Truck questions (“how are the tires?”) work as before.
+
 ## Build 421
 - Mileage log fix: mentioning the truck broke it. “Drove the truck 45 miles to the Smith job” went to the AI, and with the truck added “log 30 miles on my truck” just read the odometer back — nothing was logged. Now those (and “took the truck 20 miles to Home Depot”, “45 miles in the truck”) go in the mileage log. “How many miles on the truck?” still gives the odometer.
 

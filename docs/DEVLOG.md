@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 422
+- carchat.parse yields when expenses.parse logs an amount (same guard as mileage, 421). Probe: 11 truck-money sentences. Left to AI by design: bare 'gas 60', 'truck repair 1200', 'put 60 in the tank'. tests/test_truck_expense_422.py (8).
+
 ## Build 421
 - mileage.parse: strips vehicle words for the _LOG match only (drove/took the truck, in/on my truck; took→drove); carchat yields when mileage.parse logs. Backlog checked: spoken Unpaid (already short), bare pause/volume (already handled). tests/test_mileage_truck_words_421.py (7).
 
