@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 438
+- Leads that haven't decided: “Maria Garcia is thinking about it”, “Ace Plumbing wants to wait until March”, “… is getting other quotes”, “… is on the fence”, “… wants to talk to her husband”, “… is waiting on the bank” went to the AI. Now they're saved as a dated note on that lead (its stage stays the same — they haven't said no). Part of a name asks “Did you mean …?”.
+
 ## Build 437
 - Leads: “follow up with Garcia” and “Garcia is ghosting me” (part of a lead's name) went to the AI. Now they ask “Did you mean Maria Garcia?” with the exact words, like the other lead sentences. “Follow up with the bank” or “my wife is ghosting me” are left alone.
 

@@ -344,6 +344,23 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         # only when it names a day: "Ace Plumbing wants a quote for gutters" may be asking the AI to write it
         if len(hits) == 1 and len(m.group(1).split()) <= 5 and _when.due_from(m.group(3)):
             return {"wants": hits[0]["id"], "what": t[m.start(2):].rstrip(".!")}
+    # build 438: "Garcia is thinking about it", "Ace wants to wait", "Bob is getting other quotes" → a dated note on the
+    # lead (the stage stays — they haven't said no)
+    um = re.match(r"^(.+?) (?:is|'s|are) (?:still )?(?:thinking (?:about it|it over)|on the fence|undecided|mulling it over|"
+                  r"getting (?:other|more) (?:quotes|bids|prices)|shopping (?:it )?around|talking (?:it over )?(?:to|with) "
+                  r"(?:his|her|their) (?:wife|husband|partner|family|bank)|waiting on (?:the |their |his |her )?(?:bank|loan|financing|insurance))$|"
+                  r"^(.+?) (?:wants|needs) to (?:wait|hold off|think (?:about it|it over)|sleep on it|talk to (?:his|her|their) "
+                  r"(?:wife|husband|partner|family))(?: (?:a (?:bit|while|few (?:days|weeks))|until (?:next )?\w+|till (?:next )?\w+))?$",
+                  low.replace("’", "'").rstrip(".!"))
+    if um and leads:
+        g = 1 if um.group(1) else 2
+        hits = match_lead(leads, um.group(g))
+        if len(hits) == 1:
+            return {"note_for": hits[0]["id"], "note": t[um.end(g):].strip(" .!").removeprefix("'s ").strip()}
+        if not hits:
+            ask = _first_name_ask(t, um, g, leads)
+            if ask:
+                return ask
     for rx in _GHOST:
         m = rx.match(low.replace("’", "'").rstrip(".!"))
         if m and leads:

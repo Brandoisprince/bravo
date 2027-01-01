@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 438
+- leadchat: undecided/wait phrases → note_for (before _GHOST), _first_name_ask on no hit. tests/test_lead_undecided_438.py (9).
+
 ## Build 437
 - leadchat: _first_name_ask on no-hit for _GHOST and follow-up. Probe: 11 full-name lead sentences, 9 fine ('thinking about it'/'wants to wait' → AI, no stage for it). tests/test_lead_partial_follow_ghost_437.py (8).
 
