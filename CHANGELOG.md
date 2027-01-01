@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 430
+- Profit questions: only “what's my profit?” worked. “Profit last year”, “what was my profit in 2026?”, “net income 2026”, “profit for December”, “what did I clear in December?”, “how much did I keep last year?”, “was I profitable last year?” and “am I profitable?” went to the AI. Now they give your numbers for that period — collected, spent and kept.
+
 ## Build 429
 - Income questions: only “how much did I make …” worked. “Income for December”, “December income”, “what came in in December”, “how much did I earn in December”, “2026 revenue”, “total income 2026”, “gross for 2026”, “sales last year” and “my income this year” went to the AI, which can't see your records. Now they give the same answer from your own numbers. “Income tax” or “sales tax for 2026” are still questions for the AI.
 

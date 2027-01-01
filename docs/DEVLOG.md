@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 430
+- todochat 429 income normalizer + profit/net/take-home, clear/keep/net/profit verbs, 'was I profitable/making money <period>', bare 'am I profitable' → this month. tests/test_profit_words_430.py (11).
+
 ## Build 429
 - todochat: income/revenue/sales/earnings/gross (+ earn/bring in/gross, 'what came in') with a period → re-parse as 'how much did i make <period>'. tests/test_income_words_429.py (15).
 

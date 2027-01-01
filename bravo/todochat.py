@@ -572,13 +572,18 @@ def parse(text: str, _plain: bool = False) -> dict | None:
             if cmd and (cmd.get("paid") or cmd.get("deposit_q") or (cmd.get("invoice") and cmd.get("amount"))):
                 return dict(cmd, past=pm.group("d"))
     # build 429: income / revenue / sales / earnings / gross + a period → the same answer as "how much did I make …"
-    _inc = r"(?:income|revenue|sales|earnings|gross|takings|money in)"
+    _inc = r"(?:income|revenue|sales|earnings|gross|takings|money in|profits?|net income|net profit|net|take-?home)"  # 430: profit
     _pd = (r"(?:(?:in|for|during|from) )?(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?: 20\d\d)?|20\d\d"
            r"|(?:this|last) (?:year|month|week))")
     im = (re.fullmatch(rf"(?:what(?:'?s| is| was) |show(?: me)? |how much (?:is|was) )?(?:my |the |total |gross )*{_inc} ({_pd})\??", low)
           or re.fullmatch(rf"(?:what(?:'?s| is| was) |show(?: me)? )?(?:my |the )?({_pd}) (?:total )?{_inc}\??", low)
           or re.fullmatch(rf"(?:how much )?(?:did i|have i) (?:earn|earned|bring in|brought in|gross|grossed)(?: money)? ({_pd})\??", low)
-          or re.fullmatch(rf"(?:what|how much(?: money)?) came in ({_pd})\??", low))
+          or re.fullmatch(rf"(?:what|how much(?: money)?) came in ({_pd})\??", low)
+          # build 430: "what did I clear in December", "how much did I keep last year", "was I profitable last year"
+          or re.fullmatch(rf"(?:what|how much)(?: money)? (?:did|have) (?:i|we) (?:clear|cleared|keep|kept|net|netted|profit)(?: money)? ({_pd})\??", low)
+          or re.fullmatch(rf"(?:was|am|were) (?:i|we) (?:profitable|making money|in the (?:black|red)) ({_pd})\??", low))
+    if not im and re.fullmatch(r"(?:am|are) (?:i|we) (?:profitable|in the (?:black|red))\??", low):
+        return parse("how much did i make this month")  # build 430
     if im:
         per = re.sub(r"^(?:in|for|during|from) ", "", im.group(1))
         per = per if per.startswith(("this ", "last ")) else "in " + per
