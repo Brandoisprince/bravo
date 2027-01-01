@@ -1,6 +1,6 @@
 {
-  "build": 425,
-  "installer": "BRAVO-install-425.py",
-  "sha256": "3bbd3b77f38fbda179b7fb4df590563f99e1aae59676d55d108d31206e13e7cb",
-  "notes": "'Dinner at 7', 'turn off the TV at 10' mean the evening."
+  "build": 426,
+  "installer": "BRAVO-install-426.py",
+  "sha256": "59d01095e3b6dbeb38a472f6b97b2c656d23f253db227e6fd1833f7ca2a6a8a2",
+  "notes": "Mileage log: back-date trips ('on Dec 29', 'last Friday')."
 }
