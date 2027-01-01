@@ -1,6 +1,6 @@
 {
-  "build": 438,
-  "installer": "BRAVO-install-438.py",
-  "sha256": "8d977379a82eb5c518449717a0230468e7966743916e8ce62876d1e6f20de12d",
-  "notes": "'X is thinking about it' saved as a note on the lead."
+  "build": 439,
+  "installer": "BRAVO-install-439.py",
+  "sha256": "59ebd9ee651712741520bae8a14e51f23a3a4e6ce859852bd7d9231417e80df7",
+  "notes": "Lead addresses saved from chat ('Maria Garcia lives at 12 Main St')."
 }
