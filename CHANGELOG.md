@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 428
+- Expenses by month, more ways to ask: “expenses for December”, “December expenses”, “show me December spending” and “2026 expenses” went to the AI. Now they list what you spent then (“what did I spend in December?” already worked).
+
 ## Build 427
 - Mileage by month: “business miles in December” and “how many miles did I drive in December?” went to the AI (spending by month already worked). Now they give that month's total — the latest December that has started, or say the year (“mileage for Dec 2026”).
 

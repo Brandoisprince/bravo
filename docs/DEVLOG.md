@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 428
+- expenses.parse: 'expenses/spending/costs for <month|year>' and '<month|year> expenses' → 'my expenses in X'. tests/test_expenses_month_words_428.py (7).
+
 ## Build 427
 - mileage.parse named month (+ optional year) → _named range; label 'in <Month YYYY>'. Probe: back-dated payments on invoices already fine; non-lead payer → AI by design (build 273). tests/test_mileage_month_427.py (5).
 

@@ -103,6 +103,12 @@ _MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "
 def parse(text: str) -> dict | None:
     t = re.sub(r"\s+", " ", (text or "").strip().replace("’", "'")).rstrip(" .!")
     low = t.lower()
+    # build 428: "expenses for december", "december expenses", "show me december spending", "2026 expenses"
+    _per = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|20\d\d"
+    nm = (re.fullmatch(rf"(?:show(?: me)? |list |see )?(?:my |the )?(?:expenses|spending|costs) (?:for|from|during) ({_per})\??", low)
+          or re.fullmatch(rf"(?:show(?: me)? |list |see )?(?:my |the )?({_per}) (?:expenses|spending|costs)\??", low))
+    if nm:
+        t = low = f"my expenses in {nm.group(1)}"
     if _UNDO.match(low):
         return {"undo": True}
     dm = _DEL_ITEM.match(low)
