@@ -1,6 +1,6 @@
 {
-  "build": 428,
-  "installer": "BRAVO-install-428.py",
-  "sha256": "b1cfdf2746dc91c666c6e86bb22a8aecd013cc476493ac5a3294d149493b4909",
-  "notes": "'Expenses for December', '2026 expenses' answered."
+  "build": 429,
+  "installer": "BRAVO-install-429.py",
+  "sha256": "5fce1097dadf68c9af5ff2483fdfc036692693deab9855e93efd3c8158d6c420",
+  "notes": "Income/revenue/sales questions answered from your records."
 }
