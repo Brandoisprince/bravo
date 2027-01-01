@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 425
+- Reminder times: “remind me to turn off the TV at 10” was set for 10 in the morning, and “dinner at 7” for 7 AM. Evening things — dinner, bed, movie, take out the trash, lock up, turn off the TV/lights — with a plain 7–11 now mean the evening. Work things (“call Bob at 10”, “meet the crew at 7”) and anything with “am” stay as they were.
+
 ## Build 424
 - Money answers, same fix everywhere: with spending logged but no payments, “how am I doing this month?”, “how much did I make this week?” and the year summary said things like “Kept: -$900 — more went out than came in”. That reads like a loss when you just haven't logged what came in. Now they show what you spent and “nothing marked paid yet”. Once payments are logged, “kept” shows as before — including a real loss.
 

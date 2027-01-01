@@ -13,6 +13,10 @@ _NOON = re.compile(r"\b(?:at |by )?(noon|midday|midnight)\b")
 _IN = re.compile(r"\bin (\d{1,3}|an?|one|two|three|four|five|ten|twenty|thirty) ?(min|mins|minutes?|hours?|hrs?|days?|weeks?|wks?)\b")
 _HALF = re.compile(r"\bin (?:a )?half (?:an )?hour\b")
 _PM_WORDS = re.compile(r"\b(?:tonight|evening|afternoon|night)\b")
+# build 425: things done in the evening — a bare 7–11 with these is PM ("dinner at 7", "turn off the TV at 10")
+_EVE_WORDS = re.compile(r"\b(?:dinner|supper|bed|bedtime|go to sleep|turn off the (?:tv|lights)|lock up|"
+                        r"lock the (?:doors?|house)|take (?:out )?the (?:trash|garbage|bins?)|movie|date night|"
+                        r"happy hour|after work|kids? to bed)\b")
 _WORDNUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10, "twenty": 20, "thirty": 30}
 _TIME_OK = {"today", "tomorrow", "tonight", "on", "this", "next", "o'clock", "oclock", "and", "to", "for",
             "with", "in", "then", "please", "monday", "tuesday", "wednesday", "thursday", "friday",
@@ -226,6 +230,8 @@ def due_from(text: str, now: float | None = None) -> float | None:
             hour += 12  # "at 3" on a work list means 3 PM
         elif not ap and hour < 12 and _PM_WORDS.search(t):
             hour += 12  # "tonight at 9" is 9 PM
+        elif not ap and 7 <= hour <= 11 and _EVE_WORDS.search(t):
+            hour += 12  # build 425: "dinner at 7", "turn off the TV at 10"
     m2 = _NOON.search(t)
     if m2 and hour is None:
         hour, minute = (0, 0) if m2.group(1) == "midnight" else (12, 0)

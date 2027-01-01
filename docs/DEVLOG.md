@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 425
+- when._EVE_WORDS: bare 7–11 + evening activity → PM (after _PM_WORDS). faketime 06:00 / 21:30 on the time tests. tests/test_evening_words_425.py (9).
+
 ## Build 424
 - recap.month_summary: Kept line only when collected > 0; year_summary kept clause likewise; leadchat earnings week tail '🛒 $X spent.' when got == 0. test_money_out more-out case now logs a $500 payment (deliberate) + new no-payments test. tests/test_recap_no_payments_424.py (4).
 
