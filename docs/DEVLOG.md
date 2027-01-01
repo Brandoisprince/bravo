@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 427
+- mileage.parse named month (+ optional year) → _named range; label 'in <Month YYYY>'. Probe: back-dated payments on invoices already fine; non-lead payer → AI by design (build 273). tests/test_mileage_month_427.py (5).
+
 ## Build 426
 - mileage.parse: expenses._PAST (unanchored, before to/for/from or end) → day; run dates via expenses.past_day; total for the trip's year. Probe: expense back-dating already fine (6 forms). tests/test_mileage_past_day_426.py (7).
 

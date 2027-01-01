@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 427
+- Mileage by month: “business miles in December” and “how many miles did I drive in December?” went to the AI (spending by month already worked). Now they give that month's total — the latest December that has started, or say the year (“mileage for Dec 2026”).
+
 ## Build 426
 - Mileage log — back-dating for taxes: “drove 30 miles to the job on Dec 29” was logged as TODAY (Jan 1, so the 2027 tax year) with “on dec 29” stuck in the trip name. Now past days work like they do for expenses — “on Dec 29”, “on 12/30”, “last Friday”, “2 days ago”, “last week” — and the trip lands on that day, in last year's spreadsheet. The reply says which year's total it counts toward.
 

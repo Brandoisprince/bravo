@@ -55,11 +55,27 @@ def parse(text: str) -> dict | None:
         return {"log": round(n * 0.621371, 1) if km else n, "km": n if km else None,
                 "note": ((m.group("note") or "").strip() + (" (round trip)" if m.group("rt") or m.group("rt2") else "")).strip(),
                 "yesterday": " yesterday" in (m.group("d1") or "") + (m.group("d2") or ""), **({"day": day} if day else {})}
+    mm = re.fullmatch(r"(?:how many |total |my |what are my |what'?s my )?(?:business |work )?(?:miles|mileage)"
+                      r"(?: (?:have i|did i)(?: driven| drive| logged| log)?)? (?:in|for|during) "
+                      r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?: (20\d\d))?", t)
+    if mm:  # build 427: "business miles in December", "how many miles did I drive in december"
+        return {"total": "named", "month": _MONS.index(mm.group(1)) + 1, "year": int(mm.group(2)) if mm.group(2) else None}
     m = _TOTAL.match(t)
     if m:
         p = m.group("p") or m.group("p2") or "year"
         return {"total": p, "last": " last " in f" {t} "}
     return None
+
+
+_MONS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
+def _named(month: int, year: int | None, now: float) -> tuple[float, float, str]:
+    lt = time.localtime(now)
+    y = year or (lt.tm_year if month <= lt.tm_mon else lt.tm_year - 1)  # the latest one that has started
+    ny, nm = (y + 1, 1) if month == 12 else (y, month + 1)
+    s = time.mktime((y, month, 1, 0, 0, 0, 0, 0, -1))
+    return s, time.mktime((ny, nm, 1, 0, 0, 0, 0, 0, -1)), time.strftime("%B %Y", time.localtime(s))
 
 
 def _range(p: str, last: bool, now: float) -> tuple[float, float, str]:
@@ -122,7 +138,8 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         yr = "this year" if time.localtime(at).tm_year == time.localtime(now).tm_year else f"in {yl}"
         return (f"🚗 Logged {_mi(cmd['log'])}{conv}{what}{when_}. Business miles {yr}: {_mi(total)}. "
                 "They go in the 📤 year spreadsheet for your accountant. (Say “undo” if that's wrong.)")
-    s, e, label = _range(cmd["total"], cmd.get("last", False), now)
+    s, e, label = (_named(cmd["month"], cmd.get("year"), now) if cmd["total"] == "named"
+                   else _range(cmd["total"], cmd.get("last", False), now))
     rows = store.trips(s, e)
     if not rows:
         lt = time.localtime(now)
@@ -131,7 +148,7 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
             if store.trips(ps, pe):
                 return (f"🚗 No business miles logged in {label} yet — the year just started. For {py}, say "
                         "“business miles last year”.")
-        return (f"🚗 No business miles logged {label if not label.isdigit() else 'in ' + label}. "
+        return (f"🚗 No business miles logged {label if label.startswith(('this', 'last')) else 'in ' + label}. "
                 "Tell me after a work drive: “drove 45 miles to the Smith job”.")
-    return (f"🚗 Business miles {label if not label.isdigit() else 'in ' + label}: {_mi(sum(r['miles'] for r in rows))} "
+    return (f"🚗 Business miles {label if label.startswith(('this', 'last')) else 'in ' + label}: {_mi(sum(r['miles'] for r in rows))} "
             f"on {len(rows)} trip{'s' if len(rows) != 1 else ''}. Your accountant applies the per-mile rate.")
