@@ -1,6 +1,6 @@
 {
-  "build": 423,
-  "installer": "BRAVO-install-423.py",
-  "sha256": "e5e0034fb1c3d6a1adec71a8fa522d96ad7832a6b31b577d36e5b175d6052663",
-  "notes": "Money card: business miles, and no alarming 'more out than in' without payments."
+  "build": 424,
+  "installer": "BRAVO-install-424.py",
+  "sha256": "c39f88898cc229850e0d7f50feee059f9dfe04d410ede56ce268f0515cf04592",
+  "notes": "No alarming 'more went out' in money answers when payments aren't logged."
 }
