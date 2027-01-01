@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 433
+- Quick expense notes: “gas 60”, “$60 gas”, “lumber 300”, “truck repair 1200”, “$45 for tolls”, “gas 60 yesterday” went to the AI. Now they're logged like “spent 60 on gas”. Only business words count (gas, fuel, lumber, materials, tools, parts, repairs, tires, tolls, parking, permits, dump fees, concrete, drywall, paint…), so “channel 60” or “volume 20” are never taken as money.
+
 ## Build 432
 - To-do questions: “what did I forget?” / “what have I missed?” now show what's overdue; “what's done?” / “what's been done this week?” show what you ticked off; “what's most important?” / “what's my top priority today?” give the one to do next. These went to the AI, which can't see your list. (“What have I done” is left to the AI — it's usually not about the list.)
 

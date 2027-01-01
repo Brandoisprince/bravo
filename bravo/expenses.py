@@ -109,6 +109,15 @@ def parse(text: str) -> dict | None:
           or re.fullmatch(rf"(?:show(?: me)? |list |see )?(?:my |the )?({_per}) (?:expenses|spending|costs)\??", low))
     if nm:
         t = low = f"my expenses in {nm.group(1)}"
+    # build 433: bare notes "gas 60", "$60 gas", "truck repair 1200 yesterday" — only these business words, so
+    # "channel 60" / "volume 20" / "room 12" can never be logged as money
+    _w = (r"(?:gas|fuel|diesel|lumber|materials?|supplies|tools?|parts|(?:truck |van )?(?:repairs?|tires?|oil change)|"
+          r"tolls?|parking|permits?|dump fees?|dumpster|concrete|drywall|paint|plywood|insurance|phone bill)")
+    bm = (re.fullmatch(rf"({_w}) \$?(\d[\d,]*(?:\.\d\d)?)( yesterday| today)?", low)
+          or re.fullmatch(rf"\$?(\d[\d,]*(?:\.\d\d)?) (?:on |for )?({_w})( yesterday| today)?", low))
+    if bm:
+        w, n = (bm.group(1), bm.group(2)) if not bm.group(1)[0].isdigit() else (bm.group(2), bm.group(1))
+        t = low = f"spent {n} on {w}{bm.group(3) or ''}".replace(" today", "")
     if _UNDO.match(low):
         return {"undo": True}
     dm = _DEL_ITEM.match(low)

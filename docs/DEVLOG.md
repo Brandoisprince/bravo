@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 433
+- expenses.parse: '<word> N' / 'N [on|for] <word>' (+yesterday/today) for a whitelist of business words → 'spent N on <word>'. Chat test with an enrolled car (carchat yields, build 422). tests/test_bare_expense_433.py (14).
+
 ## Build 432
 - todochat: forget/missed → overdue show; what's/has been done (+span) → finished; most important/top priority → next. 'what have I done' excluded (test_ai_sentences_stay_ai_380). Probe: 12 to-do questions, 9 already fine. tests/test_todo_questions_432.py (7).
 
