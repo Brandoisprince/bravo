@@ -1,6 +1,6 @@
 {
-  "build": 436,
-  "installer": "BRAVO-install-436.py",
-  "sha256": "1f6d398edcd7bb9c8e51a9f1aa3cb8381d6a8e165a22fc038f19da9cf7c97b44",
-  "notes": "Leads by last name: 'Garcia called' asks 'Did you mean Maria Garcia?'."
+  "build": 437,
+  "installer": "BRAVO-install-437.py",
+  "sha256": "d7e982ad3fd2956a1b85bea08c920243b071b3e2cb9f5cdb92fddbdca298d20c",
+  "notes": "'Follow up with Garcia', 'Garcia is ghosting me' ask which lead."
 }
