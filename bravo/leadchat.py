@@ -351,6 +351,12 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
                     return ask
             if hits and v:
                 return {"move": [h["id"] for h in hits], "status": "contacted", "value": v}
+    wk = re.fullmatch(r"(?:what(?:'?s| is| was) |show(?: me)? )?(?:my |the |total )*(?:income|revenue|sales|earnings|gross|"
+                      r"takings|money in|profits?|net income|net|take-?home) (?:for )?(this|last) week\??|"
+                      r"(?:what|how much)(?: money)? (?:did|have) (?:i|we) (?:clear|cleared|keep|kept|net|netted|profit|earn|"
+                      r"bring in|gross)(?: money)? (this|last) week\??", low)
+    if wk:  # build 431: "sales this week", "net last week" — the 429/430 words, for a week (this parser owns weeks)
+        return {"earnings": True, "which": wk.group(1) or wk.group(2), "unit": "week"}
     em = _EARN.match(low.replace("’", "'"))
     if em:
         return {"earnings": True, "which": em.group(1), "unit": em.group(2)}

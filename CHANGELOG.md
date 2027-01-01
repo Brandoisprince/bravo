@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 431
+- Money questions for a week: the new income and profit words (builds 429–430) worked for months and years but not weeks — “sales this week”, “revenue this week”, “net this week”, “profit last week”, “what did I clear this week?” went to the AI. Now they give the week's numbers, same as “how much did I make this week?”.
+
 ## Build 430
 - Profit questions: only “what's my profit?” worked. “Profit last year”, “what was my profit in 2026?”, “net income 2026”, “profit for December”, “what did I clear in December?”, “how much did I keep last year?”, “was I profitable last year?” and “am I profitable?” went to the AI. Now they give your numbers for that period — collected, spent and kept.
 

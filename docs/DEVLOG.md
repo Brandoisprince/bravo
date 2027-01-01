@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 431
+- leadchat.parse: income/profit words + this/last week → earnings week (week questions live in leadchat, month/year in todochat). Chat probe of 429/430 phrasings: months/years fine. tests/test_week_money_words_431.py (7).
+
 ## Build 430
 - todochat 429 income normalizer + profit/net/take-home, clear/keep/net/profit verbs, 'was I profitable/making money <period>', bare 'am I profitable' → this month. tests/test_profit_words_430.py (11).
 
