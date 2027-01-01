@@ -23,7 +23,9 @@ _INFO = re.compile(r"^(?:tell me about|what do (?:i|we) (?:know|have) (?:about|o
                    r"pull up|look up|show me|what(?:'?s| is) (?:the )?(?:status|deal) (?:of|on|with)|where are we with|"
                    r"when did (?:i|we) last (?:talk to|hear from|contact)|how(?:'?s| is) it going with) (?:the )?(.+?)(?: lead)?\??$"
                    r"|^what(?:'?s| is) (?:the )?(.+?)(?:'s?|’s?) (?:phone(?: number)?|number|website|site|address|info)\??$"
-                   r"|^(?:what(?:'?s| is) the )?(?:phone(?: number)?|number|website) (?:for|of) (?:the )?(.+?)\??$")
+                   r"|^(?:what(?:'?s| is) the )?(?:phone(?: number)?|number|website) (?:for|of) (?:the )?(.+?)\??$"
+                   # build 419: "how much is Ace Plumbing worth?", "what's the Ace job worth?"
+                   r"|^(?:how much is|what(?:'?s| is)) (?:the )?(.+?)(?: job| deal| quote| lead)? (?:worth|quoted at)\??$")
 _PITCH = re.compile(r"^(?:(?:can you |could you |please )?(?:write|draft|make|do|whip up|put together)(?: me)? (?:up )?"
                     r"(?:a |an |the )?(?:pitch|outreach(?: message| email)?|intro(?: message| email)?|cold (?:email|message))"
                     r" (?:for|to) |pitch )(?:the )?(.+?)(?: lead)?(?: please)?\??$")
@@ -103,6 +105,12 @@ _MOVE = [
     (re.compile(r"^(?:i |we |just )?(?:closed|signed|sealed|won|landed|got|booked) (?:the |a )?"
                 r"(?:deal|contract|job|work|sale) (?:with|for|from) (.+)$"), "won"),
     (re.compile(r"^(?:i |we )?lost (?:the )?(?:deal|contract|job|bid) (?:with|for|to|from) (.+)$"), "lost"),
+    # build 419: "lost Ace Plumbing to a cheaper guy"; "Ace Plumbing called" / "Ace texted me" — they reached out
+    (re.compile(r"^(?:i |we )?lost (?:the )?(.+?) (?:to (?:a |an |another |some |the )?(?:cheaper |lower |other |different )?"
+                r"(?:guy|bid|contractor|company|crew|outfit|competitor|quote|price|someone|somebody|one)(?: else)?"
+                r"|on price)$"), "lost"),
+    (re.compile(r"^(.+?) (?:called|texted|emailed|messaged|rang|phoned)(?: me| us)?"
+                r"(?: today| yesterday| this morning| earlier| just now)?$"), "replied"),
 ]
 
 
@@ -406,7 +414,7 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         who = next(g for g in im.groups() if g)
         hits = match_lead(leads, re.sub(r"(?:'s?)$", "", who.strip()))
         if len(hits) == 1:
-            return {"info": hits[0]["id"]}
+            return {"info": hits[0]["id"], **({"worth": True} if im.lastindex == 4 or re.search(r"\bworth\b|quoted at", low) else {})}
     for rx in _ADD:
         m = rx.match(low)
         if m:
@@ -473,7 +481,7 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         remember_undo(lead_row=dict(ld))
         return f"📇 Removed “{ld['name']}” from your leads. (Wrong? Say “undo”.)"
     if cmd.get("info"):
-        return lead_info(store, cmd["info"], now or time.time())
+        return lead_info(store, cmd["info"], now or time.time(), worth=bool(cmd.get("worth")))
     if cmd.get("note_for"):
         d = store.lead(cmd["note_for"])
         if not d:
@@ -645,7 +653,7 @@ def _wants(lid: int, what: str, store: Any, now: float) -> str:
     return out
 
 
-def lead_info(store: Any, lid: int, now: float) -> str:
+def lead_info(store: Any, lid: int, now: float, worth: bool = False) -> str:
     """Everything BRAVO has on one lead, from the owner's own records (build 336)."""
     d = store.lead(lid)
     if not d:
@@ -664,6 +672,8 @@ def lead_info(store: Any, lid: int, now: float) -> str:
                                                              if costs else ""))
     elif costs:
         out.append(f"🛒 ${costs:,.0f} spent on this job.")
+    if not d.get("value") and worth:  # build 419: asked what it's worth, no price saved yet
+        out.append(f"💵 No price saved for it yet — say “{d['name']} is worth 5000” or “sent {d['name']} a quote for 5000”.")
     note = (d.get("note") or "").strip()
     phone = re.search(r"(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}", note)
     site = re.search(r"https?://(?!(?:www\.)?(?:maps\.google|google\.[a-z.]+/maps))[^\s·]+", note)

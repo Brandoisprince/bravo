@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 419
+- leadchat._MOVE: 'lost X to a cheaper guy/…', 'X called/texted/emailed (me)' → replied; _INFO 'how much is X worth / what's X worth' + worth flag → lead_info no-price hint. tests/test_lead_phrases_419.py (2).
+
 ## Build 418
 - morning: _RANK ' in one line: ' (3) + ' wrap-up: '; _say shortens the year line; month_wrap/year_wrap: collected 0 → 'no payments logged', no kept clause. Updated test_expense_card / test_spoken_words_334 (deliberate). tests/test_year_wrap_spoken_418.py (2).
 

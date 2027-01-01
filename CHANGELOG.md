@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 419
+- Leads in plain words: “Ace Plumbing called” / “Bob texted me” now mark the lead replied 🔥; “lost Bob Smith to a cheaper guy” marks it lost; “how much is Ace Plumbing worth?” shows the price (or says none is saved yet and how to add one). These went to the AI before. Only leads you've added move — “mom called” is still just chat.
+
 ## Build 418
 - Morning brief, said out loud: the New Year's “whole year” line was too long, so the voice skipped it — now it reads a short version right after what's due. And when no payments were logged, the month and year wrap-ups said “$0 collected, $12,300 spent ($12,300 more out than in)” — alarming when you just didn't log payments. Now it says “no payments logged, $12,300 spent”.
 
