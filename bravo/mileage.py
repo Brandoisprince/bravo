@@ -29,7 +29,13 @@ def parse(text: str) -> dict | None:
                      rf"|{_N}[- ]?(?:mile|mi|miles)(?: trip| drive| one)?(?: (?:to|for) (?P<note>.{{2,80}}))?)", t)
     if m:
         return {"delete": float(m.group("n")) if m.group("n") else None, "note": (m.group("note") or "").strip()}
-    m = _LOG.match(t)
+    # build 421: "drove the truck 45 miles…", "45 miles in the truck", "log 30 miles on my truck" — the vehicle words
+    # aren't part of the trip (they sent it to the Car answers, which only read the odometer)
+    tl = re.sub(r"^((?:(?:i|we) )?(?:just )?(?:drove|took|drive|ran|put)) (?:the|my|our) (?:truck|car|van|vehicle|work truck)\b",
+                r"\1", t)
+    tl = re.sub(r" (?:in|on|with) (?:the|my|our) (?:truck|car|van|vehicle|work truck)\b", "", tl)
+    tl = re.sub(r"^((?:(?:i|we) )?(?:just )?)took ", r"\1drove ", tl)
+    m = _LOG.match(tl)
     if m:
         if t[:1].isdigit() and not m.group("note"):
             return None  # build 408: "5 miles" alone may answer "how far is it?" — not a log

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 421
+- mileage.parse: strips vehicle words for the _LOG match only (drove/took the truck, in/on my truck; took→drove); carchat yields when mileage.parse logs. Backlog checked: spoken Unpaid (already short), bare pause/volume (already handled). tests/test_mileage_truck_words_421.py (7).
+
 ## Build 420
 - leadchat._PIPELINE: lined up / open|pending quotes|bids|estimates / total value of leads. Probe of the 502 backlog: owe/quote/pipeline/paid half already handled. 'X called' (419) false-match probe: clean. tests/test_pipeline_words_420.py (4).
 

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 421
+- Mileage log fix: mentioning the truck broke it. “Drove the truck 45 miles to the Smith job” went to the AI, and with the truck added “log 30 miles on my truck” just read the odometer back — nothing was logged. Now those (and “took the truck 20 miles to Home Depot”, “45 miles in the truck”) go in the mileage log. “How many miles on the truck?” still gives the odometer.
+
 ## Build 420
 - Pipeline questions: “how much work do I have lined up?”, “what are my open quotes?”, “show me my pending bids” and “total value of my leads” went to the AI — now they show your open leads and what they're worth, same as “what's my pipeline?”. (Checked the old backlog too: “how much does Garcia owe me”, “what did I quote Ace”, “Garcia paid half” all already work.)
 
