@@ -1,6 +1,6 @@
 {
-  "build": 419,
-  "installer": "BRAVO-install-419.py",
-  "sha256": "7f279ba44f2b144365df99beef26b63c233af96ab0096f77c96abcdda7fb34e5",
-  "notes": "Leads: 'Ace called', 'lost Bob to a cheaper guy', 'how much is Ace worth'."
+  "build": 420,
+  "installer": "BRAVO-install-420.py",
+  "sha256": "ff3ab43ba5d52f4b1263978ae4f3671a7a22c3a4127bf996af82ed3b2d8414f3",
+  "notes": "More ways to ask about your pipeline."
 }
