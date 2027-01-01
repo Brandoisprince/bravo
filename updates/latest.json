@@ -1,6 +1,6 @@
 {
-  "build": 429,
-  "installer": "BRAVO-install-429.py",
-  "sha256": "5fce1097dadf68c9af5ff2483fdfc036692693deab9855e93efd3c8158d6c420",
-  "notes": "Income/revenue/sales questions answered from your records."
+  "build": 430,
+  "installer": "BRAVO-install-430.py",
+  "sha256": "1f0eb2cea6db31f3d80fc294cc5700050e41f0e94c155326997f2caaed3c6dce",
+  "notes": "Profit questions with a period answered from your records."
 }
