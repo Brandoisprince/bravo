@@ -571,6 +571,18 @@ def parse(text: str, _plain: bool = False) -> dict | None:
             cmd = parse(t.rstrip(".!? ")[:pm.start()])
             if cmd and (cmd.get("paid") or cmd.get("deposit_q") or (cmd.get("invoice") and cmd.get("amount"))):
                 return dict(cmd, past=pm.group("d"))
+    # build 429: income / revenue / sales / earnings / gross + a period → the same answer as "how much did I make …"
+    _inc = r"(?:income|revenue|sales|earnings|gross|takings|money in)"
+    _pd = (r"(?:(?:in|for|during|from) )?(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?: 20\d\d)?|20\d\d"
+           r"|(?:this|last) (?:year|month|week))")
+    im = (re.fullmatch(rf"(?:what(?:'?s| is| was) |show(?: me)? |how much (?:is|was) )?(?:my |the |total |gross )*{_inc} ({_pd})\??", low)
+          or re.fullmatch(rf"(?:what(?:'?s| is| was) |show(?: me)? )?(?:my |the )?({_pd}) (?:total )?{_inc}\??", low)
+          or re.fullmatch(rf"(?:how much )?(?:did i|have i) (?:earn|earned|bring in|brought in|gross|grossed)(?: money)? ({_pd})\??", low)
+          or re.fullmatch(rf"(?:what|how much(?: money)?) came in ({_pd})\??", low))
+    if im:
+        per = re.sub(r"^(?:in|for|during|from) ", "", im.group(1))
+        per = per if per.startswith(("this ", "last ")) else "in " + per
+        return parse(f"how much did i make {per}")
     yq = re.match(r"^(?:(?:my |the )?(?:(20\d\d)|(this|last) year'?s?) (?:recap|review|summary|in review|totals?|numbers|report)"
                   r"|(?:my |the )?(?:year[- ]end|end of (?:the )?year|annual|yearly) (?:recap|review|summary|report|numbers|totals?)"
                   r"|how did (?:i|we) do (?:(this|last) year|in (20\d\d))(?: overall)?"

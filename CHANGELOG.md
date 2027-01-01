@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 429
+- Income questions: only “how much did I make …” worked. “Income for December”, “December income”, “what came in in December”, “how much did I earn in December”, “2026 revenue”, “total income 2026”, “gross for 2026”, “sales last year” and “my income this year” went to the AI, which can't see your records. Now they give the same answer from your own numbers. “Income tax” or “sales tax for 2026” are still questions for the AI.
+
 ## Build 428
 - Expenses by month, more ways to ask: “expenses for December”, “December expenses”, “show me December spending” and “2026 expenses” went to the AI. Now they list what you spent then (“what did I spend in December?” already worked).
 
