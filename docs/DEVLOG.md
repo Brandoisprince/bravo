@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 436
+- leadchat._first_name_ask: also last word of a person-looking lead. Delete with no strict hit: whole-word match → drop_ask 'did you mean'. Business first-word rule (build 300, capital required) unchanged. tests/test_lead_last_name_436.py (9).
+
 ## Build 435
 - commands: _EVERYDAY ff 'a bit' + 'shut the tv up'→mute; _CANT skip/ff N secs/mins. test_tv_phrases build-101 'shut the tv up is None' → 'mute, not power off' (deliberate). Probe: 25 TV phrases, 20 fine; bare 'play'/'back' left alone (ambiguous). tests/test_tv_skip_mute_435.py (11).
 

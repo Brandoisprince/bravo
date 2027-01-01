@@ -294,7 +294,10 @@ def _first_name_ask(t: str, m: re.Match, g: int, leads: list[dict]) -> dict | No
     q = " ".join(m.group(g).lower().split())
     if not re.fullmatch(r"[a-z][a-z'.-]{1,20}", q) or q in ("i", "we", "they", "he", "she", "it", "that", "this", "the"):
         return None
-    hits = [d for d in leads if 2 <= len(str(d["name"]).split()) <= 3 and str(d["name"]).split()[0].lower() == q
+    # build 436: a person's LAST name counts too ("Garcia called" → "Did you mean Maria Garcia?")
+    hits = [d for d in leads if 2 <= len(str(d["name"]).split()) <= 3
+            and (str(d["name"]).split()[0].lower() == q
+                 or (str(d["name"]).split()[-1].lower() == q and _looks_like_a_person(str(d["name"]))))
             and d.get("status") not in ("lost",)
             # a business ("Rivera Kitchens") only when typed with a capital, like a name: "Rivera signed" asks,
             # "I emailed home" (Home Depot) doesn't (build 300)
@@ -320,6 +323,13 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
         hits = match_lead(leads, dm.group(1))
         if len(hits) == 1:
             return {"drop": hits[0]["id"]}
+        if not hits:  # build 436: "delete the ace lead" — a whole word of one lead's name: ask, never guess-delete
+            q = " ".join(dm.group(1).split())
+            near = [d for d in leads if re.fullmatch(r"[a-z][a-z'.-]{1,20}", q)
+                    and q in str(d["name"]).lower().split()][:4]
+            if near:
+                return {"drop_ask": (f"Did you mean “{near[0]['name']}”? Say “delete the {near[0]['name']} lead”." if len(near) == 1
+                                     else "Which one — " + " or ".join(f"“{h['name']}”" for h in near) + "? Say its full name.")}
         names = " or ".join(f"“{h['name']}”" for h in hits[:4])
         return {"drop_ask": (f"Which one — {names}? Say its full name." if hits else
                              f"I don't see a lead called “{dm.group(1)}” — nothing removed. Say “show my leads” to see them.")}

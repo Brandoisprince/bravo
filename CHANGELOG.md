@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 436
+- Leads by last name: “Garcia called”, “Garcia said no”, “Smith signed” went to the AI. Now BRAVO asks “Did you mean Maria Garcia?” with the exact words to say. “Delete the ace lead” said there was no such lead; now it asks “Did you mean Ace Plumbing?”. Nothing changes or gets deleted on a guess — you confirm with the full name.
+
 ## Build 435
 - TV: “skip ahead a bit” / “fast forward a little” press ⏩; “shut the TV up” / “silence the TV” mute it (never turn it off). “Skip 30 seconds” / “fast forward 2 minutes” now say plainly that a Roku has no jump-forward button and how to use ⏩ — instead of going to the AI. None of it reacts when you have no TV added. Not tested on a real Roku.
 
