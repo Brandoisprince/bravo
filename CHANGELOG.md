@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 432
+- To-do questions: “what did I forget?” / “what have I missed?” now show what's overdue; “what's done?” / “what's been done this week?” show what you ticked off; “what's most important?” / “what's my top priority today?” give the one to do next. These went to the AI, which can't see your list. (“What have I done” is left to the AI — it's usually not about the list.)
+
 ## Build 431
 - Money questions for a week: the new income and profit words (builds 429–430) worked for months and years but not weeks — “sales this week”, “revenue this week”, “net this week”, “profit last week”, “what did I clear this week?” went to the AI. Now they give the week's numbers, same as “how much did I make this week?”.
 

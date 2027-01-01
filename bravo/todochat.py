@@ -683,6 +683,14 @@ def parse(text: str, _plain: bool = False) -> dict | None:
                   r"(today|yesterday|this week)(?: so far)?$", low.rstrip("?!. "))
     if fm:  # build 372: "what did I finish today?" went to the AI, which can't see your list
         return {"finished": fm.group(1)}
+    q = low.rstrip("?!. ")
+    if re.fullmatch(r"what(?:'?s| is| has been) (?:been )?(?:done|finished|ticked off|checked off)(?: (today|yesterday|this week))?", q):
+        return {"finished": re.search(r"(today|yesterday|this week)$", q).group(1) if q.endswith(("today", "yesterday", "week")) else "today"}  # 432
+    if re.fullmatch(r"what (?:did|have) i (?:forget|forgotten|miss|missed|let slip|drop|dropped)(?: on my list)?", q):
+        return {"show": True, "due": True, "overdue": True}  # build 432: "what did I forget?" = what's overdue
+    if re.fullmatch(r"what(?:'?s| is) (?:the )?(?:most (?:important|urgent)|top priority|priority(?: one)?|my (?:top )?priority)"
+                    r"(?: (?:today|now|on my list))?", q):
+        return {"next": True}  # build 432: "what's most important?" = the most urgent one
     rn = re.match(r"^(?:rename|reword|re-?name|change the (?:name|wording) of) (?:the |my )?(.+?)" + _ITEM_TAIL +
                   r" (?:to|as|into) (.+)$", t.rstrip(".!"), re.I)
     if rn and not _plain:  # build 371: "rename pick up permit to pick up building permit"

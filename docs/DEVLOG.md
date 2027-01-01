@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 432
+- todochat: forget/missed → overdue show; what's/has been done (+span) → finished; most important/top priority → next. 'what have I done' excluded (test_ai_sentences_stay_ai_380). Probe: 12 to-do questions, 9 already fine. tests/test_todo_questions_432.py (7).
+
 ## Build 431
 - leadchat.parse: income/profit words + this/last week → earnings week (week questions live in leadchat, month/year in todochat). Chat probe of 429/430 phrasings: months/years fine. tests/test_week_money_words_431.py (7).
 
