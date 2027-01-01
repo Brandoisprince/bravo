@@ -1,6 +1,6 @@
 {
-  "build": 418,
-  "installer": "BRAVO-install-418.py",
-  "sha256": "21ac094ab26fbab3836e55b31534a61b6842f9005b298cc9fea9412749646f9c",
-  "notes": "Spoken brief reads the year line; 'no payments logged' instead of alarming totals."
+  "build": 419,
+  "installer": "BRAVO-install-419.py",
+  "sha256": "7f279ba44f2b144365df99beef26b63c233af96ab0096f77c96abcdda7fb34e5",
+  "notes": "Leads: 'Ace called', 'lost Bob to a cheaper guy', 'how much is Ace worth'."
 }
