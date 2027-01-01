@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 440
+- Looking up a lead: “where does Maria Garcia live?”, “where's the Garcia job?”, “Maria Garcia's email” and “give me Maria Garcia's info” went to the AI. Now they show the lead's card — with the saved address (📍) and email (✉️) on their own lines, like the phone already was. “What's Garcia's number?” asks “Did you mean Maria Garcia?”. “Where does my mom live?” is left to the AI.
+
 ## Build 439
 - Lead addresses: “Maria Garcia lives at 12 Main St”, “the Garcia job is at 40 Oak Ave” and “Ace Plumbing is at 900 Industrial Pkwy” went to the AI. Now the address is saved on the lead. Only a street address with a house number counts, so “Maria is at lunch” never does. Part of a name (“Garcia lives at…”, “Garcia's number is…”) asks “Did you mean Maria Garcia?”. Stays on your PC — nothing is looked up or sent.
 

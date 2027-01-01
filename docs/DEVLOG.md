@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 440
+- leadchat._INFO: where does X live / where is the X job / X's email|info|details|contact; worth flag now im.lastindex == _INFO.groups (group count moved). lead_info: 📍 latest 'address:' note, ✉️ first email. Info no-hit → _first_name_ask ('look it up'). tests/test_lead_info_words_440.py (11).
+
 ## Build 439
 - leadchat: lives/is at <house-number address> (+ job/house/place) → note_for 'address: …'; _first_name_ask for address + the 367 contact form. tests/test_lead_address_439.py (9).
 

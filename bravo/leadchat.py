@@ -24,6 +24,11 @@ _INFO = re.compile(r"^(?:tell me about|what do (?:i|we) (?:know|have) (?:about|o
                    r"when did (?:i|we) last (?:talk to|hear from|contact)|how(?:'?s| is) it going with) (?:the )?(.+?)(?: lead)?\??$"
                    r"|^what(?:'?s| is) (?:the )?(.+?)(?:'s?|’s?) (?:phone(?: number)?|number|website|site|address|info)\??$"
                    r"|^(?:what(?:'?s| is) the )?(?:phone(?: number)?|number|website) (?:for|of) (?:the )?(.+?)\??$"
+                   # build 440: "where does Maria Garcia live", "where's the Garcia job", "Maria Garcia's email",
+                   # "give me Maria Garcia's info"
+                   r"|^where (?:does|do) (?:the )?(.+?) live\??$|^where(?:'?s| is) (?:the )?(.+?) (?:job|house|place|project)\??$"
+                   r"|^(?:(?:give me|send me|show me|what(?:'?s| is)) )?(?:the )?(.+?)(?:'s?|’s?) (?:e-?mail(?: address)?|cell(?: number)?|"
+                   r"contact(?: info)?|info|details|phone(?: number)?|number|address)\??$"
                    # build 419: "how much is Ace Plumbing worth?", "what's the Ace job worth?"
                    r"|^(?:how much is|what(?:'?s| is)) (?:the )?(.+?)(?: job| deal| quote| lead)? (?:worth|quoted at)\??$")
 _PITCH = re.compile(r"^(?:(?:can you |could you |please )?(?:write|draft|make|do|whip up|put together)(?: me)? (?:up )?"
@@ -476,8 +481,13 @@ def parse(text: str, leads: list[dict] | None = None) -> dict | None:
     if im and leads:
         who = next(g for g in im.groups() if g)
         hits = match_lead(leads, re.sub(r"(?:'s?)$", "", who.strip()))
+        if not hits:  # build 440: "what's Garcia's number?" → did you mean
+            g = next(i for i in range(1, (im.lastindex or 0) + 1) if im.group(i))
+            ask = _first_name_ask(t, im, g, leads)
+            if ask:
+                return {"ask": ask["ask"].replace("and I'll update it.", "and I'll look it up.")}
         if len(hits) == 1:
-            return {"info": hits[0]["id"], **({"worth": True} if im.lastindex == 4 or re.search(r"\bworth\b|quoted at", low) else {})}
+            return {"info": hits[0]["id"], **({"worth": True} if im.lastindex == _INFO.groups or re.search(r"\bworth\b|quoted at", low) else {})}
     for rx in _ADD:
         m = rx.match(low)
         if m:
@@ -742,6 +752,13 @@ def lead_info(store: Any, lid: int, now: float, worth: bool = False) -> str:
     site = re.search(r"https?://(?!(?:www\.)?(?:maps\.google|google\.[a-z.]+/maps))[^\s·]+", note)
     if phone:
         out.append(f"📞 {phone.group(0).strip()}")
+    # build 440: the latest saved address / email get their own line too (they were buried in the notes)
+    addr = re.findall(r"(?:^|\n)(?:[A-Z][a-z]{2} \d{1,2}: )?address: ([^\n]+)", note)
+    mail = re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", note)
+    if addr:
+        out.append(f"📍 {addr[-1].strip()}")
+    if mail:
+        out.append(f"✉️ {mail.group(0)}")
     if site:
         out.append(f"🌐 {site.group(0)}")
     if note:
