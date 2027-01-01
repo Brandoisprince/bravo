@@ -146,6 +146,10 @@ _EVERYDAY = [
                 r"^(?:rewind|skip back|jump back) a (?:bit|little|touch)(?: on (?:the )?(?:tv|roku))?$|"
                 r"^(?:go back|back up) a (?:bit|little|touch) on (?:the )?(?:tv|roku)$|"
                 r"^replay (?:that|it|the last (?:bit|part|few seconds))$|^instant replay$"), "instant replay"),
+    # build 435: "skip ahead a bit", "fast forward a little" → ⏩; "shut the tv up" → mute
+    (re.compile(r"^(?:fast ?forward|skip ahead|skip forward|jump ahead) a (?:bit|little|touch)(?: on (?:the )?(?:tv|roku))?$"),
+     "fast forward"),
+    (re.compile(r"^(?:shut|hush) (?:the tv|the roku|the tv sound) up$|^(?:shut|hush) up the tv$|^silence the tv$"), "mute"),
 ]
 # build 320: things a Roku can't do as asked — say so plainly instead of guessing (or going to the AI)
 _CANT = [
@@ -153,6 +157,11 @@ _CANT = [
      "🔊 A Roku can't jump to a set volume — I can only press volume up or down. Say “volume up 5” or “volume down 3”."),
     (re.compile(r"^(?:rewind|go back|skip back|back up|jump back) (?:\d{1,3}|a few|a couple(?: of)?) ?(?:seconds?|secs?|minutes?|mins?)$"),
      "⏪ I can't skip back a set time. “rewind” presses ⏪ (it scans backwards — press ▶ “play” to stop)."),
+    # build 435: a Roku has no jump-forward button — say so instead of guessing
+    (re.compile(r"^(?:fast ?forward|skip(?: ahead| forward)?|jump ahead) (?:\d{1,3}|a few|a couple(?: of)?|ten|fifteen|twenty|"
+                r"thirty) ?(?:seconds?|secs?|minutes?|mins?)(?: on (?:the )?(?:tv|roku))?$"),
+     "⏩ I can't skip ahead a set time — a Roku has no jump-forward button. “fast forward” presses ⏩ (it scans "
+     "forward — say “play” to stop)."),
 ]
 _GAME = re.compile(r"^(?:put|turn|throw|get|pull) (?:on )?the (?:game|match|fight|race)(?: on)?(?: on the tv)?$")
 

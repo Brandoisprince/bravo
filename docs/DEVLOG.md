@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 435
+- commands: _EVERYDAY ff 'a bit' + 'shut the tv up'→mute; _CANT skip/ff N secs/mins. test_tv_phrases build-101 'shut the tv up is None' → 'mute, not power off' (deliberate). Probe: 25 TV phrases, 20 fine; bare 'play'/'back' left alone (ambiguous). tests/test_tv_skip_mute_435.py (11).
+
 ## Build 434
 - expenses._LOG: put N [of gas] in the tank/truck, filled the truck for N, N to fill up (what='gas'). carchat yields via 422. tests/test_fill_up_434.py (7).
 

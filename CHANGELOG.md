@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 435
+- TV: “skip ahead a bit” / “fast forward a little” press ⏩; “shut the TV up” / “silence the TV” mute it (never turn it off). “Skip 30 seconds” / “fast forward 2 minutes” now say plainly that a Roku has no jump-forward button and how to use ⏩ — instead of going to the AI. None of it reacts when you have no TV added. Not tested on a real Roku.
+
 ## Build 434
 - Fill-ups: “put 60 in the tank”, “filled the truck for 85” and “60 to fill up” went to the AI, and “put $60 of gas in the truck” was wrongly answered with the truck's fuel level. Now they're all logged as a gas expense (add “yesterday” to back-date). “How much gas is in the truck?” still asks the truck.
 

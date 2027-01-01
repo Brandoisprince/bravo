@@ -21,7 +21,8 @@ def test_phrases(text, action, rep):
 
 
 def test_shut_up_is_not_power_off():
-    assert commands.parse("shut the tv up", TVS) is None
+    # build 435: it means mute (harmless, undoable) — never power off
+    assert commands.parse("shut the tv up", TVS)["action"] == "mute"
 
 
 @pytest.mark.parametrize("text", ["turn the tv to hdmi 2", "set the tv to hdmi 2", "switch the tv to hdmi 2"])
