@@ -1,6 +1,6 @@
 {
-  "build": 430,
-  "installer": "BRAVO-install-430.py",
-  "sha256": "1f0eb2cea6db31f3d80fc294cc5700050e41f0e94c155326997f2caaed3c6dce",
-  "notes": "Profit questions with a period answered from your records."
+  "build": 431,
+  "installer": "BRAVO-install-431.py",
+  "sha256": "ea8eea3b7a6184e3832c31272e7fe9cc77e61c942b8c5a9938bda8efb0310a6c",
+  "notes": "'Sales this week', 'profit last week' answered."
 }
