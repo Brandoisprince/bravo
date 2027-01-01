@@ -256,8 +256,10 @@ def month_wrap(store: Store, now: float) -> str:
         return ""
     if not n or not (n["collected"] or n["billed"] or n["won"] or n["new"] or n.get("spent")):
         return ""
-    bits = [f"{_cash(n['collected'])} collected"]
-    if n.get("spent"):  # build 333: money out too, and what was left
+    bits = [f"{_cash(n['collected'])} collected" if n["collected"] else "no payments logged"]
+    if n.get("spent") and not n["collected"]:  # build 418
+        bits.append(f"{_cash(n['spent'])} spent")
+    elif n.get("spent"):  # build 333: money out too, and what was left
         kept = n["collected"] - n["spent"]
         bits.append(f"{_cash(n['spent'])} spent (" + (f"{_cash(-kept)} more out than in" if kept < 0
                                                          else f"{_cash(kept)} kept") + ")")
@@ -279,8 +281,10 @@ def year_wrap(store: Store, year: int) -> str:
         return ""
     if not (d["money_in"] or d["expenses"] or d["invoiced"] or d.get("miles")):
         return ""
-    bits = [f"{_cash(d['money_in'])} collected"]
-    if d["expenses"]:
+    bits = [f"{_cash(d['money_in'])} collected" if d["money_in"] else "no payments logged"]
+    if d["expenses"] and not d["money_in"]:  # build 418: not "$12,300 more out than in" — payments just weren't logged
+        bits.append(f"{_cash(d['expenses'])} spent")
+    elif d["expenses"]:
         kept = d["money_in"] - d["expenses"]
         bits.append(f"{_cash(d['expenses'])} spent (" + (f"{_cash(-kept)} more out than in" if kept < 0
                                                          else f"{_cash(kept)} kept") + ")")
@@ -490,7 +494,7 @@ def _owes_note(text: str, owes: dict) -> str:
     return ""
 
 
-_RANK = (("Good ", 0), ("Security:", 1), ("Weather:", 1), ("Before you drive:", 1), ("Unpaid:", 2), ("Still unpaid, for after", 4), ("Due today:", 2), ("Job costs:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: $", 3))
+_RANK = (("Good ", 0), ("Security:", 1), ("Weather:", 1), ("Before you drive:", 1), ("Unpaid:", 2), ("Still unpaid, for after", 4), ("Due today:", 2), ("Job costs:", 2), ("waiting for your OK", 2), ("To chase today", 3), ("When you're back at it", 4), (" wrap-up: ", 3), (" in one line: ", 3))
 
 
 def _speak_rank(p: str) -> int:
@@ -510,6 +514,8 @@ def _say(p: str) -> str:
     p = re.sub(r"\s@\s?", " at ", p)
     p = re.sub(r"(?<![\w$])-\$(\d)", r"minus $\1", p)
     p = p.replace(" Tap This month in Money for the detail.", " The detail is in the Money tab.")
+    p = re.sub(r" Say “how was \d{4}\?” for the month by month, and .*? has the spreadsheet\.", " The detail is in the Money tab.", p)
+    p = p.replace("🎉 ", "").replace(" in one line: ", ", the whole year: ")  # build 418
     p = re.sub(r"(-?\d+)\s?°\s?[FC]\b", r"\1 degrees", p)  # build 380: "52°F" could be read "52 degree sign F"
     p = re.sub(r"\b(\d+) mph\b", r"\1 miles an hour", p)
     p = re.sub(r"[*_`#>]+", "", p)                       # markdown marks would be read out

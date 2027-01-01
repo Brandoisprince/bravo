@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 418
+- morning: _RANK ' in one line: ' (3) + ' wrap-up: '; _say shortens the year line; month_wrap/year_wrap: collected 0 → 'no payments logged', no kept clause. Updated test_expense_card / test_spoken_words_334 (deliberate). tests/test_year_wrap_spoken_418.py (2).
+
 ## Build 417
 - morning.year_wrap(store, year) from export.year_csv; compose adds it on the 1st when month == 1. Full suite green on the real 2027-01-01 clock (UTC and America/New_York). tests/test_year_wrap_brief_417.py (3).
 

@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 418
+- Morning brief, said out loud: the New Year's “whole year” line was too long, so the voice skipped it — now it reads a short version right after what's due. And when no payments were logged, the month and year wrap-ups said “$0 collected, $12,300 spent ($12,300 more out than in)” — alarming when you just didn't log payments. Now it says “no payments logged, $12,300 spent”.
+
 ## Build 417
 - New Year's morning brief: on Jan 1 the brief gave December's wrap-up but nothing about the whole year. Now it adds one line for last year — collected, spent and kept, billed, written off, business miles — from the same numbers as the 📤 accountant spreadsheet, plus how to get the month-by-month (“how was 2026?”). Nothing recorded, no line.
 

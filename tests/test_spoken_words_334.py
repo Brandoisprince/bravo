@@ -25,4 +25,4 @@ def test_wrap_more_out_than_in(store):
     first = time.mktime((lt.tm_year, lt.tm_mon, 1, 12, 0, 0, 0, 0, -1))
     store.add_expense(1650, "lumber", first - 5 * 86400)
     out = morning.month_wrap(store, time.time())
-    assert "$1,650 spent ($1,650 more out than in)" in out and "-$" not in out
+    assert "$1,650 spent" in out and "-$" not in out  # build 418: no payments logged → no "more out than in"

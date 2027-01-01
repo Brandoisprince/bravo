@@ -11,7 +11,7 @@ def test_year_wrap_line(store):
     store.add_expense(300, "lumber", at=JUN)
     store.add_trip(45, "smith job", at=DEC)
     line = morning.year_wrap(store, 2026)
-    assert line.startswith("🎉 2026 in one line: $0 collected, $300 spent ($300 more out than in), 45 business miles.")
+    assert line.startswith("🎉 2026 in one line: no payments logged, $300 spent, 45 business miles.")
     assert "how was 2026?" in line
 
 
