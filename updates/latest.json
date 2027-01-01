@@ -1,6 +1,6 @@
 {
-  "build": 427,
-  "installer": "BRAVO-install-427.py",
-  "sha256": "1ed21553f52ea41fda81527fd3957d6945da96a6a6b087d6d35374f166295b34",
-  "notes": "Mileage by month ('business miles in December')."
+  "build": 428,
+  "installer": "BRAVO-install-428.py",
+  "sha256": "b1cfdf2746dc91c666c6e86bb22a8aecd013cc476493ac5a3294d149493b4909",
+  "notes": "'Expenses for December', '2026 expenses' answered."
 }
