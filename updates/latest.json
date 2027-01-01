@@ -1,6 +1,6 @@
 {
-  "build": 435,
-  "installer": "BRAVO-install-435.py",
-  "sha256": "a00567d1ea8728517d893231c8e2821fa5de0d3fa26b320e196657bec793874e",
-  "notes": "TV: skip ahead a bit, shut the TV up, honest answer for 'skip 30 seconds'."
+  "build": 436,
+  "installer": "BRAVO-install-436.py",
+  "sha256": "1f6d398edcd7bb9c8e51a9f1aa3cb8381d6a8e165a22fc038f19da9cf7c97b44",
+  "notes": "Leads by last name: 'Garcia called' asks 'Did you mean Maria Garcia?'."
 }
