@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 417
+- New Year's morning brief: on Jan 1 the brief gave December's wrap-up but nothing about the whole year. Now it adds one line for last year — collected, spent and kept, billed, written off, business miles — from the same numbers as the 📤 accountant spreadsheet, plus how to get the month-by-month (“how was 2026?”). Nothing recorded, no line.
+
 ## Build 416
 - Year questions: “how am I doing this year?”, “how's business this year?”, “how was 2026?”, “how did 2026 go?”, “how was last year?”, “how was my year?” and “year in review” went to the AI, which can't see your numbers. Now they give your real year summary (collected, spent, kept, month by month). “How was the game?” or “how was your year?” are still just chat.
 

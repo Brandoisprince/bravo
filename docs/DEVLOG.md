@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 417
+- morning.year_wrap(store, year) from export.year_csv; compose adds it on the 1st when month == 1. Full suite green on the real 2027-01-01 clock (UTC and America/New_York). tests/test_year_wrap_brief_417.py (3).
+
 ## Build 416
 - todochat yq: how am i/how's business … this year, how was/did 20XX|last year (go), how was my year, year in review ('year' group → Jan–Mar default). tests/test_year_questions_416.py (11).
 

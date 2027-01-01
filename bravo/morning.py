@@ -185,6 +185,10 @@ def compose(store: Store, pc_line: str = "", now: float | None = None, hours: fl
         wrap = month_wrap(store, now)
         if wrap:
             parts.append(wrap)
+        if lt.tm_mon == 1:  # build 417: New Year's morning — the whole year, from the accountant spreadsheet's numbers
+            yw = year_wrap(store, lt.tm_year - 1)
+            if yw:
+                parts.append(yw)
     if not (thoughts or found or done or running or waiting or alerts):
         # only "quiet" about BRAVO's own overnight work — never "nothing new" above a due to-do or a hot lead
         quiet = ("Nothing new from me overnight." if (due or money or late_inv) else "Quiet night: nothing new.")
@@ -264,6 +268,30 @@ def month_wrap(store: Store, now: float) -> str:
     if n["new"]:
         bits.append(f"{n['new']} new lead{'s' * (n['new'] != 1)}")
     return f"{n['name']} wrap-up: " + ", ".join(bits) + ". Tap This month in Money for the detail."
+
+
+def year_wrap(store: Store, year: int) -> str:
+    """'🎉 2026 in one line: $48,000 collected, $12,300 spent, 1,240 business miles…' — or '' if nothing was recorded."""
+    try:
+        from . import export
+        d = export.year_csv(store, year)
+    except Exception:  # noqa: BLE001 — extra line; never break the brief
+        return ""
+    if not (d["money_in"] or d["expenses"] or d["invoiced"] or d.get("miles")):
+        return ""
+    bits = [f"{_cash(d['money_in'])} collected"]
+    if d["expenses"]:
+        kept = d["money_in"] - d["expenses"]
+        bits.append(f"{_cash(d['expenses'])} spent (" + (f"{_cash(-kept)} more out than in" if kept < 0
+                                                         else f"{_cash(kept)} kept") + ")")
+    if d["invoiced"]:
+        bits.append(f"{_cash(d['invoiced'])} billed")
+    if d.get("written_off"):
+        bits.append(f"{_cash(d['written_off'])} written off")
+    if d.get("miles"):
+        bits.append(f"{d['miles']:,.1f}".replace(".0", "") + " business miles")
+    return (f"🎉 {year} in one line: " + ", ".join(bits) + f". Say “how was {year}?” for the month by month, "
+            "and 💰 Money → 📤 Year for my accountant has the spreadsheet.")
 
 
 FOLLOW_UP_DAYS = 3  # same rule as the Leads list's "⏰ time to follow up"
