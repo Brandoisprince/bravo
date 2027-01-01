@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 420
+- leadchat._PIPELINE: lined up / open|pending quotes|bids|estimates / total value of leads. Probe of the 502 backlog: owe/quote/pipeline/paid half already handled. 'X called' (419) false-match probe: clean. tests/test_pipeline_words_420.py (4).
+
 ## Build 419
 - leadchat._MOVE: 'lost X to a cheaper guy/…', 'X called/texted/emailed (me)' → replied; _INFO 'how much is X worth / what's X worth' + worth flag → lead_info no-price hint. tests/test_lead_phrases_419.py (2).
 

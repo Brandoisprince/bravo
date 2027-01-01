@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 420
+- Pipeline questions: “how much work do I have lined up?”, “what are my open quotes?”, “show me my pending bids” and “total value of my leads” went to the AI — now they show your open leads and what they're worth, same as “what's my pipeline?”. (Checked the old backlog too: “how much does Garcia owe me”, “what did I quote Ace”, “Garcia paid half” all already work.)
+
 ## Build 419
 - Leads in plain words: “Ace Plumbing called” / “Bob texted me” now mark the lead replied 🔥; “lost Bob Smith to a cheaper guy” marks it lost; “how much is Ace Plumbing worth?” shows the price (or says none is saved yet and how to add one). These went to the AI before. Only leads you've added move — “mom called” is still just chat.
 

@@ -247,6 +247,10 @@ _PIPELINE = re.compile(r"^(?:so )?(?:what(?:'?s| is) (?:my |the )?(?:pipeline|op
                        r"how much (?:is|money is|'?s) (?:in )?(?:my |the )?pipeline(?: worth)?|"
                        r"(?:my |total )?pipeline (?:value|total|worth)|"
                        r"(?:what|how much) are my (?:open )?leads worth|how big is my pipeline|"
+                       # build 420: "how much work do I have lined up", "what are my open quotes", "total value of my leads"
+                       r"how much (?:work|money) (?:do i have|have i got|is) (?:lined up|coming|in the works|on the table)|"
+                       r"(?:what|show me|list) (?:are )?(?:my |the )?(?:open|outstanding|pending) (?:quotes|bids|estimates)|"
+                       r"(?:the )?total (?:value|worth) of (?:my |the |all )?(?:open )?leads|"
                        # build 276: everyday ways to ask
                        r"(?:what(?:'?s| is)|show(?: me)?|how(?:'?s| is)|check) (?:my |the )?pipeline(?: look(?:ing)?(?: like)?)?|"
                        r"(?:my |the )?pipeline|how much (?:money |work )?is (?:out there|pending|out)(?: in (?:quotes|bids))?|"
