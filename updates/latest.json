@@ -1,6 +1,6 @@
 {
-  "build": 433,
-  "installer": "BRAVO-install-433.py",
-  "sha256": "9cd6c00e358a1438c29136b714aae8f4aa94c26552670c0de16c53ebba0cc6f6",
-  "notes": "Quick expense notes like 'gas 60' get logged."
+  "build": 434,
+  "installer": "BRAVO-install-434.py",
+  "sha256": "cf8576bea8ace7836aa3c5efcf8acd584197c882ff6c68ecad57fd50e918ef84",
+  "notes": "Fill-ups like 'put 60 in the tank' logged as gas."
 }
