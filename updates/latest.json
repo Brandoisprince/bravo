@@ -1,6 +1,6 @@
 {
-  "build": 434,
-  "installer": "BRAVO-install-434.py",
-  "sha256": "cf8576bea8ace7836aa3c5efcf8acd584197c882ff6c68ecad57fd50e918ef84",
-  "notes": "Fill-ups like 'put 60 in the tank' logged as gas."
+  "build": 435,
+  "installer": "BRAVO-install-435.py",
+  "sha256": "a00567d1ea8728517d893231c8e2821fa5de0d3fa26b320e196657bec793874e",
+  "notes": "TV: skip ahead a bit, shut the TV up, honest answer for 'skip 30 seconds'."
 }
