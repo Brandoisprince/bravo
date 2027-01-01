@@ -1,6 +1,6 @@
 {
-  "build": 421,
-  "installer": "BRAVO-install-421.py",
-  "sha256": "3d53f43c222bddff048c6582befeebd5b121417b5fb94d1a9d8ecbc70e9a8dae",
-  "notes": "Mileage log works when you mention the truck."
+  "build": 422,
+  "installer": "BRAVO-install-422.py",
+  "sha256": "f671dff2e9ec5f8d15a2208a32700da18ba4d12e6044ccbb204275591c120057",
+  "notes": "Truck expenses are saved (were answered with truck readings)."
 }
