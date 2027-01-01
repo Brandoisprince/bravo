@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 424
+- Money answers, same fix everywhere: with spending logged but no payments, “how am I doing this month?”, “how much did I make this week?” and the year summary said things like “Kept: -$900 — more went out than came in”. That reads like a loss when you just haven't logged what came in. Now they show what you spent and “nothing marked paid yet”. Once payments are logged, “kept” shows as before — including a real loss.
+
 ## Build 423
 - 💰 Money tab → this month's spending: with no payments logged, it said “$400 more out than in” in red — alarming when you just didn't log what came in. Now it says “no payments logged this month”. And the card now shows your business miles for the year (“🚗 55 business miles this year (2 trips)”), so you don't have to ask in chat.
 

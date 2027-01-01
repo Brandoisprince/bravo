@@ -255,6 +255,7 @@ def month_summary(store: Any, now: float | None = None, last: bool = False, numb
     if spent_rows:
         kept = got - spent
         lines.append(f"• 🛒 Spent: {_cash(spent)} ({_plural(len(spent_rows), 'expense')})")
+    if spent_rows and got:  # build 424: no payments logged → no "-$300 kept, more went out" (payments just weren't logged)
         lines.append(f"• 💰 Kept: {'-' if kept < 0 else ''}{_cash(abs(kept))} (collected minus spent"
                      + (" — more went out than came in" if kept < 0 else "") + ")")
     if billed:
@@ -316,7 +317,8 @@ def year_summary(store: Any, which: Any = "this", now: float | None = None) -> s
     head += f", {_cash(tot['billed'])} billed" if tot["billed"] else ""
     if tot["spent"]:
         kept = tot["collected"] - tot["spent"]
-        head += f", {_cash(tot['spent'])} spent ({'-' if kept < 0 else ''}{_cash(abs(kept))} kept)"
+        head += f", {_cash(tot['spent'])} spent" + (f" ({'-' if kept < 0 else ''}{_cash(abs(kept))} kept)"
+                                                      if tot["collected"] else "")  # build 424
     start = time.mktime((y, 1, 1, 0, 0, 0, 0, 0, -1))
     end = time.mktime((y + 1, 1, 1, 0, 0, 0, 0, 0, -1))
     try:

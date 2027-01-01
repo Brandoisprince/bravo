@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 424
+- recap.month_summary: Kept line only when collected > 0; year_summary kept clause likewise; leadchat earnings week tail '🛒 $X spent.' when got == 0. test_money_out more-out case now logs a $500 payment (deliberate) + new no-payments test. tests/test_recap_no_payments_424.py (4).
+
 ## Build 423
 - /api/expenses + miles/trips (this year); PAGE loadSpent: miles line; collected 0 → 'no payments logged this month', no red. test_expense_card exact dict updated. Probe: TV/home words don't swallow expense/to-do/mileage logs (12 sentences, clean). tests/test_money_card_miles_423.py (3).
 

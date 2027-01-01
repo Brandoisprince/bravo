@@ -32,9 +32,17 @@ def test_month_shows_spent_and_kept(web, store):
 
 
 def test_more_out_than_in(web, store):
+    say(web, "billed Ace Plumbing 500")
+    say(web, "Ace Plumbing paid")
     say(web, "spent 900 on a new saw")
     r = say(web, "am I making money")
-    assert "💰 Kept: -$900" in r and "more went out than came in" in r and "Nothing recorded yet" not in r
+    assert "💰 Kept: -$400" in r and "more went out than came in" in r and "Nothing recorded yet" not in r
+
+
+def test_no_payments_no_kept_line(web, store):  # build 424: not "-$900 kept" when payments just weren't logged
+    say(web, "spent 900 on a new saw")
+    r = say(web, "am I making money")
+    assert "Spent: $900" in r and "Kept" not in r and "nothing marked paid yet" in r
 
 
 def test_no_expenses_no_extra_lines(web, store):

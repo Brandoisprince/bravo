@@ -201,6 +201,8 @@ def earnings(store: Any, which: str | None, unit: str | None, now: float | None 
     from . import recap
     got = recap.collected(store, start, end)
     kept = got - spent
+    if not got:  # build 424: no payments logged — just what went out, not "-$900 kept"
+        return out + f"\n🛒 {recap._cash(spent)} spent."
     return out + (f"\n🛒 {recap._cash(spent)} spent, so {'-' if kept < 0 else ''}{recap._cash(abs(kept))} kept "
                   f"(money in minus what you told me you spent).")
 
