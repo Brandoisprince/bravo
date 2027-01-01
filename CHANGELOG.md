@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 423
+- 💰 Money tab → this month's spending: with no payments logged, it said “$400 more out than in” in red — alarming when you just didn't log what came in. Now it says “no payments logged this month”. And the card now shows your business miles for the year (“🚗 55 business miles this year (2 trips)”), so you don't have to ask in chat.
+
 ## Build 422
 - Truck expenses fix: with your truck added, “spent 80 on gas for the truck”, “paid 450 for new tires on the truck”, “bought tires for the truck for 600” and “oil change on the truck cost 90” answered with a truck reading (tire pressure, battery) — and the money was never saved. Now they're saved as expenses, and “how much have I spent on the truck?” adds them up. Truck questions (“how are the tires?”) work as before.
 

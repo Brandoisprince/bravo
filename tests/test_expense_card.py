@@ -6,7 +6,7 @@ from tests.test_web import wait, web  # noqa: F401
 
 
 def test_card_endpoints(web, store):
-    assert web("/api/expenses") == {"items": [], "total": 0, "count": 0, "collected": 0.0}
+    assert web("/api/expenses") == {"items": [], "total": 0, "count": 0, "collected": 0.0, "miles": 0, "trips": 0}  # build 423: + miles
     bad = web("/api/expense/add", {"what": "lumber", "amount": "lots"})
     assert not bad["ok"] and "number" in bad["message"]
     assert "What was it for" in web("/api/expense/add", {"what": "", "amount": "5"})["message"]

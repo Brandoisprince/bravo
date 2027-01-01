@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 423
+- /api/expenses + miles/trips (this year); PAGE loadSpent: miles line; collected 0 → 'no payments logged this month', no red. test_expense_card exact dict updated. Probe: TV/home words don't swallow expense/to-do/mileage logs (12 sentences, clean). tests/test_money_card_miles_423.py (3).
+
 ## Build 422
 - carchat.parse yields when expenses.parse logs an amount (same guard as mileage, 421). Probe: 11 truck-money sentences. Left to AI by design: bare 'gas 60', 'truck repair 1200', 'put 60 in the tank'. tests/test_truck_expense_422.py (8).
 

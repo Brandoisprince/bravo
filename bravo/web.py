@@ -1252,6 +1252,10 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
             if path == "/api/whatsnew":  # the last builds, one line each, from CHANGELOG.md
                 from . import whatsnew
                 return self._json({"items": [{"build": b, "text": t} for b, t in whatsnew.recent(25)]})
+            def _miles_year(st):  # build 423: this year's business miles for the Money card
+                y0 = time.mktime((time.localtime().tm_year, 1, 1, 0, 0, 0, 0, 0, -1))
+                tr = st.trips(y0)
+                return {"miles": round(sum(t["miles"] for t in tr), 1), "trips": len(tr)}
             if path == "/api/expenses":  # build 333: this month's expenses for the 💰 Money card
                 import time as _time
                 from . import expenses as _ex, recap as _rc
@@ -1262,7 +1266,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                                               "job": names.get(r.get("lead_id") or 0, ""),
                                               "day": _ex._day(r["created"])} for r in rows[:100]],
                                    "total": sum(r["amount"] for r in rows), "count": len(rows),
-                                   "collected": _rc.collected(store, s0, e0)})
+                                   "collected": _rc.collected(store, s0, e0), **_miles_year(store)})
             if path == "/api/owed":  # open invoices ("Get paid: …" to-dos), oldest due first
                 from .todochat import late_days, open_invoices
                 now_ = time.time()
@@ -3393,9 +3397,12 @@ async function exportYear(){  // build 352: every payment, expense and invoice f
  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
  toast("📤 "+r.filename+" — "+cash(r.money_in)+" in, "+cash(r.expenses)+" spent ("+r.rows+" lines).");}
 async function loadSpent(){try{const r=await api("/api/expenses");const L=$("spentlist");L.textContent="";
- if(!r.items.length){L.appendChild(el("div","empty","Nothing logged this month."));return;}
- const kept=r.collected-r.total;const sum=el("div","meta",cash(r.total)+" spent · "+cash(r.collected)+" came in · "+(kept<0?cash(-kept)+" more out than in":cash(kept)+" kept"));
- sum.style.cssText="font-weight:600;margin-bottom:6px"+(kept<0?";color:var(--acc)":"");L.appendChild(sum);
+ // build 423: this year's business miles ("drove 45 miles to the Smith job"), and no "more out than in" when no payments were logged
+ const mi=r.miles?el("div","meta","🚗 "+r.miles.toLocaleString()+" business miles this year ("+r.trips+" trip"+(r.trips===1?"":"s")+") — say “show my trips”"):null;
+ if(mi)mi.style.marginBottom="6px";
+ if(!r.items.length){L.appendChild(el("div","empty","Nothing logged this month."));if(mi)L.appendChild(mi);return;}
+ const kept=r.collected-r.total;const sum=el("div","meta",cash(r.total)+" spent · "+(r.collected?cash(r.collected)+" came in · "+(kept<0?cash(-kept)+" more out than in":cash(kept)+" kept"):"no payments logged this month"));
+ sum.style.cssText="font-weight:600;margin-bottom:6px"+(kept<0&&r.collected?";color:var(--acc)":"");L.appendChild(sum);if(mi)L.appendChild(mi);
  r.items.forEach(x=>{const row=el("div");row.style.cssText="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)";
   const t=el("div",null,x.what);t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";
   if(x.job){const jb=el("div","meta","🔨 "+x.job+" job");jb.style.fontSize="12px";t.appendChild(jb);}const d=el("div","meta",x.day);d.style.flex="0 0 auto";
