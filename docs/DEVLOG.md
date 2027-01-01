@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 434
+- expenses._LOG: put N [of gas] in the tank/truck, filled the truck for N, N to fill up (what='gas'). carchat yields via 422. tests/test_fill_up_434.py (7).
+
 ## Build 433
 - expenses.parse: '<word> N' / 'N [on|for] <word>' (+yesterday/today) for a whitelist of business words → 'spent N on <word>'. Chat test with an enrolled car (carchat yields, build 422). tests/test_bare_expense_433.py (14).
 

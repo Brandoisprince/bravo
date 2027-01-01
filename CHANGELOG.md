@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 434
+- Fill-ups: “put 60 in the tank”, “filled the truck for 85” and “60 to fill up” went to the AI, and “put $60 of gas in the truck” was wrongly answered with the truck's fuel level. Now they're all logged as a gas expense (add “yesterday” to back-date). “How much gas is in the truck?” still asks the truck.
+
 ## Build 433
 - Quick expense notes: “gas 60”, “$60 gas”, “lumber 300”, “truck repair 1200”, “$45 for tolls”, “gas 60 yesterday” went to the AI. Now they're logged like “spent 60 on gas”. Only business words count (gas, fuel, lumber, materials, tools, parts, repairs, tires, tolls, parking, permits, dump fees, concrete, drywall, paint…), so “channel 60” or “volume 20” are never taken as money.
 

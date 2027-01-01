@@ -19,6 +19,11 @@ _LOG = [
     re.compile(rf"^(?:add (?:an? )?)?expense[:,]? {_AMT}(?: for| on)? {_WHAT}$"),
     re.compile(rf"^(?:add (?:an? )?)?expense[:,]? {_WHAT}[:,]? {_AMT}$"),
     re.compile(rf"^{_WHAT} (?:cost|was|came to) (?:me )?{_AMT}$"),
+    # build 434: "put 60 in the tank", "put $60 of gas in the truck", "filled the truck for 85", "60 to fill up"
+    re.compile(rf"^(?:i |we )?(?:just )?put {_AMT}(?: (?:worth )?of (?:gas|fuel|diesel))? in(?:to)? (?:the |my )?"
+               r"(?:tank|truck|van|car)(?P<what>)(?: today| yesterday)?$"),
+    re.compile(rf"^(?:i |we )?(?:just )?filled (?:the |my )?(?:truck|van|car|tank)(?: up)? for {_AMT}(?P<what>)(?: today| yesterday)?$"),
+    re.compile(rf"^{_AMT} (?:to fill up|for a fill-?up|fill-?up)(?: the (?:truck|van|car))?(?P<what>)(?: today| yesterday)?$"),
     # build 338: "filled up the truck for 90", "got gas for 60", "gassed up for 75" — saved as gas
     re.compile(rf"^(?:i |we )?(?:just )?(?:filled up|fill(?:ed)? up|gassed up|topped up|got gas|got fuel|fueled up)"
                rf"(?: (?:the |my )?(?:truck|tank|car|van|suv|rig))?(?: with (?:gas|fuel|diesel))?(?: for| at)? {_AMT}"
