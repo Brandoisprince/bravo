@@ -1,6 +1,6 @@
 {
-  "build": 424,
-  "installer": "BRAVO-install-424.py",
-  "sha256": "c39f88898cc229850e0d7f50feee059f9dfe04d410ede56ce268f0515cf04592",
-  "notes": "No alarming 'more went out' in money answers when payments aren't logged."
+  "build": 425,
+  "installer": "BRAVO-install-425.py",
+  "sha256": "3bbd3b77f38fbda179b7fb4df590563f99e1aae59676d55d108d31206e13e7cb",
+  "notes": "'Dinner at 7', 'turn off the TV at 10' mean the evening."
 }
