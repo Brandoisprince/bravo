@@ -36,13 +36,17 @@ _CAR_ONLY = (r"\btire pressures?\b|\btyre pressures?\b|\bcheck engine(?: light)?
              r"|\bnext (?:service|oil change|maintenance)\b|\bservice due\b"
              # build 406: said without "the truck" — the car's battery (when a car is added), and "safe to drive?"
              r"|^is (?:the |my )?battery (?:ok|okay|good|low|dead|fine|alright|all right|charged)$"
+             # build 449: "what's my range?", "any codes?", "is the engine hot?" — said without "the truck"
+             r"|^what(?:'?s| is) (?:my|the) range$|^how much range (?:do i have(?: left)?|is left|left)$"
+             r"|^any (?:trouble |engine |error |fault )?codes$|^(?:check|read) (?:the |for )?codes$"
+             r"|^is (?:the |my )?engine (?:hot|too hot|overheating|running hot)$"
              r"|^(?:is it|is (?:my |the )?(?:car|truck|vehicle|van)|is it ok(?:ay)? to) ?(?:safe|ok|okay|good|alright|fine)? ?to drive(?: it| today| (?:my|the) (?:car|truck))?$")
 # the ENGINE's heat — never answer with the cabin thermometer (a comfy cabin says nothing about coolant)
 _ENGINE_HOT = re.compile(r"\brunning hot\b|\boverheat\w*|\bengine (?:temp\w*|hot|heat|is hot)\b|\bcoolant\b|"
                          r"\btemp(?:erature)? gauge\b|\bsteam\w*\b|\bsmok\w+\b")
 # "what's wrong with my truck?", "any codes on the truck?" — the car's alerts + where the real codes are
 _CODES = re.compile(r"\bwhat'?s wrong\b|^why (?:is|did|does) (?:my|the) check engine light\b|\bwhat is wrong\b|\b(?:any|trouble|engine|error|fault) codes?\b|"
-                    r"\bcodes? on\b|\bcheck engine light (?:is |came |went )?on\b")
+                    r"\bcodes? on\b|\bcheck engine light (?:is |came |went )?on\b|^(?:check|read) (?:the |for )?codes$")
 # …but not general car questions: "check engine light meaning P0420", "odometer rollback laws",
 # "fuel level sensor replacement cost", "tire pressure for a F-150", "fuel left in the budget"
 _GENERAL = re.compile(r"\b(?:mean|means|meaning|code|p[0-3]\d{3}|cost|costs|price|prices|laws?|legal|"

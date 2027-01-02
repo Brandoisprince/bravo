@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 449
+- Truck questions without saying “the truck”: “what's my range?”, “how much range do I have left?”, “any codes?”, “check codes” and “is the engine hot?” went to the AI. With a vehicle added they now read the truck (read-only — nothing is changed on it). Not tested on your real truck.
+
 ## Build 448
 - “Is Monday a holiday?” / “is the 18th a holiday?” and “what week of the year is it?” went to the AI. Now the clock answers: “📅 Yes — Monday, January 18th is MLK Day.” / “📅 No — … isn't a holiday. The next one is …”. Week numbers use the standard Monday-start count, and in the first days of January it tells you honestly that it's still last year's final week.
 

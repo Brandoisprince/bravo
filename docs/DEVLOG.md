@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 449
+- carchat _CAR_ONLY: my range, any/check codes, is the engine hot; _CODES: check/read codes. Skipped 'battery voltage' (no voltage reading — battery % would mislead) and 'is the engine ok'. Backlog: oil-change log ('changed the oil today'). tests/test_car_words_449.py (9).
+
 ## Build 448
 - clock: _NAMED (US federal + Mother's/Father's/Valentine's/Halloween/Eves), holiday_name, _next_named; _HOLI_Q; _WEEKNO via isocalendar (ISO-year edge). tests/test_clock_holiday_week_448.py (7).
 
