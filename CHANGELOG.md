@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 451
+- Truck service log, part 2: “show my service log”, “truck service history” or “what work has been done on the truck?” lists every logged job, newest first (“• 🛢️ Nov 20, 2026 — oil change at 45,000 mi”). “Oil change done at 45,300” now logs too. The help list shows the service-log words.
+
 ## Build 450
 - Truck service log by chat: “changed the oil today at 45,000 miles”, “got the tires rotated yesterday for 40”, “did the brakes on Dec 20”, “passed inspection” are saved — with the cost as an expense when you say one, and a matching to-do (“Change the oil”) ticked off. Then ask “when did I last change the oil?” → “🛢️ Last oil change: Jan 2 (today) at 45,000 mi.” “Undo” takes it back. Only what you type — BRAVO never reads or sends anything to the truck for this. “Change the oil” on its own is still a to-do, not a log.
 

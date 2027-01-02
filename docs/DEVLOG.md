@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 451
+- servicelog: _HISTORY → list (12 newest); '<kind> done' → 'did <kind>'; clock HELP line. tests/test_service_history_451.py (8).
+
 ## Build 450
 - New bravo/servicelog.py + services table (add_service/services/delete_service); web chain before mileage; carchat steps aside; undo kind service (+expense, +todo). Done-word required for a log. Not handled: 'oil change done at 45,300'. tests/test_service_log_450.py (16).
 

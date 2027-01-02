@@ -31,10 +31,19 @@ def _num(s: str | None) -> float | None:
     return float(s[:-1]) * 1000 if s.endswith("k") else float(s)
 
 
+_HISTORY = re.compile(r"(?:show(?: me)? |list |what'?s (?:in )?|read me )?(?:my |the )?(?:(?:truck|van|car)(?:'?s)? )?"
+                      r"(?:service|maintenance) (?:log|history|records?)(?: (?:for|on) (?:the|my) (?:truck|van|car))?|"
+                      r"what (?:work|maintenance|service) (?:has been|have i|did i) (?:done|do|had done)?(?: on| to) (?:the|my) "
+                      r"(?:truck|van|car)(?: lately| so far)?")
+
+
 def parse(text: str) -> dict | None:
     t = re.sub(r"\s+", " ", (text or "").lower().replace("’", "'").strip()).rstrip(" .!?")
     if not t or len(t) > 160:
         return None
+    if _HISTORY.fullmatch(t):  # build 451: the whole log
+        return {"history": True}
+    t = re.sub(r"^((?:an? |the )?(?:oil change|tire rotation|brake job|inspection)) done\b", r"did \1", t)  # 451
     for what, (_e, _say, words) in KINDS.items():
         # "when did I last change the oil?", "when was my last oil change", "last oil change"
         if re.fullmatch(rf"(?:when (?:did i|did we|was (?:my|the|our)) (?:last )?|(?:my )?last )(?:{words}){_VEH}(?: last)?", t) \
@@ -71,6 +80,18 @@ def _ago(at: float, now: float) -> str:
 
 def run(cmd: dict, store: Any, now: float | None = None) -> str:
     now = now or time.time()
+    if cmd.get("history"):
+        rows = store.services(limit=12)
+        if not rows:
+            return ("🔧 Nothing on your truck's service log yet. Say “changed the oil today at 45,000 miles” "
+                    "(or tires rotated, brakes, inspection) and I'll keep track.")
+        lines = []
+        for r in rows:
+            lt = time.localtime(r["created"])
+            day = f"{time.strftime('%b', lt)} {lt.tm_mday}" + (f", {lt.tm_year}" if lt.tm_year != time.localtime(now).tm_year else "")
+            emoji, say, _w = KINDS.get(r["what"], ("🔧", r["what"], ""))
+            lines.append(f"• {emoji} {day} — {say}" + (f" at {int(r['miles']):,} mi" if r.get("miles") else ""))
+        return "🔧 Truck service log (newest first):\n" + "\n".join(lines)
     if cmd.get("last"):
         emoji, say, _w = KINDS[cmd["last"]]
         rows = store.services(cmd["last"], limit=1)

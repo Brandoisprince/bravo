@@ -259,6 +259,7 @@ HELP_TEXT = (
     "• “new lead: Ace Plumbing — no website” · “who do I need to follow up with?” · “Ace Plumbing replied”\n"
     "• “spent 300 on lumber for the Ace Plumbing job” · “how much did I spend this month?” · “delete the last expense”\n"
     "• “drove 45 miles to the Smith job” · “how many business miles this year?” · “show my trips”\n"
+    "• “changed the oil today at 45,000 miles” · “when did I last change the oil?” · “show my service log”\n"
     "• “find roofers in Mississauga” (Google Maps — link it in 💰 Money → 🔎 Find) · then “add 1” to save one as a lead\n"
     "• “I quoted Ace Plumbing 4500” · “Ace Plumbing signed the contract” · “what's my pipeline worth?” · "
     "“how much did I make this year?” · “how much did I make in December?”\n"
