@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 454
+- “What's new?” leads with what each build does now. It used to show each entry's first sentence, which often described the old problem (“… went to the AI”), so it read like things had just broken. Now: “‘Anything I should know?’ / ‘what's happening today?’ → now they give today's brief…”.
+
 ## Build 453
 - “Anything I should know?”, “what's happening today?”, “fill me in”, “bring me up to speed” and “where do things stand?” went to the AI. Now they give today's brief from your own records (same as “good morning”).
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 454
+- whatsnew._lead_with_now: first sentence matches _OLD (went to the AI / couldn't / answered “ / …) + a later 'Now…' or '… now …' sentence (or ' — now' in the same one) → '<topic>: “q1” / “q2” → now …'. tests/test_whatsnew_now_first_454.py (5).
+
 ## Build 453
 - morning._ASK_BRIEF: anything I should/need to know, happening/going on today, fill me in, up to speed, where do things stand. Probe: brief content fine on a Saturday afternoon. tests/test_brief_words_453.py (8).
 

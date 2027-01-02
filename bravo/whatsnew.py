@@ -24,8 +24,38 @@ def _one_line(entry: str) -> str:
         sub = next((ln.strip()[2:].strip() for ln in lines[i + 1:] if ln.strip().startswith("- ")), "")
         bullet = f"{bullet} {sub}".strip()
     bullet = re.sub(r"^Fixed(?: \(safety\))?:\s*", "Fixed: ", bullet)
+    better = _lead_with_now(bullet)
+    if better:
+        return (better[:157] + "…") if len(better) > 160 else better.rstrip(".")
     cut = re.split(r"(?<=[.!?])\s|\s—\s", bullet, maxsplit=1)[0]
     return (cut[:157] + "…") if len(cut) > 160 else cut.rstrip(".")
+
+
+_OLD = re.compile(r"went to the AI|\bcouldn'?t\b|\bwas wrongly\b|\bsaid there was\b|\banswered “|\bused to\b")
+
+
+def _lead_with_now(bullet: str) -> str:
+    """Build 454: an entry that opens with the OLD behaviour ("… went to the AI") said, in "what's new", that the
+    feature was broken. Lead with what it does now: "“Anything I should know?” / “fill me in” → now they give …"."""
+    sents = re.split(r"(?<=[.!?”)])\s+(?=[A-Z“(])", bullet)
+    first = sents[0]
+    dash = re.search(r"\s—\s(now\b.+)$", first)  # "… went to the AI — now they move it."
+    if dash:
+        first, sents = first[:dash.start()], [first[:dash.start()], dash.group(1)[:1].upper() + dash.group(1)[1:]] + sents[1:]
+    if len(sents) < 2 or not _OLD.search(first):
+        return ""
+    now_s = next((x for x in sents[1:] if re.match(r"Now\b", x) or re.search(r"\bnow\b", x)), "")
+    if not now_s:
+        return ""
+    body = re.sub(r"^Now[:,]?\s*", "", now_s).strip()
+    body = body if re.search(r"\bnow\b", body) else "now " + body[:1].lower() + body[1:] if not body.startswith("“") else body
+    m = re.match(r"(.{3,55}?): ", first)
+    topic = m.group(1) + ": " if m else ""
+    qs = re.findall(r"“[^”]{1,40}”", first[m.end():] if m else first)[:2]
+    if not body.startswith("“"):
+        body = body[:1].lower() + body[1:]
+    said = " / ".join(qs)
+    return f"{topic}{said} → {body}" if said else f"{topic}{body[:1].upper() + body[1:]}"
 
 
 def recent(n: int = 8, path: Path | None = None) -> list[tuple[int, str]]:
