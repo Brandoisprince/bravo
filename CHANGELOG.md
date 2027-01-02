@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 448
+- “Is Monday a holiday?” / “is the 18th a holiday?” and “what week of the year is it?” went to the AI. Now the clock answers: “📅 Yes — Monday, January 18th is MLK Day.” / “📅 No — … isn't a holiday. The next one is …”. Week numbers use the standard Monday-start count, and in the first days of January it tells you honestly that it's still last year's final week.
+
 ## Build 447
 - Date questions: “how many days till Friday?”, “what date is next Friday?”, “what day is the 15th?”, “how many weeks until March 1?”, “when is Memorial Day?” / Thanksgiving / Labor Day / Mother's Day went to the AI. Now the PC clock answers them straight (“📅 Memorial Day is in 149 days — Monday, May 31st.”). “Next Friday” means the same day it does for reminders.
 

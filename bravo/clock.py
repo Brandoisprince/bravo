@@ -49,6 +49,9 @@ _MOVING = {"memorial day": (5, 0, -1), "labor day": (9, 0, 1), "thanksgiving": (
 # build 447: "what date is next friday", "when is memorial day", "what day is the 15th", "weeks until march 1"
 _WHEN_Q = _re.compile(_PRE + r"(?:what(?:'?s| is) the date (?:of|on|for)|what date is|what day is|when(?:'?s| is)) (.+?)"
                       r"(?: this year)?\??$")
+_HOLI_Q = _re.compile(_PRE + r"is (.+?) a (?:holiday|day off|bank holiday|federal holiday)\??$")  # build 448
+_WEEKNO = _re.compile(_PRE + r"what(?:'?s| is) (?:the )?week (?:number|of the year)(?: is it)?(?: now| today)?\??$|" + _PRE +
+                      r"what week (?:number )?(?:of the year )?is (?:it|this)\??$")
 _WEEKS = _re.compile(_PRE + r"how many weeks (?:until|till|til|to|left until|before) (.+?)\??$")
 
 
@@ -101,6 +104,45 @@ def _target_day(name: str, lt: time.struct_time) -> tuple[str, float] | None:
     return None
 
 
+def lt_date(lt: time.struct_time):
+    import datetime
+    return datetime.date(lt.tm_year, lt.tm_mon, lt.tm_mday)
+
+
+def _week1_start(year: int) -> str:
+    import datetime
+    d = datetime.date.fromisocalendar(year, 1, 1)
+    return f"{d.strftime('%B')} {d.day}"
+
+
+_NAMED = [("New Year's Day", 1, 1, None), ("MLK Day", 1, 0, 3), ("Presidents' Day", 2, 0, 3),
+          ("Valentine's Day", 2, 14, None), ("Mother's Day", 5, 6, 2), ("Memorial Day", 5, 0, -1),
+          ("Father's Day", 6, 6, 3), ("Juneteenth", 6, 19, None), ("the Fourth of July", 7, 4, None),
+          ("Labor Day", 9, 0, 1), ("Columbus Day", 10, 0, 2), ("Halloween", 10, 31, None),
+          ("Veterans Day", 11, 11, None), ("Thanksgiving", 11, 3, 4), ("Christmas Eve", 12, 24, None),
+          ("Christmas", 12, 25, None), ("New Year's Eve", 12, 31, None)]
+
+
+def holiday_name(dl: time.struct_time) -> str | None:
+    """'Memorial Day' when that date is one of the holidays in _NAMED (build 448)."""
+    for name, mon, a, k in _NAMED:
+        if dl.tm_mon != mon:
+            continue
+        day = a if k is None else _nth_weekday(dl.tm_year, mon, a, k)
+        if dl.tm_mday == day:
+            return name
+    return None
+
+
+def _next_named(after: float) -> tuple[str, float] | None:
+    for k in range(1, 367):
+        t = time.localtime(after + 12 * 3600 + k * 86400)
+        n = holiday_name(t)
+        if n:
+            return n, time.mktime((t.tm_year, t.tm_mon, t.tm_mday, 0, 0, 0, 0, 0, -1))
+    return None
+
+
 def _nth_weekday(year: int, month: int, weekday: int, n: int) -> int:
     """Day of month of the nth weekday (Mon=0); n=-1 = the last one."""
     import calendar
@@ -145,6 +187,27 @@ def answer(text: str, now: float | None = None) -> str:
     if _TOMORROW_Q.match(t):
         tm = time.localtime(time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday + 1, 12, 0, 0, 0, 0, -1)))
         return f"📅 Tomorrow is {spoken_date(tm)}, {tm.tm_year}."
+    if _WEEKNO.match(t):  # build 448: the standard (ISO, Monday-start) week count
+        iso = lt_date(lt).isocalendar()
+        if iso[0] != lt.tm_year:  # Jan 1–3 can still be the old year's last week
+            return (f"📅 It's still week {iso[1]} of {iso[0]} by the standard count — week 1 of {lt.tm_year} "
+                    f"starts Monday, {_week1_start(lt.tm_year)}.")
+        return f"📅 It's week {iso[1]} of {lt.tm_year} (weeks run Monday–Sunday)."
+    m = _HOLI_Q.match(t)
+    if m:  # build 448: "is Monday a holiday?" — US federal holidays + the big family ones, said plainly
+        q = m.group(1).strip()
+        hit = ("today", time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))) \
+            if q in ("it", "today") else _target_day(q, lt)
+        if hit:
+            dl = time.localtime(hit[1] + 12 * 3600)
+            name = holiday_name(dl)
+            when = spoken_date(dl)
+            if name:
+                return (f"📅 Yes — {name} is {when}." if name.lower().lstrip("the ") in hit[0].lower()
+                        else f"📅 Yes — {when} is {name}.")
+            nxt = _next_named(hit[1])
+            return (f"📅 No — {when} isn't a holiday." +
+                    (f" The next one is {nxt[0]} ({spoken_date(time.localtime(nxt[1] + 12 * 3600))})." if nxt else ""))
     m = _WEEKS.match(t)
     if m:
         hit = _target_day(m.group(1), lt)

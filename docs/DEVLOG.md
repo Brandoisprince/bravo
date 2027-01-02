@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 448
+- clock: _NAMED (US federal + Mother's/Father's/Valentine's/Halloween/Eves), holiday_name, _next_named; _HOLI_Q; _WEEKNO via isocalendar (ISO-year edge). tests/test_clock_holiday_week_448.py (7).
+
 ## Build 447
 - clock._target_day: weekdays (this/next), 'the Nth', moving holidays (_MOVING); _WHEN_Q (what date is/what day is/when is X) and _WEEKS. Consistency with when.due_from('next friday') checked Mon/Fri/Sat. Not done: 'is Monday a holiday', week number. tests/test_clock_days_447.py (12).
 
