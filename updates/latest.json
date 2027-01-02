@@ -1,6 +1,6 @@
 {
-  "build": 452,
-  "installer": "BRAVO-install-452.py",
-  "sha256": "5966f9c413c04f515f2d0763de8542043de0611eea8613113910b8e02ba79b7e",
-  "notes": "Home questions with nothing connected say 'I can't check that'."
+  "build": 453,
+  "installer": "BRAVO-install-453.py",
+  "sha256": "e1e8c71396205267140f6aad892714ef1b33e6080a660a20d6a3ff6d04978217",
+  "notes": "'Anything I should know?' gives today's brief."
 }
