@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 447
+- clock._target_day: weekdays (this/next), 'the Nth', moving holidays (_MOVING); _WHEN_Q (what date is/what day is/when is X) and _WEEKS. Consistency with when.due_from('next friday') checked Mon/Fri/Sat. Not done: 'is Monday a holiday', week number. tests/test_clock_days_447.py (12).
+
 ## Build 446
 - todochat write_off: 'give up on …', 'mark X as bad debt' (no 'invoice'); nonpay: stiffed/burned/shorted me, isn't paying. Earlier 'write off ace' → AI miss was an already-paid invoice. tests/test_write_off_words_446.py (8).
 

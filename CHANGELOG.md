@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 447
+- Date questions: “how many days till Friday?”, “what date is next Friday?”, “what day is the 15th?”, “how many weeks until March 1?”, “when is Memorial Day?” / Thanksgiving / Labor Day / Mother's Day went to the AI. Now the PC clock answers them straight (“📅 Memorial Day is in 149 days — Monday, May 31st.”). “Next Friday” means the same day it does for reminders.
+
 ## Build 446
 - Unpaid invoices, more ways to say it: “Ace stiffed me” and “Ace isn't paying” now show your options (nothing changes); “give up on the Ace invoice”, “give up on the money from Ace” and “mark Ace as bad debt” write it off (undo works). They went to the AI before. “My knee stiffed me” with no invoice for it still goes to the AI.
 

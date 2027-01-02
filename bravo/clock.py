@@ -41,12 +41,45 @@ _TOMORROW_Q = _re.compile(_PRE + r"(?:what(?:'?s| is) (?:the date tomorrow|tomor
 _BARE = _re.compile(r"^(time|date|the time|the date|today)\??$")
 
 
+_WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+_MOVING = {"memorial day": (5, 0, -1), "labor day": (9, 0, 1), "thanksgiving": (11, 3, 4),
+           "thanksgiving day": (11, 3, 4), "mlk day": (1, 0, 3), "martin luther king day": (1, 0, 3),
+           "presidents day": (2, 0, 3), "presidents' day": (2, 0, 3), "mother's day": (5, 6, 2), "mothers day": (5, 6, 2),
+           "father's day": (6, 6, 3), "fathers day": (6, 6, 3), "columbus day": (10, 0, 2)}
+# build 447: "what date is next friday", "when is memorial day", "what day is the 15th", "weeks until march 1"
+_WHEN_Q = _re.compile(_PRE + r"(?:what(?:'?s| is) the date (?:of|on|for)|what date is|what day is|when(?:'?s| is)) (.+?)"
+                      r"(?: this year)?\??$")
+_WEEKS = _re.compile(_PRE + r"how many weeks (?:until|till|til|to|left until|before) (.+?)\??$")
+
+
 def _target_day(name: str, lt: time.struct_time) -> tuple[str, float] | None:
     """('Christmas', midnight that day) for the next occurrence of a holiday or 'March 15th'."""
     n = name.strip().lower().replace("’", "'")
     n = _re.sub(r"^(?:the )?(?:next )?", "", n)
     md = _HOLIDAYS.get(n)
     label = " ".join(w[:1].upper() + w[1:] for w in n.split()) if md else ""  # "New Year's", not "New Year'S"
+    today0 = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+    # build 447: weekdays, "the 15th", and the holidays that move (Memorial Day …)
+    wd = _re.fullmatch(r"(?:this )?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)", n)
+    if wd:
+        k = (_WEEKDAYS.index(wd.group(1)) - lt.tm_wday) % 7 or (7 if name.strip().lower().startswith("next") else 0)
+        return wd.group(1).title(), time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday + k, 0, 0, 0, 0, 0, -1))
+    nth = _re.fullmatch(r"(\d{1,2})(?:st|nd|rd|th)", n)
+    if nth and 1 <= int(nth.group(1)) <= 31:
+        d = int(nth.group(1))
+        for k in range(0, 14):  # this month or the next one that has that day
+            y, mo = lt.tm_year + (lt.tm_mon - 1 + k) // 12, (lt.tm_mon - 1 + k) % 12 + 1
+            t = time.mktime((y, mo, d, 0, 0, 0, 0, 0, -1))
+            if time.localtime(t).tm_mday == d and t >= today0:
+                return f"the {n}", t
+        return None
+    if n in _MOVING:
+        for y in (lt.tm_year, lt.tm_year + 1):
+            mon, wk, k = _MOVING[n]
+            t = time.mktime((y, mon, _nth_weekday(y, mon, wk, k), 0, 0, 0, 0, 0, -1))
+            if t >= today0:
+                return " ".join(w[:1].upper() + w[1:] for w in n.split()), t
+        return None
     if not md:
         m = _re.fullmatch(r"(" + "|".join(_MONTHS) + r") (\d{1,2})(?:st|nd|rd|th)?", n) or \
             _re.fullmatch(r"(\d{1,2})(?:st|nd|rd|th)? of (" + "|".join(_MONTHS) + r")", n)
@@ -112,6 +145,25 @@ def answer(text: str, now: float | None = None) -> str:
     if _TOMORROW_Q.match(t):
         tm = time.localtime(time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday + 1, 12, 0, 0, 0, 0, -1)))
         return f"📅 Tomorrow is {spoken_date(tm)}, {tm.tm_year}."
+    m = _WEEKS.match(t)
+    if m:
+        hit = _target_day(m.group(1), lt)
+        if hit:
+            today = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+            n = round((hit[1] - today) / 86400)
+            w, d = divmod(n, 7)
+            span = f"{w} week{'s' if w != 1 else ''}" + (f" and {d} day{'s' if d != 1 else ''}" if d else "")
+            return f"📅 {span} until {hit[0]} ({spoken_date(time.localtime(hit[1] + 12 * 3600))})." if n else \
+                f"📅 {hit[0]} is today!"
+    m = _WHEN_Q.match(t)
+    if m and m.group(1) not in ("it", "today", "tomorrow"):
+        hit = _target_day(m.group(1), lt)
+        if hit:
+            today = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+            n = round((hit[1] - today) / 86400)
+            when = spoken_date(time.localtime(hit[1] + 12 * 3600))
+            lab = hit[0][:1].upper() + hit[0][1:]
+            return f"📅 {lab} is " + ("today" if n == 0 else "tomorrow" if n == 1 else f"in {n} days") + f" — {when}."
     m = _UNTIL.match(t)
     if m:
         hit = _target_day(m.group(1), lt)
