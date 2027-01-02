@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 455
+- What the truck costs: “how much did I spend on the truck?” only counted expenses with the word “truck” in them, so gas, oil changes and tires were left out (it could say “Nothing spent on the truck”). Now “the truck” (or van / car) counts gas, fuel, oil changes, tires, brakes, repairs, inspection, tolls and parking. New ways to ask: “what has the truck cost me?”, “how much on lumber?”, “gas this month”, “total gas”.
+
 ## Build 454
 - “What's new?” leads with what each build does now. It used to show each entry's first sentence, which often described the old problem (“… went to the AI”), so it read like things had just broken. Now: “‘Anything I should know?’ / ‘what's happening today?’ → now they give today's brief…”.
 

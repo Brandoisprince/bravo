@@ -31,11 +31,32 @@ _LOG = [
 ]
 _PERIOD = (r"(?P<p>today|yesterday|this week|last week|this month|last month|this year|last year|so far|in total|"
            r"all time|ever|in 20\d\d|in (?:january|february|march|april|may|june|july|august|september|october|november|december))")
+_BIZ_WORDS = (r"(?:gas|fuel|diesel|lumber|materials?|supplies|tools?|parts|(?:truck |van )?(?:repairs?|tires?|oil change)|"
+              r"tolls?|parking|permits?|dump fees?|dumpster|concrete|drywall|paint|plywood|insurance|phone bill)")
+# build 455: "the truck" covers what the truck costs, not only expenses with the word "truck" in them
+_VEHICLE = re.compile(r"^(?:the |my |our )?(?:truck|van|car|vehicle|rig|pickup)s?$")
+_VEHICLE_COSTS = re.compile(r"\b(?:truck|van|car|vehicle|rig|pickup|gas|fuel|diesel|fill-?up|oil change|oil|tires?|"
+                            r"tire rotation|brakes?|brake job|air filter|inspection|registration|tolls?|parking|"
+                            r"car wash|wipers?|alignment|transmission|muffler|windshield|tow(?:ing)?)\b", re.I)
+
+
+def fits(on: str, what: str) -> bool:
+    """Does the expense 'what' belong to what was asked about ('lumber', 'gas', 'the truck')?"""
+    if _VEHICLE.match(on.lower().strip()):
+        return bool(_VEHICLE_COSTS.search(what))
+    return on.lower().rstrip("s") in what.lower()
+
+
 _ASK = [
     re.compile(rf"^(?:so )?how much (?:did|have) (?:i|we) (?:spend|spent|paid out)(?: on (?P<on>[\w &'/-]+?))?(?: {_PERIOD})?\??$"),
     re.compile(rf"^(?:so )?how much (?:money )?(?:have i|did i|i) (?:spend|spent|put out)(?: on (?P<on>[\w &'/-]+?))?(?: {_PERIOD})?\??$"),
     re.compile(rf"^(?:what(?:'?s| is| are| were)|show(?: me)?|list) (?:my |the )?(?:expenses|spending|costs)(?: {_PERIOD})?\??$"),
     re.compile(rf"^(?:my )?(?:expenses|spending)(?: {_PERIOD})?\??$"),
+    # build 455: "what has the truck cost me", "how much on lumber", "gas this month", "total gas"
+    re.compile(rf"^what (?:has|did|have) (?P<on>(?:the |my |our )?(?:truck|van|car|vehicle|rig|pickup)) cost(?: me| us)?(?: {_PERIOD})?\??$"),
+    re.compile(rf"^how much (?:on|for) (?P<on>[\w &'/-]+?)(?: {_PERIOD})?\??$"),
+    re.compile(rf"^(?:total )?(?P<on>{_BIZ_WORDS})(?: spending| spent| costs?| total)? {_PERIOD}\??$"),
+    re.compile(rf"^total (?P<on>{_BIZ_WORDS})(?: spending| spent| costs?)?\??$"),
     re.compile(rf"^what did (?:i|we) spend (?:money )?on(?: {_PERIOD})?\??$"),
     # build 369: "what did I spend on gas", "what have I spent on lumber this year", "total spending", "spending total"
     re.compile(rf"^what (?:did|have) (?:i|we) (?:spend|spent) on (?P<on>[\w &'/-]+?)(?: {_PERIOD})?\??$"),
@@ -116,8 +137,7 @@ def parse(text: str) -> dict | None:
         t = low = f"my expenses in {nm.group(1)}"
     # build 433: bare notes "gas 60", "$60 gas", "truck repair 1200 yesterday" — only these business words, so
     # "channel 60" / "volume 20" / "room 12" can never be logged as money
-    _w = (r"(?:gas|fuel|diesel|lumber|materials?|supplies|tools?|parts|(?:truck |van )?(?:repairs?|tires?|oil change)|"
-          r"tolls?|parking|permits?|dump fees?|dumpster|concrete|drywall|paint|plywood|insurance|phone bill)")
+    _w = _BIZ_WORDS
     bm = (re.fullmatch(rf"({_w}) \$?(\d[\d,]*(?:\.\d\d)?)( yesterday| today)?", low)
           or re.fullmatch(rf"\$?(\d[\d,]*(?:\.\d\d)?) (?:on |for )?({_w})( yesterday| today)?", low))
     if bm:
@@ -304,8 +324,7 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         return (f"🧾 Saved: {money(cmd['log'])} — {what}{when_txt}. "
                 f"{money(total)} spent {label}. (Wrong? Say “undo”.)")
     if cmd.get("on"):
-        key = cmd["on"].lower().rstrip("s")
-        item_hit = any(key in r["what"].lower() for r in store.expenses())
+        item_hit = any(fits(cmd["on"], r["what"]) for r in store.expenses())
         lead = None if (item_hit and not _JOB_ONLY.match(cmd["on"])) else job_lead(cmd["on"], store)
         if lead:  # "how much did I spend on the Smith job"
             rows = store.job_expenses(lead["id"])
@@ -319,8 +338,7 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
     rows = store.expenses(s, e)
     on = cmd.get("on") or ""
     if on:
-        key = on.lower().rstrip("s")
-        rows = [r for r in rows if key in r["what"].lower()]
+        rows = [r for r in rows if fits(on, r["what"])]
     if not rows:
         hint = ""
         lt = time.localtime(now)
@@ -328,7 +346,7 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
             y = lt.tm_year - 1
             prev = store.expenses(time.mktime((y, 1, 1, 0, 0, 0, 0, 0, -1)), time.mktime((y + 1, 1, 1, 0, 0, 0, 0, 0, -1)))
             if on:
-                prev = [r for r in prev if on.lower().rstrip("s") in r["what"].lower()]
+                prev = [r for r in prev if fits(on, r["what"])]
             if prev:
                 hint = f" The year just started. For {y}, say “how much did I spend last year”."
         return (f"🧾 Nothing spent on {on} {label}." + hint if on else f"🧾 No expenses saved {label}." + (hint or

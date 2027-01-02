@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 455
+- expenses.fits (vehicle group _VEHICLE_COSTS); _BIZ_WORDS module const (433); _ASK: truck cost me / how much on X / <biz word> <period> / total <biz word>. tests/test_truck_costs_455.py (9).
+
 ## Build 454
 - whatsnew._lead_with_now: first sentence matches _OLD (went to the AI / couldn't / answered “ / …) + a later 'Now…' or '… now …' sentence (or ' — now' in the same one) → '<topic>: “q1” / “q2” → now …'. tests/test_whatsnew_now_first_454.py (5).
 
