@@ -1,6 +1,6 @@
 {
-  "build": 442,
-  "installer": "BRAVO-install-442.py",
-  "sha256": "a096a44128a92c4a978776af956d5b7d1725426897d7d01b2ed6712379e26604",
-  "notes": "'Undo' takes back a lead's stage or price change."
+  "build": 443,
+  "installer": "BRAVO-install-443.py",
+  "sha256": "96be345f59a4804c8c80035da3dc286d3bd0f67df8ebd4032d25f48041085b0c",
+  "notes": "'Undo' unticks a to-do or a wrong 'paid'."
 }
