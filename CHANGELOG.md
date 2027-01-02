@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 444
+- Moving to-dos: “buy screws can wait till Friday”, “put off the supplier call until Monday” and “do buy screws on Friday instead” went to the AI — now they move it. And a move can be taken back: “undo” right after puts the old due time back.
+
 ## Build 443
 - Undo a tick: “done buy screws” and “Ace Plumbing paid” couldn't be undone in chat — a wrong “paid” stayed in your collected total. Now “undo” right after unticks it (the invoice is open again and out of the total; a repeating to-do's next copy is taken back too). Later on, “Ace Plumbing didn't pay” still works.
 

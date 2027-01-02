@@ -102,6 +102,11 @@ _MOVE = [  # "push the supplier call to friday", "snooze the lumber", "move dryw
     re.compile(r"^(?:push|move|bump|reschedule|change|shift|postpone|delay) (.+?)" + _ITEM_TAIL +
                r" (?:to|till|til|until|back to|out to|for) (.+)$"),
     re.compile(r"^snooze (.+?)" + _ITEM_TAIL + r"(?: (?:for|till|until) (.+))?$"),
+    # build 444: "buy screws can wait till friday", "put off the supplier call until monday", "do X on friday instead"
+    re.compile(r"^(.+?)" + _ITEM_TAIL + r" can wait (?:till|til|until|to|for) (.+)$"),
+    re.compile(r"^put off (.+?)" + _ITEM_TAIL + r" (?:till|til|until|to) (.+)$"),
+    re.compile(r"^do (.+?)" + _ITEM_TAIL + r" (?:on )?((?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|next week|the \w+)"
+               r"(?: (?:at|around) [\w: ]+)? instead$"),
 ]
 # "push the inspector call back an hour", "delay the drywall 2 days" — later than it was due (build 309)
 _SHIFT = re.compile(r"^(?:push|move|bump|delay|postpone|shift) (.+?)" + _ITEM_TAIL + r"(?: back| out| later)? (?:by )?"
@@ -1215,7 +1220,8 @@ def run(cmd: dict, store: Any) -> str:
         if not due:
             return ""  # "push the deck to the back yard" — not a time; let the AI answer
         store.set_todo_due(int(t["id"]), due)
-        return f"⏰ Moved “{t['text']}” — due {when.say(due, _t.time())}." + ("" if when.HOLIDAY.search(" " + str(cmd.get("when") or "").lower() + " ") else when.rolled_note(due, t["text"], _t.time()))
+        remember_undo(moved=int(t["id"]), old_due=t.get("due"))  # build 444: "undo" puts the old time back
+        return f"⏰ Moved “{t['text']}” — due {when.say(due, _t.time())}. (Wrong? Say “undo”.)" + ("" if when.HOLIDAY.search(" " + str(cmd.get("when") or "").lower() + " ") else when.rolled_note(due, t["text"], _t.time()))
     if cmd.get("done"):
         hits = find(store, cmd["done"])
         fm = re.match(r"^(?:get|buy|grab|pick up|collect|fetch) (.+)$", cmd["done"].lower())
@@ -1337,6 +1343,15 @@ def run(cmd: dict, store: Any) -> str:
                 if last.get("lead_value_was") is not None:
                     store.set_lead_value(int(last["lead_id"]), last["lead_value_was"])
             return f"↩️ Took back the invoice: “{inv['text']}”."
+        if last.get("moved"):  # build 444: "move buy screws to friday" → "undo"
+            _LAST_REMOVED.clear()
+            row = store.todo(int(last["moved"]))
+            if not row:
+                return "↩️ That to-do is gone now — nothing to put back."
+            store.set_todo_due(int(row["id"]), last.get("old_due"))
+            from . import when as _w
+            back = f"due {_w.say(last['old_due'], _t.time())}" if last.get("old_due") else "no due time"
+            return f"↩️ Put “{row['text']}” back to {back}."
         if last.get("rerule"):  # build 398
             _LAST_REMOVED.clear()
             tid = int(last["rerule"])

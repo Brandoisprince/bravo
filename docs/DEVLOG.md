@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 444
+- todochat _MOVE: 'can wait till', 'put off … till', 'do … <day> instead'; undo kind moved (old_due). Checked: 'tomorrow' before 4 AM = the day starting (LATE_NIGHT_END, deliberate). 'it/that can wait' → AI (no pronoun resolution). tests/test_move_words_undo_444.py (6).
+
 ## Build 443
 - undo kind ticked: chat done + full paid → complete_todo(False). Probe: expense delete undo fine; part payment on a closed invoice / 'move X to friday' / 'write off X' → AI (backlog). tests/test_undo_tick_443.py (3).
 
