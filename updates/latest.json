@@ -1,6 +1,6 @@
 {
-  "build": 453,
-  "installer": "BRAVO-install-453.py",
-  "sha256": "e1e8c71396205267140f6aad892714ef1b33e6080a660a20d6a3ff6d04978217",
-  "notes": "'Anything I should know?' gives today's brief."
+  "build": 454,
+  "installer": "BRAVO-install-454.py",
+  "sha256": "7c804becace968bae3a138274f9b907cbde8ffe7b9df535be187bb75129562c5",
+  "notes": "'What's new' leads with what each build does now."
 }
