@@ -1,6 +1,6 @@
 {
-  "build": 443,
-  "installer": "BRAVO-install-443.py",
-  "sha256": "96be345f59a4804c8c80035da3dc286d3bd0f67df8ebd4032d25f48041085b0c",
-  "notes": "'Undo' unticks a to-do or a wrong 'paid'."
+  "build": 444,
+  "installer": "BRAVO-install-444.py",
+  "sha256": "a6265bb2d20f68faaf964727fa8d2cfed052ca8a6c023fd81b63419f0e3af2a2",
+  "notes": "'Can wait till Friday' moves a to-do; moves can be undone."
 }
