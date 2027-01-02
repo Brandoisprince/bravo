@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 446
+- Unpaid invoices, more ways to say it: “Ace stiffed me” and “Ace isn't paying” now show your options (nothing changes); “give up on the Ace invoice”, “give up on the money from Ace” and “mark Ace as bad debt” write it off (undo works). They went to the AI before. “My knee stiffed me” with no invoice for it still goes to the AI.
+
 ## Build 445
 - “That can wait till Monday” / “do it tomorrow instead” right after you add or move a to-do went to the AI. Now “it” / “that” means the to-do you just added or moved (for 15 minutes), and “undo” still puts it back. With nothing recent, it's left to the AI.
 

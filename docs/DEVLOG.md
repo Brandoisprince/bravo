@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 446
+- todochat write_off: 'give up on …', 'mark X as bad debt' (no 'invoice'); nonpay: stiffed/burned/shorted me, isn't paying. Earlier 'write off ace' → AI miss was an already-paid invoice. tests/test_write_off_words_446.py (8).
+
 ## Build 445
 - todochat _LAST_TODO (_touch on add/repeat-add/move); move with it/that/this → that row if fresh + open. tests/test_move_that_445.py (4), also green under faketime 02:30.
 

@@ -532,8 +532,11 @@ def parse(text: str, _plain: bool = False) -> dict | None:
             return {"void_inv": t[vm.start(g):vm.end(g)].strip(), "loose": True}
         # build 392: "write off the Ace invoice", "mark Bob's invoice as bad debt"; "Ace won't pay" → options
         wm = (re.match(r"^(?:write|writing) off (?:the |my |that )?(?:invoice (?:for|to|from) (.+?)|(.+?)(?:'s)?(?: invoice| bill)?)$", q)
-              or re.match(r"^(?:mark|put down|count) (?:the )?(.+?)(?:'s)? (?:invoice|bill) as (?:a )?"
-                          r"(?:bad debt|uncollectible|written off|a loss|a write-?off)$", q))
+              or re.match(r"^(?:mark|put down|count) (?:the )?(.+?)(?:'s)?(?: (?:invoice|bill))? as (?:a )?"  # 446: no "invoice"
+                          r"(?:bad debt|uncollectible|written off|a loss|a write-?off)$", q)
+              # build 446: "give up on the Ace invoice", "give up on the money from Ace"
+              or re.match(r"^give up on (?:the |my )?(?:(?:money|payment|invoice|bill) (?:from|for) (.+?)|(.+?)(?:'s)? "
+                          r"(?:invoice|bill|money|payment))$", q))
         if wm:
             g = next(i for i in range(1, (wm.lastindex or 1) + 1) if wm.group(i))
             who_ = wm.group(g).strip()
@@ -541,6 +544,9 @@ def parse(text: str, _plain: bool = False) -> dict | None:
                 return {"write_off": t[wm.start(g):wm.end(g)].strip(), "loose": True}
         nm = re.match(r"^(.+?) (?:won'?t|will not|isn'?t going to|is not going to|ain'?t gonna|is never going to|"
                       r"refuses to|refused to|still hasn'?t|never) (?:pay|paid)(?: me| us)?(?: (?:up|back|the invoice|the bill))?$", q)
+        # build 446: "Ace stiffed me", "Ace isn't paying" → the same options
+        nm = (nm or re.match(r"^(.+?) (?:stiffed|burned|screwed|shorted) (?:me|us)(?: on (?:the |my )?(?:invoice|bill|job|money))?$", q)
+              or re.match(r"^(.+?) (?:isn'?t|is not|aren'?t|are not) paying(?: me| us)?(?: (?:up|back|the invoice|the bill))?$", q))
         if nm and nm.group(1) not in ("he", "she", "they", "it", "nobody", "no one", "i", "we", "you"):
             return {"nonpay": t[nm.start(1):nm.end(1)].strip(), "loose": True}
         lm = re.match(r"^(?:is|are) (.+?) (?:late|overdue|behind)(?: (?:on )?paying(?: me)?| on (?:the|their|his|her|my) "
