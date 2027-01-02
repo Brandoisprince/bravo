@@ -1,6 +1,6 @@
 {
-  "build": 449,
-  "installer": "BRAVO-install-449.py",
-  "sha256": "c8e710fabec268a58a8578832b00718a2efe6a4fbc0d68c3c941e72d8ff69112",
-  "notes": "'What's my range', 'any codes' read the truck."
+  "build": 450,
+  "installer": "BRAVO-install-450.py",
+  "sha256": "62a0225fefbd365391a56d1bb4ba26e80fd5dad7382bdede5714c477948dcf54",
+  "notes": "Truck service log: 'changed the oil today at 45,000 miles' \u2192 'when did I last change the oil?'."
 }
