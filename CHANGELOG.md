@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 443
+- Undo a tick: “done buy screws” and “Ace Plumbing paid” couldn't be undone in chat — a wrong “paid” stayed in your collected total. Now “undo” right after unticks it (the invoice is open again and out of the total; a repeating to-do's next copy is taken back too). Later on, “Ace Plumbing didn't pay” still works.
+
 ## Build 442
 - Undo a lead change: moving a lead from chat (“Maria Garcia said yes” → WON) or setting its price (“… is worth 5000”, “we won … for $4,500”) couldn't be undone in chat — the reply sent you to the Leads tab. Now “undo” / “scratch that” right after puts the old stage and price back (“↩️ Put ‘Maria Garcia’ back to new and no price.”).
 

@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 443
+- undo kind ticked: chat done + full paid → complete_todo(False). Probe: expense delete undo fine; part payment on a closed invoice / 'move X to friday' / 'write off X' → AI (backlog). tests/test_undo_tick_443.py (3).
+
 ## Build 442
 - undo kind lead_change (was_status / was_value): leadchat move + value-set + move-with-value. Probe: follow-up to-do undo already fine. tests/test_undo_lead_change_442.py (3).
 

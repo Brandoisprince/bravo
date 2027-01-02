@@ -952,7 +952,8 @@ def _paid(cmd: dict, store: Any) -> str:
         full = next((x["who"] for x in open_invoices(store) if x["id"] == inv["id"]), "") or who
         return _part_paid(inv, cmd["part"], full, store, at, on)
     store.complete_todo(int(inv["id"]), at=at)
-    return f"💵 Paid{on} — ticked off “{open_inv[0]['text']}”. Nice."
+    remember_undo(ticked=int(inv["id"]), label=inv["text"])  # build 443: a wrong "Ace paid" can be taken back
+    return f"💵 Paid{on} — ticked off “{open_inv[0]['text']}”. Nice. (Wrong? Say “undo”.)"
 
 
 def _part_paid(inv: dict, part, who: str, store: Any, at: float | None = None, on: str = "") -> str:
@@ -1235,13 +1236,14 @@ def run(cmd: dict, store: Any) -> str:
             opts = "; ".join(f"“{h['text']}”" for h in hits[:4])
             return f"✅ Which one? {opts}. Say it a bit more exactly."
         store.complete_todo(int(hits[0]["id"]))
+        remember_undo(ticked=int(hits[0]["id"]), label=hits[0]["text"])  # build 443: "undo"
         nxt = ""
         if hits[0].get("repeat"):  # build 311: say when it comes back
             from . import when
             again = [t for t in store.todos() if t["text"] == hits[0]["text"] and t.get("repeat") and t.get("due")]
             if again:
                 nxt = f" 🔁 Next one: {when.say(min(t['due'] for t in again))}."
-        return f"✅ Ticked off: “{hits[0]['text']}”.{nxt} (Mis-tap? Untick it in the ✅ To-do tab today.)"
+        return f"✅ Ticked off: “{hits[0]['text']}”.{nxt} (Mis-tap? Say “undo”.)"
     if cmd.get("repeats"):
         from . import when
         rows = [t for t in store.todos() if t.get("repeat")]
@@ -1283,6 +1285,17 @@ def run(cmd: dict, store: Any) -> str:
         row, added = _LAST_REMOVED.get("row"), _LAST_REMOVED.get("added")
         fresh = _t.time() - _LAST_REMOVED.get("at", 0) <= 15 * 60
         last = dict(_LAST_REMOVED) if fresh else {}
+        if last.get("ticked"):  # build 443: "done buy screws" / "Ace paid" → "undo" unticks it (and its repeat copy)
+            _LAST_REMOVED.clear()
+            row = store.todo(int(last["ticked"]))
+            if not row:
+                return "↩️ That to-do is already gone."
+            if not row["done"]:
+                return f"↩️ “{row['text']}” is already back on your list."
+            store.complete_todo(int(row["id"]), False)
+            paid = row["text"].lower().startswith("get paid:")
+            return (f"↩️ Unticked “{row['text']}” — " +
+                    ("it's open again and out of your collected total." if paid else "it's back on your list."))
         if last.get("lead_change"):  # build 442: "Maria Garcia said yes" / "… is worth 5000" → "undo"
             _LAST_REMOVED.clear()
             lid = int(last["lead_change"])
