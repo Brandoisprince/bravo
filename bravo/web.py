@@ -1531,6 +1531,12 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                     if not said:  # build 402: "export my numbers for taxes" → where the spreadsheet button is
                         from . import export as _exp
                         said = _exp.chat_answer(text, store)
+                    if not said:  # build 450: "changed the oil today at 45,000 miles" / "when did I last change the oil?"
+                        from . import servicelog as _svc
+                        sc = _svc.parse(text)
+                        if sc:
+                            said = _svc.run(sc, store)
+                            store.audit(None, "owner", "chat.service", text[:80])
                     if not said:  # build 407: "drove 45 miles to the Smith job" — business mileage log
                         from . import mileage as _mil
                         mc = _mil.parse(text)

@@ -128,6 +128,9 @@ def parse(text: str, vehicles: list[dict]) -> dict | None:
     from . import mileage as _mil
     if (_mil.parse(text) or {}).get("log"):
         return None  # build 421: "log 30 miles on my truck" is a mileage-log entry, not an odometer question
+    from . import servicelog as _svc
+    if _svc.parse(text):
+        return None  # build 450: "changed the oil today" / "when did I last change the oil?" — the owner's service log
     from . import expenses as _ex
     if "log" in (_ex.parse(text) or {}):
         return None  # build 422: "spent 80 on gas for the truck" / "paid 450 for tires" is an expense, not a reading

@@ -78,6 +78,9 @@ CREATE TABLE IF NOT EXISTS expenses (
 CREATE TABLE IF NOT EXISTS trips (
   id INTEGER PRIMARY KEY, miles REAL NOT NULL, note TEXT NOT NULL DEFAULT '', created REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS services (
+  id INTEGER PRIMARY KEY, what TEXT NOT NULL, miles REAL, created REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS leads (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'new', created REAL NOT NULL, updated REAL NOT NULL
@@ -351,6 +354,23 @@ class Store:
         rows = self.db.execute("SELECT * FROM trips WHERE created >= ? AND created < ? ORDER BY created DESC, id DESC "
                                "LIMIT ?", (start, end, limit)).fetchall()
         return [dict(r) for r in rows]
+
+    def add_service(self, what: str, miles: float | None = None, at: float | None = None) -> int:
+        """Build 450: a vehicle service the owner did ("oil change" at 45,000 mi) — typed by the owner, never read
+        from the car."""
+        return self._insert("INSERT INTO services(what, miles, created) VALUES (?,?,?)",
+                            what.strip()[:60], None if miles is None else round(float(miles)), _now() if at is None else at)
+
+    def services(self, what: str | None = None, limit: int = 200) -> list[dict]:
+        if what:
+            rows = self.db.execute("SELECT * FROM services WHERE what=? ORDER BY created DESC, id DESC LIMIT ?",
+                                   (what, limit)).fetchall()
+        else:
+            rows = self.db.execute("SELECT * FROM services ORDER BY created DESC, id DESC LIMIT ?", (limit,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def delete_service(self, sid: int) -> None:
+        self.db.execute("DELETE FROM services WHERE id=?", (sid,))
 
     def delete_trip(self, tid: int) -> None:
         self.db.execute("DELETE FROM trips WHERE id=?", (tid,))

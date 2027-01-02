@@ -1342,6 +1342,14 @@ def run(cmd: dict, store: Any) -> str:
                 return "↩️ That lead is already gone."
             store.set_lead_note(int(last["lead_note"]), last["old_note"])
             return f"↩️ Took back that note on {last['label']}."
+        if last.get("service"):  # build 450: "changed the oil today" → "undo"
+            _LAST_REMOVED.clear()
+            store.delete_service(int(last["service"]))
+            if last.get("service_expense"):
+                store.delete_expense(int(last["service_expense"]))
+            if last.get("service_todo") and store.todo(int(last["service_todo"])):
+                store.complete_todo(int(last["service_todo"]), False)
+            return "↩️ Took that service back off your truck's log" + (" (and its expense)." if last.get("service_expense") else ".")
         if last.get("trip"):  # build 407: "drove 45 miles" → "undo"
             _LAST_REMOVED.clear()
             store.delete_trip(int(last["trip"]))

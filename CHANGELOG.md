@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 450
+- Truck service log by chat: “changed the oil today at 45,000 miles”, “got the tires rotated yesterday for 40”, “did the brakes on Dec 20”, “passed inspection” are saved — with the cost as an expense when you say one, and a matching to-do (“Change the oil”) ticked off. Then ask “when did I last change the oil?” → “🛢️ Last oil change: Jan 2 (today) at 45,000 mi.” “Undo” takes it back. Only what you type — BRAVO never reads or sends anything to the truck for this. “Change the oil” on its own is still a to-do, not a log.
+
 ## Build 449
 - Truck questions without saying “the truck”: “what's my range?”, “how much range do I have left?”, “any codes?”, “check codes” and “is the engine hot?” went to the AI. With a vehicle added they now read the truck (read-only — nothing is changed on it). Not tested on your real truck.
 
