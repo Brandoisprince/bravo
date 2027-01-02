@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 457
+- web._reads_only(+store): morning._ASK_BRIEF, carchat read-only keys (readings/engine_hot/codes_tip/safety/which_battery), TV action 'status'. tests/test_undo_reads_457.py (3).
+
 ## Build 456
 - web._reads_only gate before _LAST_REMOVED.clear(): todo/lead read keys, expenses ask, mileage total/list, servicelog last/history, clock/whatsnew. test_undo_money_361 updated on purpose (AI message ends it, not a time question). tests/test_undo_survives_questions_456.py (4).
 

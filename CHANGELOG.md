@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 457
+- “Undo” after more kinds of looking: the morning brief (“good morning”), truck readings (“what's my range?”, “is the truck locked?”) and “is the TV on?” also keep the undo now — like the questions in build 456. Anything that changes something (“lock the truck”, “turn off the TV”) still ends it.
+
 ## Build 456
 - “Undo” after a question: asking anything between an action and “undo” wiped the undo — “gas 60” → “what has the truck cost me?” → “undo” said there was nothing to undo. Now questions that only read (money totals, your list, the date, the brief, lead info, mileage, the service log, what's new) keep it. Anything that could change something — another action, or a message to the AI — still ends it, so “undo” never reaches back past something else you did.
 

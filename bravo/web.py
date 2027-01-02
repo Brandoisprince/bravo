@@ -46,7 +46,7 @@ _TODO_READ = {"show", "due", "overdue", "next", "month", "month_of", "year", "ye
 _LEAD_READ = {"show", "count", "info", "worth", "pipeline", "earnings", "which", "unit"}
 
 
-def _reads_only(text: str, todo_msg: dict | None, lead_msg: dict | None) -> bool:
+def _reads_only(text: str, todo_msg: dict | None, lead_msg: dict | None, store: Any = None) -> bool:
     """Build 456: a message that only READS (totals, the list, the date, lead info) doesn't end the chance to undo —
     "gas 60" → "what has the truck cost me?" → "undo" works. Anything that could change something still does."""
     from . import clock, expenses, mileage, servicelog, whatsnew
@@ -67,6 +67,20 @@ def _reads_only(text: str, todo_msg: dict | None, lead_msg: dict | None) -> bool
     sc = servicelog.parse(text) or {}
     if sc.get("last") or sc.get("history"):
         return True
+    from . import morning
+    if morning._ASK_BRIEF.match(" ".join((text or "").lower().replace("’", "'").split())):
+        return True
+    if store is not None:  # build 457: truck readings and "is the TV on?" only look
+        try:
+            from . import automotive, carchat, commands, smarthome
+            car = carchat.parse(text, automotive.vehicles(store)) or {}
+            if car and set(car) - {"vehicle"} <= {"readings", "engine_hot", "codes_tip", "safety", "which_battery"}:
+                return True
+            tv = commands.parse(text, smarthome.list_devices(store)) or {}
+            if tv.get("action") == "status":
+                return True
+        except Exception:  # noqa: BLE001
+            pass
     try:
         return bool(clock.answer(text) or whatsnew.answer(text))
     except Exception:  # noqa: BLE001
@@ -1525,7 +1539,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 lead_msg = leadchat.parse(text, store.leads()) if path != "/api/do" else None
                 todo_msg = (todochat.parse(text) if path != "/api/do" else None) or (
                     {"lead": lead_msg} if lead_msg else None)
-                if path == "/api/chat" and not (todo_msg and todo_msg.get("undo")) and not _reads_only(text, todo_msg, lead_msg):
+                if path == "/api/chat" and not (todo_msg and todo_msg.get("undo")) and not _reads_only(text, todo_msg, lead_msg, store):
                     # build 295: "undo" means the LAST thing you did — any other message ends the chance, so an
                     # "undo" after a TV command or an AI answer can't quietly remove a to-do added an hour ago
                     todochat._LAST_REMOVED.clear()
