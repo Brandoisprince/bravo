@@ -1,6 +1,6 @@
 {
-  "build": 441,
-  "installer": "BRAVO-install-441.py",
-  "sha256": "c043174c115f1884dce2472c07d4efd76d86e80de81ff647484d9f8bab76a6ee",
-  "notes": "'Undo' takes back a lead note saved from chat."
+  "build": 442,
+  "installer": "BRAVO-install-442.py",
+  "sha256": "a096a44128a92c4a978776af956d5b7d1725426897d7d01b2ed6712379e26604",
+  "notes": "'Undo' takes back a lead's stage or price change."
 }
