@@ -1,6 +1,6 @@
 {
-  "build": 459,
-  "installer": "BRAVO-install-459.py",
-  "sha256": "e793a457fbc261ae64dea06e1f6679ab3559af5819b6c4c2efc955e2a57e592b",
-  "notes": "Fixed a fake invoice from 'send reminders to everyone who owes me'; 'remind them' drafts one per late invoice."
+  "build": 460,
+  "installer": "BRAVO-install-460.py",
+  "sha256": "e1c0dca8ee6a857bd1c74ef9f8eafbd4c6caad2b7ad44a32286ccd216b724294",
+  "notes": "'Got paid' / 'bill the customer' ask which customer instead of saving a nameless invoice."
 }
