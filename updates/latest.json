@@ -1,6 +1,6 @@
 {
-  "build": 455,
-  "installer": "BRAVO-install-455.py",
-  "sha256": "3699d40ce41e713530b510edab751c9b4398e5b5bdf34567696488b9828f41be",
-  "notes": "'How much did I spend on the truck?' counts gas, oil changes, tires and repairs."
+  "build": 456,
+  "installer": "BRAVO-install-456.py",
+  "sha256": "e8f3faa5fd9eb08ab9208f06d32c194f2210ed0ee7c440bb9844520cb1712e9c",
+  "notes": "'Undo' still works after you ask a question."
 }
