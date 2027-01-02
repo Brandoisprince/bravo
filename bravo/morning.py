@@ -527,7 +527,11 @@ def _say(p: str) -> str:
 _ASK_BRIEF = re.compile(r"^(?:(?:hey|ok|okay|so) )?(?:bravo[, ]+)?(?:good ?morning|morning|mornin'?|gm|brief me|"
                         r"(?:give me |read me |what'?s |show me )?(?:my |the |today'?s |this morning'?s )?(?:morning |daily )?(?:brief|briefing|rundown|run ?down)|(?:morning|daily) report|"
                         r"(?:what'?s|how'?s|what does) (?:my |the )?day (?:look(?:ing)?|like|look like)(?: like)?(?: today)?|"
-                        r"what'?s (?:on|up) (?:for )?today|catch me up|what did i miss)(?:,? bravo)?[?!.]*$")
+                        r"what'?s (?:on|up) (?:for )?today|catch me up|what did i miss|"
+                        # build 453: "anything I should know?", "what's happening today?", "fill me in"
+                        r"(?:is there )?anything i (?:should|need to|ought to) know(?: about)?(?: today)?|"
+                        r"what(?:'?s| is) (?:happening|going on) today|fill me in|bring me up to speed|"
+                        r"what do i (?:have|need to do|got) today|where do things stand)(?:,? bravo)?[?!.]*$")
 
 
 def chat_brief(text: str, store: Store, now: float | None = None) -> str:

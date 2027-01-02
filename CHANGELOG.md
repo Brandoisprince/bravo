@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 453
+- “Anything I should know?”, “what's happening today?”, “fill me in”, “bring me up to speed” and “where do things stand?” went to the AI. Now they give today's brief from your own records (same as “good morning”).
+
 ## Build 452
 - Home questions with nothing connected: “is the front door locked?” / “what's the temperature inside?” answered “…so I didn't do anything”, which reads oddly for a question. Now: “I can't check that — your home devices aren't connected to BRAVO yet” + how to connect. Commands still say nothing was done. Probe: 11 home phrases, all honest, none claim success.
 
