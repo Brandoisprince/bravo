@@ -1,6 +1,6 @@
 {
-  "build": 460,
-  "installer": "BRAVO-install-460.py",
-  "sha256": "e1c0dca8ee6a857bd1c74ef9f8eafbd4c6caad2b7ad44a32286ccd216b724294",
-  "notes": "'Got paid' / 'bill the customer' ask which customer instead of saving a nameless invoice."
+  "build": 461,
+  "installer": "BRAVO-install-461.py",
+  "sha256": "4664e299f4d7d7ad1272861b32de3d7124dc855ed414750e466219e7f27db86a",
+  "notes": "'Picked up lumber for 300', 'grabbed gas for 60', 'bought lunch 40' are saved as expenses."
 }
