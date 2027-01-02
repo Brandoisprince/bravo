@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 460
+- Fixed: “send the customer an invoice for 900” (or “my customer owes me 900”) saved an invoice to someone called “the customer”, and “got paid 500” was read as a payment from someone called “got”. Now BRAVO asks which customer and saves nothing until it has a name. “Got paid” / “the customer paid” shows your open invoices and the exact words to mark one paid.
+
 ## Build 459
 - Fixed: “send reminders to everyone who owes me” saved a fake invoice for a customer called “send reminders to everyone who”. Now that, and “remind them” or “remind everyone who's late”, writes a reminder for each late invoice for you to copy. Invoices that aren't due yet are skipped. Also new ways to ask for one: “chase Ace”, “nudge Bob Smith”, “ask Ace for the money”, “follow up with Ace about payment”. Nothing is ever sent.
 

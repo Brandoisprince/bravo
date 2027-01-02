@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 460
+- todochat._GENERIC_PAYER → {'who_ask': 'invoice'|'paid'}; 'got paid [amt] [today]' checked before _INVOICE/_PART (was paid='got'). web._TODO_READ += who_ask. test_invoice_amounts 'my customer' case moved to tests/test_generic_payer_460.py (14).
+
 ## Build 459
 - todochat._payer rejects everyone/anyone/who/remind(ers) payers; _NUDGE_ALL (late invoices only, ≤8) + _NUDGE2 (chase/nudge/ask for the money/follow up about payment). web._TODO_READ += nudge_all. tests/test_bulk_reminders_459.py (13).
 

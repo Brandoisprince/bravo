@@ -42,7 +42,7 @@ from .store import Store
 MAX_BODY = 64_000
 
 
-_TODO_READ = {"nudge", "nudge_all", "owe_q", "show", "due", "overdue", "next", "month", "month_of", "year", "year_of", "day", "finished", "count"}
+_TODO_READ = {"who_ask", "nudge", "nudge_all", "owe_q", "show", "due", "overdue", "next", "month", "month_of", "year", "year_of", "day", "finished", "count"}
 _LEAD_READ = {"show", "count", "info", "worth", "pipeline", "earnings", "which", "unit"}
 
 

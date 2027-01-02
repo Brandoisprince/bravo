@@ -245,6 +245,9 @@ _PART = [  # partial payments: "Bob paid 2000 of the 4500", "Bob paid half", "go
     re.compile(r"^(.+?) (?:just )?paid(?: me| us)? (half)(?: of (?:it|the (?:invoice|bill|balance)))?$"),
     re.compile(r"^(?:i |we )?(?:just )?(?:got|received) " + _N + r" from (.+)$"),
 ]
+# build 460: "send the customer an invoice for 900" saved an invoice to a payer called "the customer" — ask who instead
+_GENERIC_PAYER = re.compile(r"^(?:the |a |my |our |this |that )?(?:customer|client|homeowner|home owner|owner|guy|lady|"
+                            r"person|people|job|contractor|sub|builder|tenant|landlord)s?$")
 _NOT_A_PAYER = re.compile(r"^(?:i|we|you|they|he|she|it|who|how|what|when|have i|did i|i have|i just|we just|"
                           r"has|have|did|already|never)\b")
 
@@ -727,9 +730,14 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         t2 = _money_say(t.rstrip(".!"))
         if t2 != t.rstrip(".!"):
             t, low = t2, t2.lower()
+        if re.fullmatch(r"(?:so |yay |finally )?(?:i |we )?(?:just |finally )?got paid(?: \$?\d[\d,]*(?:\.\d\d)?)?(?: today| yesterday)?",
+                        low.rstrip(".!")):
+            return {"who_ask": "paid"}  # build 460: "got paid" — by whom?
         td = _dollarize(t.rstrip("."))
         for rx in _INVOICE:
             hit = _payer(td, td.lower(), rx)
+            if hit and _GENERIC_PAYER.match(hit[0].lower()):
+                return {"who_ask": "invoice", "amount": hit[1]}
             if hit:
                 return {"invoice": hit[0], "amount": hit[1]}
         for rx in _PART:
@@ -747,6 +755,8 @@ def parse(text: str, _plain: bool = False) -> dict | None:
                     return {"paid": hit[0], "part": "half" if part[0] == "half" else amt}
         for rx in _PAID:
             hit = _payer(t, low.rstrip(".!"), rx)
+            if hit and _GENERIC_PAYER.match(hit[0].lower()):
+                return {"who_ask": "paid"}
             if hit:
                 return {"paid": hit[0]}
     if not t or len(t.split()) > MAX_WORDS:
@@ -1238,6 +1248,16 @@ def run(cmd: dict, store: Any) -> str:
         return _owed(store)
     if cmd.get("change_order"):
         return _change_order(cmd["change_order"], cmd["amount"], store)
+    if cmd.get("who_ask"):
+        inv = open_invoices(store)
+        if cmd["who_ask"] == "paid":
+            if not inv:
+                return "💵 Which customer paid? You don't have any open invoices right now."
+            names = "; ".join(f"{x['who']}" + (f" {_cash(x['amount'])}" if x["amount"] else "") for x in inv[:6])
+            return f"💵 Which customer paid? Open: {names}. Say “{inv[0]['who']} paid”."
+        amt = int(cmd["amount"]) if cmd.get("amount") and float(cmd["amount"]).is_integer() else cmd.get("amount")
+        return (f"🧾 Which customer? I need a name so I can track it — say “billed Ace Plumbing {amt or 4500}”. "
+                "(Nothing saved yet.)")
     if cmd.get("nudge_all"):
         now = time.time()
         late = [x for x in open_invoices(store) if (x["due"] or now + 1) < now]
