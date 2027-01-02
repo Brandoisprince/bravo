@@ -1,6 +1,6 @@
 {
-  "build": 448,
-  "installer": "BRAVO-install-448.py",
-  "sha256": "926acb2261460d6dafb8447cdcaa5180d00d0dba1d31ec5d1a1cbff71b4b959f",
-  "notes": "'Is Monday a holiday?' and week numbers answered by the clock."
+  "build": 449,
+  "installer": "BRAVO-install-449.py",
+  "sha256": "c8e710fabec268a58a8578832b00718a2efe6a4fbc0d68c3c941e72d8ff69112",
+  "notes": "'What's my range', 'any codes' read the truck."
 }
