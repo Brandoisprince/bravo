@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 442
+- Undo a lead change: moving a lead from chat (“Maria Garcia said yes” → WON) or setting its price (“… is worth 5000”, “we won … for $4,500”) couldn't be undone in chat — the reply sent you to the Leads tab. Now “undo” / “scratch that” right after puts the old stage and price back (“↩️ Put ‘Maria Garcia’ back to new and no price.”).
+
 ## Build 441
 - Undo a lead note: a note saved from chat (an address, a phone number, “note for …”, “… is thinking about it”) couldn't be taken back — “undo” said there was nothing to undo. Now “undo” / “scratch that” right after puts the lead's notes back the way they were, and the reply reminds you (“Wrong? Say ‘undo’”).
 

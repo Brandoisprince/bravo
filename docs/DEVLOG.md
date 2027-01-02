@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 442
+- undo kind lead_change (was_status / was_value): leadchat move + value-set + move-with-value. Probe: follow-up to-do undo already fine. tests/test_undo_lead_change_442.py (3).
+
 ## Build 441
 - store.set_lead_note; leadchat note_for → remember_undo(lead_note, old_note, label); todochat undo kind lead_note restores. 4 exact-reply tests updated for the '(Wrong? Say “undo”.)' tail. Suite green on the real date (Jan 2). tests/test_undo_lead_note_441.py (3).
 

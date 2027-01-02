@@ -1283,6 +1283,19 @@ def run(cmd: dict, store: Any) -> str:
         row, added = _LAST_REMOVED.get("row"), _LAST_REMOVED.get("added")
         fresh = _t.time() - _LAST_REMOVED.get("at", 0) <= 15 * 60
         last = dict(_LAST_REMOVED) if fresh else {}
+        if last.get("lead_change"):  # build 442: "Maria Garcia said yes" / "… is worth 5000" → "undo"
+            _LAST_REMOVED.clear()
+            lid = int(last["lead_change"])
+            if not store.lead(lid):
+                return "↩️ That lead is already gone."
+            if last.get("was_status"):
+                store.set_lead_status(lid, last["was_status"])
+            if last.get("was_value") is not None:
+                store.set_lead_value(lid, last["was_value"])
+            price = (f"its old price (${float(last['was_value']):,.0f})" if last.get("was_value") else "no price")
+            parts = ([last["was_status"]] if last.get("was_status") else []) + \
+                ([price] if last.get("was_value") is not None else [])
+            return f"↩️ Put “{last['label']}” back to {' and '.join(parts)}."
         if last.get("lead_note"):  # build 441: "Maria Garcia lives at 12 Main St" → "undo"
             _LAST_REMOVED.clear()
             if not store.lead(int(last["lead_note"])):

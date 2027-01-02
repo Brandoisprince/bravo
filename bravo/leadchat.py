@@ -601,10 +601,16 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         if not ld:
             return "📇 That lead is gone."
         store.set_lead_value(ids[0], cmd["value"])
-        return f"📇 “{ld['name']}” is worth ${cmd['value']:,.0f}. (It counts in your weekly recap.)"
+        from .todochat import remember_undo
+        remember_undo(lead_change=ld["id"], was_value=ld.get("value") or 0, label=ld["name"])  # build 442
+        return f"📇 “{ld['name']}” is worth ${cmd['value']:,.0f}. (It counts in your weekly recap. Wrong? Say “undo”.)"
     if cmd.get("move") and cmd.get("value") is not None and len(cmd["move"]) == 1 and store.lead(cmd["move"][0]):
+        was = store.lead(cmd["move"][0]).get("value") or 0
         store.set_lead_value(cmd["move"][0], cmd["value"])
         out = run({k: v for k, v in cmd.items() if k != "value"}, store, now)
+        from .todochat import _LAST_REMOVED
+        if _LAST_REMOVED.get("lead_change") == cmd["move"][0]:
+            _LAST_REMOVED["was_value"] = was  # build 442: "undo" puts the old price back too
         return out + f" Job value: ${cmd['value']:,.0f}."
     if cmd.get("move"):
         ids = cmd["move"]
@@ -632,8 +638,10 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
             return (f"📇 “{ld['name']}” already replied, so it stays at replied 🔥 — the ball's in your court. "
                     f"(To change it, say “mark {ld['name']} contacted”.)")
         store.set_lead_status(ids[0], cmd["status"])
+        from .todochat import remember_undo
+        remember_undo(lead_change=ld["id"], was_status=ld["status"], label=ld["name"])  # build 442
         return (f"📇 “{ld['name']}” → {_SAY[cmd['status']]}. "
-                f"(Wrong? Tap ↩ on it in 💰 Money → Leads.)")
+                f"(Wrong? Say “undo”.)")
     if cmd.get("show"):
         now = now or time.time()
         leads = store.leads()
