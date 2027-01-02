@@ -156,6 +156,15 @@ _UNDO = re.compile(r"^(?:oops,? |whoops,? )?(?:undo(?: that| it)?|put it back|br
 _LAST_REMOVED: dict = {}
 
 
+_LAST_TODO: dict = {}  # build 445: the to-do chat last added or moved — "that can wait till monday" means it
+
+
+def _touch(tid: int) -> None:
+    import time as _t
+    _LAST_TODO.clear()
+    _LAST_TODO.update(id=int(tid), at=_t.time())
+
+
 def remember_undo(**what) -> None:
     """The last thing chat did that "undo" can take back (build 361: expenses, invoices, new leads too)."""
     import time as _t
@@ -890,6 +899,7 @@ def _add_repeating(text: str, with_time: str, rule: str, store: Any) -> str:
     new_id = store.add_todo(item, first, rule)
     _LAST_REMOVED.clear()
     _LAST_REMOVED.update(added=new_id, at=now)
+    _touch(new_id)
     clock = time.strftime("%I:%M %p", time.localtime(first)).lstrip("0")
     return (f"🔁 Added “{item}” — {when.repeat_label(rule)} at {clock}. First one: {when.say(first, now)}. "
             "Tick it off and the next one appears by itself. (Changed your mind? Say “undo”.)"
@@ -1174,6 +1184,10 @@ def run(cmd: dict, store: Any) -> str:
     if cmd.get("move") or cmd.get("remove"):
         q = cmd.get("move") or cmd.get("remove")
         hits = find(store, q)
+        if cmd.get("move") and q.lower().strip() in ("it", "that", "this", "that one", "this one", "that to-do", "that todo"):
+            import time as _tt  # build 445: "that can wait till monday" right after adding one
+            row = store.todo(int(_LAST_TODO["id"])) if _LAST_TODO and _tt.time() - _LAST_TODO["at"] <= 15 * 60 else None
+            hits = [row] if row and not row["done"] else []
         if "paid" not in q.lower():
             hits = [h for h in hits if not h["text"].lower().startswith("get paid:")]
         if cmd.get("strict"):  # "cancel the order" must not delete "Order lumber for the deck"
@@ -1220,7 +1234,8 @@ def run(cmd: dict, store: Any) -> str:
         if not due:
             return ""  # "push the deck to the back yard" — not a time; let the AI answer
         store.set_todo_due(int(t["id"]), due)
-        remember_undo(moved=int(t["id"]), old_due=t.get("due"))  # build 444: "undo" puts the old time back
+        remember_undo(moved=int(t["id"]), old_due=t.get("due"))
+        _touch(int(t["id"]))  # build 444: "undo" puts the old time back
         return f"⏰ Moved “{t['text']}” — due {when.say(due, _t.time())}. (Wrong? Say “undo”.)" + ("" if when.HOLIDAY.search(" " + str(cmd.get("when") or "").lower() + " ") else when.rolled_note(due, t["text"], _t.time()))
     if cmd.get("done"):
         hits = find(store, cmd["done"])
@@ -1505,6 +1520,7 @@ def run(cmd: dict, store: Any) -> str:
     import time as _t
     _LAST_REMOVED.clear()
     _LAST_REMOVED.update(added=new_id, at=_t.time())
+    _touch(new_id)
     near = _near_dupe(item, store, new_id)
     if due:
         note = (f" ⏰ Due {when.say(due)} — when it's due it shows at the top of BRAVO on your phone "

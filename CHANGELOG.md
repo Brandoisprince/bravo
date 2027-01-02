@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 445
+- “That can wait till Monday” / “do it tomorrow instead” right after you add or move a to-do went to the AI. Now “it” / “that” means the to-do you just added or moved (for 15 minutes), and “undo” still puts it back. With nothing recent, it's left to the AI.
+
 ## Build 444
 - Moving to-dos: “buy screws can wait till Friday”, “put off the supplier call until Monday” and “do buy screws on Friday instead” went to the AI — now they move it. And a move can be taken back: “undo” right after puts the old due time back.
 

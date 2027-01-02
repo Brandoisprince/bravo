@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 445
+- todochat _LAST_TODO (_touch on add/repeat-add/move); move with it/that/this → that row if fresh + open. tests/test_move_that_445.py (4), also green under faketime 02:30.
+
 ## Build 444
 - todochat _MOVE: 'can wait till', 'put off … till', 'do … <day> instead'; undo kind moved (old_due). Checked: 'tomorrow' before 4 AM = the day starting (LATE_NIGHT_END, deliberate). 'it/that can wait' → AI (no pronoun resolution). tests/test_move_words_undo_444.py (6).
 
