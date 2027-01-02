@@ -42,6 +42,37 @@ from .store import Store
 MAX_BODY = 64_000
 
 
+_TODO_READ = {"show", "due", "overdue", "next", "month", "month_of", "year", "year_of", "day", "finished", "count"}
+_LEAD_READ = {"show", "count", "info", "worth", "pipeline", "earnings", "which", "unit"}
+
+
+def _reads_only(text: str, todo_msg: dict | None, lead_msg: dict | None) -> bool:
+    """Build 456: a message that only READS (totals, the list, the date, lead info) doesn't end the chance to undo —
+    "gas 60" → "what has the truck cost me?" → "undo" works. Anything that could change something still does."""
+    from . import clock, expenses, mileage, servicelog, whatsnew
+    if todo_msg and set(todo_msg) == {"lead"}:  # the lead command wrapped for the to-do path
+        todo_msg = None
+    if todo_msg and not set(todo_msg) <= _TODO_READ:
+        return False
+    if lead_msg and not set(lead_msg) <= _LEAD_READ:
+        return False
+    if todo_msg or lead_msg:
+        return True
+    xc = expenses.parse(text) or {}
+    if "ask" in xc and "log" not in xc:
+        return True
+    mc = mileage.parse(text) or {}
+    if mc and ("total" in mc or mc.get("list")):
+        return True
+    sc = servicelog.parse(text) or {}
+    if sc.get("last") or sc.get("history"):
+        return True
+    try:
+        return bool(clock.answer(text) or whatsnew.answer(text))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def get_token(settings: Settings) -> str:
     f = settings.home / "web_token"
     if not f.exists():
@@ -1494,7 +1525,7 @@ def make_handler(settings: Settings, token: str, jobs: Jobs, phone_url: str = ""
                 lead_msg = leadchat.parse(text, store.leads()) if path != "/api/do" else None
                 todo_msg = (todochat.parse(text) if path != "/api/do" else None) or (
                     {"lead": lead_msg} if lead_msg else None)
-                if path == "/api/chat" and not (todo_msg and todo_msg.get("undo")):
+                if path == "/api/chat" and not (todo_msg and todo_msg.get("undo")) and not _reads_only(text, todo_msg, lead_msg):
                     # build 295: "undo" means the LAST thing you did — any other message ends the chance, so an
                     # "undo" after a TV command or an AI answer can't quietly remove a to-do added an hour ago
                     todochat._LAST_REMOVED.clear()

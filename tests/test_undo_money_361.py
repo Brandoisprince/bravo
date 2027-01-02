@@ -33,7 +33,8 @@ def test_undo_new_lead(web, store):
 
 def test_only_the_last_thing(web, store):
     say(web, "spent 50 on gas")
-    say(web, "what time is it")
+    say(web, "what time is it")  # build 456: a read-only question keeps the undo…
+    say(web, "write me a poem about drywall")  # …anything else (here: the AI) ends it
     assert say(web, "undo").startswith("↩️ Nothing for me to undo right now.")
     assert len(store.expenses()) == 1
     assert say(web, "scratch that") == "→AI"  # nothing of mine to take back — it may be about something else

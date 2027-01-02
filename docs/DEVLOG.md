@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 456
+- web._reads_only gate before _LAST_REMOVED.clear(): todo/lead read keys, expenses ask, mileage total/list, servicelog last/history, clock/whatsnew. test_undo_money_361 updated on purpose (AI message ends it, not a time question). tests/test_undo_survives_questions_456.py (4).
+
 ## Build 455
 - expenses.fits (vehicle group _VEHICLE_COSTS); _BIZ_WORDS module const (433); _ASK: truck cost me / how much on X / <biz word> <period> / total <biz word>. tests/test_truck_costs_455.py (9).
 

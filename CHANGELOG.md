@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 456
+- “Undo” after a question: asking anything between an action and “undo” wiped the undo — “gas 60” → “what has the truck cost me?” → “undo” said there was nothing to undo. Now questions that only read (money totals, your list, the date, the brief, lead info, mileage, the service log, what's new) keep it. Anything that could change something — another action, or a message to the AI — still ends it, so “undo” never reaches back past something else you did.
+
 ## Build 455
 - What the truck costs: “how much did I spend on the truck?” only counted expenses with the word “truck” in them, so gas, oil changes and tires were left out (it could say “Nothing spent on the truck”). Now “the truck” (or van / car) counts gas, fuel, oil changes, tires, brakes, repairs, inspection, tolls and parking. New ways to ask: “what has the truck cost me?”, “how much on lumber?”, “gas this month”, “total gas”.
 
