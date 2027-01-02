@@ -1,6 +1,6 @@
 {
-  "build": 440,
-  "installer": "BRAVO-install-440.py",
-  "sha256": "15b017d8029598419b9c07585af7e09b3b4d074c92c684ec5dc11156795c89c2",
-  "notes": "'Where does Maria Garcia live?' shows the lead card with address and email."
+  "build": 441,
+  "installer": "BRAVO-install-441.py",
+  "sha256": "c043174c115f1884dce2472c07d4efd76d86e80de81ff647484d9f8bab76a6ee",
+  "notes": "'Undo' takes back a lead note saved from chat."
 }
