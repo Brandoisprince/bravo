@@ -1,6 +1,6 @@
 {
-  "build": 456,
-  "installer": "BRAVO-install-456.py",
-  "sha256": "e8f3faa5fd9eb08ab9208f06d32c194f2210ed0ee7c440bb9844520cb1712e9c",
-  "notes": "'Undo' still works after you ask a question."
+  "build": 457,
+  "installer": "BRAVO-install-457.py",
+  "sha256": "38f994223bc2eac30e74557d12bba389ea52bc9764d4175643a0833c1b6606be",
+  "notes": "'Undo' survives the brief, truck readings and TV status checks."
 }
