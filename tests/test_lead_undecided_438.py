@@ -29,5 +29,5 @@ def test_left_alone(t):
 def test_chat(web, store):
     lid = store.add_lead("Maria Garcia")
     r = web("/api/chat", {"text": "Maria Garcia is thinking about it"})
-    assert r.get("handled") and wait(web, r["job"])["result"] == "📝 Noted on Maria Garcia: “is thinking about it”."
+    assert r.get("handled") and wait(web, r["job"])["result"] == "📝 Noted on Maria Garcia: “is thinking about it”. (Wrong? Say “undo”.)"
     assert store.lead(lid)["status"] == "new"

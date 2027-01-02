@@ -10,8 +10,8 @@ def say(web, t):
 
 def test_number_and_email_saved(web, store):
     lid = store.add_lead("Ace Plumbing", "")
-    assert say(web, "Ace Plumbing's number is 555-123-4567") == "📝 Noted on Ace Plumbing: “phone: 555-123-4567”."
-    assert say(web, "Ace Plumbing's email is Bob@AcePlumb.com") == "📝 Noted on Ace Plumbing: “email: Bob@AcePlumb.com”."
+    assert say(web, "Ace Plumbing's number is 555-123-4567") == "📝 Noted on Ace Plumbing: “phone: 555-123-4567”. (Wrong? Say “undo”.)"
+    assert say(web, "Ace Plumbing's email is Bob@AcePlumb.com") == "📝 Noted on Ace Plumbing: “email: Bob@AcePlumb.com”. (Wrong? Say “undo”.)"
     note = store.lead(lid)["note"]
     assert "phone: 555-123-4567" in note and "email: Bob@AcePlumb.com" in note
     assert "📞 555-123-4567" in say(web, "what's Ace Plumbing's number")

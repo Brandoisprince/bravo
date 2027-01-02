@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 441
+- Undo a lead note: a note saved from chat (an address, a phone number, “note for …”, “… is thinking about it”) couldn't be taken back — “undo” said there was nothing to undo. Now “undo” / “scratch that” right after puts the lead's notes back the way they were, and the reply reminds you (“Wrong? Say ‘undo’”).
+
 ## Build 440
 - Looking up a lead: “where does Maria Garcia live?”, “where's the Garcia job?”, “Maria Garcia's email” and “give me Maria Garcia's info” went to the AI. Now they show the lead's card — with the saved address (📍) and email (✉️) on their own lines, like the phone already was. “What's Garcia's number?” asks “Did you mean Maria Garcia?”. “Where does my mom live?” is left to the AI.
 

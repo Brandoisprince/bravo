@@ -560,7 +560,9 @@ def run(cmd: dict, store: Any, now: float | None = None) -> str:
         if not d:
             return "📇 I couldn't find that lead any more."
         store.add_lead_note(d["id"], cmd["note"])
-        return f"📝 Noted on {d['name']}: “{cmd['note']}”."
+        from .todochat import remember_undo
+        remember_undo(lead_note=d["id"], old_note=d.get("note") or "", label=d["name"])  # build 441: "undo"
+        return f"📝 Noted on {d['name']}: “{cmd['note']}”. (Wrong? Say “undo”.)"
     if cmd.get("wants"):
         return _wants(cmd["wants"], cmd["what"], store, now or time.time())
     if cmd.get("ghost"):

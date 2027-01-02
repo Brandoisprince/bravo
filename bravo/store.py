@@ -480,6 +480,10 @@ class Store:
             raise ValueError("value must be between 0 and a billion")
         self.db.execute("UPDATE leads SET value=? WHERE id=?", (round(v, 2), lid))
 
+    def set_lead_note(self, lid: int, note: str) -> None:
+        """Put a lead's whole note back as it was (build 441: "undo" after a chat note)."""
+        self.db.execute("UPDATE leads SET note=? WHERE id=?", (note, lid))
+
     def add_lead_note(self, lid: int, note: str) -> None:
         """Append a dated line to a lead's note (build 233): 'Dec 24: wants the deck done by Friday'."""
         row = self.lead(lid)

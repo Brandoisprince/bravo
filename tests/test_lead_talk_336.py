@@ -28,7 +28,7 @@ def test_info_note_won_count(web, store):
               "phone number for Sun Valley Pools"):
         r = say(web, q)
         assert r.startswith("📇 Sun Valley Pools — not contacted yet") and "📞 (555) 222-3333" in r, q
-    assert say(web, "note for Sun Valley Pools: wants it done by March") == "📝 Noted on Sun Valley Pools: “wants it done by March”."
+    assert say(web, "note for Sun Valley Pools: wants it done by March") == "📝 Noted on Sun Valley Pools: “wants it done by March”. (Wrong? Say “undo”.)"
     assert "wants it done by March" in say(web, "tell me about Sun Valley Pools")
     assert "WON" in say(web, "won Sun Valley Pools")
     assert say(web, "how many leads do I have") == "📇 0 open leads (plus 1 won).\nNobody to chase right now."

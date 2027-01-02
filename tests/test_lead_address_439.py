@@ -28,4 +28,4 @@ def test_left_alone(t):
 def test_chat(web, store):
     store.add_lead("Maria Garcia")
     r = web("/api/chat", {"text": "Maria Garcia lives at 12 Main St"})
-    assert r.get("handled") and wait(web, r["job"])["result"] == "📝 Noted on Maria Garcia: “address: 12 Main St”."
+    assert r.get("handled") and wait(web, r["job"])["result"] == "📝 Noted on Maria Garcia: “address: 12 Main St”. (Wrong? Say “undo”.)"

@@ -1283,6 +1283,12 @@ def run(cmd: dict, store: Any) -> str:
         row, added = _LAST_REMOVED.get("row"), _LAST_REMOVED.get("added")
         fresh = _t.time() - _LAST_REMOVED.get("at", 0) <= 15 * 60
         last = dict(_LAST_REMOVED) if fresh else {}
+        if last.get("lead_note"):  # build 441: "Maria Garcia lives at 12 Main St" → "undo"
+            _LAST_REMOVED.clear()
+            if not store.lead(int(last["lead_note"])):
+                return "↩️ That lead is already gone."
+            store.set_lead_note(int(last["lead_note"]), last["old_note"])
+            return f"↩️ Took back that note on {last['label']}."
         if last.get("trip"):  # build 407: "drove 45 miles" → "undo"
             _LAST_REMOVED.clear()
             store.delete_trip(int(last["trip"]))

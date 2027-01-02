@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 441
+- store.set_lead_note; leadchat note_for → remember_undo(lead_note, old_note, label); todochat undo kind lead_note restores. 4 exact-reply tests updated for the '(Wrong? Say “undo”.)' tail. Suite green on the real date (Jan 2). tests/test_undo_lead_note_441.py (3).
+
 ## Build 440
 - leadchat._INFO: where does X live / where is the X job / X's email|info|details|contact; worth flag now im.lastindex == _INFO.groups (group count moved). lead_info: 📍 latest 'address:' note, ✉️ first email. Info no-hit → _first_name_ask ('look it up'). tests/test_lead_info_words_440.py (11).
 
