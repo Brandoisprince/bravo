@@ -1,6 +1,6 @@
 {
-  "build": 458,
-  "installer": "BRAVO-install-458.py",
-  "sha256": "958786f43e9bfea479de0ff62997f46cbfde1de03aba57c62ff10a7680f34f71",
-  "notes": "'Remind Ace to pay' writes a reminder for you to send."
+  "build": 459,
+  "installer": "BRAVO-install-459.py",
+  "sha256": "e793a457fbc261ae64dea06e1f6679ab3559af5819b6c4c2efc955e2a57e592b",
+  "notes": "Fixed a fake invoice from 'send reminders to everyone who owes me'; 'remind them' drafts one per late invoice."
 }
