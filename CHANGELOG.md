@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 452
+- Home questions with nothing connected: “is the front door locked?” / “what's the temperature inside?” answered “…so I didn't do anything”, which reads oddly for a question. Now: “I can't check that — your home devices aren't connected to BRAVO yet” + how to connect. Commands still say nothing was done. Probe: 11 home phrases, all honest, none claim success.
+
 ## Build 451
 - Truck service log, part 2: “show my service log”, “truck service history” or “what work has been done on the truck?” lists every logged job, newest first (“• 🛢️ Nov 20, 2026 — oil change at 45,000 mi”). “Oil change done at 45,300” now logs too. The help list shows the service-log words.
 

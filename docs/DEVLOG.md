@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 452
+- homechat.reply: not-connected + ask=check → 'can't check' wording; test_homechat honesty guard accepts "can't check" (still no 'done'). tests/test_home_check_wording_452.py (5).
+
 ## Build 451
 - servicelog: _HISTORY → list (12 newest); '<kind> done' → 'did <kind>'; clock HELP line. tests/test_service_history_451.py (8).
 

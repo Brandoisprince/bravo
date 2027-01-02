@@ -160,6 +160,9 @@ def reply(msg: dict, ha_connected: bool, text: str = "", client=None) -> str:
         return found or (f"I couldn't tell which device you mean — none of the names in Home Assistant match. "
                          f"{where} lists them all with their live state.")
     if not ha_connected:
+        if msg.get("ask") == "check":  # build 452: a question — "I didn't do anything" read oddly
+            return ("I can't check that — your home devices aren't connected to BRAVO yet. To connect them: "
+                    f"{where} (it needs Home Assistant running at home). Your TV already works from chat.")
         return ("Your home devices aren't connected to BRAVO yet, so I didn't do anything. To connect them: "
                 f"{where} (it needs Home Assistant running at home). Your TV already works from chat.")
     if msg.get("ask") == "check":

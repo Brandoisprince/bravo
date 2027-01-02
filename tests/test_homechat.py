@@ -29,7 +29,7 @@ def test_replies_never_claim_success():
     for m in ({"ask": "change"}, {"ask": "check"}):
         for conn in (True, False):
             r = homechat.reply(m, conn).lower()
-            assert "done" not in r and ("nothing was sent" in r or "didn't do" in r or "don't check" in r)
+            assert "done" not in r and ("nothing was sent" in r or "didn't do" in r or "don't check" in r or "can't check" in r)  # 452
 
 
 def test_chat_route_skips_the_ai(web):  # noqa: F811
