@@ -1,6 +1,6 @@
 {
-  "build": 451,
-  "installer": "BRAVO-install-451.py",
-  "sha256": "21d51ee6dd2a19eb233313f1bbc41851656b12770e0e1990453e1b13fe233570",
-  "notes": "'Show my service log' lists the truck's logged jobs."
+  "build": 452,
+  "installer": "BRAVO-install-452.py",
+  "sha256": "5966f9c413c04f515f2d0763de8542043de0611eea8613113910b8e02ba79b7e",
+  "notes": "Home questions with nothing connected say 'I can't check that'."
 }
