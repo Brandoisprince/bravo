@@ -18,7 +18,14 @@ _LOG = [
     re.compile(rf"^(?:i |we )?(?:just )?bought {_AMT} (?:of|worth of|in) (?:the |some )?{_WHAT}(?: today| yesterday)?$"),
     re.compile(rf"^(?:add (?:an? )?)?expense[:,]? {_AMT}(?: for| on)? {_WHAT}$"),
     re.compile(rf"^(?:add (?:an? )?)?expense[:,]? {_WHAT}[:,]? {_AMT}$"),
-    re.compile(rf"^{_WHAT} (?:cost|was|came to) (?:me )?{_AMT}$"),
+    re.compile(rf"^{_WHAT} (?:cost|was|came to|ran me|set me back) (?:me )?{_AMT}(?: today| yesterday)?$"),
+    # build 461: "picked up lumber for 300", "grabbed gas for 60", "got a parking ticket for 60", "bought lunch 40"
+    re.compile(rf"^(?:i |we )?(?:just )?(?:picked up|grabbed|got) "
+               rf"(?!(?:a |an |the |my |some |new |another |more )*(?:job|work|client|customer|contract|deal|gig|bid|quote|offer|"
+               rf"check|cheque|payment|deposit|tip|refund|raise|lead|paid|money|cash|bonus|rebate|credit)s?\b)"
+               rf"(?:a |an |the |some |new |a new )?{_WHAT} "
+               rf"for {_AMT}(?: today| yesterday)?$"),
+    re.compile(rf"^(?:i |we )?(?:just )?bought (?:a |an |the |some |new |a new )?{_WHAT} {_AMT}(?: today| yesterday)?$"),
     # build 434: "put 60 in the tank", "put $60 of gas in the truck", "filled the truck for 85", "60 to fill up"
     re.compile(rf"^(?:i |we )?(?:just )?put {_AMT}(?: (?:worth )?of (?:gas|fuel|diesel))? in(?:to)? (?:the |my )?"
                r"(?:tank|truck|van|car)(?P<what>)(?: today| yesterday)?$"),

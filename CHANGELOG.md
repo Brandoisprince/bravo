@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 461
+- More ways to log an expense: “picked up lumber for 300”, “grabbed gas for 60”, “got a parking ticket for 60”, “bought lunch 40”, “gas was 75 today” and “lumber ran me 400” went to the AI. Now they're saved, with “undo” if wrong. Money coming in (“got a new job for 5000”, “got a check for 900”, “got a deposit for 1000”) is never saved as an expense.
+
 ## Build 460
 - Fixed: “send the customer an invoice for 900” (or “my customer owes me 900”) saved an invoice to someone called “the customer”, and “got paid 500” was read as a payment from someone called “got”. Now BRAVO asks which customer and saves nothing until it has a name. “Got paid” / “the customer paid” shows your open invoices and the exact words to mark one paid.
 

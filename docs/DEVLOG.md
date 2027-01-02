@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 461
+- expenses._LOG: cost/was/came to/ran me/set me back + today/yesterday; picked up/grabbed/got X for N with an income-word lookahead placed BEFORE the article (first try let 'got a new job for 5000' through via the empty article); bought X N. tests/test_expense_verbs_461.py (15). Baseline before: 3491 green (covers 460's last edit).
+
 ## Build 460
 - todochat._GENERIC_PAYER → {'who_ask': 'invoice'|'paid'}; 'got paid [amt] [today]' checked before _INVOICE/_PART (was paid='got'). web._TODO_READ += who_ask. test_invoice_amounts 'my customer' case moved to tests/test_generic_payer_460.py (14).
 
