@@ -1,6 +1,6 @@
 {
-  "build": 444,
-  "installer": "BRAVO-install-444.py",
-  "sha256": "a6265bb2d20f68faaf964727fa8d2cfed052ca8a6c023fd81b63419f0e3af2a2",
-  "notes": "'Can wait till Friday' moves a to-do; moves can be undone."
+  "build": 445,
+  "installer": "BRAVO-install-445.py",
+  "sha256": "107d27074c7c2601d2d1d6ea7e00b6b0e0587a4d1978ff0be8a72dea963d0c24",
+  "notes": "'That can wait till Monday' moves the to-do you just added."
 }
