@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 459
+- todochat._payer rejects everyone/anyone/who/remind(ers) payers; _NUDGE_ALL (late invoices only, ≤8) + _NUDGE2 (chase/nudge/ask for the money/follow up about payment). web._TODO_READ += nudge_all. tests/test_bulk_reminders_459.py (13).
+
 ## Build 458
 - todochat._NUDGE/_nudge (draft only; 'Hi <first>' for people, 'Hi there' for businesses via leadchat._looks_like_a_person; no invoice → lead/known payer says none open, else '' → AI); _HOW_LATE → owe_q. web._TODO_READ += nudge, owe_q. tests/test_payment_reminder_458.py (12).
 

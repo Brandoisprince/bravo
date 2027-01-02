@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 459
+- Fixed: “send reminders to everyone who owes me” saved a fake invoice for a customer called “send reminders to everyone who”. Now that, and “remind them” or “remind everyone who's late”, writes a reminder for each late invoice for you to copy. Invoices that aren't due yet are skipped. Also new ways to ask for one: “chase Ace”, “nudge Bob Smith”, “ask Ace for the money”, “follow up with Ace about payment”. Nothing is ever sent.
+
 ## Build 458
 - Payment reminders: “remind Ace Plumbing to pay”, “write a payment reminder for Bob Smith”, “text Ace about the invoice” went to the AI. Now BRAVO writes a short, polite reminder from the invoice itself (amount, date billed, how many days late) for you to copy into a text or email. It never sends anything. Also: “how late is Ace on paying?” shows what they owe.
 

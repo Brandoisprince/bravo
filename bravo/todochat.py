@@ -338,6 +338,13 @@ _NUDGE = re.compile(r"^(?:so |hey |can you |please )?(?:(?:send |give )?(?:a )?(
                     r"(?:write|draft|make|do)(?: me| up)? (?:a |an )?(?:payment |friendly |invoice )?(?:reminder|nudge|follow[- ]?up)(?: text| message| email)? (?:for|to) (.+?)(?: about (?:the |their )?(?:invoice|bill|payment))?|"
                     r"(?:text|email|message|ping|nudge) (.+?) about (?:the |their |his |her |my )?(?:invoice|bill|payment|money)(?: they owe(?: me)?)?)"
                     r"(?: please)?$")
+_NUDGE_ALL = re.compile(r"^(?:so |hey |can you |please )?(?:(?:send |write |draft |make )?(?:payment |friendly )?reminders? (?:to|for) "
+                        r"(?:everyone|everybody|anyone|all(?: of them)?|the people|people)(?: who(?:'s| is| are)? (?:late|behind|owes? (?:me|us)(?: money)?))?|"
+                        r"remind (?:them|everyone|everybody|all of them|the late ones|whoever(?:'s| is) late)(?: (?:who(?:'s| is| are)? late|to pay(?: me)?))?|"
+                        r"chase (?:them|everyone|everybody|the late ones)(?: up)?)(?: please)?$")
+_NUDGE2 = re.compile(r"^(?:so |hey |can you |please )?(?:chase|nudge)(?: up)? (?!them\b|everyone\b|everybody\b)(.+?)(?: up)?(?: (?:for|about) (?:the |their )?(?:money|payment|invoice|bill))?$|"
+                     r"^(?:so |hey |can you |please )?ask (.+?) (?:for|about) (?:the |their |my )?(?:money|payment|invoice|bill)$|"
+                     r"^(?:so |hey |can you |please )?follow up with (.+?) (?:about|on) (?:the |their )?(?:payment|invoice|bill|money)$")
 _HOW_LATE = re.compile(r"^(?:so |hey )?how (?:late|overdue|far behind) (?:is|are) (.+?)(?: (?:on|with) (?:paying|payment|the invoice|the bill))?$")
 
 
@@ -498,6 +505,9 @@ def _payer(t: str, low: str, rx: re.Pattern) -> tuple[str, float | None] | None:
         who = who[4:]
     if m.re.groups >= 3 and m.group(2):
         who = re.sub(r"\s+(?:for|on) (?:the |a |an |his |her |their |our |my )[a-z][a-z0-9' -]{1,40}$", "", who, flags=re.I)
+    if re.search(r"\b(?:every(?:one|body)|any(?:one|body)|some(?:one|body)|no(?:one|body)|who|whoever|reminders?|remind)\b",
+                 who.lower()):
+        return None  # build 459: "send reminders to everyone who owes me" isn't a payer named "send reminders to everyone who"
     if re.search(r"\b(?:hours?|time|this|last|today|yesterday|week|month|me|myself)\b|^(?:my|our) ",
                  who.lower()) and not re.match(r"^(?:my|our) (?:customer|client)\b", who.lower()):
         return None  # "billed hours this week", "my wife paid the bill" → not an invoice to a customer
@@ -696,7 +706,9 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         if n > 0:
             i = low.find(who)
             return {"change_order": t[i:i + len(who)].strip(), "amount": n}
-    m = _NUDGE.match(low.rstrip(".!? "))
+    if _NUDGE_ALL.match(low.rstrip(".!? ")):
+        return {"nudge_all": True}
+    m = _NUDGE.match(low.rstrip(".!? ")) or _NUDGE2.match(low.rstrip(".!? "))
     if m:
         g = next(i for i in range(1, len(m.groups()) + 1) if m.group(i))
         return {"nudge": t[m.start(g):m.end(g)].strip(" ?")}
@@ -1226,6 +1238,16 @@ def run(cmd: dict, store: Any) -> str:
         return _owed(store)
     if cmd.get("change_order"):
         return _change_order(cmd["change_order"], cmd["amount"], store)
+    if cmd.get("nudge_all"):
+        now = time.time()
+        late = [x for x in open_invoices(store) if (x["due"] or now + 1) < now]
+        if not late:
+            return "💵 Nobody's late right now — no reminders needed." + (" (Say “who owes me” to see what's open.)"
+                                                                          if open_invoices(store) else "")
+        parts = [_nudge(x["who"], store).split("\n\n")[1] for x in late[:8]]
+        heads = [" ".join(p[:1].upper() + p[1:] for p in x["who"].split()) for x in late[:8]]
+        return ("✍️ Reminders for everyone who's late (I didn't send anything — copy each one into a text or email):\n\n"
+                + "\n\n".join(f"{h}:\n{p}" for h, p in zip(heads, parts)))
     if cmd.get("nudge"):
         return _nudge(cmd["nudge"], store)
     if cmd.get("owe_q"):
