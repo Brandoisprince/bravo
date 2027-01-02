@@ -331,6 +331,42 @@ def _paid_q(who: str, store: Any) -> str:
 # "how much does Bob Smith owe me?", "what does Ace Plumbing owe", "does Bob still owe me" (build 274)
 _OWE_Q = re.compile(r"^(?:so |hey )?(?:how much (?:does|do) (.+?) (?:still )?owe(?: me| us)?(?: still)?|"
                     r"what (?:does|do) (.+?) (?:still )?owe(?: me| us)?|(?:does|do) (.+?) still owe(?: me| us)?(?: anything| money)?)$")
+# build 458: "remind Ace Plumbing to pay", "write a payment reminder for Ace", "text Ace about the invoice" → a DRAFT
+# to copy (BRAVO never sends it); "how late is Ace (on paying)?" → what they owe
+_NUDGE = re.compile(r"^(?:so |hey |can you |please )?(?:(?:send |give )?(?:a )?(?:payment |friendly )?reminder (?:to|for) (.+?)(?: to pay| about (?:the |their |his |her )?(?:invoice|bill|payment))?|"
+                    r"remind (?!me |us )(.+?) (?:to pay(?: me| us)?(?: the (?:invoice|bill))?|about (?:the |their |his |her )?(?:invoice|bill|payment))|"
+                    r"(?:write|draft|make|do)(?: me| up)? (?:a |an )?(?:payment |friendly |invoice )?(?:reminder|nudge|follow[- ]?up)(?: text| message| email)? (?:for|to) (.+?)(?: about (?:the |their )?(?:invoice|bill|payment))?|"
+                    r"(?:text|email|message|ping|nudge) (.+?) about (?:the |their |his |her |my )?(?:invoice|bill|payment|money)(?: they owe(?: me)?)?)"
+                    r"(?: please)?$")
+_HOW_LATE = re.compile(r"^(?:so |hey )?how (?:late|overdue|far behind) (?:is|are) (.+?)(?: (?:on|with) (?:paying|payment|the invoice|the bill))?$")
+
+
+def _nudge(who: str, store: Any) -> str:
+    """A payment-reminder DRAFT for the owner to send himself. Nothing leaves the PC."""
+    now = time.time()
+    w = _words(who) - {"mr", "mrs", "ms"}
+    open_ = [x for x in open_invoices(store) if w and w <= _words(x["who"])]
+    if not open_:
+        if _who_lead(who, store) or any(w and w <= _words(x["text"][9:]) for x in store.todos(include_done=True, limit=5000)
+                                          if x["text"].lower().startswith("get paid:")):
+            return f"💵 {who} has no unpaid invoice on your list — nothing to remind them about."
+        return ""
+    x = max(open_, key=lambda i: late_days(i["due"], now) or -1)
+    name = " ".join(p[:1].upper() + p[1:] for p in x["who"].split())
+    inv = re.search(r"\(invoiced ([^)]*)\)", x["text"])
+    amt = f" for {_cash(x['amount'])}" if x["amount"] else ""
+    since = f" from {inv.group(1)}" if inv else ""
+    late = late_days(x["due"], now)
+    state = ("is now past due" if late is None or late <= 0 else f"is now {late} day{'s' * (late != 1)} past due") \
+        if (x["due"] or now + 1) < now else "is coming due"
+    from .leadchat import _looks_like_a_person
+    hi = f"Hi {name.split()[0]}" if _looks_like_a_person(name) else "Hi there"  # "Hi Bob" / a business: "Hi there"
+    msg = (f"{hi}, just a friendly reminder that the invoice{amt}{since} {state}. "
+           "Let me know if you have any questions or need me to resend it. Thanks!")
+    return (f"✍️ Here's a reminder you can send {name} (I didn't send anything — copy it into a text or email):\n\n"
+            f"“{msg}”\n\nWhen they pay, say “{x['who']} paid”.")
+
+
 # "what did I quote Bob Smith?", "how much did I quote Ace Plumbing", "what was the quote for Bob Smith"
 _QUOTE_Q = re.compile(r"^(?:so |hey )?(?:what|how much) did (?:i|we) (?:quote|bid|price|estimate) (.+?)(?: for)?$|"
                       r"^what (?:was|is|'s) (?:my |our |the )?(?:quote|bid|price|estimate) (?:for|to|on) (.+?)$")
@@ -660,6 +696,13 @@ def parse(text: str, _plain: bool = False) -> dict | None:
         if n > 0:
             i = low.find(who)
             return {"change_order": t[i:i + len(who)].strip(), "amount": n}
+    m = _NUDGE.match(low.rstrip(".!? "))
+    if m:
+        g = next(i for i in range(1, len(m.groups()) + 1) if m.group(i))
+        return {"nudge": t[m.start(g):m.end(g)].strip(" ?")}
+    m = _HOW_LATE.match(low.rstrip(".!? "))
+    if m:
+        return {"owe_q": t[m.start(1):m.end(1)].strip(" ?")}
     m = _OWE_Q.match(low.rstrip(".!? "))
     if m:
         g = next(i for i in range(1, len(m.groups()) + 1) if m.group(i))
@@ -1183,6 +1226,8 @@ def run(cmd: dict, store: Any) -> str:
         return _owed(store)
     if cmd.get("change_order"):
         return _change_order(cmd["change_order"], cmd["amount"], store)
+    if cmd.get("nudge"):
+        return _nudge(cmd["nudge"], store)
     if cmd.get("owe_q"):
         return _owe_q(cmd["owe_q"], store)
     if cmd.get("quote_q"):

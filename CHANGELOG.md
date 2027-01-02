@@ -3,6 +3,9 @@
 Newest first. Full engineering detail per build is in [docs/DEVLOG.md](docs/DEVLOG.md).
 Every build has a unique number; installs self-update from `updates/`.
 
+## Build 458
+- Payment reminders: “remind Ace Plumbing to pay”, “write a payment reminder for Bob Smith”, “text Ace about the invoice” went to the AI. Now BRAVO writes a short, polite reminder from the invoice itself (amount, date billed, how many days late) for you to copy into a text or email. It never sends anything. Also: “how late is Ace on paying?” shows what they owe.
+
 ## Build 457
 - “Undo” after more kinds of looking: the morning brief (“good morning”), truck readings (“what's my range?”, “is the truck locked?”) and “is the TV on?” also keep the undo now — like the questions in build 456. Anything that changes something (“lock the truck”, “turn off the TV”) still ends it.
 

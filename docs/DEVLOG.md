@@ -60,6 +60,9 @@
   a separate worker process.
 - Console mode disables QuickEdit so clicking the window can't freeze BRAVO.
 
+## Build 458
+- todochat._NUDGE/_nudge (draft only; 'Hi <first>' for people, 'Hi there' for businesses via leadchat._looks_like_a_person; no invoice → lead/known payer says none open, else '' → AI); _HOW_LATE → owe_q. web._TODO_READ += nudge, owe_q. tests/test_payment_reminder_458.py (12).
+
 ## Build 457
 - web._reads_only(+store): morning._ASK_BRIEF, carchat read-only keys (readings/engine_hot/codes_tip/safety/which_battery), TV action 'status'. tests/test_undo_reads_457.py (3).
 
